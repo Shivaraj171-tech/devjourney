@@ -1,0 +1,45 @@
+predict:
+  - code: |
+      errors = [0.5, -1.5, 2.0, -0.2]
+      print([e * 2 for e in errors])
+      print([t for t, e in enumerate(errors) if e > 1.0])
+    question: "What does this print?"
+    answer: |-
+      [1.0, -3.0, 4.0, -0.4]
+      [2]
+    choices:
+      - |-
+        [1.0, -3.0, 4.0, -0.4]
+        [1, 2]
+      - |-
+        [1.0, -3.0, 4.0, -0.4]
+        [2]
+      - |-
+        [1.0, 3.0, 4.0, 0.4]
+        [2.0]
+    explain: >-
+      The first comprehension doubles every error and keeps its sign. The second keeps the tick `t`, not
+      the error, and only where `e > 1.0`: -1.5 is 1.5 behind, but -1.5 > 1.0 is False, so tick 1 is dropped.
+parsons:
+  - goal: >-
+      Write `above_zero(angles)` as a plain loop: the list of readings above 0, in order. It is the loop that
+      `[a for a in angles if a > 0]` stands for. One line is a decoy.
+    lines:
+      - "def above_zero(angles):"
+      - "    kept = []"
+      - "    for a in angles:"
+      - "        if a > 0:"
+      - "            kept.append(a)"
+      - "    return kept"
+    distractors:
+      - line: "        return kept"
+        replaces: 5
+        explain: >-
+          Inside the loop, `return` leaves the function on the first pass, so only the first reading is ever
+          looked at. The list is handed back once, after the loop has seen every value.
+    check: |
+      assert above_zero([-5, 10, 0, 20]) == [10, 20]
+      assert above_zero([]) == []
+    explain: >-
+      Start an empty list, loop, test, append, and return after the loop. A comprehension does all five
+      steps in one line.
