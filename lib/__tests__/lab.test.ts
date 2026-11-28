@@ -10,10 +10,12 @@ import {
   isSideQuest,
   mainSeasons,
   nextStoryTicketId,
+  openingTicketIds,
   previousTicketId,
   seasonGate,
   seasonOpen,
   sideFloorGate,
+  sideFloorGates,
   type OrderSeason,
 } from "../content/order.ts";
 import {
@@ -132,6 +134,75 @@ test("sequential floors never block anything: the final exam, the bounty board a
   assert.deepEqual(seasonGate(MODULES, 6), []);
   assert.equal(previousTicketId(MODULES, "s50-t01"), "s01-t01");
   assert.deepEqual(mainSeasons(MODULES).map((s) => s.id), ["s01", "s05", "s99"]);
+});
+
+// ---------- "any of" side floors (season.yaml `requires_any`) ----------
+
+// Robotics opens after Season 1 OR after the Python bridge (s39, a side floor of its own).
+const ANY_OF: OrderSeason[] = [
+  { id: "s01", tickets: [{ id: "s01-t01" }, { id: "s01-t10" }] },
+  { id: "s05", tickets: [{ id: "s05-t01" }, { id: "s05-t06" }] },
+  { id: "s38", chain: false, requires: "s01-t01", tickets: [{ id: "s38-t01" }] },
+  { id: "s39", chain: false, requires: "s01-t01", tickets: [{ id: "s39-t01" }, { id: "s39-t06" }] },
+  { id: "s40", chain: false, requiresAny: ["s01-t10", "s39-t06"], tickets: [{ id: "s40-t01" }, { id: "s40-t02" }] },
+  { id: "s41", chain: false, requiresAny: ["s01-t10", "s39-t06"], tickets: [{ id: "s41-t01" }, { id: "s41-t11" }] },
+  { id: "s42", chain: false, requires: "s41-t11", tickets: [{ id: "s42-t01" }] },
+  { id: "s50", chain: false, tickets: [{ id: "s50-t01", requires: "s01-t01" }] },
+  { id: "s99", chain: false, final: true, tickets: [{ id: "s99-t01" }] },
+];
+
+test("requires_any makes a side floor; it opens once ANY of its tickets is solved", () => {
+  assert.deepEqual(ANY_OF.map(isSideFloor), [false, false, true, true, true, true, true, false, false]);
+  assert.deepEqual(ANY_OF.map(isBountyBoard), [false, false, false, false, false, false, false, true, false]);
+  assert.deepEqual(seasonGate(ANY_OF, 4), ["s01-t10", "s39-t06"]);
+  assert.equal(seasonOpen(ANY_OF, 4, () => false), false);
+  assert.equal(seasonOpen(ANY_OF, 4, (id) => id === "s01-t10"), true); // Season 1 done
+  assert.equal(seasonOpen(ANY_OF, 4, (id) => id === "s39-t06"), true); // or the bridge
+  assert.equal(seasonOpen(ANY_OF, 4, (id) => id === "s39-t01"), false); // half the bridge isn't enough
+  // `requires` still means that one ticket.
+  assert.equal(seasonOpen(ANY_OF, 6, (id) => id === "s01-t10"), false);
+  assert.equal(seasonOpen(ANY_OF, 6, (id) => id === "s41-t11"), true);
+  // An empty list is no gate at all: not a side floor (a bounty board).
+  assert.equal(isSideFloor({ chain: false, requiresAny: [] }), false);
+});
+
+test("requires_any: the first ticket opens on any of them; inside the floor, one after another", () => {
+  assert.deepEqual(openingTicketIds(ANY_OF, "s40-t01"), ["s01-t10", "s39-t06"]);
+  assert.equal(previousTicketId(ANY_OF, "s40-t01"), "s01-t10");
+  assert.deepEqual(openingTicketIds(ANY_OF, "s40-t02"), ["s40-t01"]);
+  assert.deepEqual(openingTicketIds(ANY_OF, "s42-t01"), ["s41-t11"]);
+  assert.deepEqual(openingTicketIds(ANY_OF, "s01-t01"), []);
+  assert.deepEqual(openingTicketIds(ANY_OF, "s05-t01"), ["s01-t10"]);
+  assert.deepEqual(openingTicketIds(ANY_OF, "s50-t01"), ["s01-t01"]);
+  assert.deepEqual(openingTicketIds(ANY_OF, "nope"), []);
+  assert.equal(nextStoryTicketId(ANY_OF, "s40-t01"), "s40-t02");
+  assert.equal(nextStoryTicketId(ANY_OF, "s39-t06"), null);
+});
+
+test("requires_any never blocks the story or the final exam", () => {
+  const index = finalSeasonIndex(ANY_OF);
+  assert.deepEqual(seasonGate(ANY_OF, index), ["s05-t01", "s05-t06"]);
+  assert.equal(previousTicketId(ANY_OF, "s99-t01"), "s05-t06");
+  assert.equal(nextStoryTicketId(ANY_OF, "s05-t06"), "s99-t01");
+  assert.deepEqual(mainSeasons(ANY_OF).map((s) => s.id), ["s01", "s05", "s99"]);
+});
+
+test("the HQ's gate line for requires_any: every way in, joined with 'or'", () => {
+  const name = (id: string) => ({ s39: "Python for robotics", s41: "Manipulators · M1" })[id] ?? id;
+  assert.deepEqual(sideFloorGates(ANY_OF, 4), [
+    { kind: "story", floor: 1, ticketNumber: 2, wholeFloor: true },
+    { kind: "side-floor", seasonId: "s39", ticketNumber: 2, wholeFloor: true },
+  ]);
+  assert.equal(floorGateText(sideFloorGates(ANY_OF, 4), name), "Floor 1 or Python for robotics");
+  // sideFloorGate keeps its one-gate answer (the first way in).
+  assert.deepEqual(sideFloorGate(ANY_OF, 4), { kind: "story", floor: 1, ticketNumber: 2, wholeFloor: true });
+  // A single `requires`: one gate, the same text as before.
+  assert.equal(floorGateText(sideFloorGates(ANY_OF, 6), name), "Manipulators · M1");
+  // A ticket nobody has (e.g. a floor not merged yet) is left out of the line.
+  const missing: OrderSeason[] = [ANY_OF[0], { id: "s40", chain: false, requiresAny: ["s01-t10", "s39-t06"], tickets: [{ id: "s40-t01" }] }];
+  assert.equal(floorGateText(sideFloorGates(missing, 1), name), "Floor 1");
+  assert.deepEqual(sideFloorGates(ANY_OF, 0), []);
+  assert.deepEqual(sideFloorGates([{ id: "s40", chain: false, requiresAny: ["s99-t01"], tickets: [] }], 0), []);
 });
 
 // ---------- viz parsing ----------

@@ -188,7 +188,7 @@ export async function seedSolved(page: Page, tickets: TicketInfo[]) {
   await page.reload();
 }
 
-type SeasonFlags = { chain?: boolean; final?: boolean; requires?: string };
+type SeasonFlags = { chain?: boolean; final?: boolean; requires?: string; requires_any?: string[] };
 
 function seasonDirs(): { slug: string; flags: SeasonFlags }[] {
   return readdirSync(SEASONS_DIR)
@@ -217,7 +217,7 @@ export type BountyInfo = TicketInfo & { requires: string | null; bugKind: string
  */
 export function bountyTickets(): BountyInfo[] {
   return seasonDirs()
-    .filter((s) => s.flags.chain === false && s.flags.final !== true && !s.flags.requires)
+    .filter((s) => s.flags.chain === false && s.flags.final !== true && !s.flags.requires && !s.flags.requires_any?.length)
     .flatMap((s) => seasonTickets(s.slug))
     .map((t) => {
       const meta = readYaml<{ requires?: string; bug_kind?: string; title: string }>(join(t.dir, "ticket.yaml"));
@@ -228,11 +228,13 @@ export function bountyTickets(): BountyInfo[] {
 /**
  * A side floor (season.yaml `chain: false` + `requires`, e.g. the Robotics Lab): its slug,
  * the ticket that opens it, and its tickets in order (rooms `lab-room-<id>` on the HQ).
+ * With `requires_any`: `requires` is the first of them, `requiresAny` all of them.
  */
-export function sideFloor(slug: string): { slug: string; requires: string; tickets: TicketInfo[] } {
+export function sideFloor(slug: string): { slug: string; requires: string; requiresAny: string[]; tickets: TicketInfo[] } {
   const s = seasonDirs().find((d) => d.slug === slug);
-  if (!s?.flags.requires) throw new Error(`${slug} is not a side floor`);
-  return { slug, requires: s.flags.requires, tickets: seasonTickets(slug) };
+  const any = s?.flags.requires_any?.length ? s.flags.requires_any : s?.flags.requires ? [s.flags.requires] : [];
+  if (!any.length) throw new Error(`${slug} is not a side floor`);
+  return { slug, requires: any[0], requiresAny: any, tickets: seasonTickets(slug) };
 }
 
 /** The final exam's tickets (season.yaml `final: true`), shown as `exam-room-<id>` on the HQ. */

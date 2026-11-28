@@ -52,6 +52,8 @@ type Props = {
   prevTicketId: string | null;
   /** The ticket that must be merged first, for the locked screen's wording. */
   prevTicket?: { title: string; number: number; floor: string } | null;
+  /** Other tickets that also open this one, any one of them (a `requires_any` side floor's first ticket). */
+  orTickets?: { id: string; title: string; number: number; floor: string }[];
   nextTicket: { id: string; title: string } | null;
 };
 
@@ -102,7 +104,7 @@ function splitLimits(colH: number) {
   return { max, auto: Math.min(max, frac(tall ? EDITOR_KEEP : EDITOR_FLOOR)) };
 }
 
-export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = null, nextTicket }: Props) {
+export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = null, orTickets = [], nextTicket }: Props) {
   const progress = useProgress();
   const tp = ticketProgress(progress, ticket.id);
   const isRead = ticket.type === "read";
@@ -115,7 +117,7 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
   // Progress only exists in the browser; until then we don't know if it's locked.
   const isClient = useIsClient();
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
-  const locked = prevTicketId !== null && !ticketProgress(progress, prevTicketId).solved;
+  const locked = prevTicketId !== null && !ticketProgress(progress, prevTicketId).solved && !orTickets.some((t) => ticketProgress(progress, t.id).solved);
 
   // ----- first visit: the story leads, Byte waits for evidence -----
   // Decided once per page visit (the "opened" mark below would flip it mid-visit).
@@ -304,7 +306,7 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
   }
 
   if (locked) {
-    return <LockedTicket ticket={ticket} prevTicketId={prevTicketId!} prevTicket={prevTicket} />;
+    return <LockedTicket ticket={ticket} prevTicketId={prevTicketId!} prevTicket={prevTicket} orTickets={orTickets} />;
   }
 
   // ----- left-pane tabs: only what's useful right now -----
@@ -980,11 +982,26 @@ function LoadingBar({ view }: { view: ReturnType<typeof loadingView> }) {
 }
 
 /** A ticket that isn't open yet: say what opens it, in this floor's words. */
-function LockedTicket({ ticket, prevTicketId, prevTicket }: { ticket: Ticket; prevTicketId: string; prevTicket: { title: string; number: number; floor: string } | null }) {
+function LockedTicket({
+  ticket,
+  prevTicketId,
+  prevTicket,
+  orTickets,
+}: {
+  ticket: Ticket;
+  prevTicketId: string;
+  prevTicket: { title: string; number: number; floor: string } | null;
+  orTickets: { title: string; number: number; floor: string }[];
+}) {
   const bounty = ticket.bounty;
   const sideFloor = ticket.sideFloor;
   const named = prevTicket ? `ticket #${prevTicket.number}, “${prevTicket.title}”` : "the ticket before this one";
   const where = prevTicket ? ` (${prevTicket.floor})` : "";
+  // A floor with several ways in (`requires_any`): any one of them opens it.
+  const either =
+    prevTicket && orTickets.length > 0
+      ? [prevTicket, ...orTickets].map((t) => `ticket #${t.number}, “${t.title}” (${t.floor})`).join(" or ")
+      : null;
   return (
     <div className="mx-auto max-w-lg px-4 py-16">
       {/* The ticket itself, still on the backlog rail: its number, its name, a padlock. */}
@@ -1002,7 +1019,7 @@ function LockedTicket({ ticket, prevTicketId, prevTicket }: { ticket: Ticket; pr
         {bounty
           ? `This bounty opens once you've solved ${named}${where}: it teaches what you need for it.`
           : sideFloor && ticket.number === 1
-            ? `The ${sideFloor.title} opens once you've merged ${named}${where}.`
+            ? `The ${sideFloor.title} opens once you've merged ${either ?? `${named}${where}`}.`
             : `Merge ${named}${where} first. Each ticket builds on the one before it.`}
       </p>
       <div className="mt-6 flex flex-wrap gap-3">

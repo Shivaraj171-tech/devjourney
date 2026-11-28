@@ -11,26 +11,42 @@
 // Its `requires` may be another side floor's ticket (Manipulators M2 needs M1's last
 // ticket), so modules open in sequence; that only ever gates later side floors, never
 // the story or the final exam (sideFloorGate describes it for the HQ's lock line).
+// A side floor may instead list several tickets, ANY of which opens it (season.yaml
+// `requires_any`, e.g. the Robotics Lab after Season 1 or after the Python bridge).
 // Pure functions on minimal shapes, so node can unit-test them.
 
 export type OrderTicket = { id: string; requires?: string | null };
-export type OrderSeason = { id: string; chain?: boolean; final?: boolean; requires?: string | null; tickets: OrderTicket[] };
+export type OrderSeason = {
+  id: string;
+  chain?: boolean;
+  final?: boolean;
+  requires?: string | null;
+  /** Side floors: opens once ANY of these is solved (season.yaml `requires_any`). */
+  requiresAny?: string[] | null;
+  tickets: OrderTicket[];
+};
 
-type Flags = { chain?: boolean; final?: boolean; requires?: string | null };
+type Flags = { chain?: boolean; final?: boolean; requires?: string | null; requiresAny?: string[] | null };
+
+/** The tickets that open a side floor, any one of them: `requires_any`, else `[requires]`, else []. */
+export function floorOpeners(season: Flags): string[] {
+  if (season.requiresAny && season.requiresAny.length > 0) return season.requiresAny;
+  return season.requires ? [season.requires] : [];
+}
 
 /** A side quest: off-chain but not the final exam (the Bug Bounty board, or a side floor). */
 export function isSideQuest(season: Flags): boolean {
   return season.chain === false && season.final !== true;
 }
 
-/** A side floor (e.g. the Robotics Lab): a side quest that one ticket opens as a whole (season.yaml `requires`). */
+/** A side floor (e.g. the Robotics Lab): a side quest opened as a whole by a ticket (season.yaml `requires` or `requires_any`). */
 export function isSideFloor(season: Flags): boolean {
-  return isSideQuest(season) && !!season.requires;
+  return isSideQuest(season) && floorOpeners(season).length > 0;
 }
 
 /** The Bug Bounty kind of side quest: loose cards, each opened by its own ticket's `requires`. */
 export function isBountyBoard(season: Flags): boolean {
-  return isSideQuest(season) && !season.requires;
+  return isSideQuest(season) && floorOpeners(season).length === 0;
 }
 
 /** The seasons of the story (on-chain floors and the final exam), side quests left out. */
@@ -44,18 +60,22 @@ export function previousChainSeasonIndex(seasons: OrderSeason[], index: number):
   return -1;
 }
 
-/** The tickets that must all be solved before season `index` opens ([] = open from the start). */
+/**
+ * The tickets that must all be solved before season `index` opens ([] = open from the start).
+ * For a side floor: its openers, any ONE of which opens it (seasonOpen knows the difference).
+ */
 export function seasonGate(seasons: OrderSeason[], index: number): string[] {
   const season: Flags = seasons[index] ?? {};
-  if (isSideFloor(season)) return [season.requires as string];
+  if (isSideFloor(season)) return floorOpeners(season);
   if (isSideQuest(season)) return [];
   const prev = previousChainSeasonIndex(seasons, index);
   return prev === -1 ? [] : seasons[prev].tickets.map((t) => t.id);
 }
 
-/** Is season `index` open? */
+/** Is season `index` open? A side floor: any of its openers solved; anything else: its whole gate. */
 export function seasonOpen(seasons: OrderSeason[], index: number, isSolved: (ticketId: string) => boolean): boolean {
-  return seasonGate(seasons, index).every(isSolved);
+  const gate = seasonGate(seasons, index);
+  return isSideFloor(seasons[index] ?? {}) ? gate.some(isSolved) : gate.every(isSolved);
 }
 
 /**
@@ -65,16 +85,26 @@ export function seasonOpen(seasons: OrderSeason[], index: number, isSolved: (tic
  * is open from the start (or unknown).
  */
 export function previousTicketId(seasons: OrderSeason[], ticketId: string): string | null {
+  return openingTicketIds(seasons, ticketId)[0] ?? null;
+}
+
+/**
+ * The tickets ANY of which opens `ticketId`: one ticket (see previousTicketId), or for
+ * the first ticket of a `requires_any` side floor every one of its openers. [] if the
+ * ticket is open from the start (or unknown).
+ */
+export function openingTicketIds(seasons: OrderSeason[], ticketId: string): string[] {
   for (const [s, season] of seasons.entries()) {
     const i = season.tickets.findIndex((t) => t.id === ticketId);
     if (i === -1) continue;
-    if (isSideFloor(season)) return i > 0 ? season.tickets[i - 1].id : (season.requires as string);
-    if (isSideQuest(season)) return season.tickets[i].requires ?? null;
-    if (i > 0) return season.tickets[i - 1].id;
+    if (isSideFloor(season)) return i > 0 ? [season.tickets[i - 1].id] : floorOpeners(season);
+    if (isSideQuest(season)) return season.tickets[i].requires ? [season.tickets[i].requires as string] : [];
+    if (i > 0) return [season.tickets[i - 1].id];
     const prev = previousChainSeasonIndex(seasons, s);
-    return prev === -1 ? null : (seasons[prev].tickets.at(-1)?.id ?? null);
+    const last = prev === -1 ? undefined : seasons[prev].tickets.at(-1)?.id;
+    return last ? [last] : [];
   }
-  return null;
+  return [];
 }
 
 /**
@@ -106,13 +136,27 @@ export type FloorGate =
  * Where side floor `index`'s season-level `requires` lives: a story floor, or another
  * side floor (a side floor may require a ticket of another side floor, so modules open
  * one after another). wholeFloor: it is that floor's last ticket. null if unknown.
+ * With `requires_any`: the first way in (sideFloorGates lists them all).
  */
 export function sideFloorGate(seasons: OrderSeason[], index: number): FloorGate | null {
+  return sideFloorGates(seasons, index)[0] ?? null;
+}
+
+/** Every way into side floor `index`, in `requires_any` order; tickets that aren't found are left out. */
+export function sideFloorGates(seasons: OrderSeason[], index: number): FloorGate[] {
   const season = seasons[index];
-  if (!season || !isSideFloor(season)) return null;
+  if (!season || !isSideFloor(season)) return [];
+  return floorOpeners(season).flatMap((id) => {
+    const gate = ticketGate(seasons, index, id);
+    return gate ? [gate] : [];
+  });
+}
+
+/** Where one opening ticket lives (a story floor or another side floor), or null. */
+function ticketGate(seasons: OrderSeason[], index: number, ticketId: string): FloorGate | null {
   const story = mainSeasons(seasons);
   for (const [s, other] of seasons.entries()) {
-    const at = other.tickets.findIndex((t) => t.id === season.requires);
+    const at = other.tickets.findIndex((t) => t.id === ticketId);
     if (at === -1 || s === index) continue;
     const wholeFloor = at === other.tickets.length - 1;
     if (!isSideQuest(other)) return { kind: "story", floor: story.indexOf(other) + 1, ticketNumber: at + 1, wholeFloor };
@@ -122,8 +166,12 @@ export function sideFloorGate(seasons: OrderSeason[], index: number): FloorGate 
   return null;
 }
 
-/** "Floor 1", "ticket #3 of Floor 2", "Manipulators · M1" or "ticket #4 of Manipulators · M1". */
-export function floorGateText(gate: FloorGate, sideFloorName: (seasonId: string) => string): string {
+/**
+ * "Floor 1", "ticket #3 of Floor 2", "Manipulators · M1" or "ticket #4 of Manipulators · M1".
+ * Several gates (`requires_any`): each way in, joined with "or" ("Floor 1 or Python for robotics").
+ */
+export function floorGateText(gate: FloorGate | FloorGate[], sideFloorName: (seasonId: string) => string): string {
+  if (Array.isArray(gate)) return gate.map((g) => floorGateText(g, sideFloorName)).join(" or ");
   const where = gate.kind === "story" ? `Floor ${gate.floor}` : sideFloorName(gate.seasonId);
   return gate.wholeFloor ? where : `ticket #${gate.ticketNumber} of ${where}`;
 }

@@ -70,8 +70,8 @@ export type SeasonSummary = {
 
 /** A side floor (e.g. the Robotics Lab): off the story, opened as a whole by one story ticket. */
 export type SideFloorSummary = SeasonSummary & {
-  /** The story ticket that opens the floor. */
-  requires: string;
+  /** The tickets that open the floor, any one of them (season.yaml `requires`, or `requires_any`). */
+  requires: string[];
   /** "Floor 1" (or "ticket #4 of Floor 1"): what to finish first. */
   gateText: string;
   icon: string;
@@ -191,7 +191,7 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
   // Side floors: rooms and state. Only ONE side floor starts unfolded: the first open one with
   // work left that you've started (or, once the story is done, the first open one with work left).
   const labs = sideFloors.map((lab) => {
-    const labOpen = isSolved(lab.requires);
+    const labOpen = lab.requires.some(isSolved);
     const rooms: Room[] = lab.tickets.map((t, i) => {
       const tp = ticketProgress(progress, t.id);
       const prevSolved = i === 0 ? labOpen : isSolved(lab.tickets[i - 1].id);
@@ -295,7 +295,7 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
                 {labs.map(({ lab, labOpen, rooms }) => {
                   // Phone: a module that waits on another side floor keeps its status line; its
                   // preview shows once the module before it opens (the M1 row already says what is inside).
-                  const waitsOnSide = !labOpen && labs.some((o) => o.lab.id !== lab.id && !o.labOpen && o.lab.tickets.some((t) => t.id === lab.requires));
+                  const waitsOnSide = !labOpen && labs.some((o) => o.lab.id !== lab.id && !o.labOpen && o.lab.tickets.some((t) => lab.requires.includes(t.id)));
                   // Phone: every side floor starts as its one-line row (status and what opens it).
                   const defaultOpen = !compact && lab.id === unfoldedLab;
                   return (
