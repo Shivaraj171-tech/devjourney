@@ -13,5 +13,5 @@ suggestion:
     answer: 1
   explain: >-
     The range was right. Five readings have four moves between them, and the last `i` must be 3 so that
-    `angles[i + 1]` is the last reading. With `range(len(angles))` the final pass asks for `angles[5]`:
-    `IndexError`. And the real fault is untouched: steps back down are negative and cancel the steps out.
+    `angles[i + 1]` is the last reading. With `range(len(angles))` the final pass asks for `angles[5]` and
+    raises `IndexError`. And the real fault is untouched: steps back down are negative and cancel the steps out.
