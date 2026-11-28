@@ -1,0 +1,10 @@
+id: s39-t05
+title: "Grabby only aims right on the diagonal"
+type: bug
+level: intern
+track: robotics
+concepts: [functions, numbers, tuples, angles-and-trig]
+new_concept: angles-and-trig
+estimated_minutes: 15
+tests_visible: true
+files_editable: [armlog/aim.py]
