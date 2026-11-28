@@ -17,6 +17,7 @@ import {
 import type { SkillsAttempt, SkillsCheckProgress, SkillsCheckResult } from "../game/skillsCheck";
 import { mergeWarmupHistory, type WarmupAttempt } from "../game/warmups";
 import { appendRun, cleanRunLog, runEntry, type RunLike, type RunLogEntry } from "../game/runLog";
+import type { Track } from "../game/tracks";
 
 const KEY = "devjourney:progress:v1";
 
@@ -80,6 +81,11 @@ export type Progress = {
    * unfolded, above Byte's card). Optional: older saves have none.
    */
   openedTickets?: string[];
+  /**
+   * The learning track the home screen puts first (lib/game/tracks.ts). Optional: saves
+   * without one, and learners who never chose, get the Python story (no prompt forced).
+   */
+  track?: Track;
   tickets: Record<string, TicketProgress>;
 };
 
@@ -255,8 +261,13 @@ export const actions = {
       return next;
     });
   },
-  finishOnboarding() {
-    update((p) => ({ ...p, onboarded: true }));
+  /** Close the first-visit intro; with a track, the learner picked one in it. */
+  finishOnboarding(track?: Track) {
+    update((p) => ({ ...p, onboarded: true, ...(track ? { track } : {}) }));
+  },
+  /** Switch the learning track. Only the home screen's order changes: progress in every track is kept. */
+  setTrack(track: Track) {
+    update((p) => ({ ...p, track }));
   },
   setName(name: string) {
     update((p) => ({ ...p, playerName: name.trim().slice(0, 24) || "You" }));

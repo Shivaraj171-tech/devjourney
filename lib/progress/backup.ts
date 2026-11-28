@@ -13,6 +13,7 @@
 // Pure functions only (type imports from the store), so node can unit-test them.
 import type { Progress, TicketProgress } from "./store";
 import { base64urlToBytes, base64urlToText, crc32, deflate, inflate, isRecord, textToBase64url, bytesToBase64url } from "./codec.ts";
+import { isTrack } from "../game/tracks.ts";
 
 export const BACKUP_FORMAT = 1;
 export const BACKUP_PREFIX = `DJB${BACKUP_FORMAT}`;
@@ -178,6 +179,7 @@ const PROGRESS_FIELDS: Record<string, Check> = {
   onboarded: isBool,
   skillsCheck: isRecord,
   openedTickets: isStrArray,
+  track: isStr,
   tickets: isRecord,
 };
 
@@ -214,6 +216,8 @@ export function validateProgress(raw: unknown): Validation {
     activeDays: (raw.activeDays as string[] | undefined) ?? [],
     tickets,
   } as Progress;
+  // A track this version doesn't know (made by a newer one): leave it out, so the home shows the Python story.
+  if (progress.track !== undefined && !isTrack(progress.track)) delete progress.track;
   return { ok: true, progress };
 }
 

@@ -5,6 +5,7 @@
 import type { ClassReport } from "./report";
 import { catchRate, decodeReport, normalizeClassCode, skillsGain, ticketsMerged } from "./report.ts";
 import { isRecord } from "../progress/codec.ts";
+import { trackLabel } from "../game/tracks.ts";
 
 export type Student = { code: string; report: ClassReport };
 export type Problem = { line: number; message: string };
@@ -161,13 +162,13 @@ export function classCsv(reports: ClassReport[], floorLabel: (id: string) => str
     "Name", "Class", "Last active", "Report date", "XP", "Tickets merged",
     ...floorIds.map((id) => `${floorLabel(id)} merged`),
     "Byte bugs caught", "Byte bugs waved through", "Catch rate %", "Good suggestions trusted", "Good suggestions doubted",
-    "Best prompts", "Prompts tried", "Skills baseline", "Skills final", "Skills out of", "Skills gain",
+    "Best prompts", "Prompts tried", "Skills baseline", "Skills final", "Skills out of", "Skills gain", "Track",
   ];
   const rows = reports.map((r) => [
     r.name, r.classCode, r.lastActive, r.generatedOn, r.xp, ticketsMerged(r),
     ...floorIds.map((id) => r.seasons.find((s) => s.id === id)?.merged ?? 0),
     r.byte.caught, r.byte.wavedThrough, pct(catchRate(r)), r.byte.trusted, r.byte.doubted,
-    r.byte.bestPrompts, r.byte.promptsTried, r.skills.baseline, r.skills.final, r.skills.total, skillsGain(r),
+    r.byte.bestPrompts, r.byte.promptsTried, r.skills.baseline, r.skills.final, r.skills.total, skillsGain(r), trackLabel(r.track),
   ]);
   return [header, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }

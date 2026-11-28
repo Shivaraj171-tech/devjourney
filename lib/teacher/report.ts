@@ -12,12 +12,15 @@
 //         s  [[seasonId, merged, total], ...] tickets merged per season (floor)
 //         h  [caught, wavedThrough, trusted, doubted, bestPrompts, promptsTried] (Byte, human in the loop)
 //         k  [baseline, final, total] skills check scores (null = not taken)
+//         t  learning track: "python" | "robotics" | "mix" (lib/game/tracks.ts). Codes made
+//            before tracks have no "t" and still decode (track: null).
 //   crc   CRC-32 (8 hex digits) of "DJR1.<body>"
 // No code, answers or other free text ever goes in a report.
 //
 // Pure functions only, so node can unit-test them.
 import type { HitlScore } from "../game/byte";
 import { base64urlToText, crc32, isRecord, textToBase64url } from "../progress/codec.ts";
+import { isTrack, type Track } from "../game/tracks.ts";
 
 export const REPORT_FORMAT = 1;
 export const REPORT_PREFIX = `DJR${REPORT_FORMAT}`;
@@ -36,6 +39,8 @@ export type ClassReport = {
   seasons: { id: string; merged: number; total: number }[];
   byte: ByteStats;
   skills: { baseline: number | null; final: number | null; total: number | null };
+  /** The track the student's home screen puts first; null in codes made before tracks. */
+  track: Track | null;
 };
 
 /** Upper-case, spaces removed; null if it isn't 2-16 of A-Z, 0-9 and "-". */
@@ -64,6 +69,8 @@ export type ReportInput = {
   solved: (ticketId: string) => boolean;
   hitl: HitlScore;
   skillsCheck?: { baseline?: { score: number; total: number }; final?: { score: number; total: number } };
+  /** The student's learning track (trackOf(progress)). */
+  track?: Track;
 };
 
 export type BuildResult = { ok: true; report: ClassReport } | { ok: false; error: string };
@@ -86,6 +93,7 @@ export function buildReport(input: ReportInput): BuildResult {
       seasons: input.seasons.map((s) => ({ id: s.id, merged: s.ticketIds.filter(input.solved).length, total: s.ticketIds.length })),
       byte: Object.fromEntries(BYTE_KEYS.map((k) => [k, input.hitl[k]])) as ByteStats,
       skills: { baseline: sc?.baseline?.score ?? null, final: sc?.final?.score ?? null, total: sc?.final?.total ?? sc?.baseline?.total ?? null },
+      track: input.track ?? null,
     },
   };
 }
@@ -101,6 +109,7 @@ export function encodeReport(r: ClassReport): string {
     s: r.seasons.map((s) => [s.id, s.merged, s.total]),
     h: BYTE_KEYS.map((k) => r.byte[k]),
     k: [r.skills.baseline, r.skills.final, r.skills.total],
+    ...(r.track ? { t: r.track } : {}),
   };
   const body = textToBase64url(JSON.stringify(wire));
   return `${REPORT_PREFIX}.${body}.${crc32(`${REPORT_PREFIX}.${body}`)}`;
@@ -109,6 +118,8 @@ export function encodeReport(r: ClassReport): string {
 export type DecodeResult = { ok: true; report: ClassReport } | { ok: false; error: string };
 
 const WIRE_KEYS = ["a", "c", "g", "h", "k", "n", "s", "v", "x"];
+/** The same, with the learning track (codes made since tracks). */
+const WIRE_KEYS_TRACK = ["a", "c", "g", "h", "k", "n", "s", "t", "v", "x"];
 const isCount = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 1_000_000;
 const isDay = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const isScore = (v: unknown): v is number | null => v === null || (isCount(v) && v <= 1000);
@@ -134,7 +145,9 @@ export function decodeReport(input: string): DecodeResult {
     w = null;
   }
   const invalid = fail("The code's contents aren't a valid class report.");
-  if (!isRecord(w) || Object.keys(w).sort().join() !== WIRE_KEYS.join() || w.v !== REPORT_FORMAT) return invalid;
+  const keys = isRecord(w) ? Object.keys(w).sort().join() : "";
+  if (!isRecord(w) || (keys !== WIRE_KEYS.join() && keys !== WIRE_KEYS_TRACK.join()) || w.v !== REPORT_FORMAT) return invalid;
+  if (w.t !== undefined && !isTrack(w.t)) return invalid;
   if (typeof w.n !== "string" || cleanName(w.n) !== w.n || !w.n) return invalid;
   if (typeof w.c !== "string" || normalizeClassCode(w.c) !== w.c) return invalid;
   if (!isDay(w.g) || !(w.a === null || isDay(w.a)) || !isCount(w.x)) return invalid;
@@ -159,6 +172,7 @@ export function decodeReport(input: string): DecodeResult {
       seasons,
       byte: Object.fromEntries(BYTE_KEYS.map((k, i) => [k, (w.h as number[])[i]])) as ByteStats,
       skills: { baseline, final, total },
+      track: isTrack(w.t) ? w.t : null,
     },
   };
 }
