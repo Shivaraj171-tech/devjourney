@@ -26,7 +26,7 @@ late = [i for i, e in enumerate(errors) if e < 0]    # [1]
 
 The Robotics Lab and Manipulators code builds most of its lists like this, and nests them: `[[0.0 for j in range(3)] for i in range(3)]` is a 3 by 3 grid of zeros.
 
-**An `if` that only looks one way**
+**An if that only looks one way**
 
 `e > 1.0` keeps errors that are too far ahead and drops every one that is too far behind. When "off by more than" means either way, compare the size: `abs(e) > 1.0`.
 

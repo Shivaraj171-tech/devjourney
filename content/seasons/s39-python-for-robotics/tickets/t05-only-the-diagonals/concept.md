@@ -1,4 +1,4 @@
-**Angles in Python: radians, `atan2` and close enough**
+**Angles in Python: radians, atan2 and close enough**
 
 Motors and people talk in degrees. Python's `math` module works in radians: a full turn is `2 * math.pi`, about 6.28, so 90° is `math.pi / 2`. Convert on the way in and on the way out.
 
@@ -13,7 +13,7 @@ print(round(back, 3))             # 30.0
 
 `cos` gives the across part of a direction and `sin` the up part. `atan2(y, x)` goes the other way: from a point to its angle, between -180° and 180°. It looks at the signs of both numbers, so it knows (-1, 1) is at 135° and never divides by zero.
 
-**`atan2` wants y first**
+**atan2 wants y first**
 
 `math.atan2(x, y)` runs without complaint and gives the angle measured from the y axis instead. On the 45° line x and y are equal, so a swap looks right there and nowhere else.
 

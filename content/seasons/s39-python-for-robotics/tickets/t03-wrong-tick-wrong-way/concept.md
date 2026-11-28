@@ -1,4 +1,4 @@
-**Two lists side by side with `zip`, positions with `enumerate`**
+**Two lists side by side with zip, positions with enumerate**
 
 A robot keeps parallel lists: the plan for each tick and what the encoder read at each tick. `zip` walks them together and hands you one value from each list per pass.
 
@@ -18,7 +18,7 @@ for tick, angle in enumerate(read):
 
 The counter starts at 0, the same as list indexes, so `read[tick]` is always `angle`. `enumerate(read, start=1)` counts from 1 instead. That suits a numbered list for people ("box 1 of 3"), but the numbers no longer match the indexes.
 
-**`zip` stops at the shorter list**
+**zip stops at the shorter list**
 
 If the encoder dropped its last reading, `zip(plan, read)` simply stops early. No error, one pair fewer. That is often what you want, but check the lengths when a count comes out short.
 

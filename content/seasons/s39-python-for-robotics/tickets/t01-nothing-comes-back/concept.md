@@ -1,4 +1,4 @@
-**Functions hand values back with `return`**
+**Functions hand values back with return**
 
 A function takes values in through its brackets and hands one value back through `return`. The caller catches that value and can store it, compare it or pass it on.
 

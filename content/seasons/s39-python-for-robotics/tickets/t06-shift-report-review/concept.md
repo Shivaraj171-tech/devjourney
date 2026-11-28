@@ -1,4 +1,4 @@
-**Functions as values: `key=`, `lambda` and passing a function in**
+**Functions as values: key=, lambda and passing a function in**
 
 In Python a function is a value like any other. Without brackets, `travel` is the function itself, and you can hand it to another function. With brackets, `travel(log)` runs it now and gives you its result.
 
