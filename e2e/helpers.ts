@@ -229,12 +229,14 @@ export function bountyTickets(): BountyInfo[] {
  * A side floor (season.yaml `chain: false` + `requires`, e.g. the Robotics Lab): its slug,
  * the ticket that opens it, and its tickets in order (rooms `lab-room-<id>` on the HQ).
  * With `requires_any`: `requires` is the first of them, `requiresAny` all of them.
+ * With `opens: start`: both empty.
  */
 export function sideFloor(slug: string): { slug: string; requires: string; requiresAny: string[]; tickets: TicketInfo[] } {
   const s = seasonDirs().find((d) => d.slug === slug);
   const any = s?.flags.requires_any?.length ? s.flags.requires_any : s?.flags.requires ? [s.flags.requires] : [];
-  if (!any.length) throw new Error(`${slug} is not a side floor`);
-  return { slug, requires: any[0], requiresAny: any, tickets: seasonTickets(slug) };
+  // `opens: start`: a side floor open from the first visit (requires "", requiresAny []).
+  if (!any.length && s?.flags.opens !== "start") throw new Error(`${slug} is not a side floor`);
+  return { slug, requires: any[0] ?? "", requiresAny: any, tickets: seasonTickets(slug) };
 }
 
 /** The final exam's tickets (season.yaml `final: true`), shown as `exam-room-<id>` on the HQ. */

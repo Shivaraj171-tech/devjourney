@@ -18,7 +18,9 @@ import {
 import { playTicket } from "./play";
 
 const bridge = sideFloor("s39-python-for-robotics");
-const opener = seasonTickets("s01-first-week").filter((t) => t.id === bridge.requires);
+// Open from the first visit (season.yaml `opens: start`). One merged story ticket makes the
+// HQ show the side floors as boards (a newcomer sees the short side-floor summary instead).
+const opener = seasonTickets("s01-first-week").slice(0, 1);
 const onChain = allSeasonTickets();
 
 /** What each ticket's tests draw in the Lab viewer (starter and solution alike). */
@@ -32,7 +34,10 @@ const DRAWS: Record<string, { arm: number; chart: number }> = {
 
 test("content: 6 lesson tickets, s39-t01 to s39-t06, on their own side floor", () => {
   expect(bridge.tickets.map((t) => t.id)).toEqual(["s39-t01", "s39-t02", "s39-t03", "s39-t04", "s39-t05", "s39-t06"]);
-  expect(opener).toHaveLength(1);
+  expect(bridge.requiresAny).toEqual([]);
+  // Its last ticket is one way into the Robotics Lab and Manipulators M1 (the other: Season 1).
+  expect(sideFloor("s40-robotics-lab").requiresAny).toContain("s39-t06");
+  expect(sideFloor("s41-manipulators-m1").requiresAny).toContain("s39-t06");
   const ids = new Set(bridge.tickets.map((t) => t.id));
   expect(onChain.some((t) => ids.has(t.id))).toBe(false);
   expect(bountyTickets().some((t) => ids.has(t.id))).toBe(false);

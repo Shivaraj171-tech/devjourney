@@ -218,7 +218,10 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
   const season1Done = !!seasons[0] && seasons[0].tickets.every((t) => isSolved(t.id));
   // Robotics: the Python bridge first until Season 1 is done. Other tracks keep the content order.
   const roboticsLabs = bridge ? roboticsOrder(labs, season1Done, bridge.id) : labs;
-  const sideLabs = track === "robotics" ? [] : labs;
+  // Phone, python track: the bridge (open from the start) is one sentence under "Side floors", not a
+  // row of its own, so the home stays under its 4,600 px budget. Robotics shows it in its own section.
+  const bridgeInline = compact && track === "python" && bridge ? labs.find((l) => l.id === bridge.id) : undefined;
+  const sideLabs = track === "robotics" ? [] : labs.filter((l) => l !== bridgeInline);
   // Robotics track: the first open robotics floor with work left starts unfolded, started or not.
   const unfoldedLab = track === "robotics" ? roboticsLabs.find((l) => l.labOpen && l.workLeft)?.id : labs.find((l) => l.candidate)?.lab.id;
   const storyLane: Lane = {
@@ -253,10 +256,13 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
   const linkOn: HomeSection = sections[0];
 
   /** One side floor's row (the Robotics Lab, a Manipulators module), in whichever section shows it. */
-  const labBoard = ({ lab, labOpen, rooms }: (typeof labs)[number]) => {
+  const labBoard = ({ lab, labOpen, rooms }: (typeof labs)[number], i: number, shown: typeof labs) => {
     // Phone: a module that waits on another side floor keeps its status line; its
     // preview shows once the module before it opens (the M1 row already says what is inside).
     const waitsOnSide = !labOpen && labs.some((o) => o.lab.id !== lab.id && !o.labOpen && o.lab.tickets.some((t) => lab.requires.includes(t.id)));
+    // Phone: a locked floor that opens on the same tickets as a row above it (Manipulators M1 after the
+    // Robotics Lab) keeps its status line; the row above already shows a preview.
+    const sameGateAbove = !labOpen && shown.slice(0, i).some((o) => !o.labOpen && o.lab.gateText === lab.gateText);
     // Phone: every side floor starts as its one-line row (status and what opens it).
     const defaultOpen = !compact && lab.id === unfoldedLab;
     return (
@@ -272,7 +278,7 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
         testId={`side-floor-${lab.id}`}
         roomPrefix="lab-room"
         hasReview={false}
-        preview={compact && waitsOnSide ? undefined : SIDE_PREVIEW[lab.id]}
+        preview={compact && (waitsOnSide || sameGateAbove) ? undefined : SIDE_PREVIEW[lab.id]}
         expanded={toggled[lab.id] ?? defaultOpen}
         onToggle={() => setToggled((m) => ({ ...m, [lab.id]: !(m[lab.id] ?? defaultOpen) }))}
       />
@@ -328,7 +334,18 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
   const sideFloorsSection = (
     <section aria-labelledby="side-floors-title" data-testid="side-floors">
       <SectionHead id="side-floors-title" title="Side floors" link={linkOn === "side-floors" ? trackLink : null} />
-      <p className="mt-1 max-w-prose text-slate-300">Optional extras. They never block the story, and each opens when you have learned what it needs.</p>
+      <p className="mt-1 max-w-prose text-slate-300">
+        Optional extras. They never block the story, and each opens when you have learned what it needs.
+        {bridgeInline && (
+          <>
+            {" "}
+            <Link href={`/ticket/${(bridgeInline.rooms.find((r) => r.state === "open") ?? bridgeInline.rooms[0]).ticket.id}`} data-testid="bridge-inline" className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4">
+              {bridgeInline.lab.label}
+            </Link>{" "}
+            is open now, {bridgeInline.rooms.filter((r) => r.state === "done").length} of {bridgeInline.rooms.length} merged.
+          </>
+        )}
+      </p>
       {returning ? (
         <div className="mt-4 space-y-6">
           {sideLabs.length > 0 && <div className="divide-y divide-rule overflow-hidden rounded-xl border border-rule">{sideLabs.map(labBoard)}</div>}

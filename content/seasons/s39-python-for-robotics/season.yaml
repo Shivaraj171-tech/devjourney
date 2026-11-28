@@ -4,11 +4,10 @@ title: "Python for Robotics"
 # Manipulators M1 (s41) code assumes: functions that return, lists and loops,
 # zip and enumerate, list comprehensions, angles with the math module, lambdas.
 # Its own small codebase (the armlog/ package), never gating anything.
-# `requires` is the earliest story ticket: without one, the validator and
-# lib/content/order.ts treat a chain: false season as a Bug Bounty board (no
-# lessons). The track chooser decides who is sent here first.
+# `opens: start`: open from the first visit, a floor with lessons (not a Bug
+# Bounty board). The track chooser decides who is sent here first.
 chain: false
-requires: s01-t01
+opens: start
 short_title: "Python for Robotics"
 intro: >
   Rosa here. Grabby runs on Python, and its code leans on six things the

@@ -4,7 +4,7 @@ icon: "🤖"
 # A side floor: its own small codebase (the grabby/ package), opened as a whole
 # once Season 1 is done, never gating anything (the final exam stays on the story).
 chain: false
-requires: s01-t10
+requires_any: [s01-t10, s39-t06]
 intro: >
   Orbit Orders bought a packing arm for the kitchen. It's called **Grabby**. Rosa,
   our new robotics engineer, is teaching it to find boxes, reach them, move

@@ -11,6 +11,14 @@ const season2 = seasonTickets("s02-week-two");
 const lab = sideFloor("s40-robotics-lab");
 const m1 = sideFloor("s41-manipulators-m1");
 const bounties = bountyTickets();
+/** The Python bridge into robotics (season.yaml `opens: start`), on builds that have it. */
+const bridge = (() => {
+  try {
+    return sideFloor("s39-python-for-robotics");
+  } catch {
+    return null;
+  }
+})();
 const AXE = createRequire(__filename).resolve("axe-core/axe.min.js");
 
 /** A save with these tickets merged, onboarded, and (optionally) a track. */
@@ -160,7 +168,12 @@ test("robotics track: robotics floors first, the story below; the slip leads int
   const robotics = page.getByTestId("robotics-floors");
   await expect(robotics.getByTestId("side-floor-s40")).toHaveAttribute("data-state", "locked");
   await expect(robotics.getByTestId("side-floor-s40")).toContainText(/Opens after Floor 1/);
-  await expect(page.getByTestId("continue")).toHaveAttribute("href", new RegExp(`/ticket/${season1[3].id}/?$`));
+  // With the bridge, robotics starts there; without it, at the story ticket that opens the lab.
+  await expect(page.getByTestId("continue")).toHaveAttribute("href", new RegExp(`/ticket/${bridge ? bridge.tickets[0].id : season1[3].id}/?$`));
+  if (bridge) {
+    await expect(robotics.locator('[data-testid^="side-floor-"]').first()).toHaveAttribute("data-testid", "side-floor-s39");
+    await expect(page.getByTestId("next-slip")).toContainText("Python for Robotics");
+  }
   // The labs moved up: the side floors section keeps the Bug Bounty only.
   await expect(page.getByTestId("side-floors").locator('[data-testid^="side-floor-"]')).toHaveCount(0);
 
@@ -181,7 +194,8 @@ test("mix track: Open now lists every ticket you can start, one row each, and th
   // The story's next ticket, each open side floor's first ticket, and every open bounty.
   const s1 = new Set(season1.map((t) => t.id));
   const openBounties = bounties.filter((b) => !b.requires || s1.has(b.requires));
-  const expected = [season2[0].id, lab.tickets[0].id, m1.tickets[0].id, ...openBounties.map((b) => b.id)];
+  // Season 1 done: the bridge moves to the end of the robotics floors.
+  const expected = [season2[0].id, lab.tickets[0].id, m1.tickets[0].id, ...(bridge ? [bridge.tickets[0].id] : []), ...openBounties.map((b) => b.id)];
   const rows = list.locator('a[data-testid^="open-now-"]');
   await expect(rows).toHaveCount(expected.length);
   expect(await rows.evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")!.replace("open-now-", "")))).toEqual(expected);
@@ -233,6 +247,20 @@ test("a backup code carries the track: reset, restore, the same track", async ({
   await expect(page.getByTestId("restore-done")).toBeVisible();
   expect((await readProgress(page)).track).toBe("mix");
   await expect(page.getByTestId("track-section").getByRole("radio", { name: /^Mix freely/ })).toHaveAttribute("aria-checked", "true");
+});
+
+test.describe("phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test("python track: the bridge is one sentence under Side floors; robotics gives it a row first", async ({ page }) => {
+    test.skip(!bridge, "no Python bridge on this build");
+    await seed(page, season1.slice(0, 2), { track: "python" });
+    await expect(page.getByTestId("side-floor-s39")).toHaveCount(0);
+    await expect(page.getByTestId("bridge-inline")).toHaveAttribute("href", new RegExp(`/ticket/${bridge!.tickets[0].id}/?$`));
+    await expect(page.getByTestId("side-floors")).toContainText("is open now, 0 of 6 merged.");
+    await seed(page, season1.slice(0, 2), { track: "robotics" });
+    await expect(page.getByTestId("robotics-floors").locator('[data-testid^="side-floor-"]').first()).toHaveAttribute("data-testid", "side-floor-s39");
+  });
 });
 
 // ---------- axe: 0 violations on the chooser, the home per track and Settings ----------
