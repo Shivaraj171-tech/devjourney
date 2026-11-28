@@ -186,6 +186,14 @@ Instead of `requires`, a side floor may list several tickets, ANY one of which o
                          # a floor must reach the story through at least one of its tickets,
                          # so A needing B and B needing A (through every way in) is an error.
 
+A side floor may instead be open from the first visit (e.g. the Python bridge into robotics):
+
+    chain: false
+    opens: start         # a side floor with lessons that needs nothing. Not with `requires` or
+                         # `requires_any`, and never a bounty board: its tickets follow the
+                         # side-floor rules below (concept.md, one after another). Other side
+                         # floors may list its tickets in their requires / requires_any.
+
 A side floor may also set
 
     lesson: long     # deep lessons (e.g. s41-manipulators-m1): every concept.md may have
@@ -797,11 +805,15 @@ def check_season_requires(seasons_root):
     """
     owner = {}  # ticket id -> (season folder name, "chain" | "floor" | "other")
     floors = {}  # side floor folder name -> (field name, the ticket ids that open it, any one of them)
+    starts = set()  # side floors open from the first visit (`opens: start`)
     for season_dir in sorted(p for p in seasons_root.iterdir() if p.is_dir()):
         chain, final = season_flags(season_dir)
         openers = season_openers(season_dir)
-        kind = "chain" if chain else ("floor" if openers and not final else "other")
-        if kind == "floor":
+        at_start = season_opens_at_start(season_dir)
+        kind = "chain" if chain else ("floor" if (openers or at_start) and not final else "other")
+        if at_start:
+            starts.add(season_dir.name)
+        if kind == "floor" and not at_start:
             floors[season_dir.name] = ("requires" if season_requires(season_dir) else "requires_any", openers)
         for name in season_ticket_order(season_dir):
             try:
@@ -827,7 +839,7 @@ def check_season_requires(seasons_root):
                 valid[name].append(required)
     broken = set(report)  # floors with an error in their own openers (already reported above)
     # Which floors can ever open: a floor opens once one of its openers is on the story or on a floor that opens.
-    opens = set()
+    opens = set(starts)
     changed = True
     while changed:
         changed = False
@@ -1459,6 +1471,16 @@ def season_requires(season_dir):
     return value if is_nonempty_str(value) else None
 
 
+def season_opens_at_start(season_dir):
+    """season.yaml `opens: start`: a side floor open from the first visit."""
+    try:
+        season = yaml.safe_load((season_dir / "season.yaml").read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError):
+        return False
+    chain, final = season_flags(season_dir)
+    return isinstance(season, dict) and season.get("opens") == "start" and not chain and not final
+
+
 def season_openers(season_dir):
     """The tickets that open a side floor, any one of them: `requires_any`, else [`requires`], else []."""
     try:
@@ -1513,6 +1535,17 @@ def validate_season(season_dir, prev=None):
             season_errors.append("season.yaml: 'requires_any' is only for side floors (`chain: false`, not final)")
         elif "requires" in season:
             season_errors.append("season.yaml: use 'requires' or 'requires_any', not both")
+        else:
+            side_floor = True
+    if "opens" in season:
+        if season["opens"] != "start":
+            season_errors.append(f"season.yaml: 'opens' must be 'start' (a side floor open from the first visit), "
+                                 f"got {season['opens']!r}")
+        elif chain or final:
+            season_errors.append("season.yaml: 'opens: start' is only for side floors (`chain: false`, not final)")
+        elif "requires" in season or "requires_any" in season:
+            season_errors.append("season.yaml: 'opens: start' can't be combined with 'requires' or 'requires_any' "
+                                 "(it opens on the first visit)")
         else:
             side_floor = True
     long_lesson = season.get("lesson") == "long"
@@ -1841,7 +1874,7 @@ SLOP_SKIP_KEYS = {
     "concept", "type", "level", "track", "new_concept", "after", "path", "tests", "answer", "line", "lines",
     "also_lines", "lang", "expected", "input", "output", "call", "setup", "fixture", "args", "kind", "format",
     "target", "tickets", "season", "seed", "pieces", "blocks", "distractors", "snippet", "program", "source",
-    "response_code", "check", "fix", "watch", "rows", "requires", "requires_any", "icon", "chain", "final", "lesson", "best",
+    "response_code", "check", "fix", "watch", "rows", "requires", "requires_any", "opens", "icon", "chain", "final", "lesson", "best",
     "correct", "partial", "author", "short_title", "bug_kind", "stdin", "func", "values", "columns",
 }
 EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿⭐⭕⌚-⏿]")

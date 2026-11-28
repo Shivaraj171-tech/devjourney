@@ -188,7 +188,7 @@ export async function seedSolved(page: Page, tickets: TicketInfo[]) {
   await page.reload();
 }
 
-type SeasonFlags = { chain?: boolean; final?: boolean; requires?: string; requires_any?: string[] };
+type SeasonFlags = { chain?: boolean; final?: boolean; requires?: string; requires_any?: string[]; opens?: string };
 
 function seasonDirs(): { slug: string; flags: SeasonFlags }[] {
   return readdirSync(SEASONS_DIR)
@@ -217,7 +217,7 @@ export type BountyInfo = TicketInfo & { requires: string | null; bugKind: string
  */
 export function bountyTickets(): BountyInfo[] {
   return seasonDirs()
-    .filter((s) => s.flags.chain === false && s.flags.final !== true && !s.flags.requires && !s.flags.requires_any?.length)
+    .filter((s) => s.flags.chain === false && s.flags.final !== true && !s.flags.requires && !s.flags.requires_any?.length && s.flags.opens !== "start")
     .flatMap((s) => seasonTickets(s.slug))
     .map((t) => {
       const meta = readYaml<{ requires?: string; bug_kind?: string; title: string }>(join(t.dir, "ticket.yaml"));

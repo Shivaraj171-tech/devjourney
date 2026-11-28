@@ -37,14 +37,14 @@ const BTN_PRIMARY =
 const BTN_SECONDARY =
   "rounded-xl border border-slate-600 bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-50";
 
-/** `bridge`: this build has the Python bridge into robotics (it changes the Robotics line). */
-export default function Settings({ seasons, bridge = false }: { seasons: ReportSeason[]; bridge?: boolean }) {
+/** `bridgeTickets`: tickets in the Python bridge into robotics on this build (it changes the Robotics line). */
+export default function Settings({ seasons, bridgeTickets = 0 }: { seasons: ReportSeason[]; bridgeTickets?: number }) {
   const isClient = useIsClient();
   if (!isClient) return <div className="p-8 text-center text-slate-400">Opening settings…</div>;
-  return <SettingsView seasons={seasons} bridge={bridge} />;
+  return <SettingsView seasons={seasons} bridgeTickets={bridgeTickets} />;
 }
 
-function SettingsView({ seasons, bridge }: { seasons: ReportSeason[]; bridge: boolean }) {
+function SettingsView({ seasons, bridgeTickets }: { seasons: ReportSeason[]; bridgeTickets: number }) {
   const progress = useProgress();
   const summary = backupSummary(progress);
   const xp = totalXp(progress);
@@ -61,7 +61,7 @@ function SettingsView({ seasons, bridge }: { seasons: ReportSeason[]; bridge: bo
           {summary.playerName === "You" ? "You" : summary.playerName}: {summary.ticketsMerged} ticket{summary.ticketsMerged === 1 ? "" : "s"} merged, {xp} XP
         </p>
       </header>
-      <TrackSection progress={progress} bridge={bridge} />
+      <TrackSection progress={progress} bridgeTickets={bridgeTickets} />
       <ThemeSection />
       <BackupSection progress={progress} />
       <RestoreSection current={`${summary.ticketsMerged} tickets merged, ${xp} XP`} />
@@ -72,7 +72,7 @@ function SettingsView({ seasons, bridge }: { seasons: ReportSeason[]; bridge: bo
 }
 
 /** The learning track: what the home screen puts first. Saved as soon as it is picked. */
-function TrackSection({ progress, bridge }: { progress: Progress; bridge: boolean }) {
+function TrackSection({ progress, bridgeTickets }: { progress: Progress; bridgeTickets: number }) {
   const [saved, setSaved] = useState<Track | null>(null);
   const pick = (t: Track) => {
     actions.setTrack(t);
@@ -85,7 +85,7 @@ function TrackSection({ progress, bridge }: { progress: Progress; bridge: boolea
         {!progress.track && " You haven't picked one yet, so it shows the Python story."}
       </p>
       <div className="mt-3">
-        <TrackChoice value={trackOf(progress)} onChange={pick} labelledBy="track-title" bridge={bridge} onPythonMeanwhile={() => pick("python")} />
+        <TrackChoice value={trackOf(progress)} onChange={pick} labelledBy="track-title" bridgeTickets={bridgeTickets} onPythonMeanwhile={() => pick("python")} />
       </div>
       <p role="status" aria-live="polite" className="mt-2 text-sm text-slate-200" data-testid="track-saved">
         {saved ? `Saved. The home screen now puts ${saved === "mix" ? "every open track side by side" : `${TRACK_LABEL[saved]} first`}.` : ""}

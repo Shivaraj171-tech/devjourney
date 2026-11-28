@@ -5,17 +5,7 @@
 // Used by the first-visit dialog and by Settings.
 import { onRadioGroupKeyDown, radioTabIndex } from "./radioGroup";
 import Icon from "./icons/Icon";
-import { TRACK_LABEL, TRACKS, type Track } from "@/lib/game/tracks";
-
-/** One line on each track. `bridge`: this build has the Python bridge into robotics. */
-export function trackBlurb(track: Track, bridge: boolean): string {
-  if (track === "python") return "The Orbit Orders story. Five seasons of Python, fixing and checking what Byte writes.";
-  if (track === "robotics") {
-    const start = bridge ? "Starts with a short Python bridge, or opens after Floor 1." : "Opens after Floor 1 of the Python story.";
-    return `Grabby the packing arm, then the maths of real robot arms in 3D. ${start}`;
-  }
-  return "All tracks side by side. Pick any open ticket next.";
-}
+import { TRACK_LABEL, TRACKS, trackBlurb, type Track } from "@/lib/game/tracks";
 
 const NAME: Record<Track, string> = { python: "Python coding", robotics: "Robotics", mix: TRACK_LABEL.mix };
 
@@ -27,13 +17,14 @@ type Props = {
   onChange: (track: Track) => void;
   /** id of the element that names the group. */
   labelledBy: string;
-  bridge: boolean;
+  /** Tickets in the Python bridge into robotics on this build (0: none). */
+  bridgeTickets: number;
   /** "Start with Python meanwhile" on the coming-soon card. */
   onPythonMeanwhile: () => void;
   testId?: string;
 };
 
-export default function TrackChoice({ value, onChange, labelledBy, bridge, onPythonMeanwhile, testId = "track-choice" }: Props) {
+export default function TrackChoice({ value, onChange, labelledBy, bridgeTickets, onPythonMeanwhile, testId = "track-choice" }: Props) {
   const checked = TRACKS.indexOf(value);
   return (
     <div data-testid={testId}>
@@ -56,7 +47,7 @@ export default function TrackChoice({ value, onChange, labelledBy, bridge, onPyt
             </span>
             <span className="min-w-0">
               <span className="block font-semibold text-ink">{NAME[t]}</span>
-              <span className="block text-sm text-slate-300">{trackBlurb(t, bridge)}</span>
+              <span className="block text-sm text-slate-300">{trackBlurb(t, bridgeTickets)}</span>
             </span>
           </button>
         ))}

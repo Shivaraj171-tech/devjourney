@@ -13,6 +13,8 @@
 // the story or the final exam (sideFloorGate describes it for the HQ's lock line).
 // A side floor may instead list several tickets, ANY of which opens it (season.yaml
 // `requires_any`, e.g. the Robotics Lab after Season 1 or after the Python bridge).
+// A side floor with `opens: start` (season.yaml) needs nothing: it is open from the first
+// visit (the Python bridge). It is still a floor with lessons, never a bounty board.
 // Pure functions on minimal shapes, so node can unit-test them.
 
 export type OrderTicket = { id: string; requires?: string | null };
@@ -23,10 +25,12 @@ export type OrderSeason = {
   requires?: string | null;
   /** Side floors: opens once ANY of these is solved (season.yaml `requires_any`). */
   requiresAny?: string[] | null;
+  /** Side floors: open from the first visit (season.yaml `opens: start`). */
+  opensAtStart?: boolean;
   tickets: OrderTicket[];
 };
 
-type Flags = { chain?: boolean; final?: boolean; requires?: string | null; requiresAny?: string[] | null };
+type Flags = { chain?: boolean; final?: boolean; requires?: string | null; requiresAny?: string[] | null; opensAtStart?: boolean };
 
 /** The tickets that open a side floor, any one of them: `requires_any`, else `[requires]`, else []. */
 export function floorOpeners(season: Flags): string[] {
@@ -41,12 +45,12 @@ export function isSideQuest(season: Flags): boolean {
 
 /** A side floor (e.g. the Robotics Lab): a side quest opened as a whole by a ticket (season.yaml `requires` or `requires_any`). */
 export function isSideFloor(season: Flags): boolean {
-  return isSideQuest(season) && floorOpeners(season).length > 0;
+  return isSideQuest(season) && (season.opensAtStart === true || floorOpeners(season).length > 0);
 }
 
 /** The Bug Bounty kind of side quest: loose cards, each opened by its own ticket's `requires`. */
 export function isBountyBoard(season: Flags): boolean {
-  return isSideQuest(season) && floorOpeners(season).length === 0;
+  return isSideQuest(season) && !isSideFloor(season);
 }
 
 /** The seasons of the story (on-chain floors and the final exam), side quests left out. */
@@ -74,8 +78,10 @@ export function seasonGate(seasons: OrderSeason[], index: number): string[] {
 
 /** Is season `index` open? A side floor: any of its openers solved; anything else: its whole gate. */
 export function seasonOpen(seasons: OrderSeason[], index: number, isSolved: (ticketId: string) => boolean): boolean {
+  const season: Flags = seasons[index] ?? {};
+  if (isSideFloor(season) && season.opensAtStart) return true;
   const gate = seasonGate(seasons, index);
-  return isSideFloor(seasons[index] ?? {}) ? gate.some(isSolved) : gate.every(isSolved);
+  return isSideFloor(season) ? gate.some(isSolved) : gate.every(isSolved);
 }
 
 /**
@@ -118,6 +124,18 @@ export function nextStoryTicketId(seasons: OrderSeason[], ticketId: string): str
   const story = mainSeasons(seasons).flatMap((s) => s.tickets.map((t) => t.id));
   const i = story.indexOf(ticketId);
   return i === -1 ? null : (story[i + 1] ?? null);
+}
+
+/**
+ * The Python bridge: a side floor open from the start (`opens: start`) whose tickets open
+ * another side floor (its `requires_any`, e.g. the Robotics Lab). null if there is none.
+ */
+export function bridgeFloor<S extends OrderSeason>(seasons: S[]): S | null {
+  return (
+    seasons.find(
+      (b) => isSideFloor(b) && b.opensAtStart === true && seasons.some((o) => o !== b && isSideFloor(o) && (o.requiresAny ?? []).some((id) => b.tickets.some((t) => t.id === id))),
+    ) ?? null
+  );
 }
 
 /** Index of the final-exam season (`final: true`), or -1. */

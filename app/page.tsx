@@ -5,7 +5,7 @@ import type { Season } from "@/lib/content/types";
 import type { BountyCard } from "@/lib/game/bounty";
 import { BASE_XP } from "@/lib/game/rules";
 import { profileContent } from "@/lib/content/profileContent";
-import { floorGateText, floorOpeners, sideFloorGates } from "@/lib/content/order";
+import { bridgeFloor, floorGateText, floorOpeners, sideFloorGates } from "@/lib/content/order";
 
 // Only send what the office map needs to the browser (no code, no tests).
 function summary(s: Season): SeasonSummary {
@@ -43,8 +43,9 @@ export default function Home() {
     return s ? (s.shortTitle ?? s.title) : id;
   };
   const sideFloors: SideFloorSummary[] = sideFloorSeasons().flatMap((s) => {
+    // A floor open from the start (`opens: start`, the Python bridge) has no gate line.
     const gates = sideFloorGates(all, all.findIndex((x) => x.id === s.id));
-    if (gates.length === 0) return [];
+    if (gates.length === 0 && !s.opensAtStart) return [];
     return [{ ...summary(s), requires: floorOpeners(s), gateText: floorGateText(gates, floorName), icon: s.icon ?? "", label: s.shortTitle ?? s.title }];
   });
   const bounties: BountyCard[] = sideQuestSeasons().flatMap((s) =>
@@ -65,7 +66,7 @@ export default function Home() {
   );
   return (
     <>
-      <HQ seasons={seasons} sideFloors={sideFloors} bounties={bounties} warmups={loadWarmups()} hasSkillsCheck={loadSkillsCheck() !== null} profileContent={profileContent()} />
+      <HQ seasons={seasons} sideFloors={sideFloors} bridge={bridgeFloor(all) ? { id: bridgeFloor(all)!.id, tickets: bridgeFloor(all)!.tickets.length } : null} bounties={bounties} warmups={loadWarmups()} hasSkillsCheck={loadSkillsCheck() !== null} profileContent={profileContent()} />
       <PythonPrefetch />
     </>
   );

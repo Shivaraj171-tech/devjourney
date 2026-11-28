@@ -262,6 +262,8 @@ export type Season = {
   requires?: string;
   /** Side floors only (season.yaml `requires_any`): the floor opens once ANY of these tickets is solved. */
   requiresAny?: string[];
+  /** Side floors only (season.yaml `opens: start`): open from the first visit, e.g. the Python bridge. */
+  opensAtStart?: boolean;
   /** Side floors only: season.yaml `icon`. No longer drawn: the HQ uses the drawn set (FloorBoard sideFloorIcon). */
   icon?: string;
   /** Side floors only (season.yaml `short_title`): the name on the HQ board and the ticket chip, e.g. "Manipulators · M1". */

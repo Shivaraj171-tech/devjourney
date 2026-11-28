@@ -226,6 +226,64 @@ class SideFloorTests(unittest.TestCase):
         self.assertEqual(report["s42-any"], [])
         self.assertEqual(report["s40-lab"], [])
 
+    # ---------- opens: start: a side floor with lessons, open from the first visit ----------
+
+    def start_floor(self, extra=""):
+        """A two-ticket side floor (s39) open from the start, like the Python bridge."""
+        write(self.seasons / "s39-bridge" / "season.yaml",
+              f"id: s39\ntitle: Bridge\nintro: I\nchain: false\nopens: start\n{extra}tickets: [t01, t02]\n")
+        root = self.seasons / "s39-bridge" / "tickets"
+        tickets = []
+        for i in (1, 2):
+            t = make_ticket(root, f"t0{i}", yaml_text=SIDE_TICKET.format(
+                tid=f"s39-t0{i}", title=f"Bridge {i}", concept="numbers", extra="").replace("debugging", "robotics"))
+            write(t / "concept.md", "**Numbers**\n\nText.\n")
+            tickets.append(t)
+        for folder in ("starter", "solution"):
+            write(tickets[1] / folder / "app" / "calc.py", FIXED)
+        write(tickets[1] / "starter" / "app" / "triple.py", "def triple(x):\n    return x + 3\n")
+        write(tickets[1] / "solution" / "app" / "triple.py", "def triple(x):\n    return x * 3\n")
+        write(tickets[1] / "tests" / "test_calc.py", "from app.triple import triple\n\ndef test_triple():\n    assert triple(2) == 6\n")
+        return tickets
+
+    def test_opens_start_is_a_lesson_floor_not_a_bounty_board(self):
+        tickets = self.start_floor()
+        report = self.report()
+        self.assertEqual(report["s39-bridge"], [])
+        self.assertEqual(report["s39-bridge/t01"], [])
+        self.assertEqual(report["s39-bridge/t02"], [])
+        # A lesson is required (on a bounty board it would be refused) and the codebase evolves inside it.
+        (tickets[0] / "concept.md").unlink()
+        self.assertTrue(any("missing concept.md" in e for e in self.report()["s39-bridge/t01"]))
+
+    def test_opens_start_floor_can_open_another_floor(self):
+        self.start_floor()
+        self.floor()
+        self.any_floor("[s01-t01, s39-t02]")
+        report = self.report()
+        self.assertEqual(report["s42-any"], [])
+        self.assertEqual(report["s39-bridge"], [])
+        # Its last ticket alone is a way in too.
+        shutil.rmtree(self.seasons / "s42-any")
+        self.any_floor("[s39-t02]")
+        self.assertEqual(self.report()["s42-any"], [])
+
+    def test_opens_start_rules(self):
+        self.start_floor(extra="requires: s01-t01\n")
+        self.assertTrue(any("'opens: start' can't be combined" in e for e in self.report()["s39-bridge"]))
+        shutil.rmtree(self.seasons / "s39-bridge")
+        self.start_floor(extra="requires_any: [s01-t01]\n")
+        self.assertTrue(any("'opens: start' can't be combined" in e for e in self.report()["s39-bridge"]))
+        shutil.rmtree(self.seasons / "s39-bridge")
+        self.start_floor()
+        season = self.seasons / "s39-bridge" / "season.yaml"
+        season.write_text(season.read_text().replace("opens: start", "opens: later"))
+        self.assertTrue(any("'opens' must be 'start'" in e for e in self.report()["s39-bridge"]))
+        # Only on side floors: not on the story, not on the final exam.
+        story = self.seasons / "s01-a" / "season.yaml"
+        story.write_text(story.read_text() + "opens: start\n")
+        self.assertTrue(any("'opens: start' is only for side floors" in e for e in self.report()["s01-a"]))
+
     def test_sequential_floors_never_block_the_story_or_the_final(self):
         self.floor()
         self.next_floor("s40-t02")

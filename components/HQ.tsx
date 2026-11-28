@@ -32,7 +32,7 @@ import { ticketProgress, totalXp, useProgress, actions } from "@/lib/progress/st
 import type { TicketType, Warmup } from "@/lib/content/types";
 import { correctSeen, hitlScore, wrongSeen } from "@/lib/game/byte";
 import { finalSeasonIndex, previousChainSeasonIndex, seasonOpen } from "@/lib/content/order";
-import { BRIDGE_FLOOR_ID, homeSections, leadTicket, openNow, roboticsOrder, trackOf, type HomeSection, type Lane } from "@/lib/game/tracks";
+import { homeSections, leadTicket, openNow, roboticsOrder, trackOf, type HomeSection, type Lane } from "@/lib/game/tracks";
 import { bountyState } from "@/lib/game/bounty";
 import { RL_BLURB } from "./TrackChoice";
 import { certificateStatus } from "@/lib/game/skillsCheck";
@@ -95,6 +95,8 @@ type Props = {
   bounties?: BountyCard[];
   /** For the coding profile: concepts per ticket and warm-up (no code or answers). */
   profileContent?: ProfileContent;
+  /** The Python bridge into robotics (a side floor with `opens: start`), if this build has one. */
+  bridge?: { id: string; tickets: number } | null;
 };
 
 /** One line on what's inside each side floor, for its locked row. */
@@ -104,9 +106,10 @@ const SIDE_PREVIEW: Record<string, string> = {
   s42: "Module 2: forward kinematics, up to a real six-joint Universal Robots UR5e arm in 3D.",
   s43: "Module 3: Jacobians, singularities and how fast the gripper can move.",
   s44: "Module 4: inverse kinematics, from the law of cosines to Newton-Raphson on the UR5e.",
+  s39: "The Python the robot floors use, in six short tickets. Open from day one.",
 };
 
-export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], profileContent, sideFloors = [] }: Props) {
+export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], profileContent, sideFloors = [], bridge = null }: Props) {
   const progress = useProgress();
   const xp = totalXp(progress);
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
@@ -198,7 +201,8 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
   // Side floors: rooms and state. Only ONE side floor starts unfolded: the first open one with
   // work left that you've started (or, once the story is done, the first open one with work left).
   const labs = sideFloors.map((lab) => {
-    const labOpen = lab.requires.some(isSolved);
+    // No tickets to wait for: open from the first visit (`opens: start`, the Python bridge).
+    const labOpen = lab.requires.length === 0 || lab.requires.some(isSolved);
     const rooms: Room[] = lab.tickets.map((t, i) => {
       const tp = ticketProgress(progress, t.id);
       const prevSolved = i === 0 ? labOpen : isSolved(lab.tickets[i - 1].id);
@@ -213,7 +217,7 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
   const track = trackOf(progress);
   const season1Done = !!seasons[0] && seasons[0].tickets.every((t) => isSolved(t.id));
   // Robotics: the Python bridge first until Season 1 is done. Other tracks keep the content order.
-  const roboticsLabs = roboticsOrder(labs, season1Done);
+  const roboticsLabs = bridge ? roboticsOrder(labs, season1Done, bridge.id) : labs;
   const sideLabs = track === "robotics" ? [] : labs;
   // Robotics track: the first open robotics floor with work left starts unfolded, started or not.
   const unfoldedLab = track === "robotics" ? roboticsLabs.find((l) => l.labOpen && l.workLeft)?.id : labs.find((l) => l.candidate)?.lab.id;
@@ -350,9 +354,9 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
     <section aria-labelledby="robotics-title" data-testid="robotics-floors">
       <SectionHead id="robotics-title" title="Robotics" link={linkOn === "robotics" ? trackLink : null} />
       <p className="mt-1 max-w-prose text-slate-300">
-        {season1Done || !labs.some((l) => l.id === BRIDGE_FLOOR_ID)
+        {season1Done || !bridge
           ? "Grabby the packing arm, then the maths of real robot arms in 3D. The Python story is below."
-          : "Start with the Python bridge, or finish Floor 1. Either one opens the Robotics Lab. The Python story is below."}
+          : `Start with ${labs.find((l) => l.id === bridge.id)?.lab.label ?? "the Python bridge"}, or finish Floor 1. Either one opens the Robotics Lab. The Python story is below.`}
       </p>
       <div className="mt-4 divide-y divide-rule overflow-hidden rounded-xl border border-rule">{roboticsLabs.map(labBoard)}</div>
     </section>
@@ -384,7 +388,7 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:py-10">
       <BadgeToast ids={newBadgeIds} />
-      {now && !progress.onboarded && !returning && <Onboarding bridge={labs.some((l) => l.id === BRIDGE_FLOOR_ID)} />}
+      {now && !progress.onboarded && !returning && <Onboarding bridgeTickets={bridge?.tickets ?? 0} />}
 
       {returning ? (
         <TodayCard
@@ -494,10 +498,14 @@ function Pitch({ current, where }: { current: TicketSummary | undefined; where?:
 /** Newcomers: the side floors exist, are locked, and say what's inside and what opens them. */
 function LockedSideFloors({ sideFloors, bounties, ticketIndex }: { sideFloors: SideFloorSummary[]; bounties: BountyCard[]; ticketIndex: (id: string) => number }) {
   const lab = sideFloors.find((s) => s.id === "s40");
-  const modules = sideFloors.filter((s) => s.id !== "s40");
+  const openFromStart = sideFloors.filter((s) => s.requires.length === 0);
+  const modules = sideFloors.filter((s) => s.id !== "s40" && s.requires.length > 0);
   // The bounty that opens first: the one whose required ticket comes earliest in the story.
   const firstBounty = bounties.filter((b) => b.requires).sort((a, b) => ticketIndex(a.requires!.id) - ticketIndex(b.requires!.id))[0];
-  const rows: { id: string; icon: IconName; name: string; inside: string; opens: string; size: string }[] = [];
+  const rows: { id: string; icon: IconName; name: string; inside: string; opens: string; size: string; open?: boolean }[] = [];
+  for (const f of openFromStart) {
+    rows.push({ id: f.id, icon: sideFloorIcon(f.id), name: f.label, inside: SIDE_PREVIEW[f.id] ?? "", opens: "Open now.", size: `${f.tickets.length} tickets`, open: true });
+  }
   if (lab) {
     rows.push({ id: lab.id, icon: sideFloorIcon(lab.id), name: lab.label, inside: SIDE_PREVIEW[lab.id] ?? "", opens: `Opens after ${lab.gateText}.`, size: `${lab.tickets.length} tickets` });
   }
@@ -525,17 +533,17 @@ function LockedSideFloors({ sideFloors, bounties, ticketIndex }: { sideFloors: S
   return (
     <ul className="mt-4 divide-y divide-rule overflow-hidden rounded-xl border border-rule" data-testid="locked-side-floors">
       {rows.map((r) => (
-        <li key={r.id} className="grid gap-x-4 gap-y-1 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-5" data-testid={`locked-floor-${r.id}`} data-state="locked">
+        <li key={r.id} className="grid gap-x-4 gap-y-1 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-5" data-testid={`locked-floor-${r.id}`} data-state={r.open ? "open" : "locked"}>
           <div className="min-w-0">
             <h3 className="font-display text-lg font-bold text-slate-100">
               <Icon name={r.icon} className="mr-2 h-5 w-5 text-slate-300" />
-              {r.name} <span className="sr-only">(locked)</span>
+              {r.name} {!r.open && <span className="sr-only">(locked)</span>}
             </h3>
             <p className="mt-1 max-w-prose text-[15px] text-slate-300">{r.inside}</p>
           </div>
           <div className="text-sm sm:text-right">
             <p className="font-semibold text-slate-100">
-              <Icon name="lock" className="mr-1" />
+              <Icon name={r.open ? "unlock" : "lock"} className="mr-1" />
               {r.opens}
             </p>
             <p className="text-slate-300">{r.size}</p>

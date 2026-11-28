@@ -22,6 +22,23 @@ export function trackLabel(track: Track | null | undefined): string {
   return track ? TRACK_LABEL[track] : "";
 }
 
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+
+/**
+ * One line on each track, for the chooser and Settings. `bridgeTickets`: how many tickets the
+ * Python bridge has on this build (a side floor with `opens: start` that opens robotics), 0 without one.
+ */
+export function trackBlurb(track: Track, bridgeTickets: number): string {
+  if (track === "python") return "The Orbit Orders story. Five seasons of Python, fixing and checking what Byte writes.";
+  if (track === "mix") return "All tracks side by side. Pick any open ticket next.";
+  const n = WORDS[bridgeTickets] ?? String(bridgeTickets);
+  const start =
+    bridgeTickets > 0
+      ? `Starts with ${n} short Python ticket${bridgeTickets === 1 ? "" : "s"} made for robots, or after Floor 1 of the Python story.`
+      : "Opens after Floor 1 of the Python story.";
+  return `Grabby the packing arm, then the maths of real robot arms in 3D. ${start}`;
+}
+
 export function isTrack(v: unknown): v is Track {
   return typeof v === "string" && (TRACKS as readonly string[]).includes(v);
 }
@@ -41,9 +58,9 @@ export function homeSections(track: Track): HomeSection[] {
 }
 
 /** Robotics floors as the robotics track lists them: the bridge first until Season 1 is done, then last. */
-export function roboticsOrder<T extends { id: string }>(floors: T[], season1Done: boolean): T[] {
-  const bridge = floors.filter((f) => f.id === BRIDGE_FLOOR_ID);
-  const rest = floors.filter((f) => f.id !== BRIDGE_FLOOR_ID);
+export function roboticsOrder<T extends { id: string }>(floors: T[], season1Done: boolean, bridgeId: string = BRIDGE_FLOOR_ID): T[] {
+  const bridge = floors.filter((f) => f.id === bridgeId);
+  const rest = floors.filter((f) => f.id !== bridgeId);
   return season1Done ? [...rest, ...bridge] : [...bridge, ...rest];
 }
 

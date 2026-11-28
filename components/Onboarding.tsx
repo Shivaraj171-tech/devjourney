@@ -19,8 +19,8 @@ const STEPS = [
 const FOCUSABLE =
   'a[href], button:not([disabled]):not([tabindex="-1"]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/** `bridge`: this build has the Python bridge into robotics (it changes the Robotics line). */
-export default function Onboarding({ bridge = false }: { bridge?: boolean }) {
+/** `bridgeTickets`: tickets in the Python bridge into robotics on this build (it changes the Robotics line). */
+export default function Onboarding({ bridgeTickets = 0 }: { bridgeTickets?: number }) {
   const dialog = useRef<HTMLDivElement>(null);
   const cta = useRef<HTMLButtonElement>(null);
   const [track, setTrack] = useState<Track>(DEFAULT_TRACK);
@@ -97,7 +97,7 @@ export default function Onboarding({ bridge = false }: { bridge?: boolean }) {
           Where do you want to start?
         </h3>
         <p className="mb-2 text-sm text-slate-300">You can switch any time in Settings. Progress in every track is kept.</p>
-        <TrackChoice value={track} onChange={setTrack} labelledBy="onboarding-track" bridge={bridge} onPythonMeanwhile={() => actions.finishOnboarding("python")} />
+        <TrackChoice value={track} onChange={setTrack} labelledBy="onboarding-track" bridgeTickets={bridgeTickets} onPythonMeanwhile={() => actions.finishOnboarding("python")} />
         <button
           ref={cta}
           type="button"

@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  bridgeFloor,
   finalSeasonIndex,
   floorGateText,
   isBountyBoard,
@@ -203,6 +204,45 @@ test("the HQ's gate line for requires_any: every way in, joined with 'or'", () =
   assert.equal(floorGateText(sideFloorGates(missing, 1), name), "Floor 1");
   assert.deepEqual(sideFloorGates(ANY_OF, 0), []);
   assert.deepEqual(sideFloorGates([{ id: "s40", chain: false, requiresAny: ["s99-t01"], tickets: [] }], 0), []);
+});
+
+// ---------- side floors open from the start (season.yaml `opens: start`) ----------
+
+// The Python bridge: off-chain, lessons, no requires, open on the first visit. Not a bounty board.
+const OPEN_START: OrderSeason[] = [
+  { id: "s01", tickets: [{ id: "s01-t01" }, { id: "s01-t10" }] },
+  { id: "s39", chain: false, opensAtStart: true, tickets: [{ id: "s39-t01" }, { id: "s39-t06" }] },
+  { id: "s40", chain: false, requiresAny: ["s01-t10", "s39-t06"], tickets: [{ id: "s40-t01" }] },
+  { id: "s50", chain: false, tickets: [{ id: "s50-t01", requires: "s01-t01" }] },
+  { id: "s99", chain: false, final: true, tickets: [{ id: "s99-t01" }] },
+];
+
+test("opens: start is a side floor open from the first visit, never a bounty board", () => {
+  assert.deepEqual(OPEN_START.map(isSideFloor), [false, true, true, false, false]);
+  assert.deepEqual(OPEN_START.map(isBountyBoard), [false, false, false, true, false]);
+  assert.deepEqual(seasonGate(OPEN_START, 1), []);
+  assert.equal(seasonOpen(OPEN_START, 1, () => false), true);
+  // Its first ticket is open; inside, tickets open one after another.
+  assert.deepEqual(openingTicketIds(OPEN_START, "s39-t01"), []);
+  assert.equal(previousTicketId(OPEN_START, "s39-t06"), "s39-t01");
+  assert.equal(nextStoryTicketId(OPEN_START, "s39-t01"), "s39-t06");
+  assert.equal(nextStoryTicketId(OPEN_START, "s39-t06"), null);
+  // Nothing opens it, so there is no gate line; a floor it opens names it.
+  assert.deepEqual(sideFloorGates(OPEN_START, 1), []);
+  const name = (id: string) => ({ s39: "Python for Robotics" })[id] ?? id;
+  assert.equal(floorGateText(sideFloorGates(OPEN_START, 2), name), "Floor 1 or Python for Robotics");
+  // It never blocks the story or the final exam.
+  assert.deepEqual(mainSeasons(OPEN_START).map((s) => s.id), ["s01", "s99"]);
+  assert.deepEqual(seasonGate(OPEN_START, finalSeasonIndex(OPEN_START)), ["s01-t01", "s01-t10"]);
+});
+
+test("the bridge: an opens-at-start floor that opens another side floor; none before it merges", () => {
+  assert.equal(bridgeFloor(OPEN_START)?.id, "s39");
+  // Today's content: s40 still has `requires: s01-t10`, and there is no s39.
+  assert.equal(bridgeFloor(SEASONS), null);
+  // Open from the start but opening nothing: not a bridge.
+  const lone: OrderSeason[] = [OPEN_START[0], OPEN_START[1], { id: "s40", chain: false, requires: "s01-t10", tickets: [{ id: "s40-t01" }] }];
+  assert.equal(bridgeFloor(lone), null);
 });
 
 // ---------- viz parsing ----------

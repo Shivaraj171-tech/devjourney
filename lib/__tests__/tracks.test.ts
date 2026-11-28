@@ -2,7 +2,7 @@
 // first for each track, and the "Open now" list of the mix track.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { homeSections, isTrack, leadTicket, openNow, roboticsOrder, trackOf, TRACKS, type Lane } from "../game/tracks.ts";
+import { homeSections, isTrack, leadTicket, openNow, roboticsOrder, trackBlurb, trackOf, TRACKS, type Lane } from "../game/tracks.ts";
 
 test("three tracks you can pick; reinforcement learning is not one of them yet", () => {
   assert.deepEqual([...TRACKS], ["python", "robotics", "mix"]);
@@ -57,6 +57,21 @@ test("Open now: one row per lane's next ticket, every open bounty, and the locke
   // A finished lane is neither open nor locked; a loose lane with locked cards is listed as locked too.
   assert.deepEqual(result.locked, ["s40", "s50"]);
   assert.deepEqual(openNow([]), { open: [], locked: [] });
+});
+
+test("the Robotics line says how robotics starts on this build", () => {
+  assert.equal(
+    trackBlurb("robotics", 0),
+    "Grabby the packing arm, then the maths of real robot arms in 3D. Opens after Floor 1 of the Python story.",
+  );
+  assert.equal(
+    trackBlurb("robotics", 6),
+    "Grabby the packing arm, then the maths of real robot arms in 3D. Starts with six short Python tickets made for robots, or after Floor 1 of the Python story.",
+  );
+  assert.match(trackBlurb("robotics", 14), /Starts with 14 short Python tickets/);
+  assert.match(trackBlurb("robotics", 1), /Starts with one short Python ticket made for robots/);
+  assert.equal(trackBlurb("python", 6), "The Orbit Orders story. Five seasons of Python, fixing and checking what Byte writes.");
+  assert.equal(trackBlurb("mix", 0), "All tracks side by side. Pick any open ticket next.");
 });
 
 test("the ticket each track puts first", () => {
