@@ -24,6 +24,7 @@ import {
 import { catchRate, normalizeClassCode, skillsGain, ticketsMerged, type ClassReport } from "@/lib/teacher/report";
 import { useIsClient } from "@/lib/useIsClient";
 import Icon from "@/components/icons/Icon";
+import { trackLabel } from "@/lib/game/tracks";
 
 export type FloorInfo = { id: string; short: string; title: string };
 
@@ -450,6 +451,7 @@ function StudentCards({ students, floorLabel, onRemove }: { students: Student[];
                 <div className="min-w-0">
                   <h3 className="truncate font-bold text-white">{r.name}</h3>
                   <p className="text-xs text-slate-300">Last active {r.lastActive ?? "never"}, report from {r.generatedOn}</p>
+                  {r.track && <p className="text-xs text-slate-300" data-testid="teacher-card-track">Track: {trackLabel(r.track)}</p>}
                 </div>
                 <span className="shrink-0 font-mono text-sm text-cyan-200">{r.xp} XP</span>
               </div>

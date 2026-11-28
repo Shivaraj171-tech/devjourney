@@ -1,6 +1,6 @@
 "use client";
-// /settings/: back up, restore and reset progress, and make a class report code
-// for a teacher. Everything happens in this browser: codes and files are
+// /settings/: the learning track, back up, restore and reset progress, and make a
+// class report code for a teacher. Everything happens in this browser: codes and files are
 // encoded/decoded locally (lib/progress/backup.ts, lib/teacher/report.ts).
 import Link from "next/link";
 import { useId, useRef, useState, type ReactNode, type RefObject } from "react";
@@ -24,6 +24,8 @@ import { applyTheme, readTheme, type ThemeChoice } from "@/lib/theme";
 import { onRadioGroupKeyDown, radioTabIndex } from "./radioGroup";
 import { copyText } from "./ShareButton";
 import Icon from "@/components/icons/Icon";
+import TrackChoice from "./TrackChoice";
+import { TRACK_LABEL, trackOf, type Track } from "@/lib/game/tracks";
 
 export type ReportSeason = { id: string; ticketIds: string[] };
 
@@ -35,13 +37,14 @@ const BTN_PRIMARY =
 const BTN_SECONDARY =
   "rounded-xl border border-slate-600 bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-50";
 
-export default function Settings({ seasons }: { seasons: ReportSeason[] }) {
+/** `bridge`: this build has the Python bridge into robotics (it changes the Robotics line). */
+export default function Settings({ seasons, bridge = false }: { seasons: ReportSeason[]; bridge?: boolean }) {
   const isClient = useIsClient();
   if (!isClient) return <div className="p-8 text-center text-slate-400">Opening settings…</div>;
-  return <SettingsView seasons={seasons} />;
+  return <SettingsView seasons={seasons} bridge={bridge} />;
 }
 
-function SettingsView({ seasons }: { seasons: ReportSeason[] }) {
+function SettingsView({ seasons, bridge }: { seasons: ReportSeason[]; bridge: boolean }) {
   const progress = useProgress();
   const summary = backupSummary(progress);
   const xp = totalXp(progress);
@@ -58,12 +61,36 @@ function SettingsView({ seasons }: { seasons: ReportSeason[] }) {
           {summary.playerName === "You" ? "You" : summary.playerName}: {summary.ticketsMerged} ticket{summary.ticketsMerged === 1 ? "" : "s"} merged, {xp} XP
         </p>
       </header>
+      <TrackSection progress={progress} bridge={bridge} />
       <ThemeSection />
       <BackupSection progress={progress} />
       <RestoreSection current={`${summary.ticketsMerged} tickets merged, ${xp} XP`} />
       <ClassReportSection progress={progress} seasons={seasons} xp={xp} />
       <ResetSection />
     </div>
+  );
+}
+
+/** The learning track: what the home screen puts first. Saved as soon as it is picked. */
+function TrackSection({ progress, bridge }: { progress: Progress; bridge: boolean }) {
+  const [saved, setSaved] = useState<Track | null>(null);
+  const pick = (t: Track) => {
+    actions.setTrack(t);
+    setSaved(t);
+  };
+  return (
+    <Section id="track-title" title="Track" testId="track-section">
+      <p className="mt-1 text-sm text-slate-300">
+        What the home screen puts first. Switching keeps your progress in every track.
+        {!progress.track && " You haven't picked one yet, so it shows the Python story."}
+      </p>
+      <div className="mt-3">
+        <TrackChoice value={trackOf(progress)} onChange={pick} labelledBy="track-title" bridge={bridge} onPythonMeanwhile={() => pick("python")} />
+      </div>
+      <p role="status" aria-live="polite" className="mt-2 text-sm text-slate-200" data-testid="track-saved">
+        {saved ? `Saved. The home screen now puts ${saved === "mix" ? "every open track side by side" : `${TRACK_LABEL[saved]} first`}.` : ""}
+      </p>
+    </Section>
   );
 }
 
@@ -373,8 +400,8 @@ function ClassReportSection({ progress, seasons, xp }: { progress: Progress; sea
     <Section id="report-title" title="Class report for your teacher" testId="report-section">
       <p className="mt-1 text-sm text-slate-300">
         If your teacher gave you a class code, make a report code and send it to them. It contains only your name, the class code,
-        tickets merged per floor, XP, your Byte (human-in-the-loop) stats, skills check scores and the day you last played. No code,
-        no answers.
+        tickets merged per floor, XP, your Byte (human-in-the-loop) stats, skills check scores, your track and the day you last
+        played. No code, no answers.
       </p>
       <form
         className="mt-3 grid gap-3 sm:grid-cols-2"
@@ -392,6 +419,7 @@ function ClassReportSection({ progress, seasons, xp }: { progress: Progress; sea
             solved: (id) => !!progress.tickets[id]?.solved,
             hitl: hitlScore(Object.values(progress.tickets)),
             skillsCheck: progress.skillsCheck,
+            track: trackOf(progress),
           });
           if (!result.ok) {
             setError(result.error);

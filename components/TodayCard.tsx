@@ -13,6 +13,8 @@ type Props = {
   playerName: string;
   next: TicketSummary | undefined;
   nextFloor: number;
+  /** Where the next ticket is, when it isn't a story floor (a side floor's name, e.g. "Robotics Lab"). */
+  nextWhere?: string;
   /** The next ticket is part of the final exam (no concept label: it's an exam). */
   nextIsExam?: boolean;
   merged: number;
@@ -24,7 +26,7 @@ type Props = {
   focus?: string | null;
 };
 
-export default function TodayCard({ playerName, next, nextFloor, nextIsExam = false, merged, total, streak, warmup, xp, focus }: Props) {
+export default function TodayCard({ playerName, next, nextFloor, nextWhere, nextIsExam = false, merged, total, streak, warmup, xp, focus }: Props) {
   const { rank, next: nextRank, progress } = rankFor(xp);
   const name = playerName === "You" ? null : playerName;
 
@@ -34,7 +36,7 @@ export default function TodayCard({ playerName, next, nextFloor, nextIsExam = fa
         {next ? (
           <NextTicketSlip
             ticket={next}
-            where={nextIsExam ? "Final exam" : `Floor ${nextFloor}`}
+            where={nextWhere ?? (nextIsExam ? "Final exam" : `Floor ${nextFloor}`)}
             isExam={nextIsExam}
             cta={merged === 0 ? `Start ticket #${next.number}` : `Continue with ticket #${next.number}`}
             headingLevel={1}
