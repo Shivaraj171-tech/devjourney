@@ -320,7 +320,7 @@ class RealManipulatorsM1Tests(unittest.TestCase):
 
         season = yaml.safe_load((self.SEASON / "season.yaml").read_text())
         self.assertIs(season["chain"], False)
-        self.assertEqual(season["requires"], "s01-t10")
+        self.assertEqual(season["requires_any"], ["s01-t10", "s39-t06"])  # Season 1, or the Python bridge
         self.assertEqual(season["lesson"], "long")
         self.assertEqual(season["short_title"], "Manipulators · M1")
         self.assertEqual(len(season["tickets"]), 11)

@@ -307,7 +307,7 @@ class RealRoboticsLabTests(unittest.TestCase):
         season = yaml.safe_load((season_dir / "season.yaml").read_text())
         self.assertIs(season["chain"], False)
         self.assertNotIn("final", season)
-        self.assertEqual(season["requires"], "s01-t10")
+        self.assertEqual(season["requires_any"], ["s01-t10", "s39-t06"])  # Season 1, or the Python bridge
         self.assertEqual(len(season["tickets"]), 8)
         concepts, byte_right, byte_total, formats = set(), 0, 0, 0
         for name in season["tickets"]:
