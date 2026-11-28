@@ -1,0 +1,29 @@
+predict:
+  - code: |
+      def reach_a():
+          print(1.8)
+
+      def reach_b():
+          return 1.8
+
+      a = reach_a()
+      b = reach_b()
+      print(a, b)
+    question: "What does this print?"
+    answer: |-
+      1.8
+      None 1.8
+    choices:
+      - |-
+        1.8
+        None 1.8
+      - |-
+        1.8 1.8
+      - |-
+        None 1.8
+      - |-
+        1.8
+        1.8 1.8
+    explain: >-
+      Calling `reach_a()` prints 1.8 straight away, on its own line. It has no `return`, so `a` is `None`.
+      `reach_b()` prints nothing and hands back 1.8, so `b` is 1.8. The last line prints both.

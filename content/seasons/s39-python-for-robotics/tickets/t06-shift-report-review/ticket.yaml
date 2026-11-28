@@ -1,0 +1,10 @@
+id: s39-t06
+title: "Review Byte's end-of-shift report"
+type: review
+level: intern
+track: robotics
+concepts: [lists, list-comprehensions, functions, lambdas]
+new_concept: lambdas-and-passing-functions
+estimated_minutes: 15
+tests_visible: false
+files_editable: []

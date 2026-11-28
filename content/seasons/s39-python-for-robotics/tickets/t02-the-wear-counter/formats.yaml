@@ -1,0 +1,16 @@
+trace:
+  - code: |
+      def lowest(angles):
+          low = angles[0]
+          for a in angles[1:]:
+              if a < low:
+                  low = a
+          return low
+
+      bottom = lowest([-10, -30, -20])
+    watch: [a, low]
+    rows: 4
+    explain: >-
+      `low` starts at the first reading, -10, not at 0: a log where the arm stays below the table edge has
+      no angle as high as 0. `angles[1:]` is the list without its first item, so `a` takes -30, then -20.
+      Only -30 is lower, so `low` changes once and the answer is -30.

@@ -1,0 +1,22 @@
+questions:
+  - prompt: "Before the fix, the alarm said tick 7 and -1.0. Why -1.0, when no reading was 1 degree behind?"
+    choices:
+      - "worst_tick was one too high, so alarm read errors[7], the tick after the spike, and the sign was flipped"
+      - "zip dropped the reading at tick 6, so the spike moved one tick later and shrank to 1 degree"
+      - "The camera and the encoder run on different clocks, 0.05 s apart, so their numbers never match"
+    answer: 0
+    explain: "The spike, +4.0, sits at index 6. Counting from 1 labelled it 7, and `errors[7]` is the next reading: 1 degree ahead, shown as -1.0 because `target - actual` flips the sign."
+  - prompt: "`for i, (t, a) in enumerate(zip(plan, read)):`. On the third pass, what is `i`?"
+    choices:
+      - "3"
+      - "2"
+      - "The third target"
+    answer: 1
+    explain: "`enumerate` counts from 0, so the passes are 0, 1, 2. `(t, a)` unpacks the pair that `zip` made. Code in the Robotics Lab uses this shape to loop over two lists and know where it is."
+  - prompt: "The plan has 11 ticks and the encoder log has 10. What does `tracking_errors(plan, log)` return?"
+    choices:
+      - "An IndexError at tick 10"
+      - "11 errors, the last one None"
+      - "10 errors: zip stops when the shorter list ends"
+    answer: 2
+    explain: "No error is raised. `zip` pairs values until one list runs out, so you get 10 errors and the last planned tick is silently left out."

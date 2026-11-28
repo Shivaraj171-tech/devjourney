@@ -1,0 +1,22 @@
+questions:
+  - prompt: "`log = [5.0, 7.5, 10.0, 12.5]`. What is `log[-1] - log[0]`?"
+    choices:
+      - "12.5"
+      - "7.5"
+      - "-7.5"
+    answer: 1
+    explain: "`log[-1]` is the last reading, 12.5, and `log[0]` the first, 5.0. Their difference, 7.5, is how far the joint ended up from where it started, which is not the same as how far it travelled."
+  - prompt: "A log has 6 readings. How many times does `for i in range(len(angles) - 1):` run its body?"
+    choices:
+      - "6"
+      - "4"
+      - "5"
+    answer: 2
+    explain: "`range(5)` gives 0, 1, 2, 3, 4: five passes, one for each gap between neighbouring readings. The last pass reads `angles[4]` and `angles[5]`, the last two."
+  - prompt: "Before the fix, what did `travel()` give for any log that starts and ends at the same angle?"
+    choices:
+      - "0, because the signed steps add up to the last angle minus the first"
+      - "The peak angle, because the loop stops at the highest reading"
+      - "An IndexError, because the loop runs one step too far"
+    answer: 0
+    explain: "Adding 20, 20, -20, -20 gives 0. Signed steps always sum to the last reading minus the first, so every round trip disappeared from the wear count."

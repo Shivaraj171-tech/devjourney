@@ -1,0 +1,17 @@
+# Right: both fixes, with the 1 mm written as a number.
+suggestion:
+  file: armlog/aim.py
+  find: "    return math.degrees(math.atan2(x, y))\n\n\ndef at_target(got, want):\n    \"\"\"True when the gripper `got` (x, y) is within 1 mm of the target `want` on both axes.\"\"\"\n    return got[0] == want[0] and got[1] == want[1]"
+  replace: "    return math.degrees(math.atan2(y, x))\n\n\ndef at_target(got, want):\n    \"\"\"True when the gripper `got` (x, y) is within 1 mm of the target `want` on both axes.\"\"\"\n    return abs(got[0] - want[0]) <= 0.001 and abs(got[1] - want[1]) <= 0.001"
+  correct: true
+  says: "atan2 is y, x, not x, y. And float == never matches: compare within 1 mm. Two lines. Fixed."
+  why:
+    choices:
+      - "Reject: math.atan2 returns degrees already, so math.degrees around it turns 30 into about 1719"
+      - "Accept: atan2 takes y first, and the gap on each axis is compared with 1 mm instead of zero"
+      - "Reject: abs() hides which side of the box the gripper is on, so the arm can't tell where to go"
+    answer: 1
+  explain: >-
+    Right on both. `atan2(y, x)` gives 0° for box #57 and 30° for box #58. And `at_target` now asks
+    whether the gripper is within 0.001 m on each axis, so 6e-17 m off counts as arrived. `atan2`
+    returns radians, which is why `math.degrees` stays.

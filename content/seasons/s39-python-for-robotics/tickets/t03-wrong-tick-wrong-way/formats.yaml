@@ -1,0 +1,32 @@
+predict:
+  - code: |
+      plan = [0, 10, 20, 30]
+      read = [0, 9, 21]
+      print(len(list(zip(plan, read))))
+      for tick, angle in enumerate(read, start=1):
+          print(tick, angle)
+    question: "What does this print?"
+    answer: |-
+      3
+      1 0
+      2 9
+      3 21
+    choices:
+      - |-
+        3
+        1 0
+        2 9
+        3 21
+      - |-
+        4
+        0 0
+        1 9
+        2 21
+      - |-
+        3
+        0 0
+        1 9
+        2 21
+    explain: >-
+      `zip` stops when the shorter list runs out, so there are 3 pairs, not 4. And `start=1` makes
+      `enumerate` count 1, 2, 3, while the readings sit at indexes 0, 1, 2. The first reading is labelled 1.
