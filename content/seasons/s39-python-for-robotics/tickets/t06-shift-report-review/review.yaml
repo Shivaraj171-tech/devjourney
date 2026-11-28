@@ -1,0 +1,32 @@
+title: "End-of-shift report: busiest joint, worst ticks, travel per joint"
+author: "Byte"
+description: |
+  Adds `armlog/report.py` for Rosa's end-of-shift report.
+
+  - `busiest_joint` picks the joint that moved the most, with `max` and a `key`.
+  - `worst_ticks` sorts the ticks by the size of their error and keeps the first `n`.
+  - `each_joint` applies any measurement to every joint, so `shift_summary` is one line.
+
+  Lambdas for the sort keys, the same style as the Manipulators code. No changes to existing modules.
+  Checked on yesterday's logs. Report looks right.
+files: [armlog/report.py]
+issues:
+  - file: armlog/report.py
+    line: 10
+    explain: >-
+      **The key compares the logs, not the travel.** `joint[1]` is the whole list of angles, and Python
+      compares lists item by item from the front. Yesterday the shoulder log starts 0, 40 and the elbow log
+      starts 0, 90, so the elbow "wins", although the shoulder turned 24,960° and the elbow 90°. The key has
+      to measure what the docstring promises: `key=lambda joint: travel(joint[1])`.
+  - file: armlog/report.py
+    line: 17
+    explain: >-
+      **Smallest first.** `sorted` puts the smallest key first, so `[:n]` keeps the n ticks closest to the
+      plan, the opposite of "worst first". For errors `[0.5, -4.0, 1.0, 0.0]` and n = 2 it gives `[3, 0]`
+      instead of `[1, 2]`. It needs `reverse=True`.
+  - file: armlog/report.py
+    line: 27
+    explain: >-
+      **It calls `travel` instead of passing it.** `each_joint` wants a function it can call on each log.
+      `travel()` runs it right there with no log at all and raises `TypeError: travel() missing 1 required
+      positional argument`. Pass the function itself: `each_joint(joints, travel)`.
