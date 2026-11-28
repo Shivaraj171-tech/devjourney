@@ -342,7 +342,7 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
       ) : (
         <LockedSideFloors sideFloors={sideLabs.map((l) => l.lab)} bounties={bounties} ticketIndex={(id) => { const i = allTickets.findIndex((t) => t.id === id); return i === -1 ? Infinity : i; }} />
       )}
-      <RlComingSoonRow pythonNext={track === "python" ? undefined : current} />
+      <RlComingSoonRow pythonNext={track === "python" ? undefined : current} short={compact} />
     </section>
   );
 
@@ -616,12 +616,18 @@ function OpenNowList({
   );
 }
 
-/** Reinforcement learning, on every home: shown, never startable. */
-function RlComingSoonRow({ pythonNext }: { pythonNext?: TicketSummary }) {
+/**
+ * Reinforcement learning, on every home: shown, never startable. Phones get one plain line
+ * (what it covers is in the chooser and Settings), so the home stays under its height budget.
+ */
+function RlComingSoonRow({ pythonNext, short = false }: { pythonNext?: TicketSummary; short?: boolean }) {
   return (
-    <p className="mt-4 rounded-lg border border-dashed border-rule px-4 py-2.5 text-sm text-slate-300" data-testid="rl-coming-soon">
+    <p
+      className={short ? "mt-3 text-sm text-slate-300" : "mt-4 rounded-lg border border-dashed border-rule px-4 py-2.5 text-sm text-slate-300"}
+      data-testid="rl-coming-soon"
+    >
       <Icon name="pending" className="mr-1.5" />
-      <span className="font-semibold text-slate-100">Reinforcement learning, coming soon.</span> {RL_BLURB}{" "}
+      <span className="font-semibold text-slate-100">Reinforcement learning, coming soon.</span> {!short && RL_BLURB}{" "}
       {pythonNext && (
         <Link href={`/ticket/${pythonNext.id}`} data-testid="rl-python-meanwhile" className="font-semibold whitespace-nowrap text-ink underline decoration-signal decoration-2 underline-offset-4">
           Start with Python meanwhile
