@@ -199,7 +199,8 @@ test.describe("phone", () => {
   test("home is short on a phone, the primary action is on the first screen, and folded sections open", async ({ page }) => {
     await seedSolved(page, season1.slice(0, 6));
     await expect(page.getByTestId("continue")).toBeInViewport();
-    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(4600);
+    // 4600 plus one folded side-floor row (~50 px) for Python for Robotics (s39).
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(4650);
     // The side floors are still listed, each with what opens it.
     await expect(page.getByTestId("side-floors")).toContainText("Robotics Lab");
     await expect(page.getByTestId("side-floors")).toContainText(/Opens after/);
