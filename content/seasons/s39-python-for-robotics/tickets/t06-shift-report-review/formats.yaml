@@ -1,0 +1,23 @@
+predict:
+  - code: |
+      joints = [("wrist", [0, 15]), ("shoulder", [0, 40]), ("elbow", [0, 90])]
+      by_last = sorted(joints, key=lambda j: j[1][-1])
+      print([name for name, log in by_last])
+      print(min(joints, key=lambda j: j[1][-1])[0])
+    question: "What does this print?"
+    answer: |-
+      ['wrist', 'shoulder', 'elbow']
+      wrist
+    choices:
+      - |-
+        ['elbow', 'shoulder', 'wrist']
+        elbow
+      - |-
+        ['wrist', 'shoulder', 'elbow']
+        wrist
+      - |-
+        ['elbow', 'shoulder', 'wrist']
+        wrist
+    explain: >-
+      The key gives each joint's last angle: 15, 40, 90. `sorted` goes smallest first, so the wrist leads.
+      `min` with the same key picks the smallest too, and `[0]` takes the name out of the pair.

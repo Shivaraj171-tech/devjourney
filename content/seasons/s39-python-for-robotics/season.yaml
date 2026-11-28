@@ -1,0 +1,27 @@
+id: s39
+title: "Python for Robotics"
+# A side floor: a short bridge into the Python that the Robotics Lab (s40) and
+# Manipulators M1 (s41) code assumes: functions that return, lists and loops,
+# zip and enumerate, list comprehensions, angles with the math module, lambdas.
+# Its own small codebase (the armlog/ package), never gating anything.
+# `opens: start`: open from the first visit, a floor with lessons (not a Bug
+# Bounty board). The track chooser decides who is sent here first.
+chain: false
+opens: start
+short_title: "Python for Robotics"
+intro: >
+  Rosa here. Grabby runs on Python, and its code leans on six things the
+  startup story barely touches. Functions that hand a number back. Lists of
+  joint angles, walked with a loop. `zip` and `enumerate`. List comprehensions.
+  Angles in radians, compared with a tolerance. Small functions passed to other
+  functions. This floor is six tickets on `armlog`, the logger I keep on the
+  packing table, one of those ideas per ticket. The Robotics Lab and the
+  Manipulators modules use all six on their first page. Each ticket is about
+  15 minutes.
+tickets:
+  - t01-nothing-comes-back
+  - t02-the-wear-counter
+  - t03-wrong-tick-wrong-way
+  - t04-counts-to-degrees
+  - t05-only-the-diagonals
+  - t06-shift-report-review

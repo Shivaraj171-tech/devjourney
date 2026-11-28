@@ -1,0 +1,10 @@
+id: s39-t02
+title: "The wear counter says zero"
+type: bug
+level: intern
+track: robotics
+concepts: [lists, loops, indexing]
+new_concept: lists-and-loops
+estimated_minutes: 14
+tests_visible: true
+files_editable: [armlog/log.py]

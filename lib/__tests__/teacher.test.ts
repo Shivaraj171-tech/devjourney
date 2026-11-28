@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { base64urlToText, crc32, textToBase64url } from "../progress/codec.ts";
+import { trackLabel } from "../game/tracks.ts";
 import {
   buildReport,
   catchRate,
@@ -60,6 +61,7 @@ test("report is built from progress numbers only", () => {
     seasons: [{ id: "s01", merged: 2, total: 3 }, { id: "s02", merged: 1, total: 2 }],
     byte: { caught: 3, wavedThrough: 1, trusted: 2, doubted: 0, bestPrompts: 2, promptsTried: 3 },
     skills: { baseline: 5, final: 11, total: 12 },
+    track: null,
   });
   assert.equal(ticketsMerged(r), 3);
   assert.equal(catchRate(r), 0.75);
@@ -117,6 +119,35 @@ test("damaged, foreign or padded report codes are rejected", () => {
   assert.ok(decodeReport(forged(wire)).ok);
 });
 
+test("the learning track travels in the report code", () => {
+  for (const track of ["python", "robotics", "mix"] as const) {
+    const r = report({ track });
+    assert.equal(r.track, track);
+    const back = decodeReport(encodeReport(r));
+    assert.ok(back.ok, back.ok ? "" : back.error);
+    assert.deepEqual(back.report, r);
+  }
+  assert.equal(trackLabel("robotics"), "Robotics");
+  assert.equal(trackLabel(null), "");
+});
+
+test("report codes made before tracks still decode (no track), a bad track is refused", () => {
+  const code = encodeReport(report({ track: "mix" }));
+  const wire = JSON.parse(base64urlToText(code.split(".")[1])!);
+  const forged = (w: unknown) => {
+    const body = textToBase64url(JSON.stringify(w));
+    return `DJR1.${body}.${crc32(`DJR1.${body}`)}`;
+  };
+  const { t: _track, ...old } = wire;
+  assert.equal(_track, "mix");
+  const back = decodeReport(forged(old));
+  assert.ok(back.ok, back.ok ? "" : back.error);
+  assert.equal(back.report.track, null);
+  assert.equal(back.report.name, "Ana");
+  assert.equal(decodeReport(forged({ ...wire, t: "rl" })).ok, false);
+  assert.equal(decodeReport(forged({ ...wire, t: 2 })).ok, false);
+});
+
 test("parsing pasted codes: per line, other classes and junk reported", () => {
   const ana = encodeReport(report());
   const ben = encodeReport(report({ name: "Ben", xp: 300, skillsCheck: undefined }));
@@ -171,7 +202,9 @@ test("CSV export: header, one row per student, safe cells", () => {
   const lines = csv.trim().split("\r\n");
   assert.equal(lines.length, 3);
   assert.match(lines[0], /^Name,Class,Last active,Report date,XP,Tickets merged,Floor 1 merged,Floor 2 merged,Byte bugs caught/);
-  assert.equal(lines[1], "Ana,CS1-BLUE,2026-11-18,2026-11-20,1840,3,2,1,3,1,75,2,0,2,3,5,11,12,6");
+  assert.match(lines[0], /,Skills gain,Track$/);
+  assert.equal(lines[1], "Ana,CS1-BLUE,2026-11-18,2026-11-20,1840,3,2,1,3,1,75,2,0,2,3,5,11,12,6,");
+  assert.ok(classCsv([report({ track: "robotics" })], () => "F").trim().split("\r\n")[1].endsWith(",Robotics"));
   assert.ok(lines[2].startsWith("'=cmd()"));
   assert.equal(csvCell('a "b", c'), '"a ""b"", c"');
   assert.equal(csvCell(null), "");

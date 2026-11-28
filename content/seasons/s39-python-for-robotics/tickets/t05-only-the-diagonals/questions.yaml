@@ -1,0 +1,22 @@
+questions:
+  - prompt: "Before the fix, why did box #59 at 45° come out right when box #57 at 0° didn't?"
+    choices:
+      - "On the 45° line x equals y, so swapping them inside atan2 changes nothing"
+      - "atan2 only works for angles between 0° and 90°"
+      - "Box #59 was closer, so the rounding error was smaller"
+    answer: 0
+    explain: "`atan2(x, y)` measures from the y axis, which reflects every angle across the 45° line. Points on that line are their own reflection. That is why a test on one diagonal box proves nothing."
+  - prompt: "`x, y = box_position(90, 1.0)` gives x = 6.1e-17. Why not 0?"
+    choices:
+      - "box_position has a bug in its use of cos"
+      - "math.pi / 2 is stored very slightly off, so its cosine is a tiny number instead of 0"
+      - "Python rounds every float to 17 digits and the last digit is random"
+    answer: 1
+    explain: "π has no exact float, so `math.radians(90)` is a hair off a quarter turn and its cosine is 6.1e-17. The code is right. That is why positions are compared with a tolerance."
+  - prompt: "Which test catches an `atan2(x, y)` swap?"
+    choices:
+      - "`heading(1, 1)` should be 45"
+      - "`heading(-1, -1)` should be -135"
+      - "`heading(1.2, 0)` should be 0"
+    answer: 2
+    explain: "Both diagonals have x equal to y, so the swap gives the same answer there. A box on the x axis comes out at 90° instead of 0°."

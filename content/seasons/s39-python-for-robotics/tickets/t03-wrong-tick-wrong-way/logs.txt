@@ -1,0 +1,12 @@
+2026-11-24 09:41:07 INFO  armlog  cell 2 move shoulder 0.0 -> 40.0 deg (box #208, tote 6)
+2026-11-24 09:41:07 INFO  armlog  plan: 5.0 deg per tick, tick = 0.05 s
+2026-11-24 09:41:07 DEBUG armlog  tick 4 plan 20.0 encoder 20.5
+2026-11-24 09:41:07 DEBUG armlog  tick 5 plan 25.0 encoder 26.0
+2026-11-24 09:41:07 DEBUG armlog  tick 6 plan 30.0 encoder 34.0
+2026-11-24 09:41:07 DEBUG armlog  tick 7 plan 35.0 encoder 36.0
+2026-11-24 09:41:07 DEBUG armlog  tick 8 plan 40.0 encoder 40.5
+2026-11-24 09:41:08 WARN  armlog  tracking alarm: worst error -1.0 deg (joint BEHIND plan) at tick 7 (t=0.35s)
+2026-11-24 09:41:08 INFO  camera  cell 2 t=0.30s shoulder edge 4 deg past plan mark, box #208 clipped tote 6 rim
+2026-11-24 09:41:08 INFO  camera  cell 2 t=0.35s shoulder edge 1 deg past plan mark
+2026-11-24 09:41:09 WARN  alerts  tracking alarm on cell 2, paging on-call developer
+2026-11-24 10:52:30 INFO  tuning  rosa: shoulder gain raised for lag, cell 2 (reverted 11:20)

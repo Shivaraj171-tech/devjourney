@@ -1,0 +1,22 @@
+questions:
+  - prompt: "In the starter code, what does `can_reach(1.5)` compare 1.5 with?"
+    choices:
+      - "None, which is what max_reach() gives back"
+      - "1.8, the number max_reach() printed"
+      - "The text \"max reach: 1.8\""
+    answer: 0
+    explain: "The comparison uses whatever the call hands back. `max_reach()` printed 1.8 but had no `return`, so it handed back `None`, and `1.5 <= None` raised the TypeError."
+  - prompt: "`def half(x):` has one line in its body, `x / 2`. What does `print(half(4))` print?"
+    choices:
+      - "2.0"
+      - "None"
+      - "2"
+    answer: 1
+    explain: "The function works out 2.0 and then throws it away, because nothing returns it. Every function without a `return` gives back `None`."
+  - prompt: "`position()` ends with `return x, y`. Which line keeps both numbers, each under its own name?"
+    choices:
+      - "`px = py = position()`"
+      - "`position(px, py)`"
+      - "`px, py = position()`"
+    answer: 2
+    explain: "`return x, y` hands back a pair. `px, py = ...` unpacks it: the first value goes to `px`, the second to `py`. `px = py = ...` would put the whole pair in both."

@@ -5,7 +5,7 @@ import type { Season } from "@/lib/content/types";
 import type { BountyCard } from "@/lib/game/bounty";
 import { BASE_XP } from "@/lib/game/rules";
 import { profileContent } from "@/lib/content/profileContent";
-import { floorGateText, sideFloorGate } from "@/lib/content/order";
+import { bridgeFloor, floorGateText, floorOpeners, sideFloorGates } from "@/lib/content/order";
 
 // Only send what the office map needs to the browser (no code, no tests).
 function summary(s: Season): SeasonSummary {
@@ -35,16 +35,18 @@ export default function Home() {
   const story = storySeasons();
   const seasons: SeasonSummary[] = story.map(summary);
   // Side floors (the Robotics Lab, the Manipulators modules): their own board, opened as a
-  // whole by one ticket: a story ticket, or another side floor's (modules open in sequence).
+  // whole by a ticket: a story ticket, or another side floor's (modules open in sequence),
+  // or any one of several (season.yaml `requires_any`).
   const all = loadSeasons();
   const floorName = (id: string) => {
     const s = all.find((x) => x.id === id);
     return s ? (s.shortTitle ?? s.title) : id;
   };
   const sideFloors: SideFloorSummary[] = sideFloorSeasons().flatMap((s) => {
-    const gate = sideFloorGate(all, all.findIndex((x) => x.id === s.id));
-    if (!gate) return [];
-    return [{ ...summary(s), requires: s.requires as string, gateText: floorGateText(gate, floorName), icon: s.icon ?? "", label: s.shortTitle ?? s.title }];
+    // A floor open from the start (`opens: start`, the Python bridge) has no gate line.
+    const gates = sideFloorGates(all, all.findIndex((x) => x.id === s.id));
+    if (gates.length === 0 && !s.opensAtStart) return [];
+    return [{ ...summary(s), requires: floorOpeners(s), gateText: floorGateText(gates, floorName), icon: s.icon ?? "", label: s.shortTitle ?? s.title }];
   });
   const bounties: BountyCard[] = sideQuestSeasons().flatMap((s) =>
     s.tickets.map((t) => {
@@ -64,7 +66,7 @@ export default function Home() {
   );
   return (
     <>
-      <HQ seasons={seasons} sideFloors={sideFloors} bounties={bounties} warmups={loadWarmups()} hasSkillsCheck={loadSkillsCheck() !== null} profileContent={profileContent()} />
+      <HQ seasons={seasons} sideFloors={sideFloors} bridge={bridgeFloor(all) ? { id: bridgeFloor(all)!.id, tickets: bridgeFloor(all)!.tickets.length } : null} bounties={bounties} warmups={loadWarmups()} hasSkillsCheck={loadSkillsCheck() !== null} profileContent={profileContent()} />
       <PythonPrefetch />
     </>
   );

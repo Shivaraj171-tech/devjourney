@@ -1,0 +1,16 @@
+# Right: Byte's one line is the whole fix.
+suggestion:
+  file: armlog/arm.py
+  find: "    print(\"max reach:\", reach)"
+  replace: "    return reach"
+  correct: true
+  says: "max_reach shows the number and hands back nothing. Return it instead. One line."
+  why:
+    choices:
+      - "max_reach shows 1.8 but gives back None, and can_reach compares with what it gets back"
+      - "The print runs before the sum is finished, so the reach is still empty when can_reach compares it"
+      - "can_reach can't see UPPER_ARM and FOREARM, so it needs max_reach to hand it a copy of each one"
+    answer: 0
+  explain: >-
+    Right. `print` puts 1.8 on the screen for a person. `return` hands it to the caller. With the
+    return in place, `can_reach(1.5)` compares 1.5 with 1.8, and all four checks pass.

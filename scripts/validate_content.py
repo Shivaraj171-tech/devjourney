@@ -177,6 +177,23 @@ the Robotics Lab), opened as a whole once that ticket is solved:
     icon: "🤖"           # optional: the floor's icon on the HQ
     short_title: "Manipulators · M1"   # optional: the floor's name on the HQ board and ticket chip
 
+Instead of `requires`, a side floor may list several tickets, ANY one of which opens it:
+
+    requires_any: [s01-t10, s39-t06]   # opens after Season 1 OR after the Python bridge.
+                         # A non-empty list of different ticket ids, each one checked like
+                         # `requires` (it must exist, be on-chain or another side floor's, and
+                         # not be the floor's own). Not together with `requires`. No loops:
+                         # a floor must reach the story through at least one of its tickets,
+                         # so A needing B and B needing A (through every way in) is an error.
+
+A side floor may instead be open from the first visit (e.g. the Python bridge into robotics):
+
+    chain: false
+    opens: start         # a side floor with lessons that needs nothing. Not with `requires` or
+                         # `requires_any`, and never a bounty board: its tickets follow the
+                         # side-floor rules below (concept.md, one after another). Other side
+                         # floors may list its tickets in their requires / requires_any.
+
 A side floor may also set
 
     lesson: long     # deep lessons (e.g. s41-manipulators-m1): every concept.md may have
@@ -775,22 +792,29 @@ def check_requires(seasons_root):
 def check_season_requires(seasons_root):
     """A side floor's season-level `requires` must be a ticket of an on-chain season, or of
     ANOTHER side floor (sequential modules: Manipulators M2 opens after M1's last ticket).
+    The same goes for each ticket of `requires_any` (the floor opens once ANY of them is solved).
 
-    Following the floors' `requires` must always end on the story: no floor may require
+    Following the floors' requires must always end on the story: no floor may require
     one of its own tickets, and no chain of floors may loop back on itself (A needs B,
-    B needs A), or neither could ever open. Side floors never gate on-chain seasons or the
-    final exam (they only ever need tickets; nothing needs them except later floors).
+    B needs A), or neither could ever open. With `requires_any` one way out is enough: a
+    floor is fine as soon as one of its tickets leads to the story. Side floors never gate
+    on-chain seasons or the final exam (they only ever need tickets; nothing needs them
+    except later floors).
 
     Returns {season folder name: [errors]} for the seasons with a problem.
     """
     owner = {}  # ticket id -> (season folder name, "chain" | "floor" | "other")
-    floors = {}  # side floor folder name -> the ticket id it requires
+    floors = {}  # side floor folder name -> (field name, the ticket ids that open it, any one of them)
+    starts = set()  # side floors open from the first visit (`opens: start`)
     for season_dir in sorted(p for p in seasons_root.iterdir() if p.is_dir()):
         chain, final = season_flags(season_dir)
-        required = season_requires(season_dir)
-        kind = "chain" if chain else ("floor" if required and not final else "other")
-        if kind == "floor":
-            floors[season_dir.name] = required
+        openers = season_openers(season_dir)
+        at_start = season_opens_at_start(season_dir)
+        kind = "chain" if chain else ("floor" if (openers or at_start) and not final else "other")
+        if at_start:
+            starts.add(season_dir.name)
+        if kind == "floor" and not at_start:
+            floors[season_dir.name] = ("requires" if season_requires(season_dir) else "requires_any", openers)
         for name in season_ticket_order(season_dir):
             try:
                 meta = yaml.safe_load((season_dir / "tickets" / name / "ticket.yaml").read_text(encoding="utf-8"))
@@ -799,23 +823,45 @@ def check_season_requires(seasons_root):
             if isinstance(meta, dict) and isinstance(meta.get("id"), str):
                 owner[meta["id"]] = (season_dir.name, kind)
     report = {}
-    for name, required in floors.items():
-        where, kind = owner.get(required, (None, None))
-        if kind not in ("chain", "floor"):
-            report[name] = [f"season.yaml: requires {required!r}, which is not a ticket of an on-chain season "
-                            "or of another side floor"]
+    valid = {}  # side floor -> the openers that are real tickets of the story or of another floor
+    for name, (field, openers) in floors.items():
+        valid[name] = []
+        for required in openers:
+            where, kind = owner.get(required, (None, None))
+            if kind not in ("chain", "floor"):
+                report.setdefault(name, []).append(
+                    f"season.yaml: {field} {required!r}, which is not a ticket of an on-chain season "
+                    "or of another side floor")
+            elif where == name:
+                report.setdefault(name, []).append(
+                    f"season.yaml: {field} {required!r}, one of this floor's own tickets (it could never open)")
+            else:
+                valid[name].append(required)
+    broken = set(report)  # floors with an error in their own openers (already reported above)
+    # Which floors can ever open: a floor opens once one of its openers is on the story or on a floor that opens.
+    opens = set(starts)
+    changed = True
+    while changed:
+        changed = False
+        for name, ids in valid.items():
+            if name not in opens and any(owner[i][1] == "chain" or owner[i][0] in opens for i in ids):
+                opens.add(name)
+                changed = True
+    for name, (field, openers) in floors.items():
+        if name in opens or name in broken:
             continue
-        if where == name:
-            report[name] = [f"season.yaml: requires {required!r}, one of this floor's own tickets (it could never open)"]
-            continue
-        path, at = [name], where
-        while owner.get(floors.get(at, ""), (None, None))[1] == "floor" and at not in path:
+        # Walk back through the first opener of each floor until a floor repeats: that is the circle.
+        # A walk that reaches a floor with its own error stops there (that error says it already).
+        path, at = [name], owner[valid[name][0]][0]
+        while at not in path and valid.get(at) and at not in broken:
             path.append(at)
-            at = owner[floors[at]][0]
-        if at in path:
-            loop = " → ".join(path[path.index(at):] + [at])
-            report[name] = [f"season.yaml: requires {required!r}, but the side floors' requires go round in a "
-                            f"circle ({loop}), so none of them could ever open"]
+            at = owner[valid[at][0]][0]
+        if at not in path:
+            continue
+        loop = " → ".join(path[path.index(at):] + [at])
+        shown = openers[0] if field == "requires" else openers
+        report[name] = [f"season.yaml: {field} {shown!r}, but the side floors' requires go round in a "
+                        f"circle ({loop}), so none of them could ever open"]
     return report
 
 
@@ -1425,6 +1471,29 @@ def season_requires(season_dir):
     return value if is_nonempty_str(value) else None
 
 
+def season_opens_at_start(season_dir):
+    """season.yaml `opens: start`: a side floor open from the first visit."""
+    try:
+        season = yaml.safe_load((season_dir / "season.yaml").read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError):
+        return False
+    chain, final = season_flags(season_dir)
+    return isinstance(season, dict) and season.get("opens") == "start" and not chain and not final
+
+
+def season_openers(season_dir):
+    """The tickets that open a side floor, any one of them: `requires_any`, else [`requires`], else []."""
+    try:
+        season = yaml.safe_load((season_dir / "season.yaml").read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError):
+        return []
+    any_of = season.get("requires_any") if isinstance(season, dict) else None
+    if isinstance(any_of, list) and any_of and all(is_nonempty_str(x) for x in any_of):
+        return list(dict.fromkeys(any_of))
+    required = season_requires(season_dir)
+    return [required] if required else []
+
+
 def validate_season(season_dir, prev=None):
     """Returns a dict {label: [errors]} for the season and each of its tickets.
 
@@ -1454,6 +1523,29 @@ def validate_season(season_dir, prev=None):
             season_errors.append("season.yaml: 'requires' must be a ticket id, e.g. s01-t10")
         elif chain or final:
             season_errors.append("season.yaml: 'requires' is only for side floors (`chain: false`, not final)")
+        else:
+            side_floor = True
+    if "requires_any" in season:
+        any_of = season["requires_any"]
+        if not (isinstance(any_of, list) and any_of and all(is_nonempty_str(x) for x in any_of)
+                and len(set(any_of)) == len(any_of)):
+            season_errors.append("season.yaml: 'requires_any' must be a list of different ticket ids, "
+                                 "e.g. [s01-t10, s39-t06]")
+        elif chain or final:
+            season_errors.append("season.yaml: 'requires_any' is only for side floors (`chain: false`, not final)")
+        elif "requires" in season:
+            season_errors.append("season.yaml: use 'requires' or 'requires_any', not both")
+        else:
+            side_floor = True
+    if "opens" in season:
+        if season["opens"] != "start":
+            season_errors.append(f"season.yaml: 'opens' must be 'start' (a side floor open from the first visit), "
+                                 f"got {season['opens']!r}")
+        elif chain or final:
+            season_errors.append("season.yaml: 'opens: start' is only for side floors (`chain: false`, not final)")
+        elif "requires" in season or "requires_any" in season:
+            season_errors.append("season.yaml: 'opens: start' can't be combined with 'requires' or 'requires_any' "
+                                 "(it opens on the first visit)")
         else:
             side_floor = True
     long_lesson = season.get("lesson") == "long"
@@ -1782,7 +1874,7 @@ SLOP_SKIP_KEYS = {
     "concept", "type", "level", "track", "new_concept", "after", "path", "tests", "answer", "line", "lines",
     "also_lines", "lang", "expected", "input", "output", "call", "setup", "fixture", "args", "kind", "format",
     "target", "tickets", "season", "seed", "pieces", "blocks", "distractors", "snippet", "program", "source",
-    "response_code", "check", "fix", "watch", "rows", "requires", "icon", "chain", "final", "lesson", "best",
+    "response_code", "check", "fix", "watch", "rows", "requires", "requires_any", "opens", "icon", "chain", "final", "lesson", "best",
     "correct", "partial", "author", "short_title", "bug_kind", "stdin", "func", "values", "columns",
 }
 EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿⭐⭕⌚-⏿]")

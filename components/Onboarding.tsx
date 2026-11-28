@@ -1,9 +1,12 @@
 "use client";
-// First-visit intro: how a day at Orbit Orders works, in four steps.
+// First-visit intro: how a day at Orbit Orders works, in four steps, and where to
+// start (the learning track, lib/game/tracks.ts), in the same one step.
 // A proper modal dialog: focus starts on the CTA, Tab stays inside, and Esc
-// closes it (the same as "Let's go").
-import { useEffect, useRef } from "react";
+// closes it without choosing a track (the home then offers a quiet "Choose a track").
+import { useEffect, useRef, useState } from "react";
 import { actions } from "@/lib/progress/store";
+import { DEFAULT_TRACK, type Track } from "@/lib/game/tracks";
+import TrackChoice from "./TrackChoice";
 
 const STEPS = [
   { title: "Read the ticket", text: "A teammate explains what's broken and why it matters to customers." },
@@ -12,11 +15,15 @@ const STEPS = [
   { title: "Merge, earn XP, level up", text: "When every check is green, your change is accepted into the app (developers call this \"merging a pull request\", or PR). Stuck? Each hint costs 20 XP of the ticket's reward (at most 60%). A quick quiz earns bonus XP." },
 ];
 
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+// Radios that aren't the group's Tab stop (tabindex -1) are not Tab stops here either.
+const FOCUSABLE =
+  'a[href], button:not([disabled]):not([tabindex="-1"]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export default function Onboarding() {
+/** `bridgeTickets`: tickets in the Python bridge into robotics on this build (it changes the Robotics line). */
+export default function Onboarding({ bridgeTickets = 0 }: { bridgeTickets?: number }) {
   const dialog = useRef<HTMLDivElement>(null);
   const cta = useRef<HTMLButtonElement>(null);
+  const [track, setTrack] = useState<Track>(DEFAULT_TRACK);
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
@@ -86,10 +93,15 @@ export default function Onboarding() {
             </li>
           ))}
         </ol>
+        <h3 id="onboarding-track" className="mt-5 font-semibold text-white">
+          Where do you want to start?
+        </h3>
+        <p className="mb-2 text-sm text-slate-300">You can switch any time in Settings. Progress in every track is kept.</p>
+        <TrackChoice value={track} onChange={setTrack} labelledBy="onboarding-track" bridgeTickets={bridgeTickets} onPythonMeanwhile={() => actions.finishOnboarding("python")} />
         <button
           ref={cta}
           type="button"
-          onClick={() => actions.finishOnboarding()}
+          onClick={() => actions.finishOnboarding(track)}
           className="btn-signal mt-6 w-full rounded-xl py-3"
         >
           Let&apos;s go

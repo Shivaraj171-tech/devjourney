@@ -1,0 +1,22 @@
+questions:
+  - prompt: "With yesterday's logs, which joint does Byte's `busiest_joint` name, and why?"
+    choices:
+      - "The shoulder, because its log is the longest"
+      - "The elbow, because 90 beats 40 in the second reading, and lists compare item by item"
+      - "Neither: max can't compare two lists, so it raises a TypeError"
+    answer: 1
+    explain: "Lists compare like words in a dictionary: first items (0 and 0) tie, then 40 against 90. The elbow log wins, though the shoulder travelled 24,960° and the elbow 90°."
+  - prompt: "What is the difference between `each_joint(joints, travel)` and `each_joint(joints, travel())`?"
+    choices:
+      - "The first passes the function to be called on each log; the second calls it immediately, with no log"
+      - "None, Python adds the brackets for you when a function is passed"
+      - "The second one is faster because travel runs only once"
+    answer: 0
+    explain: "Without brackets `travel` is the function, and `each_joint` calls it once per joint. With brackets it runs on the spot, gets no angles, and raises a TypeError before the report starts."
+  - prompt: "Which line gives the 3 ticks with the biggest error either way, worst first?"
+    choices:
+      - "`sorted(range(len(e)), key=lambda t: e[t], reverse=True)[:3]`"
+      - "`sorted(range(len(e)), key=lambda t: abs(e[t]))[:3]`"
+      - "`sorted(range(len(e)), key=lambda t: abs(e[t]), reverse=True)[:3]`"
+    answer: 2
+    explain: "`abs` makes a tick 4° behind as bad as one 4° ahead, and `reverse=True` puts the biggest first so `[:3]` keeps the worst. The first line misses ticks that are behind; the second keeps the best three."

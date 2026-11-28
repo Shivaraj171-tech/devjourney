@@ -1,0 +1,32 @@
+predict:
+  - code: |
+      import math
+      print(round(math.degrees(math.atan2(1, -1))))
+      print(round(math.degrees(math.atan2(-1, 1))))
+      print(0.1 + 0.2 == 0.3)
+    question: "What does this print?"
+    answer: |-
+      135
+      -45
+      False
+    choices:
+      - |-
+        135
+        -45
+        False
+      - |-
+        -45
+        135
+        True
+      - |-
+        135
+        -45
+        True
+      - |-
+        45
+        45
+        False
+    explain: >-
+      `atan2(1, -1)` is y = 1, x = -1: up and to the left, 135°. `atan2(-1, 1)` is down and to the right,
+      -45°. Plain `atan` would give -45° for both, because -1 / 1 and 1 / -1 are the same number. And
+      0.1 + 0.2 is stored as 0.30000000000000004, so the exact comparison is False.

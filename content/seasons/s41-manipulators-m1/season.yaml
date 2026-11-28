@@ -7,7 +7,7 @@ icon: "🦾"
 # is done, never gating anything. `lesson: long`: each lesson goes Intuition → The
 # maths (derived step by step) → Worked example (verified by running) → Watch out → AI check.
 chain: false
-requires: s01-t10
+requires_any: [s01-t10, s39-t06]
 lesson: long
 short_title: "Manipulators · M1"
 intro: >

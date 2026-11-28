@@ -1,0 +1,22 @@
+questions:
+  - prompt: "What is `[c * 360 / 4000 for c in [2000, 4000]]`?"
+    choices:
+      - "[180.0, 360.0]"
+      - "540.0"
+      - "[0.5, 1.0]"
+    answer: 0
+    explain: "A comprehension gives back a list, one value per item it loops over. 2000 counts is half a turn, 180°, and 4000 is a full turn."
+  - prompt: "Which line lists the ticks where the shoulder was more than 1.0° off plan, ahead or behind?"
+    choices:
+      - "`[t for t, e in enumerate(errors) if e > 1.0]`"
+      - "`[e for t, e in enumerate(errors) if abs(e) > 1.0]`"
+      - "`[t for t, e in enumerate(errors) if abs(e) > 1.0]`"
+    answer: 2
+    explain: "The first misses every tick that is behind (a negative error). The second keeps the right readings but gives back the errors, not the ticks. The thing before `for` is what goes in the list."
+  - prompt: "Manipulators code has `[[0.0 for j in range(3)] for i in range(3)]`. What is it?"
+    choices:
+      - "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]"
+      - "Three rows of three zeros: [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]"
+      - "A SyntaxError, because a comprehension can't hold another one"
+    answer: 1
+    explain: "The inner comprehension builds one row of three zeros. The outer one builds that row three times. Grids like this are how plain Python stores a matrix, a list of rows."

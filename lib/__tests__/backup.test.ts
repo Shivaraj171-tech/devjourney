@@ -167,3 +167,33 @@ test("backup reminder: after 7 days with progress, snoozed by dismissing", () =>
   assert.deepEqual(parseBackupMeta('{"lastBackupAt":"x","dismissedAt":5}'), { lastBackupAt: "x" });
   assert.deepEqual(parseBackupMeta("garbage"), {});
 });
+
+// ---------- the learning track (lib/game/tracks.ts) ----------
+
+test("the chosen track travels in backup codes and files", async () => {
+  const withTrack: Progress = { ...sample(), track: "robotics" };
+  for (const compress of [true, false]) {
+    const back = await decodeBackupCode(await encodeBackupCode(withTrack, NOW, { compress }));
+    assert.ok(back.ok, back.ok ? "" : back.error);
+    assert.equal(back.progress.track, "robotics");
+    assert.deepEqual(back.progress, withTrack);
+  }
+  const file = await readBackupText(backupFileJson({ ...sample(), track: "mix" }, NOW));
+  assert.ok(file.ok, file.ok ? "" : file.error);
+  assert.equal(file.progress.track, "mix");
+});
+
+test("old backups without a track still load, and stay without one (the Python story)", async () => {
+  const old = await decodeBackupCode(await encodeBackupCode(sample(), NOW));
+  assert.ok(old.ok, old.ok ? "" : old.error);
+  assert.equal("track" in old.progress, false);
+});
+
+test("a track this version doesn't know is dropped; a track of the wrong type is refused", () => {
+  const newer = validateProgress({ ...sample(), track: "reinforcement-learning" });
+  assert.ok(newer.ok, newer.ok ? "" : newer.error);
+  assert.equal("track" in newer.progress, false);
+  const bad = validateProgress({ ...sample(), track: 3 });
+  assert.equal(bad.ok, false);
+  assert.match(bad.ok ? "" : bad.error, /"track" has the wrong type/);
+});

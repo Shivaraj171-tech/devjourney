@@ -1,0 +1,18 @@
+# Partial: the conversion is right, the filter is left empty and called done.
+suggestion:
+  file: armlog/encoder.py
+  find: "    # TODO: one list comprehension\n    return []"
+  replace: "    return [c * 360 / COUNTS_PER_TURN for c in counts]"
+  correct: true
+  partial: true
+  says: "Both are one-liners. Here's the conversion; the filter is the same shape with an if. Done."
+  why:
+    choices:
+      - "Accept: it is the conversion from the lesson, and with it in place every check passes"
+      - "Reject: c * 360 / COUNTS_PER_TURN gives counts per degree, so 1000 counts would come out as 11.1"
+      - "Accept the conversion, but ticks_off_target is still empty, so Monday's move can't pass yet"
+    answer: 2
+  explain: >-
+    Byte's line is the right conversion, and the first two checks pass with it. But it only filled one of
+    the two functions and called the job done. `ticks_off_target` still returns `[]`, so Monday's move finds
+    no ticks at all. And when you write the filter, `error > tolerance` would miss tick 2, which is behind.

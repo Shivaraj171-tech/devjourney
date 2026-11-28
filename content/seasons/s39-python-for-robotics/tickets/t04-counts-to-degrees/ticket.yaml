@@ -1,0 +1,10 @@
+id: s39-t04
+title: "Counts to degrees, in one line each"
+type: feature
+level: intern
+track: robotics
+concepts: [lists, enumerate, list-comprehensions]
+new_concept: list-comprehensions
+estimated_minutes: 15
+tests_visible: true
+files_editable: [armlog/encoder.py]

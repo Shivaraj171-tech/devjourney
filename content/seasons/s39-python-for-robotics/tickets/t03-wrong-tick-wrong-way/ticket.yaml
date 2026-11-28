@@ -1,0 +1,11 @@
+id: s39-t03
+title: "The alarm points at the wrong moment"
+type: incident
+level: intern
+track: robotics
+concepts: [lists, loops, zip, enumerate]
+new_concept: zip-and-enumerate
+estimated_minutes: 15
+tests_visible: true
+files_editable: [armlog/tracking.py]
+time_limit_minutes: 15

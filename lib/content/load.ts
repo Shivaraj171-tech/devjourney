@@ -272,6 +272,8 @@ export function loadSeasons(): Season[] {
       chain?: boolean;
       final?: boolean;
       requires?: string;
+      requires_any?: string[];
+      opens?: string;
       icon?: string;
       short_title?: string;
       lesson?: string;
@@ -282,6 +284,8 @@ export function loadSeasons(): Season[] {
     );
     const season: Season = { id: meta.id, slug, title: meta.title, intro: meta.intro, chain: meta.chain !== false, final, tickets };
     if (meta.requires) season.requires = meta.requires;
+    if (meta.requires_any?.length) season.requiresAny = meta.requires_any;
+    if (meta.opens === "start") season.opensAtStart = true;
     if (meta.icon) season.icon = meta.icon;
     if (meta.short_title) season.shortTitle = meta.short_title;
     if (meta.lesson === "long") for (const t of tickets) t.deepLesson = true;
