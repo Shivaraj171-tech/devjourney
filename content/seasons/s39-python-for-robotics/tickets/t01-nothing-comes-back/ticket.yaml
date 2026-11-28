@@ -1,0 +1,10 @@
+id: s39-t01
+title: "Every box stops the reach check"
+type: bug
+level: intern
+track: robotics
+concepts: [functions]
+new_concept: return-values
+estimated_minutes: 12
+tests_visible: true
+files_editable: [armlog/arm.py]
