@@ -160,7 +160,7 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
   useEffect(() => {
     // Don't download Python for read/review tickets, locked tickets, or the static HTML.
     if (noRunner || locked || !isClient) return;
-    const runner = new PythonRunner();
+    const runner = new PythonRunner(ticket.packages);
     runner.onProgress = setLoadProgress;
     runnerRef.current = runner;
     runner.warmUp().then(
@@ -168,7 +168,7 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
       () => setPythonState("failed"),
     );
     return () => runner.dispose();
-  }, [noRunner, locked, isClient]);
+  }, [noRunner, locked, isClient, ticket.packages]);
 
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<RunResult | null>(null);
@@ -945,6 +945,7 @@ function runStageLabel(p: LoadProgress | null): string {
     const total = Math.max(1, p.filesTotal);
     return p.filesDone >= total ? "Starting Python…" : `Downloading Python ${Math.min(p.filesDone, total)}/${total}…`;
   }
+  if (p.stage === "packages") return `Loading ${p.names.join(", ")}…`;
   return "Loading the checks…";
 }
 

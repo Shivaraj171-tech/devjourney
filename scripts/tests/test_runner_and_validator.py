@@ -207,6 +207,31 @@ class TicketValidationTests(TempDirTestCase):
         errors = vc.check_ticket_meta(t)
         self.assertTrue(any("app/missing.py" in e for e in errors), errors)
 
+    def test_packages_lists_self_hosted_pyodide_packages(self):
+        t = make_ticket(self.tmp, "t01", yaml_text=GOOD_YAML + "    packages: [numpy]\n")
+        self.assertEqual(vc.check_ticket_meta(t), [])
+
+    def test_packages_must_be_self_hosted(self):
+        t = make_ticket(self.tmp, "t01", yaml_text=GOOD_YAML + "    packages: [pandas]\n")
+        errors = vc.check_ticket_meta(t)
+        self.assertTrue(any("'packages': pandas is not self-hosted" in e and "pyodide-packages.json" in e
+                            for e in errors), errors)
+
+    def test_packages_must_be_a_list_of_names(self):
+        for bad in ("numpy", "[]", "[numpy, numpy]", "[1]"):
+            t = make_ticket(self.tmp, f"t-{len(bad)}-{bad.count(',')}", yaml_text=GOOD_YAML + f"    packages: {bad}\n")
+            errors = vc.check_ticket_meta(t)
+            self.assertTrue(any("'packages'" in e for e in errors), (bad, errors))
+
+    def test_self_hosted_packages_are_in_the_pyodide_lock_file(self):
+        import json
+        lock = REPO_ROOT / "node_modules" / "pyodide" / "pyodide-lock.json"
+        if not lock.is_file():
+            self.skipTest("node_modules/pyodide not installed")
+        listed = json.loads(lock.read_text(encoding="utf-8"))["packages"]
+        for name in vc.SELF_HOSTED_PACKAGES:
+            self.assertIn(name, listed)
+
     def test_empty_hints_are_flagged(self):
         t = make_ticket(self.tmp, "t01", hints="\n---\n\n")
         self.assertIn("hints.md has no hints", vc.check_ticket_meta(t))

@@ -2,10 +2,13 @@
 // Runs off the main thread so the page stays responsive; if learner code loops
 // forever, the page simply terminates this worker and starts a new one.
 //
-// Messages in:  { type: "run", id, files: {path: text}, tests: {path: text} }
+// Messages in:  { type: "load", packages: ["numpy"] }  (sent once, before any run, for ticket.yaml
+//                                                       `packages`; self-hosted next to pyodide-lock.json)
+//               { type: "run", id, files: {path: text}, tests: {path: text} }
 //               { type: "trace", id, files, tests, testFile, testName }
 //               { type: "snippet", id, request }  (a task-format request, see lib/runner/formats.py)
 // Messages out: { type: "ready" }
+//               { type: "loaded" }                (the "load" packages are importable)
 //               { type: "result", id, result }   (result = test_runner.run_tests JSON; "viz" = what
 //                                                 the tests drew with `from lab import viz`, lib/runner/lab.py)
 //               { type: "trace", id, trace }     (trace = tracer.trace_test JSON)
@@ -108,6 +111,22 @@ ready.then(
 
 self.onmessage = async (event) => {
   const { type, id, files, tests, testFile, testName, request } = event.data;
+  if (type === "load") {
+    // From our own origin: Pyodide's packageBaseUrl defaults to the folder of
+    // pyodide-lock.json (./pyodide/), and loadPackage checks each file's sha256 from it.
+    const { packages } = event.data;
+    try {
+      const pyodide = await ready;
+      const errors = [];
+      await pyodide.loadPackage(packages, { messageCallback: () => {}, errorCallback: (m) => errors.push(m) });
+      const missing = packages.filter((name) => !(name in pyodide.loadedPackages));
+      if (missing.length > 0) throw new Error(`${missing.join(", ")} did not load. ${errors.join(" ")}`.trim());
+      self.postMessage({ type: "loaded" });
+    } catch (err) {
+      self.postMessage({ type: "error", id: null, message: `Python couldn't load ${packages.join(", ")}: ${err}` });
+    }
+    return;
+  }
   if (type !== "run" && type !== "trace" && type !== "snippet") return;
   try {
     const pyodide = await ready;

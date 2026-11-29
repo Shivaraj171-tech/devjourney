@@ -17,10 +17,12 @@ type Pending = {
 export type LoadProgress =
   | { stage: "waiting" }
   | { stage: "download"; filesDone: number; filesTotal: number }
-  | { stage: "checker" };
+  | { stage: "checker" }
+  | { stage: "packages"; names: string[] };
 
 type WorkerMessage =
   | { type: "ready" }
+  | { type: "loaded" }
   | { type: "progress"; stage: "download" | "checker"; filesDone: number; filesTotal: number }
   | { type: "result"; id: number; result: RunResult }
   | { type: "trace"; id: number; trace: TraceResult }
@@ -39,6 +41,9 @@ const timeoutMessage = `Your code took longer than ${TIMEOUT_MS / 1000} seconds.
  *   infinite loop) the worker is killed and a fresh one is started.
  * - `trace()` runs ONE check step by step for the debugger (same timeout).
  * - `runSnippet()` runs a small task-format program (formats.yaml), same timeout.
+ * - `packages` (ticket.yaml `packages`, e.g. ["numpy"]) are loaded with Pyodide's
+ *   loadPackage as part of warming up, from our own origin (public/pyodide/), with no
+ *   run timeout. Tickets without packages never load any.
  */
 export class PythonRunner {
   private worker: Worker | null = null;
@@ -47,6 +52,11 @@ export class PythonRunner {
   private nextId = 1;
   /** Called as Python loads (stages and finished files). */
   onProgress: ((p: LoadProgress) => void) | null = null;
+  private readonly packages: string[];
+
+  constructor(packages: string[] = []) {
+    this.packages = packages;
+  }
 
   warmUp(): Promise<void> {
     if (this.ready) return this.ready;
@@ -65,7 +75,13 @@ export class PythonRunner {
     return new Promise((resolve, reject) => {
       worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
         const msg = event.data;
-        if (msg.type === "ready") resolve();
+        if (msg.type === "ready") {
+          if (this.packages.length === 0) resolve();
+          else {
+            this.onProgress?.({ stage: "packages", names: this.packages });
+            worker.postMessage({ type: "load", packages: this.packages });
+          }
+        } else if (msg.type === "loaded") resolve();
         else if (msg.type === "progress") {
           this.onProgress?.(msg.stage === "download" ? { stage: "download", filesDone: msg.filesDone, filesTotal: msg.filesTotal } : { stage: "checker" });
         }

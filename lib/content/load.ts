@@ -79,6 +79,8 @@ type TicketYaml = {
   bug_kind?: string;
   /** Byte's suggestion is a practice round, left out of the human-in-the-loop score */
   tutorial?: boolean;
+  /** Pyodide packages to load before running (self-hosted only, checked by the validator) */
+  packages?: string[];
 };
 
 function loadTicket(seasonId: string, dir: string, slug: string, number: number, final = false): Ticket {
@@ -108,6 +110,7 @@ function loadTicket(seasonId: string, dir: string, slug: string, number: number,
     questions,
     starter: readTree(join(dir, "starter")),
     tests: readTree(join(dir, "tests")),
+    ...(meta.packages?.length ? { packages: meta.packages } : {}),
     ...(meta.type === "review" ? { review: loadReview(dir) } : {}),
     ...(meta.type === "incident"
       ? { incident: { logs: readText(join(dir, "logs.txt")), timeLimitMinutes: meta.time_limit_minutes ?? 15 } }

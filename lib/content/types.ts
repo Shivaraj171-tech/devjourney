@@ -195,6 +195,11 @@ export type Ticket = {
   /** path -> file contents. The reference solution is never sent to the browser. */
   starter: Record<string, string>;
   tests: Record<string, string>;
+  /**
+   * ticket.yaml `packages`: Pyodide packages (self-hosted, lib/runner/pyodide-packages.json)
+   * the worker loads before running this ticket's code, e.g. ["numpy"]. Absent: none.
+   */
+  packages?: string[];
   /** Only on `review` tickets. */
   review?: Review;
   /** Only on `incident` tickets. */

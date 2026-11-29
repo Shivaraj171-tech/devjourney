@@ -220,6 +220,10 @@ It never gates anything (the final exam stays gated on the last on-chain season)
 
 ticket.yaml may also set
 
+    packages: [numpy]  # optional: Pyodide packages the browser loads before the tests run.
+                       # Only self-hosted ones (lib/runner/pyodide-packages.json). The
+                       # validator runs tests with the local python3, so it needs them too.
+
     tutorial: true   # optional: Byte's suggestion here is a practice round (the first
                      # tickets). The decision is not counted in the human-in-the-loop
                      # score. Needs a byte.yaml suggestion; not allowed in the final
@@ -604,6 +608,7 @@ def check_ticket_meta(ticket_dir, final=False, side_quest=False, side_floor=Fals
         errors += [f"ticket.yaml: '{field}' is only for side-quest tickets (season.yaml `chain: false`, not final)"
                    for field in SIDE_QUEST_FIELDS if field in meta]
     errors += check_tutorial_flag(ticket_dir, meta, final or side_quest or side_floor)
+    errors += check_packages(meta)
     if side_floor and not (ticket_dir / "concept.md").is_file():
         errors.append("missing concept.md (every side-floor ticket teaches one new concept)")
     if has_tests and not list((ticket_dir / "tests").glob("test_*.py")):
@@ -720,6 +725,26 @@ def check_tutorial_flag(ticket_dir, meta, off_story):
     if not isinstance(byte, dict) or "suggestion" not in byte:
         return ["ticket.yaml: 'tutorial' needs a byte.yaml suggestion (it only changes how Byte's decision is scored)"]
     return []
+
+
+# Pyodide packages shipped next to the core (scripts/fetch-pyodide-packages.mjs): the only
+# ones a ticket's `packages` may name, since the browser loads them from our own origin.
+SELF_HOSTED_PACKAGES = json.loads(
+    (REPO_ROOT / "lib" / "runner" / "pyodide-packages.json").read_text(encoding="utf-8"))["packages"]
+
+
+def check_packages(meta):
+    """`packages: [numpy]`: Pyodide packages the browser loads before running this ticket."""
+    if "packages" not in meta:
+        return []
+    pkgs = meta["packages"]
+    if not isinstance(pkgs, list) or not pkgs or not all(isinstance(p, str) for p in pkgs):
+        return ["ticket.yaml: 'packages' must be a non-empty list of package names, e.g. [numpy]"]
+    if len(set(pkgs)) != len(pkgs):
+        return ["ticket.yaml: 'packages' lists a package twice"]
+    return [f"ticket.yaml: 'packages': {p} is not self-hosted (allowed: {', '.join(SELF_HOSTED_PACKAGES)}; "
+            "add it to lib/runner/pyodide-packages.json first)"
+            for p in pkgs if p not in SELF_HOSTED_PACKAGES]
 
 
 SIDE_QUEST_FIELDS = ("requires", "bug_kind")
