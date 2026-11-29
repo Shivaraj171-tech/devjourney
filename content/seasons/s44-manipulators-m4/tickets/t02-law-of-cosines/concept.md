@@ -17,7 +17,7 @@ c2 = cos(q2) = (r² - l1² - l2²) / (2 l1 l2)
 
 Step 2: the sign. cos(q2) = c2 has two answers, ±acos(c2). Write s2 = ±sqrt(1 - c2²) and q2 = atan2(s2, c2): the sign of s2 IS the elbow choice. With x forward and z up, a negative q2 folds the forearm clockwise and lifts the elbow above the shoulder-target line: elbow up.
 
-This arm works in the vertical x-z plane, with q1 measured from x towards z. Many textbook figures draw the same arm in the x-y plane, with y in the role of our z. The algebra is identical, and q2 < 0 still puts the elbow on the upper side of that line. Some books name the two answers by the sign of sin q2 instead, or call them left and right arm, so match the sign rather than the name.
+This arm works in the vertical x-z plane, with q1 measured from x towards z. Many textbook figures draw the same arm in the x-y plane, with y in the role of our z. The algebra is identical, and q2 < 0 still puts the elbow on the upper side of that line. Here elbow up means q2 ≤ 0. Some books attach the name to the other sign, or say left and right arm instead, so compare the sign of q2 and ignore the label.
 
 Step 3: the shoulder. The target is at angle atan2(z, x) from the shoulder. The folded arm, seen from the shoulder, points at an extra angle β where the bent forearm adds (l2 c2, l2 s2) to the upper arm's (l1, 0):
 
