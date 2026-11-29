@@ -199,7 +199,11 @@ test.describe("phone", () => {
   test("home is short on a phone, the primary action is on the first screen, and folded sections open", async ({ page }) => {
     await seedSolved(page, season1.slice(0, 6));
     await expect(page.getByTestId("continue")).toBeInViewport();
-    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(4600);
+    // Budget in CSS px. System fonts differ between machines and change how text
+    // wraps: the same build measures 4,592 here and 4,752 on GitHub's Ubuntu runner.
+    // 4,900 leaves room for that while still failing a real regression (the
+    // "merged since your last visit" unfold measured 4,986).
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(4900);
     // The side floors are still listed, each with what opens it.
     await expect(page.getByTestId("side-floors")).toContainText("Robotics Lab");
     await expect(page.getByTestId("side-floors")).toContainText(/Opens after/);
