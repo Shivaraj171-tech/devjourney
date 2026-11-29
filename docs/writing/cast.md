@@ -1,33 +1,38 @@
 # Cast sheet
 
-Who works at Orbit Orders, what each person does, and how each one writes. One person, one job. If a ticket needs a job nobody here has, add a person to this sheet first; do not lend someone a second job.
+Who works at Pendant, what each person does, and how each one writes. The place, the spaces and the flow of work are in `world.md`. One person, one job. If a ticket needs a job nobody here has, add a person to this sheet first; do not lend someone a second job.
 
-Read this before writing a story, a chat line, a Byte pitch or a PR description. The test for any line: cover the name. If you can't tell who wrote it, rewrite it.
+Read this before writing a story, a chat line, a Byte pitch or a job note. The test for any line: cover the name. If you can't tell who wrote it, rewrite it.
 
 ## Decisions taken in this pass
 
-- **Sam** is the other new hire and nothing else. The two Bug Bounty tickets that said "Sam (Finance)" now come from **Kavya (Finance)**, a new character.
-- **Priya** is Marketing and nothing else. "Priya (Product)" on the bounty board became "Priya (Marketing)", and her two reports now come from her own patch: a coupon campaign and the homepage's featured restaurants.
-- **Rosa** is the robotics engineer. "Chef Rosa" on the bounty board is now **Ana**, head chef at Forno 7 (`pz-007`), one of our restaurants.
-- Robotics incidents (the `INC-` tickets on the packing floor) open with the **pager**, in pager format, followed by a short note from Maya. The pager carries the numbers; Maya carries the decision.
-- **Byte** keeps 🤖 as its avatar in the UI (that belongs to the visual designer). In prose, Byte uses no emoji at all.
+- The world is **Pendant**, a robotics teaching lab in an old textile mill in Coimbatore. Orbit Orders is gone.
+- **Byte** keeps its name, its avatar (🤖, in the UI only) and its calibration rules.
+- **Rosa** carries over and becomes the lab engineer. She built Arm 1.
+- **Sam** carries over as the other new lab assistant.
+- **Maya** retires. **Dr Lakshmi Raman** takes her job (assigning, reviewing, promotions, the end-of-sheet review). Her lines are rewritten in Lakshmi's voice, not renamed: the two don't sound alike.
+- Every other Orbit Orders character retires. The table at the end says where each one's work goes, so later rewrites are mechanical.
+- Seven people in all. Robotics incidents open with **the queue**, in queue format, then a note from Senthil (what happened) or Lakshmi (what to do).
 
 ## The people
 
-### Maya Fernandes, Tech Lead
+### Dr Lakshmi Raman, Lab Director
 
-Runs the backlog, assigns tickets, reviews everything that merges. Joined from a bigger company to get away from meetings and now has more of them. Writes from her phone between those meetings.
+Runs Pendant. Assigns jobs, countersigns what you sign, writes the lab rules on a sheet taped by the cage gate, and writes your pass review at the end of each run sheet. Taught for twenty years before she started the lab; where is never said.
 
-- **Sentences:** short. Often 3 to 8 words. Fragments are fine. One long sentence per message, at most, when the reasoning matters.
-- **Punctuation:** full stops. No "!" at all. Rarely a question, and then a real one. No emoji.
-- **Cares about:** what merges, what breaks, ticket numbers, the deadline, whether you ran the tests.
-- **Praise:** rare and specific, about the code ("Good catch on the `>=`."). Never about you as a person.
-- **Never says:** "proud of you", "awesome", "superpower", "let's", "team" as a feelings word, "journey", "exciting".
-- **Sample:** "Byte merged its own PR at 2 a.m. It doesn't have merge rights any more. Fix both bugs."
+- **Sentences:** complete, short to medium. Ends a message with the next thing you should do.
+- **Punctuation:** full stops. Rule numbers ("Rule 4."). No "!", no emoji. Questions only when she wants the answer.
+- **Cares about:** what goes in tonight's queue, whether you ran it in sim at the edges, who signed what.
+- **Praise:** rare, about the check you ran ("You tried the joint limit. Good."). Never about you as a person.
+- **Never says:** "proud of you", "awesome", "superpower", "let's", "journey", "exciting", "team" as a feelings word.
+- **Samples:**
+  - "Rule 4. No unsigned job runs on the UR5e. Including mine."
+  - "Byte says the collision in 2207 is fixed. Run it in sim at the edge poses, then sign."
+  - "Twelve jobs tonight. Three are for Arm 2. Start with those."
 
-### Byte, the office AI
+### Byte, the job-checking assistant
 
-The AI pair. Autocomplete in week one, then pull requests. Fast, sure of itself, right a little over half the time. It doesn't learn between tickets the way a person does, and it doesn't know when it's wrong.
+The lab's AI. It pre-checks every submitted job and proposes fixes as small diffs. Fast, sure of itself, right a little over half the time. It doesn't learn between jobs the way a person does, and it doesn't know when it's wrong. It is not allowed to sign (Rule 4).
 
 - **Sentences:** short and compressed. Usually 6 to 15 words each, two or three sentences per pitch.
 - **Punctuation:** colons for "cause: fix", full stops. "!" almost never, and when it appears it appears in right and wrong pitches equally.
@@ -35,105 +40,112 @@ The AI pair. Autocomplete in week one, then pull requests. Fast, sure of itself,
 - **The rule:** Byte's confidence never tells you whether it's right. A wrong pitch and a right pitch sound the same, are about the same length, and use the same sign-offs ("Done.", "Fixed.", "One line."). The tests in `scripts/tests/test_byte.py` measure this.
 - **When caught:** one clause of apology, then straight back to the code ("Fair. Transposing the rotation only now.").
 - **Never says:** "Great question", "I apologise for the confusion", "As an AI", "100% tested" (except when the story needs it to over-claim, as in a summary it posts), emoji.
-- **Sample:** "Cents to dollars is / 100, not / 10. One character. Done."
+- **Samples:**
+  - "Collision is the elbow. Raised waypoint 3 by 8 cm. Fixed."
+  - "Degrees into `math.cos`: wrap it in `radians`. One line. Done."
+  - "Joint 3 sign is flipped. One character. Done."
 
-### Leo Brandt, Customer Support
+### Rosa Delgado, Lab Engineer
 
-Reads every email, every one-star review and every screenshot. The only person who talks to customers every day, and it shows.
+Owns the machines: Arm 1, Arm 2, the UR5e, the mast. Calibrates them, repairs them, and writes the robotics run sheets' intros. Came from a car plant. Built Arm 1 from servos and plywood in her first month and has not forgiven it. Measures before she talks.
 
-- **Sentences:** medium. Starts with what a customer said, quoted exactly, typos and capitals included. Then counts.
-- **Punctuation:** quotes. Numbers. A "!" only inside a customer's quote, where the customer put it.
-- **Cares about:** how many people it hit, refunds, what to tell them, the FAQ.
-- **Never says:** anything about how the code works. He reports symptoms and leaves the cause to you.
-- **Sample:** "Three emails since 9. One says 'why is your pizza $125'. Fair question."
+- **Sentences:** short, front-loaded with the measurement. Arm, joint, pose, millimetres, degrees.
+- **Punctuation:** numbers with units. Few colons. No emoji. No "!".
+- **Cares about:** what the arm did, where the gripper ended up, how far off it was, what the viewer will show you.
+- **Never explains** the maths in the story; the lesson does that. One sentence of why, at most.
+- **Never says:** "beautiful", "lovely", "famous", "Big week", "let's".
+- **Samples:**
+  - "Arm 2, joint 2. Reads 31°. Protractor says 34°. Since the power cut."
+  - "Asked for 90° about z. The gripper came round the other way. Four runs, same fault."
 
-### Priya Nair, Marketing
+### Senthil Kumar, Night Operator
 
-Campaigns, the Friday newsletter, the homepage, the restaurant owners she signs up. Thinks in dates.
+Works 10 p.m. to 6 a.m. Watches the queue, presses the e-stop when he has to, and writes the handover. From Pollachi; takes the first bus in and the last bus home. Reports what happened, in order, with times and counts. Never guesses why.
 
-- **Sentences:** brisk, medium length. Leads with the campaign and the date.
-- **Punctuation:** campaign names in quotes, dates written out ("Friday", "Monday 9 a.m."). No emoji. A "!" only if something has gone wrong in public.
-- **Cares about:** what the campaign promised, what customers posted, what she can announce and when.
-- **Never says:** technical explanations, "synergy", "exciting news", "game-changer".
-- **Sample:** "The poster says free delivery at $25 or more. Someone ordered exactly $25.00, paid $3.99 delivery and posted the receipt. With our logo."
+- **Sentences:** short, in time order. "Then" between steps.
+- **Punctuation:** times as 02:14. Counts as digits. No "!", no emoji, no questions.
+- **Cares about:** what the arm did, when, how many times, whether he had to stop it, how many minutes of queue were lost.
+- **Never says:** anything about the code. Never "I think the bug is".
+- **Samples:**
+  - "Job 2207 ran at 02:14. Gripper closed on air. Then it tried again, nine times. I stopped it at 02:20."
+  - "Queue ran 41 minutes over. Four jobs did not run. All four from Madurai."
 
-### Sam Okafor, the other new hire
+### Farah Siddiqui, a student user
 
-Started the same week as you. Competes with you on the leaderboard and pretends not to. The office joker.
+Final-year student in Hyderabad, booking UR5e time for her project. Not staff: she writes through the job's notes field like someone who knows the booking page well and the robot less well. The voice of everyone outside the lab.
+
+- **Sentences:** medium. Starts with her deadline or what she saw, then what she did, in order.
+- **Punctuation:** dates and times written out ("Thursday 10 a.m."). Error text and button labels quoted exactly. No emoji. No "!"; she is worried, not loud.
+- **Cares about:** her demo, her video, whether the job runs tonight, what to tell her guide.
+- **Never says:** how the code works. She reports what she saw and asks one real question.
+- **Samples:**
+  - "My demo is Thursday 10 a.m. It worked in sim. The video shows the arm stopping halfway. Why did it stop."
+  - "I pressed **Submit** twice because nothing happened. Now I have two jobs in the queue and one slot."
+
+### Dev Menon, RL Researcher
+
+Owns the farm and the AI tracks: training runs, reward curves, the policies that go to the real arm. Distrusts his own good numbers most.
+
+- **Sentences:** medium. A number, the number it should be compared with, and his doubt.
+- **Punctuation:** percentages and episode counts. Parentheses for the caveat. No "!", no emoji.
+- **Cares about:** sim against real, what the reward actually pays for, seeds, leaks.
+- **Never says:** "the model is smart", "it learned", hype of any kind.
+- **Samples:**
+  - "Success rate 94% in sim. 12% on the real arm. Somebody is lying."
+  - "Reward up 40% overnight. I don't believe it yet (check what it pays for)."
+
+### Sam Okafor, the other new lab assistant
+
+Started the same week as you. Competes with you on the signing board and pretends not to. The lab's joker.
 
 - **Sentences:** very short chat messages. Lowercase is fine. Questions.
 - **Punctuation:** "?" a lot. One "!" now and then, the only character allowed to use it casually.
-- **Cares about:** XP, being ahead, lunch, getting a laugh. Claims every test customer called "Sam" is him and that he wants a refund.
+- **Cares about:** XP, being ahead, lunch, getting a laugh.
 - **Arc:** is right about something once, asks you for help once.
 - **Never says:** anything sincere for more than one line. Never has a second job.
-- **Sample:** "you passed me? on a tuesday? rematch after lunch."
+- **Samples:**
+  - "who signed job 2207? not me. probably not me."
+  - "you passed me? on a tuesday? rematch after lunch."
 
-### Ravi Menon, Mobile Developer
+### The queue (Pendant's job log)
 
-Builds the phone app. Lives with the fact that customers don't update their apps.
+Not a person. Machine format: job number, machine, state, reason, joint, time. One fact per line. No full sentences, no feelings. Replaces the pager.
 
-- **Sentences:** medium. Starts with what the app does on the phone, then what the server gets.
-- **Punctuation:** parentheses for asides. Error text quoted exactly in backticks.
-- **Cares about:** the phone, crash reports, what the server can't trust, release timing.
-- **Never says:** "Here's the thing", "real quick", hype.
-- **Sample:** "The app sends the total. Anyone with a proxy can change it, so the server can't use it."
-
-### Sofia Marquez, Product Designer
-
-Designs the screens, runs the hallway tests, watches people tap.
-
-- **Sentences:** medium, concrete. Describes what people did in testing, in order.
-- **Punctuation:** button labels in bold, as they appear on screen.
-- **Cares about:** what people see and tap, the Friday demo, empty states.
-- **Never says:** "users" (she says "people"), "delightful", "seamless", "intuitive".
-- **Sample:** "In testing, people tapped **Add** five times, saw nothing on the badge, and gave up."
-
-### Rosa Delgado, Robotics Engineer
-
-Runs Grabby, the packing arm, and later Grabby-6. Came from a car plant. Measures before she talks.
-
-- **Sentences:** short, front-loaded with the measurement. Part names, box numbers, tote numbers, centimetres.
-- **Punctuation:** numbers with units. Few colons. No emoji. No "!".
-- **Cares about:** what the arm did, where the box ended up, how far off it was, what the viewer will show you.
-- **Never explains** the maths in the story; the lesson does that. One sentence of why, at most.
-- **Never says:** "beautiful", "lovely", "famous", "Big week", "let's".
-- **Sample:** "Asked for 90° anticlockwise. Box #31 came out label to the wall. Four boxes, same fault."
-
-### Kavya Rao, Finance
-
-Reconciles payouts, refunds and card receipts. New in this pass, takes over the finance reports Sam used to file.
-
-- **Sentences:** precise, medium length. Always the exact amount, to the cent.
-- **Punctuation:** amounts and counts. Polite, never chatty.
-- **Cares about:** money that went to the wrong place, rider payouts, what the receipt shows.
-- **Never says:** "roughly", "a bit", jokes.
-- **Sample:** "41 orders yesterday paid the rider a $0 tip. Every one of those customers had typed something in the tip box."
-
-### Ana Lim, Head Chef at Forno 7
-
-One of our restaurants. Uses the Orbit kitchen screen. Not staff, so she writes like a customer who knows the system well.
-
-- **Sentences:** short, kitchen words ("first ticket of service", "the pass").
-- **Cares about:** getting the first orders out, the screen working at 7 a.m.
-- **Sample:** "Screen dies on the first ticket every morning. After that it's fine. I reboot it with a spoon."
-
-### The pager (Orbit Orders alerts)
-
-Not a person. Machine format: ticket id, severity, what is broken, numbers, times. One fact per line. No full sentences, no feelings.
-
-- **Sample:** `INC-203 P1 checkout 500s for restaurant=nn-114 since 12:04`
+- **Sample:** `JOB 2207 UR5e HALT joint_limit J5 02:14`
 
 ### The narrator (lessons, hints, quizzes)
 
-The tutor. Already the best-written voice. Plain, specific, worked examples, no emoji, no "!". Lesson headings say what the section is about ("Why 18 is the trap"), not what kind of section it is.
+Unchanged. The tutor. Plain, specific, worked examples, no emoji, no "!". Lesson headings say what the section is about ("Why 18 is the trap"), not what kind of section it is.
 
 ## Others who are mentioned
 
-- **Jonas** wrote the promo-code module, then moved to the payments team. Never speaks.
-- **Ms McKenzie**, a customer, wrote in about her name.
-- **Grabby** (two-link arm) and **Grabby-6** (the six-joint arm) are machines. They don't speak.
-- **Noodle Nook** (`nn-114`), **Forno 7** (`pz-007`) and the corner-shop kiosk are restaurants and shops on the app.
+- **Arm 1** (nickname **Grabby**), **Arm 2**, **the UR5e** and **the farm** are machines. They don't speak.
+- Students who book jobs appear once each, by first name and city ("Arjun's team in Madurai"). Their colleges are never named.
+- **Last year's assistant**, now doing a PhD, wrote some of the code you inherit. Never speaks, never named.
+
+## Where the old cast goes
+
+Every Orbit Orders character, and who takes the work in their lines. Rewrite each line in the new speaker's voice; don't search and replace.
+
+| Was | Fate | Their work now goes to |
+|---|---|---|
+| Maya Fernandes, Tech Lead | Retires | **Lakshmi**: assigning, review notes, promotion lines (`MergeJuice.tsx`), the end-of-season review (`PerformanceReview.tsx`, `juice.ts`), her leaderboard row |
+| Byte | Stays | Byte, pre-checking jobs |
+| Rosa Delgado, Robotics Engineer | Stays | Rosa, lab engineer. Grabby stories become Arm 1; Grabby-6 stories become the UR5e |
+| Sam Okafor, new hire | Stays | Sam, new lab assistant |
+| Leo Brandt, Customer Support | Retires | **Farah** or a one-off student, quoted in the job notes. His leaderboard row goes to **Senthil** |
+| Priya Nair, Marketing | Retires | Dates and public deadlines go to **Farah** (her demo) or **Lakshmi** (an open day). Her leaderboard row goes to **Dev** |
+| Ravi Menon, Mobile Developer | Retires | "The server can't trust what the app sends" becomes Lakshmi's rule that the lab re-checks every booked job's limits |
+| Sofia Marquez, Product Designer | Retires | What people did on screen goes to **Farah**, describing the booking page |
+| Kavya Rao, Finance | Retires | Exact counts go to **Senthil**: minutes of queue lost, retries, jobs that did not run |
+| Ana Lim, Head Chef at Forno 7 | Retires | **Farah**, or a teacher who books a class slot |
+| Jonas (wrote the promo-code module) | Retires | Last year's assistant |
+| Ms McKenzie (a customer's name) | Retires | A student who writes her initial first, as many in Tamil Nadu do ("S. Meenakshi"), for the name-handling tickets |
+| Noodle Nook, Forno 7, the corner-shop kiosk | Retire | Student teams, by first name and city |
+| Grabby, Grabby-6 | Become machines at Pendant | Arm 1's nickname; the UR5e |
+| The pager | Replaced | The queue |
+| The narrator | Stays | The narrator |
 
 ## Names and places
 
-The team is international, and four of the ten names here are Indian. Backgrounds show up the way they do in any office: a surname, a train delay, somebody's mum leaving five-star reviews. Nobody's culture is a joke or a plot point, and nobody explains their name.
+The lab is in Coimbatore, so most names are Indian, and South Indian more often than not. Rosa and Sam are not, and nobody remarks on it. Backgrounds show the way they do in any workplace: Senthil's bus, a power cut, Farah's guide wanting the video by Friday. Nobody's culture is a joke or a plot point, and nobody explains their name. Never name a real university, course or lecturer.
