@@ -1,7 +1,10 @@
 "use client";
 // Learner progress, saved in the browser's localStorage.
 // Every read/write is wrapped in try/catch: storage can be missing or blocked
-// (private windows, disabled site data) and the app must still work.
+// (private windows, disabled site data) and the app must still work. It never loses
+// progress silently (lib/progress/persist.ts): a failed write shows in useSaveStatus()
+// (components/SaveNotice.tsx warns), and a save this version can't read is copied
+// under its own key before it is replaced (downloadable from Settings).
 import { useSyncExternalStore } from "react";
 import { dayKey, WARMUP_XP } from "../game/rules";
 import { byteXp, LEGACY_TUTORIAL_TICKETS, type ByteDecision, type PromptRecord, type SuggestionRecord } from "../game/byte";
@@ -18,8 +21,20 @@ import type { SkillsAttempt, SkillsCheckProgress, SkillsCheckResult } from "../g
 import { mergeWarmupHistory, type WarmupAttempt } from "../game/warmups";
 import { appendRun, cleanRunLog, runEntry, type RunLike, type RunLogEntry } from "../game/runLog";
 import type { Track } from "../game/tracks";
+import {
+  createDebouncer,
+  openSave,
+  PROGRESS_KEY as KEY,
+  readUnreadableCopy,
+  UNREADABLE_KEY,
+  writeSave,
+  type SaveError,
+  type UnreadableCopy,
+  type UnreadableReason,
+} from "./persist";
 
-const KEY = "devjourney:progress:v1";
+/** Typing in the editor saves this long after the last keystroke (and on leaving the page). */
+const CODE_SAVE_DELAY_MS = 400;
 
 export type TicketProgress = {
   /** The learner's current version of each edited file (path -> text). */
@@ -99,15 +114,48 @@ const SERVER_SNAPSHOT: Progress = { version: 1, playerName: "You", startedAt: "1
 let state: Progress | null = null;
 const listeners = new Set<() => void>();
 
-function load(): Progress {
+// ---------- save status (shown by components/SaveNotice.tsx) ----------
+
+export type SaveStatus = {
+  /**
+   * Why the last write didn't reach storage: "quota" (full), "blocked" (private mode,
+   * site data off), "protected" (an unreadable save couldn't be copied, so it is not
+   * overwritten). null: saved.
+   */
+  failed: SaveError | "protected" | null;
+  /** This page load found a save it couldn't read, kept a copy and started fresh. */
+  recovered: UnreadableReason | null;
+};
+
+const SAVED: SaveStatus = { failed: null, recovered: null };
+let status: SaveStatus = SAVED;
+/** False while an unreadable save has no copy: writing would destroy the only one. */
+let writable = true;
+const statusListeners = new Set<() => void>();
+
+/** `notify: false` while React renders (the first load): subscribers read it when they subscribe. */
+function setStatus(patch: Partial<SaveStatus>, notify = true) {
+  const next = { ...status, ...patch };
+  if (next.failed === status.failed && next.recovered === status.recovered) return;
+  status = next;
+  if (notify) for (const l of statusListeners) l();
+}
+
+function load(notify = true): Progress {
+  writable = true;
+  let storage: Storage;
   try {
-    const raw = window.localStorage.getItem(KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Progress;
-      if (parsed && parsed.version === 1) return migrate({ ...fresh(), ...parsed });
-    }
+    storage = window.localStorage;
   } catch {
-    // ignore: fall back to fresh progress
+    return fresh(); // the first save reports "blocked"
+  }
+  const opened = openSave(storage, new Date());
+  if (opened.kind === "ok") {
+    return migrate({ ...fresh(), ...(opened.data as Partial<Progress>) });
+  }
+  if (opened.kind === "unreadable") {
+    writable = opened.kept;
+    setStatus(opened.kept ? { recovered: opened.reason } : { failed: "protected" }, notify);
   }
   return fresh();
 }
@@ -130,15 +178,27 @@ function migrate(p: Progress): Progress {
 }
 
 function save() {
+  if (!writable) return setStatus({ failed: "protected" });
+  let storage: Storage;
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(state));
+    storage = window.localStorage;
   } catch {
-    // ignore: progress just won't persist
+    return setStatus({ failed: "blocked" });
   }
+  setStatus({ failed: writeSave(storage, JSON.stringify(state)) });
 }
 
+const codeSave = createDebouncer(save, CODE_SAVE_DELAY_MS);
+
 function getSnapshot(): Progress {
-  if (state === null) state = load();
+  if (state === null) {
+    state = load(false);
+    // Typing saves after a pause: don't lose the last keystrokes when the tab goes away.
+    window.addEventListener("pagehide", codeSave.flush);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") codeSave.flush();
+    });
+  }
   return state;
 }
 
@@ -157,9 +217,14 @@ function subscribe(listener: () => void) {
   };
 }
 
-function update(fn: (draft: Progress) => Progress) {
+/** `later`: save after a pause in a burst of changes (typing). Otherwise save now. */
+function update(fn: (draft: Progress) => Progress, later = false) {
   state = fn(getSnapshot());
-  save();
+  if (later) codeSave.schedule();
+  else {
+    codeSave.cancel(); // this save includes the pending code too
+    save();
+  }
   for (const l of listeners) l();
 }
 
@@ -167,18 +232,66 @@ export function emptyTicket(): TicketProgress {
   return { code: {}, runs: 0, hintsUsed: 0, solved: false, solveXp: 0, quizFirstPick: [], quizDone: false, quizFirstTryCorrect: 0, quizXp: 0 };
 }
 
-function updateTicket(id: string, fn: (t: TicketProgress) => TicketProgress) {
+function updateTicket(id: string, fn: (t: TicketProgress) => TicketProgress, later = false) {
   update((p) => {
     const today = dayKey(new Date());
     const activeDays = p.activeDays.includes(today) ? p.activeDays : [...p.activeDays, today];
     return { ...p, activeDays, tickets: { ...p.tickets, [id]: fn({ ...emptyTicket(), ...p.tickets[id] }) } };
-  });
+  }, later);
 }
 
 // ---------- hooks & selectors ----------
 
 export function useProgress(): Progress {
   return useSyncExternalStore(subscribe, getSnapshot, () => SERVER_SNAPSHOT);
+}
+
+function subscribeStatus(listener: () => void) {
+  statusListeners.add(listener);
+  return () => void statusListeners.delete(listener);
+}
+
+/** Whether progress is reaching storage, and whether an unreadable save was set aside. */
+export function useSaveStatus(): SaveStatus {
+  return useSyncExternalStore(
+    subscribeStatus,
+    () => {
+      getSnapshot(); // loading may already have found a problem
+      return status;
+    },
+    () => SAVED,
+  );
+}
+
+// ---------- the copy of an unreadable save ----------
+
+/** The kept copy of a save this version couldn't read, if any. */
+export function unreadableCopy(): UnreadableCopy | null {
+  try {
+    return readUnreadableCopy(window.localStorage);
+  } catch {
+    return null;
+  }
+}
+
+/** Delete the kept copy (after downloading it). */
+export function deleteUnreadableCopy() {
+  getSnapshot();
+  // Copy kept on this load: replace the unreadable save with today's progress first, or
+  // the next load would find it again and keep it again.
+  if (writable) save();
+  try {
+    window.localStorage.removeItem(UNREADABLE_KEY);
+  } catch {
+    return;
+  }
+  setStatus({ recovered: null });
+  if (!writable) {
+    // The copy was an older one, and the save still here had none: load keeps it now.
+    state = load();
+    if (writable) setStatus({ failed: null });
+    for (const l of listeners) l();
+  }
 }
 
 const EMPTY = emptyTicket();
@@ -209,8 +322,9 @@ export function daysSinceStart(p: Progress, now: Date): number {
 // ---------- actions ----------
 
 export const actions = {
+  /** Every keystroke: in memory now, written to storage after a pause (CODE_SAVE_DELAY_MS). */
   saveCode(id: string, path: string, text: string) {
-    updateTicket(id, (t) => ({ ...t, code: { ...t.code, [path]: text } }));
+    updateTicket(id, (t) => ({ ...t, code: { ...t.code, [path]: text } }), true);
   },
   resetCode(id: string) {
     updateTicket(id, (t) => ({ ...t, code: {} }));

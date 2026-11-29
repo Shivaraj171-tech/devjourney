@@ -17,7 +17,8 @@ import {
   type ImportOk,
 } from "@/lib/progress/backup";
 import { downloadText, markBackedUp, readBackupMeta } from "@/lib/progress/backupMeta";
-import { actions, totalXp, useProgress, type Progress } from "@/lib/progress/store";
+import { actions, deleteUnreadableCopy, totalXp, unreadableCopy, useProgress, type Progress } from "@/lib/progress/store";
+import { unreadableFileName, type UnreadableCopy } from "@/lib/progress/persist";
 import { buildReport, encodeReport, NAME_MAX } from "@/lib/teacher/report";
 import { useIsClient } from "@/lib/useIsClient";
 import { applyTheme, readTheme, type ThemeChoice } from "@/lib/theme";
@@ -61,6 +62,7 @@ function SettingsView({ seasons, bridgeTickets }: { seasons: ReportSeason[]; bri
           {summary.playerName === "You" ? "You" : summary.playerName}: {summary.ticketsMerged} ticket{summary.ticketsMerged === 1 ? "" : "s"} merged, {xp} XP
         </p>
       </header>
+      <UnreadableSaveSection />
       <TrackSection progress={progress} bridgeTickets={bridgeTickets} />
       <ThemeSection />
       <BackupSection progress={progress} />
@@ -228,6 +230,56 @@ function BackupSection({ progress }: { progress: Progress }) {
       <p className="mt-3 text-xs text-slate-400" data-testid="backup-last">
         {last ? `Last backup from this browser: ${savedAgoText(last, new Date()).replace("saved ", "")}.` : "No backup from this browser yet."}
       </p>
+    </Section>
+  );
+}
+
+// ---------- a save this version couldn't read (lib/progress/persist.ts) ----------
+
+const UNREADABLE_WHY: Record<UnreadableCopy["reason"], string> = {
+  corrupt: "It was damaged, so it couldn't be read.",
+  "newer-version": "It is from a newer version of DevJourney than this page, which can't read it.",
+  "unknown-version": "It has no version this page knows, so it couldn't be read.",
+};
+
+/** Shown only while a copy is kept: download it, then (once downloaded) delete it. */
+function UnreadableSaveSection() {
+  const [copy, setCopy] = useState<UnreadableCopy | null>(unreadableCopy);
+  const [downloaded, setDownloaded] = useState(false);
+  if (!copy) return null;
+  const found = new Date(copy.savedAt).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+  return (
+    <Section id="unreadable-title" title="An old save this page couldn't read" testId="unreadable-section">
+      <p className="mt-1 text-sm text-slate-300">
+        Found on {found}. {UNREADABLE_WHY[copy.reason]} Your progress started fresh, and the old save is kept here as it was, in case a
+        newer version or a fix can bring it back. Download it to keep it safe.
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          data-testid="unreadable-download"
+          className={BTN_PRIMARY}
+          onClick={() => {
+            downloadText(unreadableFileName(copy.savedAt), copy.raw, "application/json");
+            setDownloaded(true);
+          }}
+        >
+          Download the old save
+        </button>
+        <button
+          type="button"
+          data-testid="unreadable-delete"
+          className={BTN_SECONDARY}
+          disabled={!downloaded}
+          onClick={() => {
+            deleteUnreadableCopy();
+            setCopy(unreadableCopy());
+          }}
+        >
+          Delete the copy
+        </button>
+        {!downloaded && <span className="text-sm text-slate-400">Download it first to delete the copy.</span>}
+      </div>
     </Section>
   );
 }
