@@ -34,6 +34,8 @@ Only the **difference** ψ - φ appears: infinitely many (yaw, roll) pairs give 
 
 Near the lock it's bad too: a tiny turn of the box can need a huge jump in yaw and roll. Remember this shape of problem; in Module 3 you'll meet it again as a **singularity** of the Jacobian.
 
+This track defaults to ZYX. Many other textbooks and courses make **ZYZ** their main set: R = Rz(φ) Ry(θ) Rz(ψ), a turn about z, a tilt about the new y, then a second turn about the newest z. It suits a wrist whose first and last joints both spin about the tool axis (Module 4 uses it in the wrist-centre IK). Its lock sits at θ = 0 or 180°, where the two z turns line up and only φ + ψ (or φ - ψ) survives. Books also call our matrix RPY: roll, pitch and yaw about the fixed x, y and z axes give exactly this R.
+
 **Pitch 90°: two knobs, one motion**
 
 Pitch 90°: yaw 40° and roll 0° gives the same matrix as yaw 0° and roll -40°.

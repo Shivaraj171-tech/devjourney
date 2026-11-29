@@ -49,6 +49,16 @@ Only ψ − φ appears. Infinitely many (ψ, φ) pairs give the same R. Pick the
 convention φ = 0, then ψ = atan2(−R[0,1], R[1,1]). (For θ = −π/2 only ψ + φ
 appears, and the same formula works with φ = 0.)
 
+**Other Euler sets.** This lab and the browser track default to ZYX. Many textbooks
+and courses use **ZYZ** as their main set instead: R = Rz(φ) Ry(θ) Rz(ψ), a turn about
+z, a tilt about the new y, then a turn about the newest z. It fits a spherical wrist,
+whose first and last joints both spin about the tool axis (the browser track's
+wrist-centre IK reads q4, q5, q6 this way). Extract it with θ = atan2(√(R₀₂² + R₁₂²), R₂₂),
+φ = atan2(R₁₂, R₀₂), ψ = atan2(R₂₁, −R₂₀) for sin θ > 0. Its lock sits at θ = 0 or π: the
+two z turns line up and only φ + ψ (θ = 0) or φ − ψ (θ = π) survives. The ZYX matrix
+above is also what books call fixed-axis roll-pitch-yaw (roll about x₀, pitch about y₀,
+yaw about z₀): same R, different story about which axes you turn around.
+
 **5. Gimbal lock as lost rank.** Angular velocity from Euler rates: each rate
 spins about its gimbal axis, *as it currently points in space*:
 
