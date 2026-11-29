@@ -7,6 +7,7 @@ import { load } from "js-yaml";
 import { expect, type Page } from "@playwright/test";
 
 export const PROGRESS_KEY = "devjourney:progress:v1";
+export const OFFICE_SEEN_KEY = "devjourney:office-seen:v1";
 const SEASONS_DIR = join(__dirname, "..", "content", "seasons");
 
 export type Question = { prompt: string; choices: string[]; answer: number };
@@ -167,8 +168,18 @@ function escapeRe(s: string) {
  */
 export async function seedSolved(page: Page, tickets: TicketInfo[]) {
   await page.goto("/");
+  // The HQ records "the office as you last saw it" (OFFICE_SEEN_KEY) in an effect
+  // after it loads. If that write lands before the seed below, the reload sees the
+  // seeded merges as new and unfolds them (a one-time flourish), so page height and
+  // layout varied from run to run. Wait for the write, then clear it with the seed:
+  // a seeded learner is always on a first visit. Specs that test the flourish set
+  // the key themselves afterwards.
+  await page
+    .waitForFunction((k) => window.localStorage.getItem(k) !== null, OFFICE_SEEN_KEY, { timeout: 5000 })
+    .catch(() => {});
   await page.evaluate(
-    ({ key, list }) => {
+    ({ key, list, seenKey }) => {
+      window.localStorage.removeItem(seenKey);
       const now = new Date().toISOString();
       const ticketsState: Record<string, unknown> = {};
       for (const t of list) {
@@ -183,7 +194,7 @@ export async function seedSolved(page: Page, tickets: TicketInfo[]) {
         JSON.stringify({ version: 1, playerName: "You", startedAt: now, activeDays: [], onboarded: true, tickets: ticketsState }),
       );
     },
-    { key: PROGRESS_KEY, list: tickets.map((t) => ({ id: t.id, questions: t.questions.length })) },
+    { key: PROGRESS_KEY, list: tickets.map((t) => ({ id: t.id, questions: t.questions.length })), seenKey: OFFICE_SEEN_KEY },
   );
   await page.reload();
 }
