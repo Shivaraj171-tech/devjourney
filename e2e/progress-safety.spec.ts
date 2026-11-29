@@ -9,17 +9,20 @@ const UNREADABLE_KEY = "devjourney:progress:unreadable:v1";
 const t01 = seasonTickets()[0];
 const file = t01.filesEditable[0];
 
-/** Make every write of the progress key throw `name` (as a full or blocked storage does). */
-async function failWrites(page: Page, name: string, code: number) {
+/**
+ * Make every write of the progress key throw a DOMException named `name`, as a full
+ * ("QuotaExceededError", code 22) or blocked ("SecurityError", code 18) storage does.
+ */
+async function failWrites(page: Page, name: string) {
   await page.addInitScript(
-    ({ key, name, code }) => {
+    ({ key, name }) => {
       const real = Storage.prototype.setItem;
       Storage.prototype.setItem = function (k: string, v: string) {
-        if (k === key) throw new DOMException("storage says no", name) as DOMException & { code: number } ?? code;
+        if (k === key) throw new DOMException("storage says no", name);
         return real.call(this, k, v);
       };
     },
-    { key: PROGRESS_KEY, name, code },
+    { key: PROGRESS_KEY, name },
   );
 }
 
@@ -33,7 +36,7 @@ const stored = (page: Page, key: string) => page.evaluate((k) => window.localSto
 
 test("a full storage shows a calm warning instead of pretending to save", async ({ page }) => {
   const errors = trackPageErrors(page);
-  await failWrites(page, "QuotaExceededError", 22);
+  await failWrites(page, "QuotaExceededError");
   await page.goto(ticketUrl(t01.id)); // opening a ticket saves (first visit)
   const notice = page.getByTestId("save-notice");
   await expect(notice).toHaveAttribute("data-kind", "quota");
@@ -50,7 +53,7 @@ test("a full storage shows a calm warning instead of pretending to save", async 
 });
 
 test("blocked storage (private mode) says so", async ({ page }) => {
-  await failWrites(page, "SecurityError", 18);
+  await failWrites(page, "SecurityError");
   await page.goto(ticketUrl(t01.id));
   await expect(page.getByTestId("save-notice")).toHaveAttribute("data-kind", "blocked");
   await expect(page.getByTestId("save-notice")).toContainText("won't let the site store anything");
@@ -66,7 +69,14 @@ test("a corrupt save is kept, offered for download, and only deleted after that"
 
   // A write (opening a ticket) replaces the unreadable save; the copy stays.
   await page.goto(ticketUrl(t01.id));
-  await expect.poll(async () => JSON.parse((await stored(page, PROGRESS_KEY)) ?? "{}").version).toBe(1);
+  const version = async () => {
+    try {
+      return JSON.parse((await stored(page, PROGRESS_KEY)) ?? "{}").version;
+    } catch {
+      return "unreadable";
+    }
+  };
+  await expect.poll(version).toBe(1);
   expect(JSON.parse((await stored(page, UNREADABLE_KEY))!).raw).toBe(raw);
 
   await page.goto("/settings/");
