@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import SaveNotice from "@/components/SaveNotice";
 import ServiceWorker from "@/components/ServiceWorker";
 import TopBar from "@/components/TopBar";
 import { SITE_URL } from "@/lib/basePath";
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <ServiceWorker />
         <TopBar />
+        <SaveNotice />
         <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
           {children}
         </main>

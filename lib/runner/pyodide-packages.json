@@ -1,0 +1,4 @@
+{
+  "//": "Pyodide packages we self-host next to the core (public/pyodide/). A ticket may load only these (ticket.yaml `packages`). Fetched by scripts/fetch-pyodide-packages.mjs at build time; file names and sha256 come from node_modules/pyodide/pyodide-lock.json.",
+  "packages": ["numpy"]
+}

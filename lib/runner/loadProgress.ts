@@ -24,5 +24,14 @@ export function loadingView(p: LoadProgress | null): LoadingView {
       steps,
     };
   }
+  if (p.stage === "packages") {
+    return {
+      label: `Loading ${p.names.join(", ")}`,
+      detail: "A Python library this ticket uses. It downloads once, then it is saved on this device.",
+      percent: 97,
+      step: 3,
+      steps,
+    };
+  }
   return { label: "Loading the checks", detail: "Almost ready.", percent: 95, step: 3, steps };
 }

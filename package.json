@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/copy-assets.mjs",
+    "predev": "node scripts/copy-assets.mjs && node scripts/fetch-pyodide-packages.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/copy-assets.mjs",
+    "prebuild": "node scripts/copy-assets.mjs && node scripts/fetch-pyodide-packages.mjs",
     "build": "next build",
     "start": "python3 -m http.server 3000 -d out",
     "lint": "eslint",
