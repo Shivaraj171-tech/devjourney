@@ -1,6 +1,6 @@
 # House style
 
-For everything a learner reads: stories, chat, Byte's pitches, PR descriptions, lessons, hints, quizzes, season intros and UI copy in `lib/`. The cast and their voices are in `cast.md`. `python3 scripts/validate_content.py` runs the automatic part of this guide (the slop check, rules S1 to S5 and W1 to W4 below) on every run.
+For everything a learner reads: stories, chat, Byte's pitches, job notes and PR descriptions, lessons, hints, quizzes, season intros and UI copy in `lib/`. The cast and their voices are in `cast.md`; the place and its vocabulary are in `world.md` and the glossary below. `python3 scripts/validate_content.py` runs the automatic part of this guide (the slop check, rules S1 to S5 and W1 to W4 below) on every run.
 
 ## The short version
 
@@ -20,7 +20,7 @@ Icons and avatars in the interface are a design decision, not a writing one, and
 
 ### Exclamation marks
 
-Rare. A rough budget: one per story, and only from Sam, or inside a quote where a customer actually shouted. Maya, Rosa, Kavya and the narrator never use them. Byte uses them so rarely that they can't tell you whether it is right. A "!" inside code (`"Welcome back, {name}!"`, `3!`) is code, not tone.
+Rare. A rough budget: one per story, and only from Sam, or inside a quote where a student actually shouted. Lakshmi, Rosa, Senthil, Farah, Dev and the narrator never use them. Byte uses them so rarely that they can't tell you whether it is right. A "!" inside code (`"Welcome back, {name}!"`, `3!`) is code, not tone.
 
 ### Dashes
 
@@ -66,22 +66,54 @@ Each intro says what this season is about, in its own words. "Optional: it never
 
 ### UI copy
 
-State the fact. "Merged at 12:31. +125 XP." beats "PR merged!". Errors say what happened and what to do. Buttons say what they do.
+State the fact. "Signed 12:31. +125 XP." beats "Job signed!". Errors say what happened and what to do. Buttons say what they do.
+
+## Glossary
+
+The words Pendant uses. Use these in prose and UI copy. Code, ids, file paths and docs about the content format keep their old names (`ticket`, `season`, `merged`, `solved`).
+
+| Say | Means | Not |
+|---|---|---|
+| **job** | A Python program someone submitted for one of the lab's machines; one numbered line on a run sheet. A ticket, in the game | ticket (in prose), PR, order |
+| **run sheet** | A page of the lab's bound register: the jobs for one module (a season). Columns: Job no., Arm, Submitted by, Sim, Real, Checked by | floor, board |
+| **sign**, **sign off** | Put your name on a job's line once every sim check is green. The merge, in the game. Stamp `SIGNED` | merge, ship |
+| **countersign** | Lakshmi's second signature: the quiz after you sign | |
+| **sim checks** | The tests, run on the farm before a job reaches an arm. Still green and red | CI (in prose) |
+| **pre-check** | Byte's note and diff on a job | suggestion (in prose), PR |
+| **check**, **checking** | Reviewing a job or Byte's fix line by line. Stamp `CHECKED` | code review (in prose) |
+| **the queue** | The night's signed jobs, and the machine log they write | the pager, production |
+| **halt** | A job that stopped on an arm. An incident. Stamp `CLEARED` | outage, P1 |
+| **handover** | Senthil's 6 a.m. note on the night | |
+| **the morning check** | The daily warm-up | |
+| **pass**, **pass level** | Your rank: Visitor, Bench Pass, Sim Pass, Arm Pass, Night Signer | Intern, Junior Developer |
+| **the lab**, **Pendant** | The whole place | the office, HQ, the startup |
+| **room**, **space** | Where a track lives: the bench room, the arm room, the cage, the clutter table, the camera mast, the farm | floor |
+| **the farm** | The basement sim rack | the cloud, the servers |
+| **the halt tray** | The Bug Bounty board | |
+| **#second-floor** | The lab chat | #orbit-team |
+| **student** | Whoever booked the job | customer, user |
+| **Arm 1**, **Arm 2**, **the UR5e** | The machines. "Grabby" only when someone uses Arm 1's nickname | the robot |
+
+Units: millimetres, degrees with °, radians in code. Times: 24-hour in the queue (`02:14`), "2 a.m." in prose. Money, rarely, in rupees (₹1,200).
+
+Watch for robotics hype as you would any slop: cutting-edge, state-of-the-art, Industry 4.0, AI-powered, "the future of robotics". None of them says anything specific.
 
 ## Specific beats generic
 
 | Generic | Specific |
 |---|---|
-| the totals don't match | $22.40 by email, $27.99 by text |
-| a restaurant | Noodle Nook (`nn-114`) |
-| the robot | Grabby-6, tote 9, box #414 |
-| the whole team is proud of you | Leo forwarded the email with no comment |
-| customers are upset | three screenshots, two refunds |
-| fast | before lunch, in two seconds, at 2 a.m. |
+| the arm is off | 6 mm short in z at pose 4 |
+| a student | Farah, Thursday 10 a.m. demo |
+| the robot | the UR5e, job 2207, joint 5 |
+| the whole lab is proud of you | Lakshmi countersigned without a comment |
+| the run went badly | gripper closed on air, nine retries, stopped at 02:20 |
+| fast | before the morning check, in two seconds, at 2 a.m. |
 
-Never invent facts presented as real: no statistics about the real world, no claims about real companies. In-world numbers (3,112 orders in week one) are fiction and fine.
+Never invent facts presented as real: no statistics about the real world, no claims about real companies, and never name a real university, course or lecturer. In-world numbers (41 minutes of queue lost) are fiction and fine.
 
 ## Examples from this pass
+
+These come from the Orbit Orders pass. The speakers have changed; what they show has not.
 
 Before (Maya, s01 t01):
 > Hey, welcome to the team! 👋 Your first ticket is a small one, but customers see it straight away.
