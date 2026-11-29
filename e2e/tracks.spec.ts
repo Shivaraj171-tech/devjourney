@@ -4,7 +4,7 @@
 // a backup, and axe on every new screen (both themes, desktop and phone).
 import { createRequire } from "node:module";
 import { expect, test, type Page } from "@playwright/test";
-import { bountyTickets, PROGRESS_KEY, readProgress, seasonTickets, sideFloor, trackPageErrors, type TicketInfo } from "./helpers";
+import { bountyTickets, PROGRESS_KEY, readProgress, seasonTickets, sideFloor, trackPageErrors, type TicketInfo, fillRestoreCode } from "./helpers";
 
 const season1 = seasonTickets();
 const season2 = seasonTickets("s02-week-two");
@@ -241,7 +241,7 @@ test("a backup code carries the track: reset, restore, the same track", async ({
   await page.getByTestId("reset-input").fill("RESET");
   await page.getByTestId("reset-button").click();
   expect((await readProgress(page)).track).toBeUndefined();
-  await page.getByTestId("restore-code").fill(code);
+  await fillRestoreCode(page, code);
   await page.getByTestId("restore-check").click();
   await page.getByTestId("restore-confirm").click();
   await expect(page.getByTestId("restore-done")).toBeVisible();

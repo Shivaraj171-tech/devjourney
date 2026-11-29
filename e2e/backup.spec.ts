@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { PROGRESS_KEY, readProgress, seasonTickets, trackPageErrors } from "./helpers";
+import { PROGRESS_KEY, readProgress, seasonTickets, trackPageErrors, fillRestoreCode } from "./helpers";
 
 const tickets = seasonTickets();
 const DAY = 86_400_000;
@@ -53,7 +53,7 @@ test("export a backup code, reset, import it: progress is back", async ({ page }
   expect(Object.keys((await readProgress(page)).tickets)).toHaveLength(0);
 
   // Import: preview first, nothing changes until confirmed.
-  await page.getByTestId("restore-code").fill(code);
+  await fillRestoreCode(page, code);
   await page.getByTestId("restore-check").click();
   await expect(page.getByTestId("restore-preview")).toBeFocused();
   await expect(page.getByTestId("restore-preview")).toContainText("Backup found for Ana");
@@ -79,7 +79,7 @@ test("bad backup codes are rejected with a clear message and change nothing", as
   const code = await page.getByTestId("backup-code").inputValue();
 
   const tryCode = async (text: string, message: RegExp) => {
-    await page.getByTestId("restore-code").fill(text);
+    await fillRestoreCode(page, text);
     await page.getByTestId("restore-check").click();
     await expect(page.getByTestId("restore-error")).toHaveText(message);
     await expect(page.getByTestId("restore-preview")).toHaveCount(0);

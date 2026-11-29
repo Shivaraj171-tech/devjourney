@@ -255,3 +255,15 @@ export function finalSeasonTickets(): TicketInfo[] {
   const final = seasonDirs().find((s) => s.flags.final === true);
   return final ? seasonTickets(final.slug) : [];
 }
+
+/**
+ * Types a backup code into Settings and waits until the page has taken it (the
+ * Check button enables). A fill that lands before React hydrates is wiped by the
+ * first render, so retry until it sticks.
+ */
+export async function fillRestoreCode(page: Page, text: string) {
+  await expect(async () => {
+    await page.getByTestId("restore-code").fill(text);
+    await expect(page.getByTestId("restore-check")).toBeEnabled({ timeout: 1000 });
+  }).toPass({ timeout: 15000 });
+}

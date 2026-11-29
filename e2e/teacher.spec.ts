@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { PROGRESS_KEY, seasonTickets, trackPageErrors } from "./helpers";
+import { PROGRESS_KEY, seasonTickets, trackPageErrors, fillRestoreCode } from "./helpers";
 
 // From s01-t03 on: Byte calls on the tutorial tickets (s01-t01/t02) are practice and don't count.
 const tickets = seasonTickets().slice(2);
@@ -57,7 +57,7 @@ test("teacher pastes two report codes: table rows, averages, sorting and a CSV d
   const other = await reportCode(page, { name: "Cy", solved: 2, byte: "caught" }, "OTHER");
 
   // A class report code is refused by the backup import.
-  await page.getByTestId("restore-code").fill(ana);
+  await fillRestoreCode(page, ana);
   await page.getByTestId("restore-check").click();
   await expect(page.getByTestId("restore-error")).toContainText("class report code");
 
