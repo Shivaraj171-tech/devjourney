@@ -20,7 +20,7 @@ Step 3: orientation IK for joints 4-6. Joints 1-3 fix frame 3's orientation R_0_
 R_3_6 = R_0_3ᵀ R
 ```
 
-For this wrist R_3_6 has the structure of ZYZ Euler angles, so q4, q5, q6 come out by atan2 (q5 ≥ 0 here; -q5 with q4 + π and q6 + π is the other wrist solution).
+For this wrist R_3_6 has the structure of ZYZ Euler angles, so q4, q5, q6 come out by atan2 (q5 ≥ 0 here; -q5 with q4 + π and q6 + π is the other wrist solution). R_3_6's third column is (c4 s5, s4 s5, c5), so q4 = atan2(R[1][2], R[0][2]). A textbook with one-based indices and the cosine-like argument first prints that same angle as atan2(r13, r23): mind both differences when you compare.
 
 Step 4: the count. Two shoulder choices × two elbows from step 2, × two wrists from step 3: up to 8 solutions for one pose, like the UR5e. (The UR5e's wrist is NOT spherical: its axes are offset by d4, d5, d6. Its closed form exists but is messier; ticket 6 solves it numerically instead.)
 
