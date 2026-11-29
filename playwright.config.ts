@@ -6,12 +6,16 @@ import { defineConfig, devices } from "@playwright/test";
 //   npm run e2e                  # builds once, serves out/, runs every spec
 //   E2E_SKIP_BUILD=1 npm run e2e # reuse an existing out/ (after `npm run build`)
 //
+// e2e/global-setup.ts refuses to run if out/ is older than any source or content file,
+// or if the server on the port isn't serving this out/ (E2E_ALLOW_STALE_OUT=1 overrides).
+//
 // Always run with `--trace off` (the npm script does).
 const PORT = Number(process.env.E2E_PORT ?? 4173);
 const skipBuild = process.env.E2E_SKIP_BUILD === "1";
 
 export default defineConfig({
   testDir: "./e2e",
+  globalSetup: "./e2e/global-setup.ts",
   // Each spec uses its own browser context (fresh localStorage), but Pyodide is
   // CPU heavy; keep parallelism modest so timeouts stay meaningful.
   fullyParallel: false,
