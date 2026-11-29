@@ -54,7 +54,7 @@ No accounts, no setup: Python runs in your browser (Pyodide), and progress is sa
   |---|---|---|
   | 1 | Rigid-body motion: rotations, composition order, Euler angles and gimbal lock, axis-angle (Rodrigues), quaternions and slerp, homogeneous transforms, frame chains | ✅ `s41-manipulators-m1` |
   | 2 | Forward kinematics: joints and DOF, composing link transforms, Denavit-Hartenberg tables, the 6-DOF UR5e, the spherical wrist, the product of exponentials, DH = PoE | ✅ `s42-manipulators-m2` |
-  | 3 | Velocity kinematics: the Jacobian (numeric, analytic, geometric, space and body), singularities, manipulability ellipsoids, statics | ✅ `s43-manipulators-m3` |
+  | 3 | Velocity kinematics: the Jacobian (numeric, by hand, geometric, analytical (Euler-rate), space and body), singularities, manipulability ellipsoids, statics | ✅ `s43-manipulators-m3` |
   | 4 | Inverse kinematics: counting solutions, analytic (law of cosines, wrist centre), Newton-Raphson on position and full pose, damped least squares, choosing a solution | ✅ `s44-manipulators-m4` |
   | 5 | Trajectories: cubic and quintic polynomials, trapezoidal profiles, joint vs task space | planned |
   | 6 | Dynamics: the Lagrangian 2-link arm, M(q), C(q, q̇), g(q), simulation | planned |
@@ -98,8 +98,8 @@ No accounts, no setup: Python runs in your browser (Pyodide), and progress is sa
   | # | Ticket | Concept | Bug |
   |---|---|---|---|
   | 1 | How fast is the gripper? | velocity kinematics by central differences (2-link) | `step()` nudges the caller's list in place: a forward difference over 2h, half the speed |
-  | 2 | The two-link Jacobian | the analytic Jacobian, det J = l1 l2 sin q2 (velocity ellipse in 3D) | sin(q2) where the forearm's angle is q1 + q2: right only at q1 = 0 |
-  | 3 | One column per joint | geometric Jacobian z(i-1) × (p_e - p(i-1)), z(i-1) | joint i's axis taken from frame i: only the base column is wrong |
+  | 2 | The two-link Jacobian | the Jacobian by hand, det J = l1 l2 sin q2 (velocity ellipse in 3D) | sin(q2) where the forearm's angle is q1 + q2: right only at q1 = 0 |
+  | 3 | One column per joint | geometric Jacobian z(i-1) × (p_e - p(i-1)), z(i-1); the analytical (Euler-rate) Jacobian J_A = blockdiag(I, B⁻¹) J | joint i's axis taken from frame i: only the base column is wrong |
   | 4 | Who checks the checker? | the UR5e's 6x6 Jacobian vs finite differences (flange v and w arrows) | the checker's w = vee(Rᵀ Ṙ) is the flange-frame spin, not the base frame's |
   | 5 | Two frames, one motion | space and body Jacobians, the adjoint | a (v, w) adjoint ([p]R top-right) in a (w, v) codebase |
   | 6 | Where the arm gets stuck | singularities: rank, det, the stretched elbow and the wrist flip in 3D | no sign flip on a row swap; the wrist test reads q4 instead of q5 |

@@ -37,8 +37,8 @@ Exactly the intuition: Sᵢ moved by the joints before it.
 
     ∂T/∂qᵢ ≈ (T(q + h eᵢ) − T(q − h eᵢ)) / 2h,      column i ≈ vee(∂T/∂qᵢ · T⁻¹)
 
-Error O(h²); h = 1e-6 gives ~1e-9 accuracy. Body: vee(T⁻¹ · ∂T/∂qᵢ). If analytic
-and numeric disagree, the analytic one is wrong (or your FK is).
+Error O(h²); h = 1e-6 gives ~1e-9 accuracy. Body: vee(T⁻¹ · ∂T/∂qᵢ). If closed-form
+and numeric disagree, the closed-form one is wrong (or your FK is).
 
 **4. Why "space twist" ≠ "gripper velocity".** v in V_s = (ω, v_s) is the velocity
 of the body point *currently at the base origin*, not of the gripper. That's

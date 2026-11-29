@@ -68,7 +68,7 @@ const LABELS: Record<string, string> = {
   "forward-kinematics-module": "Forward kinematics (module check)",
   // Manipulators · Module 3: velocity kinematics (side floor, opens after Module 2)
   "velocity-kinematics": "Velocity kinematics (numeric differentiation)",
-  "analytic-jacobian": "The Jacobian, derived by hand",
+  "hand-derived-jacobian": "Jacobian by hand",
   "geometric-jacobian": "The geometric Jacobian (one column per joint)",
   "ur5e-jacobian": "The UR5e's 6x6 Jacobian, checked by finite differences",
   "space-body-jacobian": "Space and body Jacobians (the adjoint)",

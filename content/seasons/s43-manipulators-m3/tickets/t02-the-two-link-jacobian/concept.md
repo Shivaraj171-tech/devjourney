@@ -1,8 +1,10 @@
-**The analytic Jacobian of a two-link arm**
+**The two-link Jacobian, derived by hand**
 
 **A measurement and an explanation**
 
-The numeric Jacobian is a measurement; the analytic one is an explanation. Turn joint 1 alone and the whole arm swings around the shoulder: the gripper moves on a circle of radius |p| (its distance from the shoulder), perpendicular to the line from the shoulder. Turn joint 2 alone and only the forearm swings: a circle of radius l2 around the elbow, perpendicular to the forearm. Those two velocities are the two columns of J. When the arm is stretched out, both are perpendicular to the same line, so they are parallel: the gripper can't move along the arm at all.
+The numeric Jacobian is a measurement; the one derived by hand is an explanation. Turn joint 1 alone and the whole arm swings around the shoulder: the gripper moves on a circle of radius |p| (its distance from the shoulder), perpendicular to the line from the shoulder. Turn joint 2 alone and only the forearm swings: a circle of radius l2 around the elbow, perpendicular to the forearm. Those two velocities are the two columns of J. When the arm is stretched out, both are perpendicular to the same line, so they are parallel: the gripper can't move along the arm at all.
+
+We call this the Jacobian by hand, or hand-derived. Many textbooks and courses keep the name "analytical Jacobian" for a different matrix, the one that maps joint rates to Euler-angle rates. Ticket 3 shows that one.
 
 **Differentiating the two-link FK**
 
@@ -34,7 +36,7 @@ Step 5: what the matrix buys you. v = J q̇ costs four multiplications instead o
 
 **J at (0.3, 0.9) and its determinant**
 
-The analytic J at q = (0.3, 0.9) and its determinant, checked against l1 l2 sin(q2):
+The hand-derived J at q = (0.3, 0.9) and its determinant, checked against l1 l2 sin(q2):
 
 ```python
 import math
