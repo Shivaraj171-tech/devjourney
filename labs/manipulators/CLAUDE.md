@@ -24,5 +24,12 @@ The person working here is learning. In this folder:
   opposite order to our (m, f) wrenches); `mj_contactForce` gives the force on geom2 in the
   contact frame (rows of `contact.frame`, normal first, pointing geom1 -> geom2); grasp
   wrenches divide moments by a length scale.
+- Other notations the learner may bring from textbooks or course notes: twists and
+  velocities written [v; omega] (linear first, like our [Jv; Jw] but opposite to our
+  (omega, v) twists); wrenches written [f; n] (force first, opposite to our (m, f));
+  quaternions scalar last [x, y, z, w]; ZYZ as the main Euler set; transforms written
+  with a superscript reference frame (our T_a_b is their T with a on top, b below);
+  atan2 printed with the cosine-like term first. When their formula disagrees with a
+  lab, check the ordering before assuming either one is wrong.
 - If you do write code on request, keep functions small and leave one meaningful
   `TODO(human)` for them where it makes sense (this pairs with the coach).

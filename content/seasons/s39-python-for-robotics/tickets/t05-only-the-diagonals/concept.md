@@ -15,7 +15,7 @@ print(round(back, 3))             # 30.0
 
 **atan2 wants y first**
 
-`math.atan2(x, y)` runs without complaint and gives the angle measured from the y axis instead. On the 45° line x and y are equal, so a swap looks right there and nowhere else.
+`math.atan2(x, y)` runs without complaint and gives the angle measured from the y axis instead. On the 45° line x and y are equal, so a swap looks right there and nowhere else. Some textbooks print it as atan2(x, y), with the cosine-like term first. Before typing a formula into Python, check which order your source uses.
 
 **Floats are almost never exactly equal**
 

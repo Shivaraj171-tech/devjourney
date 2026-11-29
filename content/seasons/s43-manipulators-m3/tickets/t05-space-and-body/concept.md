@@ -58,7 +58,7 @@ w is unchanged (the frames aren't turned); v = p × w = (0, 0, 1) × (1, 0, 0) =
 
 **Where [p]R goes**
 
-Ordering conventions bite. Modern Robotics (and this course) orders twists (w, v), with [p]R in the BOTTOM-left of the adjoint. Other books order them (v, w), and their adjoint has [p]R in the TOP-right. Each is right for its own ordering; mixing them is wrong in a way that passes any test where p = 0. Also, v_s is NOT the gripper's velocity: in the 3D view it's drawn at the base origin, and it can be large even when the gripper barely moves.
+Ordering conventions bite. Modern Robotics (and this track) orders twists (w, v), with [p]R in the BOTTOM-left of the adjoint. Other books order them (v, w), and their adjoint has [p]R in the TOP-right. Each is right for its own ordering; mixing them is wrong in a way that passes any test where p = 0. Many other textbooks and courses write every velocity as [v; w], linear on top, the same order as ticket 3's geometric Jacobian [Jv; Jw]. In this track the twists of `vel/screw_jac.py` put the spin first and `vel/geometric.py` puts it last, so read the docstring before stacking one under the other. Also, v_s is NOT the gripper's velocity: in the 3D view it's drawn at the base origin, and it can be large even when the gripper barely moves.
 
 **A spin 1 m from the origin, by hand**
 

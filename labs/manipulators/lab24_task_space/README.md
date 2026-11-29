@@ -32,6 +32,9 @@ with J = ∂x/∂q (2×2). For a 3D arm, x is the end-effector position, and
 J = Jv, the top 3 rows of lab 09's geometric Jacobian [Jv; Jw].
 
 **2. Jacobian transpose.** τ = Jᵀ(Kp e − Kd J q̇) + g(q), with e = x_d − x and ẋ = J q̇.
+Because J is [Jv; Jw], the F in τ = Jᵀ F is ordered [force; moment], the [f; n] most
+textbooks and courses use. That is the opposite of the (m, f) wrenches of labs 19 and 26,
+which pair with (ω, v) twists and the body Jacobian. Swap the halves when you move between them.
 Why it's stable: lab 22's argument with V = ½q̇ᵀMq̇ + ½eᵀKp e (spring energy now stored in
 *task* space) gives V̇ = −ẋᵀ Kd ẋ ≤ 0. At rest Jᵀ Kp e = 0, so e = 0 whenever J has full
 row rank. Near a singularity, Jᵀ just stops pushing in the lost direction. It doesn't blow up.

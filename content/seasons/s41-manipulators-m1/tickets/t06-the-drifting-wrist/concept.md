@@ -16,6 +16,8 @@ q = (w, x, y, z) = (cos θ/2,  sin θ/2 · ux,  sin θ/2 · uy,  sin θ/2 · uz)
 
 Its length is cos²(θ/2) + sin²(θ/2) = 1: rotations live on the unit sphere in 4D. Note q and -q give the same rotation (θ + 360° flips both signs).
 
+Which slot holds the scalar is a convention. This track and MuJoCo put it first, (w, x, y, z). Other textbooks and courses, ROS and SciPy put it last, (x, y, z, w). The rotation is the same and the list is shuffled, so a formula copied from a scalar-last source reads q[3] where ours reads q[0].
+
 Step 2, the product. Write q = (w, v) with v the vector part. Hamilton's rule:
 
 ```text

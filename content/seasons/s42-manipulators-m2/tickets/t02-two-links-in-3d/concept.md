@@ -28,6 +28,8 @@ T_0_1 = Rz(q1) Tx(l1)
 T_0_2 = T_0_1 T_1_2 = Rz(q1) Tx(l1) Rz(q2) Tx(l2)
 ```
 
+Books that put the reference frame up top print this chain as T^0_2 = T^0_1 T^1_2, often with A_i for each link's own matrix. It is the product above with our first name raised into a superscript.
+
 Step 3: check it against the trigonometry you know. The translation column of T_0_2 is T_0_1's origin plus T_0_1's rotation applied to (l2 cos q2, l2 sin q2, 0). A rotation by q1 turns an angle q2 into q1 + q2:
 
 ```text

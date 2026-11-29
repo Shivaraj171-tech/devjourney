@@ -16,8 +16,10 @@ Picture the unit sphere in 4D. Every rotation is a pair of antipodal points
 the great circle between them: that's **slerp**.
 
 **Convention matters.** This lab uses `q = [w, x, y, z]` (scalar first), like
-MuJoCo. ROS, Eigen's `coeffs()` and SciPy use `[x, y, z, w]`. Mixing them up is
-the #1 quaternion bug in practice.
+MuJoCo. ROS, Eigen's `coeffs()` and SciPy use `[x, y, z, w]`, and so do many
+textbooks and course notes. Mixing them up is the #1 quaternion bug in practice.
+When you copy a formula from a scalar-last source, its `q[3]` is our `q[0]` and its
+`q[0:3]` is our `q[1:4]`: rename the slots before you trust any result.
 
 ## Key maths, step by step
 

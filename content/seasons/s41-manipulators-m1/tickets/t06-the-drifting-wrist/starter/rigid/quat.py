@@ -2,6 +2,9 @@
 
 A turn of theta about the unit axis u is  q = (cos(theta/2), sin(theta/2) u).
 q and -q are the SAME rotation. Only unit quaternions (|q| = 1) are rotations.
+
+Scalar first, as in MuJoCo. ROS, SciPy and some textbooks and courses store the scalar
+last, (x, y, z, w): find which slot holds cos(theta/2) before mixing sources.
 """
 import math
 

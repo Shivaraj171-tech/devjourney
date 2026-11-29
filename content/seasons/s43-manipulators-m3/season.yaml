@@ -2,7 +2,7 @@ id: s43
 title: "Manipulators · Module 3: Velocity kinematics"
 icon: "🦾"
 # A deep side floor: module 3 of 8 of the manipulator track (see README). Its codebase
-# starts from Module 2's final kin/ + rigid/ packages and adds vel/ (numeric and analytic
+# starts from Module 2's final kin/ + rigid/ packages and adds vel/ (numeric and hand-derived
 # Jacobians, the UR5e's 6x6 Jacobian, space and body Jacobians, singularities,
 # manipulability ellipsoids, statics). It opens once Module 2 is done.
 chain: false

@@ -23,6 +23,18 @@ Step 4: the prismatic case, for completeness. A sliding joint moves everything b
 
 Step 5: sanity checks you can do in your head. Jv_i is perpendicular to z(i-1) (a cross product always is). A joint whose axis passes through the gripper has Jv_i = 0. At home our arm points along x; the base axis z0 is vertical; so turning the base moves the wrist along +y at the arm's full reach.
 
+Step 6: a different Jacobian with a similar name. Jw gives the angular velocity w, a true vector. A task that stores orientation as Euler angles α = (ψ, θ, φ) (Module 1's ZYX) wants their rates α̇ instead, and those are a different thing: each rate spins about its own gimbal axis as that axis points right now, so w = B(α) α̇ with
+
+```text
+B(α) = [ ẑ,  Rz(ψ) ŷ,  Rz(ψ) Ry(θ) x̂ ] = [[0, -sψ, cψ cθ],
+                                          [0,  cψ, sψ cθ],
+                                          [1,   0,  -sθ  ]]       det B = -cos θ
+
+J_A = [[I, 0], [0, B(α)⁻¹]] J          maps q̇ to [ṗ; α̇]
+```
+
+Many textbooks and courses call J_A the **analytical Jacobian**. It is J with its angular rows rewritten in Euler-angle rates, and it only exists where B can be inverted. At θ = ±90° (gimbal lock) det B = 0 and J_A blows up while the arm itself moves freely: a singularity of the description, which a check of det J never sees. Ticket 2's matrix is a different idea, the position rows of a two-link arm derived by hand.
+
 **The 3-DOF arm at home**
 
 The 3-DOF arm at home: frames 0, 1, 2 have their origins at the base, at the shoulder (0, 0, 0.3) and at the elbow (0.4, 0, 0.3); the wrist is at (0.7, 0, 0.3). z0 points up, z1 and z2 along -y (row 1's 90° twist tipped them):

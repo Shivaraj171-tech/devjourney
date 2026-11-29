@@ -28,4 +28,4 @@ questions:
       - "6: one per joint"
       - "36: one per entry"
     answer: 0
-    explain: "Each column needs the pose at q + h e_i and q - h e_i. That's why the analytic (geometric) Jacobian is the one used in control loops."
+    explain: "Each column needs the pose at q + h e_i and q - h e_i. That's why the closed-form (geometric) Jacobian is the one used in control loops."

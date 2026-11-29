@@ -16,6 +16,8 @@ p_a = T_a_b p_b
 
 Read it right to left: a point in b goes in, a point in a comes out. The inner names (b next to p_b) **touch**.
 
+Other textbooks and courses write the same transform with the reference frame as a superscript and the described frame as a subscript: our T_a_b is their T^a_b, so T_0_1 here is T^0_1 there. Same matrix, same direction. In their notation the cancelling names sit on a diagonal, T^a_b T^b_c = T^a_c.
+
 Step 2, chaining. If you know where the shoulder is in the base (T_base_shoulder) and where the gripper is in the shoulder (T_shoulder_gripper), substitute one into the other:
 
 ```text

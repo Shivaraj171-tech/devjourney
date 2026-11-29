@@ -3,7 +3,7 @@ title: "One column per joint"
 type: bug
 level: mid
 track: robotics
-concepts: [dh-convention, analytic-jacobian, geometric-jacobian]
+concepts: [dh-convention, hand-derived-jacobian, geometric-jacobian]
 new_concept: geometric-jacobian
 estimated_minutes: 30
 tests_visible: true

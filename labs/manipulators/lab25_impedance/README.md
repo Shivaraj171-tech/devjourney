@@ -45,7 +45,9 @@ added to that body every step, as **[force; torque] in world axes, applied at
 the body's centre of mass** (`data.xipos[body]`). We checked both facts in MuJoCo
 4.0.1: a pure +z force on a free body with an off-centre COM produced linear
 acceleration only, with no spin. Note the order: force *first*, the opposite of our (m, f)
-wrench convention. To push at the hand (the `ee` site, `data.site_xpos`) instead of
+wrench convention. Many textbooks and courses also write a wrench force first,
+[f; n] with n the moment, because it pairs with a [v; ω] velocity; our (m, f) pairs
+with the (ω, v) twists of lab 09. Same six numbers, two halves swapped. To push at the hand (the `ee` site, `data.site_xpos`) instead of
 the COM, move the force there with the usual moment arm:
 
     xfrc = [ f ;  (p_site − p_com) × f ]
