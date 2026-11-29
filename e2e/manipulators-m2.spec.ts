@@ -184,6 +184,14 @@ async function checkTicketSpecifics(page: Page, id: string) {
   if (id === "s42-t06") {
     // The full 6-DOF arm: home → two random poses, a triad on all six DH frames.
     await expect(canvas).toHaveAttribute("data-triads", "7");
+    // Drawn as a solid cobot by default; "Stick figure" switches to the thin lines and back.
+    await expect(canvas).toHaveAttribute("data-look", "robot");
+    const look = view.getByTestId("lab-3d-look");
+    await look.click();
+    await expect(canvas).toHaveAttribute("data-look", "stick");
+    await expect(look).toHaveAttribute("aria-pressed", "true");
+    await look.click();
+    await expect(canvas).toHaveAttribute("data-look", "robot");
     await expect(summary).toContainText("Frame 61 of 61", { timeout: 15_000 });
     await expect(summary).toContainText("flange (frame 6) at (-0.22, 0.05, 0.53)");
     await expect(summary).toContainText("0.000 away");

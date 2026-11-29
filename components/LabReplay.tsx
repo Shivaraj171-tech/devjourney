@@ -8,12 +8,21 @@ import Icon from "@/components/icons/Icon";
 
 const FPS = 30;
 
-export function useReplay(frameCount: number) {
+/**
+ * `onPosition` (optional) is called on every display frame while playing with the fractional
+ * playback position (e.g. 12.4: 40% of the way from frame 12 to 13), so a canvas can draw in
+ * between recorded frames without a React render per display frame.
+ */
+export function useReplay(frameCount: number, onPosition?: (pos: number) => void) {
   const reduced = useReducedMotion();
   const last = Math.max(0, frameCount - 1);
   const [frame, setFrame] = useState(() => (reduced ? last : 0));
   const [playing, setPlaying] = useState(() => !reduced && last > 0);
   const startRef = useRef<{ t: number; from: number } | null>(null);
+  const onPositionRef = useRef(onPosition);
+  useEffect(() => {
+    onPositionRef.current = onPosition;
+  });
 
   useEffect(() => {
     if (!playing) return;
@@ -21,8 +30,10 @@ export function useReplay(frameCount: number) {
     startRef.current = null;
     const tick = (t: number) => {
       if (!startRef.current) startRef.current = { t, from: frame >= last ? 0 : frame };
-      const next = Math.min(last, startRef.current.from + Math.floor(((t - startRef.current.t) / 1000) * FPS));
-      setFrame(next);
+      const pos = Math.min(last, startRef.current.from + ((t - startRef.current.t) / 1000) * FPS);
+      const next = Math.floor(pos);
+      setFrame(next); // the same frame again is a no-op for React
+      onPositionRef.current?.(pos);
       if (next >= last) setPlaying(false);
       else raf = requestAnimationFrame(tick);
     };

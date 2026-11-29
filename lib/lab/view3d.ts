@@ -61,12 +61,25 @@ const NEAR = 1e-3;
  * point is behind the camera.
  */
 export function project(p: Vec3, cam: Camera, width: number, height: number): Projected | null {
-  const { eye, right, up, forward } = cameraBasis(cam);
-  const d = sub(p, eye);
-  const depth = dot3(d, forward);
+  const { eye, right, up, forward } = basisFor(cam);
+  const dx = p[0] - eye[0];
+  const dy = p[1] - eye[1];
+  const dz = p[2] - eye[2];
+  const depth = dx * forward[0] + dy * forward[1] + dz * forward[2];
   if (depth <= NEAR) return null;
   const focal = height / 2 / Math.tan(cam.fov / 2);
-  return { x: width / 2 + (focal * dot3(d, right)) / depth, y: height / 2 - (focal * dot3(d, up)) / depth, depth };
+  const sx = dx * right[0] + dy * right[1] + dz * right[2];
+  const sy = dx * up[0] + dy * up[1] + dz * up[2];
+  return { x: width / 2 + (focal * sx) / depth, y: height / 2 - (focal * sy) / depth, depth };
+}
+
+// A frame projects thousands of points (grid, ellipsoid rings, the solid arm) through one camera.
+// Cameras are never mutated (orbit / zoom return new ones), so their basis is computed once each.
+const basisCache = new WeakMap<Camera, ReturnType<typeof cameraBasis>>();
+function basisFor(cam: Camera): ReturnType<typeof cameraBasis> {
+  let b = basisCache.get(cam);
+  if (!b) basisCache.set(cam, (b = cameraBasis(cam)));
+  return b;
 }
 
 /** Turn the camera: yaw wraps around, pitch stays within ±PITCH_LIMIT. */
@@ -278,6 +291,49 @@ export function frameShapes(item: Frames3DItem, i: number, triad: number): Shape
     if (a.label) out.push({ kind: "label", at: tip, text: a.label, role: "arrow" });
   }
   return out;
+}
+
+/**
+ * Playback smoothing: which steps between consecutive animation frames are small enough to
+ * blend (every transform present in both, each origin moving at most `maxMove` and turning at
+ * most 25°). A recording's frames are ~30 per second; blending those small steps lets the arm
+ * move at the display's own rate. Big jumps (a list of unrelated poses) are never blended:
+ * the viewer must not invent motion that the code didn't record.
+ */
+export function smoothSteps(item: Frames3DItem, maxMove: number): boolean[] {
+  const out: boolean[] = [];
+  const maxTurn = (25 * Math.PI) / 180;
+  for (let i = 0; i + 1 < item.frames.length; i++) {
+    const a = item.frames[i];
+    const b = item.frames[i + 1];
+    out.push(
+      a.length === b.length &&
+        a.every((m, k) => {
+          const n = b[k];
+          return !!m && !!n && norm3(sub(originOf(m), originOf(n))) <= maxMove && angleBetween(m, n) <= maxTurn;
+        }),
+    );
+  }
+  return out;
+}
+
+/**
+ * The item as it looks at playback position `pos` (a fractional frame index): frame floor(pos),
+ * blended towards the next one when `smooth` allows that step. Everything else is untouched
+ * (only that one scene is replaced, so the trail grows smoothly too).
+ */
+export function itemAt(item: Frames3DItem, pos: number, smooth: boolean[]): { item: Frames3DItem; frame: number } {
+  const last = item.frames.length - 1;
+  const p = Math.max(0, Math.min(last, Number.isFinite(pos) ? pos : 0));
+  const frame = Math.floor(p);
+  const t = p - frame;
+  if (t < 1e-3 || frame >= last || !smooth[frame]) return { item, frame };
+  const a = item.frames[frame];
+  const b = item.frames[frame + 1];
+  const blended = a.map((m, k) => (m && b[k] ? m.map((v, j) => v + (b[k]![j] - v) * t) : m));
+  const frames = item.frames.slice();
+  frames[frame] = blended;
+  return { item: { ...item, frames }, frame };
 }
 
 /** Depth of a shape for painter's sorting (bigger: further away, drawn first). */
