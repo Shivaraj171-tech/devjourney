@@ -119,3 +119,13 @@ steps:
         - "Yes, if it's the home pose"
       answer: 0
       explain: "Run the whole diagnostic table, one joint at a time."
+
+challenge:
+  prompt: A refactored chain passes at the home pose and with yaw 90°, but pitch 30° leaves the wrist at (0.5, 0, 0). Which factor is wrong?
+  choices:
+  - 'The shoulder link: Trans then Rot instead of Rot then Trans'
+  - The chain order
+  - The wrist's roll
+  - Nothing
+  answer: 0
+  explain: Yaw passing clears the chain order. Rot · Trans would put the wrist at (0.433, 0, -0.25).

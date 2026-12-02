@@ -94,3 +94,13 @@ steps:
         - "Along x"
       answer: 0
       explain: "z sends x to y, then x sends y to z."
+
+challenge:
+  prompt: Quarter turn about x, THEN a quarter turn about z, both about the fixed world axes. Which matrix, and where does y end up?
+  choices:
+  - Rz Rx; y goes to z (Rx sends y to z, and Rz leaves z alone)
+  - Rx Rz; y goes to z
+  - Rz Rx; y goes to -x
+  - Rx Rz; y goes to x
+  answer: 0
+  explain: The first turn sits on the right, next to v. Rx takes y to z, then Rz doesn't move z.

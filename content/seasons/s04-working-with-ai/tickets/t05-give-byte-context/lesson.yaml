@@ -68,3 +68,13 @@ steps:
         - "The spec doesn't say"
       answer: 0
       explain: "The spec settles the edge, so code and tests agree."
+
+challenge:
+  prompt: Which spec leaves the AI nothing to guess for "late orders"?
+  choices:
+  - late means MORE than 45 minutes; input a list of minutes; output the late ones in order, e.g. [50, 45, 70] gives [50, 70]
+  - find late orders
+  - late orders, about 45 minutes
+  - late means 45 minutes
+  answer: 0
+  explain: Real inputs, exact output, the edge (45 is not late) and one worked example.

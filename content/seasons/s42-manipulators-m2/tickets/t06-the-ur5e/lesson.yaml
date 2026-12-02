@@ -172,3 +172,13 @@ steps:
         - "Ask the AI if it is sure"
       answer: 0
       explain: "A mirrored or tilted arm still looks plausible. Numbers checked two independent ways catch it."
+
+challenge:
+  prompt: A recalled UR7e table has d4 and d6 correct but writes a3 = +0.3922. What is the home pose's x?
+  choices:
+  - '-0.0328: the forearm now points back towards the base'
+  - '-0.8172'
+  - '0.8172'
+  - '-0.425'
+  answer: 0
+  explain: x = a2 + a3 = -0.425 + 0.3922. A flipped sign still looks like a robot; the hand check catches it.

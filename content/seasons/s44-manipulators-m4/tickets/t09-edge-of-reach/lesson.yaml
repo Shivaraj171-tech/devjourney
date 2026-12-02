@@ -131,3 +131,13 @@ steps:
         - "Count the lines of code"
       answer: 0
       explain: "Simplifications usually remove the guard rails, and the edge is where that shows."
+
+challenge:
+  prompt: A damped step dq = (0.5, -1.2, 0.3) with MAX_STEP = 0.4. Clipping each joint to ±0.4 gives (0.4, -0.4, 0.3). What does scaling give, and why prefer it?
+  choices:
+  - '(0.1667, -0.4, 0.1): same direction as the solver''s step'
+  - (0.4, -0.4, 0.3)
+  - (0.5, -1.2, 0.3)
+  - (0.4, -0.4, 0.4)
+  answer: 0
+  explain: Scale by 0.4 / 1.2. Clipping changes the ratios, so the step points somewhere else.

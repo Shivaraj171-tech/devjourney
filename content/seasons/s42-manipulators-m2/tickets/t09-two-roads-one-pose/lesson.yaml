@@ -110,3 +110,13 @@ steps:
         - "Only the rotations are right"
       answer: 0
       explain: "Run random poses with all joints moved, and one joint at a time."
+
+challenge:
+  prompt: DH and PoE agree at the home pose, and at q = (0.1, 0, 0, 0, 0, 0). Is the PoE conversion verified?
+  choices:
+  - 'No: compare full 4x4s at twenty random poses with every joint moving'
+  - 'Yes'
+  - Yes, if it also agrees for joint 6
+  - Only if the algebra reads right
+  answer: 0
+  explain: Agreement at home is no evidence, and one joint at a time misses errors that only show when axes have moved.

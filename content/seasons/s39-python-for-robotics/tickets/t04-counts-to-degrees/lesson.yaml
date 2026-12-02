@@ -77,3 +77,13 @@ steps:
         - "`e < 1.0`"
       answer: 0
       explain: "-2 is off by 2, but -2 > 1.0 is False."
+
+challenge:
+  prompt: errors = [0.5, -2.0, 1.0, 3.0]. Which comprehension lists the indexes of errors off by MORE than 1.0, either way?
+  choices:
+  - '`[i for i, e in enumerate(errors) if abs(e) > 1.0]`'
+  - '`[i for i, e in enumerate(errors) if e > 1.0]`'
+  - '`[e for e in errors if abs(e) > 1.0]`'
+  - '`[i for i, e in enumerate(errors) if abs(e) >= 1.0]`'
+  answer: 0
+  explain: Gives [1, 3]. e > 1.0 drops -2.0; the third gives values, not indexes; >= wrongly keeps the 1.0 at the limit.

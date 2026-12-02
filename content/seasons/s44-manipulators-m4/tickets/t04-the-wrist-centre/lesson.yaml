@@ -135,3 +135,13 @@ steps:
         - "The home pose"
       answer: 0
       explain: "Pick-from-above poses hide the bug; a tilted one exposes it."
+
+challenge:
+  prompt: The target flange points along -y and sits at (0.5, 0.3, 0.4), with D6 = 0.1. Which point must joints 1 to 3 reach?
+  choices:
+  - (0.5, 0.4, 0.4)
+  - (0.5, 0.3, 0.5)
+  - (0.5, 0.2, 0.4)
+  - (0.4, 0.3, 0.4)
+  answer: 0
+  explain: Back off D6 along z6 = (0, -1, 0), which moves the point 0.1 towards +y.

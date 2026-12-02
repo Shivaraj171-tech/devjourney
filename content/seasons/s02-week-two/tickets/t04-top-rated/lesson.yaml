@@ -63,3 +63,13 @@ steps:
         - "It crashes"
       answer: 0
       explain: "A missing part of an `and` lets too much through."
+
+challenge:
+  prompt: 'Rule: at least 5 ratings and an average of 4.5 or more. New places have no ratings. Which condition is right and never crashes?'
+  choices:
+  - '`len(r) >= 5 and sum(r) / len(r) >= 4.5`'
+  - '`sum(r) / len(r) >= 4.5 and len(r) >= 5`'
+  - '`len(r) >= 5 or sum(r) / len(r) >= 4.5`'
+  - '`sum(r) / len(r) >= 4.5`'
+  answer: 0
+  explain: 'Both parts, joined by and, with the count first: for an empty list and stops before dividing by zero.'

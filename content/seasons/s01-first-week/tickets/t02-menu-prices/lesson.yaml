@@ -64,3 +64,13 @@ steps:
         - "Check that it doesn't crash"
       answer: 0
       explain: "A value you already know the answer to shows a wrong factor straight away."
+
+challenge:
+  prompt: An item costs 1250 cents. Which line shows it as $12.50?
+  choices:
+  - '`print(f"${1250 / 100:.2f}")`'
+  - '`print(f"${1250 / 10:.2f}")`'
+  - '`print(f"${1250 / 100}")`'
+  - '`print(f"${1250 // 100:.2f}")`'
+  answer: 0
+  explain: Divide by 100 cents per dollar, then :.2f shows exactly two decimals. Without it, 12.5 would show as $12.5.

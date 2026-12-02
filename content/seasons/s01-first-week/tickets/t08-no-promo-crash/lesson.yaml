@@ -61,3 +61,13 @@ steps:
         - "lower() needs an argument"
       answer: 0
       explain: "Check `is None` before treating it like a string."
+
+challenge:
+  prompt: '`code = None`. Which line is safe?'
+  choices:
+  - '`label = "none" if code is None else code.upper()`'
+  - '`label = code.upper() or "none"`'
+  - '`label = code.upper() if code.upper() else "none"`'
+  - '`label = str(code.upper())`'
+  answer: 0
+  explain: Only the first checks is None before calling .upper(). Every other line calls .upper() on None first and crashes.

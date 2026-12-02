@@ -75,3 +75,13 @@ steps:
         - "It's too slow"
       answer: 0
       explain: "Write the expected numbers by hand, from the spec."
+
+challenge:
+  prompt: 'Spec: "MORE than 10 kg pays $5". Which test set would catch both `>= 10` and `> 11`?'
+  choices:
+  - shipping(10) == 0 and shipping(11) == 5
+  - shipping(20) == 5 and shipping(0) == 0
+  - shipping(11) == 5 only
+  - expected = 5 if kg > 10 else 0
+  answer: 0
+  explain: 10 catches >= 10; 11 catches > 11. The last option copies logic instead of writing the numbers from the spec.

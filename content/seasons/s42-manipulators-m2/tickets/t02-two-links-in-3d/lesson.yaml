@@ -114,3 +114,13 @@ steps:
         - "Only the elbow at (90°, 90°)"
       answer: 0
       explain: "At home many mistakes cancel out, and the elbow alone can't see a wrong running product."
+
+challenge:
+  prompt: Two planar links, l1 = 0.5, l2 = 0.4, at q1 = 90° and q2 = 90°. Where is the elbow frame's origin, and where is the tip?
+  choices:
+  - Elbow (0, 0.5), tip (-0.4, 0.5)
+  - Elbow (0.5, 0), tip (0.5, 0.4)
+  - Elbow (0, 0.5), tip (0, 0.9)
+  - Elbow (0, 0.5), tip (0.4, 0.5)
+  answer: 0
+  explain: The forearm points at q1 + q2 = 180°, so it walks 0.4 to the left from (0, 0.5). Compare every frame, not just the tip.

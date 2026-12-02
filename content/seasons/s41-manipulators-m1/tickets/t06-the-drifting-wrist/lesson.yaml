@@ -139,3 +139,13 @@ steps:
         - "A turn of 0°"
       answer: 0
       explain: "Each step adds very little, so only a long run shows it."
+
+challenge:
+  prompt: A gyro loop never renormalises, and its quaternion uses cos θ and sin θ without halving. After a long run, what goes wrong?
+  choices:
+  - Every turn is doubled, and the box slowly grows
+  - Only the box grows
+  - Only the turns are doubled
+  - Nothing, both are harmless
+  answer: 0
+  explain: 'Two separate silent bugs: full angles give 2θ, and drift makes |q|² > 1, which scales every vector.'

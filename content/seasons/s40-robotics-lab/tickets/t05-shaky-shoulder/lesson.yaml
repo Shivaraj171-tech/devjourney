@@ -65,3 +65,13 @@ steps:
         - "The tick is too short"
       answer: 0
       explain: "A flipped brake pushes harder the faster it goes."
+
+challenge:
+  prompt: Target 10, measured goes 0, 4, 7 over the last ticks. With kd > 0 and `derivative = (error - prev_error) / dt`, what does D do now?
+  choices:
+  - 'Push back: the error is shrinking, so D is negative'
+  - Push harder
+  - Nothing
+  - Flip the target
+  answer: 0
+  explain: 'The error went from 6 to 3: (3 - 6) / dt is negative, so D brakes as the joint closes in.'

@@ -100,3 +100,13 @@ steps:
         - "Both"
       answer: 0
       explain: "det B = -cos θ = 0 there: gimbal lock is a property of the angles, not the robot."
+
+challenge:
+  prompt: Code uses z(i) instead of z(i-1) for joint i's axis on our 3-DOF arm. Which column goes wrong?
+  choices:
+  - 'Joint 1''s: z1 happens to equal z2 and z3, so only the base breaks'
+  - All three
+  - Joint 3's only
+  - None
+  answer: 0
+  explain: z1, z2 and z3 are parallel, so the off-by-one is right by coincidence for joints 2 and 3.

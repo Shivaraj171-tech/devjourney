@@ -65,3 +65,13 @@ steps:
         - "The AI said so"
       answer: 0
       explain: "Only the def, or running the line, proves it."
+
+challenge:
+  prompt: Byte's code does `from app import refunds` and calls `refunds.total()`. The import works and the file compiles. What do you know?
+  choices:
+  - Only that app/refunds.py exists
+  - That refunds.total exists
+  - That the code is correct
+  - Nothing at all
+  answer: 0
+  explain: The import checks the module, not the function. Find def total, or run that line once.

@@ -130,3 +130,13 @@ steps:
         - "Angles can't be compared"
       answer: 0
       explain: "Different (yaw, roll) pairs give the same R at pitch ±90°."
+
+challenge:
+  prompt: At pitch exactly 90°, your code reads R back as yaw 40°, roll 0°. A colleague's code reads it as yaw 0°, roll -40°. Who is right?
+  choices:
+  - 'Both: only ψ - φ is defined there, and both give the same R'
+  - Only you
+  - Only the colleague
+  - Neither
+  answer: 0
+  explain: At the lock many angle pairs are right. That's why round-trip tests compare matrices, not angles.

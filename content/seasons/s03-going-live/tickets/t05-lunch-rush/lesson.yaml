@@ -64,3 +64,13 @@ steps:
         - "After the loop"
       answer: 0
       explain: "Inside, it would be rebuilt on every pass."
+
+challenge:
+  prompt: A loop over 10,000 orders runs `if o in set(sent):` inside it. How fast is that?
+  choices:
+  - 'As slow as a list: the set is rebuilt every pass'
+  - 'Fast: sets are quick'
+  - Faster than building the set once
+  - It crashes
+  answer: 0
+  explain: set(sent) walks the whole list every time. Build it once, before the loop.

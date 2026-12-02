@@ -77,3 +77,13 @@ steps:
         - "Yes, if an AI wrote it"
       answer: 0
       explain: "Flag real problems you can show with an example."
+
+challenge:
+  prompt: 'Docstring: "orders of 3 or more items get a free drink". Code: `def free_drink(items): items.append("drink"); return len(items) >= 3`. What''s wrong?'
+  choices:
+  - 'It adds a drink to the caller''s order, then counts it: a 2-item order passes'
+  - Nothing
+  - It should use > 3
+  - It returns a number
+  answer: 0
+  explain: 'Edge cases AND side effects: the append changes the input and inflates the count.'

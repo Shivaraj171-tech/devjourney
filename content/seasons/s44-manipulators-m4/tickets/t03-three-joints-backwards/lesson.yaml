@@ -117,3 +117,13 @@ steps:
         - "π/2"
       answer: 0
       explain: "atan2(0, 0) is meaningless here; the base can face any way."
+
+challenge:
+  prompt: A 3-DOF IK measures s from the base (s = z), returns only front solutions, and doesn't wrap q1 + π. Which bug moves every answer?
+  choices:
+  - 'Measuring from the base: every solution is D1 too high'
+  - Missing back solutions
+  - Not wrapping
+  - None
+  answer: 0
+  explain: The other two lose or mislabel solutions; the height reference shifts all of them.

@@ -101,3 +101,13 @@ steps:
         - "Joint angles in degrees"
       answer: 0
       explain: "With α = 0 there, every later axis stays vertical, so the arm can only stack upwards."
+
+challenge:
+  prompt: Your SCARA table has α = 0 in row 2 instead of 180°. With q1 = 90°, q2 = -90° and a 0.1 m slide, where does the tool go?
+  choices:
+  - 'Up instead of down: z ends at 0.6, not 0.4'
+  - Still (0.3, 0.4, 0.4)
+  - Sideways
+  - Nowhere, it crashes
+  answer: 0
+  explain: Without the 180° twist the slide's z points up, so the 0.1 m push raises the tool from 0.5 to 0.6.

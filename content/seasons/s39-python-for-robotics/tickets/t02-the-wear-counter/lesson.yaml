@@ -72,3 +72,13 @@ steps:
         - "40, the highest angle"
       answer: 0
       explain: "Out and back cancels to 0 unless you take the size of each step."
+
+challenge:
+  prompt: Log `[0.0, 20.0, 40.0, 20.0, 0.0]`. Byte's wear counter adds `angles[i + 1] - angles[i]` for `i in range(len(angles))`. What happens?
+  choices:
+  - IndexError on the last pass
+  - It returns 0.0
+  - It returns 80.0
+  - It returns 40.0
+  answer: 0
+  explain: 'Two bugs: range(len) runs one pass too many (i + 1 = 5 is past the end), and without abs() the steps would cancel to 0 anyway.'

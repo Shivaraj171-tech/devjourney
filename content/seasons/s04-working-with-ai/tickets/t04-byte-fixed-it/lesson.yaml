@@ -65,3 +65,13 @@ steps:
         - "None, the fix is small"
       answer: 0
       explain: "The old tests catch the old cases that changed."
+
+challenge:
+  prompt: A fix changes a shared helper from `.strip()` to `.strip().lower()` so that one search works. What's the first thing to do?
+  choices:
+  - 'Run every test: every caller of the helper changed'
+  - Run the one new test
+  - 'Nothing: lowercase is harmless'
+  - Revert it
+  answer: 0
+  explain: A one-line change to a shared helper changes every caller. Old cases like "iPhone" can quietly break.

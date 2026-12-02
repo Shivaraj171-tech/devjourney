@@ -133,3 +133,13 @@ steps:
         - "J was transposed"
       answer: 0
       explain: "Skipping the root squares every radius, so κ comes out squared while the axes still point right."
+
+challenge:
+  prompt: J Jᵀ has eigenvalues 9 and 1. What are κ and w?
+  choices:
+  - κ = 3, w = 3
+  - κ = 9, w = 9
+  - κ = 3, w = 9
+  - κ = 9, w = 3
+  answer: 0
+  explain: 'Radii are sqrt: 3 and 1. κ = 3 / 1, w = 3 × 1. Skipping the roots gives 9 for both.'

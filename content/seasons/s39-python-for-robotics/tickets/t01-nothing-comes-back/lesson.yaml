@@ -76,3 +76,13 @@ steps:
         - "`print(position())`"
       answer: 0
       explain: "Unpack the pair into two names."
+
+challenge:
+  prompt: '`def reach(u, f): print(u + f)`, then `if reach(1.0, 0.8) <= 2.0:`. What happens?'
+  choices:
+  - '1.8 is printed, then a TypeError: None <= 2.0'
+  - It prints True
+  - It prints 1.8 and the check passes
+  - Nothing is printed
+  answer: 0
+  explain: The print shows 1.8 on screen, but the function hands back None, which can't be compared.

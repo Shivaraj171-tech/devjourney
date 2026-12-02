@@ -77,3 +77,13 @@ steps:
         - "count is missing from the menu"
       answer: 0
       explain: "sorted(counts) gave keys only, so each item is a plain string."
+
+challenge:
+  prompt: '`counts = {"tea": 2, "margherita": 41, "lemonade": 30}`. Which gives the top dish as a (dish, count) pair?'
+  choices:
+  - '`sorted(counts.items(), key=lambda p: -p[1])[0]`'
+  - '`sorted(counts)[0]`'
+  - '`sorted(counts, reverse=True)[0]`'
+  - '`sorted(counts.values())[0]`'
+  answer: 0
+  explain: items() keeps pairs together; the key sorts by count, biggest first. sorted(counts) sorts names only.

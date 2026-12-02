@@ -109,3 +109,13 @@ steps:
         - "By asking it to derive it again"
       answer: 0
       explain: "Random poses with every joint moved, against an independent measurement."
+
+challenge:
+  prompt: 'v = J q̇ for a two-link arm. Which costs less: J times q̇, or nudging each joint and rerunning forward kinematics?'
+  choices:
+  - 'J q̇: four multiplications instead of four FK runs'
+  - The FK runs
+  - They cost the same
+  - Neither gives v
+  answer: 0
+  explain: 'That''s what the matrix buys: v = J q̇ is cheap, and J''s columns explain the motion.'

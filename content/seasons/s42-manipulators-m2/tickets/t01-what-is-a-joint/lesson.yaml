@@ -126,3 +126,13 @@ steps:
         - "A prismatic joint can't slide along z"
       answer: 0
       explain: "q u = (0, 0, 0.4). Normalise the axis first, then multiply by q."
+
+challenge:
+  prompt: A planar mechanism (m = 3) has N = 4 links counting the ground and J = 4 revolute joints (f = 1 each). How many DOF?
+  choices:
+  - '1: 3 (4 - 1 - 4) + 4'
+  - '4'
+  - '3'
+  - '-1'
+  answer: 0
+  explain: dof = m (N - 1 - J) + sum(f_i) = 3 × (-1) + 4 = 1. It is a closed loop, so the serial shortcut dof = sum(f_i) doesn't apply.

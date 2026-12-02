@@ -160,3 +160,13 @@ steps:
         - "Tests never use the adjoint"
       answer: 0
       explain: "Only an offset p exposes where [p] R sits; test a spin about an axis away from the origin."
+
+challenge:
+  prompt: A frame 1 m up z spins about its own x at 1 rad/s, ordered (w, v). Your adjoint has [p]R in the TOP-right. What does it give for V_s?
+  choices:
+  - '(1, 0, 0, 0, 0, 0): the lever is lost, because that layout is for (v, w)'
+  - (1, 0, 0, 0, 1, 0)
+  - (0, 0, 0, 1, 0, 0)
+  - The same answer, layouts don't matter
+  answer: 0
+  explain: With p ≠ 0 the layouts disagree. For (w, v) the lever [p]R sits bottom-left, giving v = (0, 1, 0).

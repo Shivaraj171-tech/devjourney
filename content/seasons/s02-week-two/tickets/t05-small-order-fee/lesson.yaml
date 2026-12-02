@@ -65,3 +65,13 @@ steps:
         - "Whether the fee has a nice name"
       answer: 0
       explain: "Unrelated changes get the same scrutiny as the feature."
+
+challenge:
+  prompt: A PR titled "Add small-order fee" has a + line adding the fee and a - line removing `total = total + delivery_fee(total)`. What do you do?
+  choices:
+  - Approve the fee line, flag the removed delivery line
+  - 'Approve: the code still runs'
+  - Reject the fee line
+  - Ignore - lines, only + lines matter
+  answer: 0
+  explain: The fee matches the description; the removed line isn't in it and quietly stops charging delivery.

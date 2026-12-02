@@ -127,6 +127,7 @@ function loadTicket(seasonId: string, dir: string, slug: string, number: number,
 type LessonYaml = {
   warmup?: { intro?: string; questions: (Question & { review: string })[] };
   steps: { id: string; title: string; body: string; builds_on?: ({ step: string } | { ticket: string; fact: string })[]; check: Question }[];
+  challenge?: Question;
 };
 
 /**
@@ -150,6 +151,7 @@ function loadSteppedLessonRaw(dir: string): SteppedLesson {
         "step" in b ? { step: b.step, title: titles.get(b.step) ?? b.step } : { ticket: b.ticket, title: "", fact: b.fact },
       ),
     })),
+    ...(raw.challenge ? { challenge: raw.challenge } : {}),
   };
 }
 

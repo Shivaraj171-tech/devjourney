@@ -139,3 +139,13 @@ steps:
         - "That the Jacobian is correct"
       answer: 0
       explain: "Both products are skew-symmetric, so skewness can't tell the right one from the wrong one."
+
+challenge:
+  prompt: A checker compares only the top three rows of J with finite differences, and builds the spin with Rᵀ Ṙ. What can slip through?
+  choices:
+  - Garbage angular rows, and a spin in the wrong frame
+  - Nothing
+  - Only a wrong frame
+  - Only wrong linear rows
+  answer: 0
+  explain: Compare the whole matrix, and use Ṙ Rᵀ for base-frame spin like the geometric Jacobian's rows.

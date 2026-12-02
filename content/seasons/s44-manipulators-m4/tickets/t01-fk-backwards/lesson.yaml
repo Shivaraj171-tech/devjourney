@@ -121,3 +121,13 @@ steps:
         - "Infinitely many"
       answer: 0
       explain: "Three independent two-way choices. A 7-joint arm would have infinitely many."
+
+challenge:
+  prompt: l1 = l2 = 0.45. How many IK solutions for a target at the shoulder itself, r = 0?
+  choices:
+  - 'Infinitely many: fold back at any q1'
+  - None
+  - One
+  - Two
+  answer: 0
+  explain: With equal links the inner radius is 0, and folding back reaches the shoulder from any direction.

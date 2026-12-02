@@ -117,3 +117,13 @@ steps:
         - "T_gripper_base p_base"
       answer: 0
       explain: "\"gripper\" touches \"base\": the names don't match."
+
+challenge:
+  prompt: You have T_base_camera and T_gripper_camera. Which gives T_base_gripper?
+  choices:
+  - T_base_camera (T_gripper_camera)⁻¹
+  - T_base_camera T_gripper_camera
+  - (T_base_camera)⁻¹ T_gripper_camera
+  - T_gripper_camera T_base_camera
+  answer: 0
+  explain: 'The inverse is T_camera_gripper, so base_(camera)(camera)_gripper: the touching names cancel.'

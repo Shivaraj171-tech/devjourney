@@ -69,3 +69,13 @@ steps:
         - "It runs slower"
       answer: 0
       explain: "Ask which error it really meant to catch."
+
+challenge:
+  prompt: '`try: return int(text.strip())` `except Exception: return 0`. What does it return for None, and why is that bad?'
+  choices:
+  - '0: a bug (None has no .strip()) becomes a quiet wrong answer'
+  - An AttributeError
+  - None
+  - '"not a whole number"'
+  answer: 0
+  explain: except Exception catches the AttributeError too. Catch ValueError only, and let real bugs crash loudly.

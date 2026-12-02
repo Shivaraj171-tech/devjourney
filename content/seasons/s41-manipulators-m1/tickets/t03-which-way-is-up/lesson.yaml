@@ -136,3 +136,13 @@ steps:
         - "Yes, it isn't orthonormal"
       answer: 0
       explain: "Only checking where an axis goes reveals the flipped direction."
+
+challenge:
+  prompt: A matrix passes RᵀR = I and has det = +1, but rot_y(90°) sends z to -x. What is it?
+  choices:
+  - 'Ry(-θ): a valid rotation the wrong way round'
+  - A mirror
+  - Not a rotation
+  - The correct Ry
+  answer: 0
+  explain: 'It''s a proper rotation, so is_rotation can''t catch it. Only a direction test can: Ry(90°) must send z to x.'

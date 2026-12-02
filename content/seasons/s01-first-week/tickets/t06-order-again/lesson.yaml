@@ -63,3 +63,13 @@ steps:
         - "Use `menu[dish]`"
       answer: 0
       explain: "A left-out item shouldn't get a stand-in value; `in` lets you skip it."
+
+challenge:
+  prompt: '`menu = {"pizza": 900}` and an old order `["pizza", "garlic_bread"]`. Reorder should skip what left the menu. Which loop body is right?'
+  choices:
+  - '`if dish in menu: total += menu[dish]`'
+  - '`total += menu[dish]`'
+  - '`total += menu.get(dish)`'
+  - '`total += menu.get(dish, 900)`'
+  answer: 0
+  explain: in skips the missing dish. Plain [ ] raises KeyError, .get(dish) gives None (a TypeError when added), and a made-up default charges for food that isn't there.

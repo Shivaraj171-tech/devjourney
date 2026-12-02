@@ -66,3 +66,13 @@ steps:
         - "It stops at 16"
       answer: 0
       explain: "The step never moves the condition towards false."
+
+challenge:
+  prompt: '`wait = 1` and `while wait < 8: wait = wait * 2; print(wait)`. What gets printed?'
+  choices:
+  - 2, 4, 8
+  - 1, 2, 4
+  - 1, 2, 4, 8
+  - 'Nothing: it never ends'
+  answer: 0
+  explain: The step comes before the print, so 1 is skipped. 8 is printed, then 8 < 8 is false and the loop stops.

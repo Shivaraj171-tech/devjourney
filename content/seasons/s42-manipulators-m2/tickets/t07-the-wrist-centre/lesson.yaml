@@ -103,3 +103,13 @@ steps:
         - "The joints were turned too far"
       answer: 0
       explain: "p_w depends on q1, q2, q3 only. If it moves, the code (often a row taken for a column) is wrong."
+
+challenge:
+  prompt: At a random pose, code computes p_w = p_flange - d6 × (third ROW of R). Moving only joint 5 changes p_w. What does that tell you?
+  choices:
+  - 'The approach axis is read from a row: p_w must not move when only joints 4 to 6 move'
+  - Nothing, p_w always moves
+  - d6 is wrong
+  - The arm isn't spherical
+  answer: 0
+  explain: z6 is the third column. The property test (wrist joints never move p_w) catches it at unsymmetric poses.

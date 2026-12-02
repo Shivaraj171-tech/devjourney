@@ -72,3 +72,13 @@ steps:
         - "11.0"
       answer: 0
       explain: "The other order gives the same size, opposite sign."
+
+challenge:
+  prompt: plan `[0, 5, 10, 15]`, read `[0, 5, 13]`. A report prints `tick, actual - target` for `tick, (target, actual) in enumerate(zip(plan, read), start=1)`. What does it say about the spike?
+  choices:
+  - '3, 3: wrong tick (it was index 2), right sign'
+  - 2, 3
+  - 2, -3
+  - 4, -3
+  answer: 0
+  explain: zip stops after 3 pairs, which is fine. But start=1 shifts the counter, so the spike at index 2 is reported as tick 3.

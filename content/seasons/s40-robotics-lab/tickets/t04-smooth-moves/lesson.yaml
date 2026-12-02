@@ -66,3 +66,13 @@ steps:
         - "12"
       answer: 0
       explain: "The biggest turn sets the count."
+
+challenge:
+  prompt: Shoulder turns 0 to 45°, elbow 0 to 10°, max 10° per tick. How many poses are sent?
+  choices:
+  - '6: ceil(45 / 10) = 5 steps, plus 1'
+  - '5'
+  - '2'
+  - '46'
+  answer: 0
+  explain: The biggest turn sets the steps, and steps + 1 poses include both the start and the goal.

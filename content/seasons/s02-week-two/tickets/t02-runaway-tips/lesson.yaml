@@ -66,3 +66,13 @@ steps:
         - "The prices changed on the server"
       answer: 0
       explain: "The side effect piles up on every call."
+
+challenge:
+  prompt: Which version of `total_with_bag` leaves the caller's cart unchanged and still gives 810 for [500, 300]?
+  choices:
+  - '`return sum(prices) + 10`'
+  - '`prices.append(10); return sum(prices)`'
+  - '`prices += [10]; return sum(prices)`'
+  - '`prices.insert(0, 10); return sum(prices)`'
+  answer: 0
+  explain: Only the first just reads the list. The others all change the list the caller handed over.
