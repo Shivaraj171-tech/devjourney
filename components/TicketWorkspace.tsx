@@ -26,6 +26,7 @@ import IncidentPanel, { IncidentLogs, LogsChip } from "./IncidentPanel";
 import LabViewer from "./LabViewer";
 import Markdown from "./Markdown";
 import Quiz from "./Quiz";
+import SteppedLesson from "./SteppedLesson";
 import ReviewPanel from "./ReviewPanel";
 import SolvedModal from "./SolvedModal";
 import Tabs, { tabPanelProps, type TabItem } from "./Tabs";
@@ -538,7 +539,7 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
               {firstVisit && <Story text={ticket.story} defaultOpen />}
               {/* Tutorial tickets, first visit: the lesson comes next, open. */}
               {lessonOpenAtStart && ticket.concept && !exam && !bounty && (
-                <Lesson concept={ticket.concept} newConcept={ticket.newConcept} deep={ticket.deepLesson === true} defaultOpen />
+                <Lesson ticket={ticket} concept={ticket.concept} newConcept={ticket.newConcept} deep={ticket.deepLesson === true} defaultOpen />
               )}
 
               {/* 2. Byte's suggestion, right under the goal (folded until the first run on a first visit). */}
@@ -575,7 +576,7 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
               {!firstVisit && <Story text={ticket.story} />}
 
               {/* 5. The lesson, folded (unless it opened above). */}
-              {!lessonOpenAtStart && ticket.concept && !exam && !bounty && <Lesson concept={ticket.concept} newConcept={ticket.newConcept} deep={ticket.deepLesson === true} />}
+              {!lessonOpenAtStart && ticket.concept && !exam && !bounty && <Lesson ticket={ticket} concept={ticket.concept} newConcept={ticket.newConcept} deep={ticket.deepLesson === true} />}
             </div>
           )}
           {activeTab === "byte" && ticket.byte?.prompt && (
@@ -1074,7 +1075,7 @@ function Story({ text, defaultOpen = false }: { text: string; defaultOpen?: bool
 }
 
 /** "2-min lesson" (or a deep lesson, season.yaml `lesson: long`): the new concept, folded until asked for. */
-function Lesson({ concept, newConcept, deep, defaultOpen = false }: { concept: string; newConcept: string; deep: boolean; defaultOpen?: boolean }) {
+function Lesson({ ticket, concept, newConcept, deep, defaultOpen = false }: { ticket: Ticket; concept: string; newConcept: string; deep: boolean; defaultOpen?: boolean }) {
   // Linked as /ticket/<id>/#lesson (e.g. from a solved Bug Bounty): open it and bring it into view.
   const [open, setOpen] = useState(() => defaultOpen || window.location.hash === "#lesson");
   const ref = useRef<HTMLElement>(null);
@@ -1101,11 +1102,13 @@ function Lesson({ concept, newConcept, deep, defaultOpen = false }: { concept: s
       {open && (
         <div id="ticket-lesson" className="space-y-3 border-t border-rule px-3 pt-2 pb-3">
           <p className="text-xs text-slate-300">
-            {deep
-              ? "New concept for this ticket: intuition first, then the maths step by step, a worked example, and what to watch out for. Free to read, no XP cost."
-              : "New concept for this ticket. Free to read, no XP cost."}
+            {ticket.steppedLesson
+              ? "New concept for this ticket, one step at a time: each step ends with a quick check, and the next one opens when you get it right. Free, no XP cost."
+              : deep
+                ? "New concept for this ticket: intuition first, then the maths step by step, a worked example, and what to watch out for. Free to read, no XP cost."
+                : "New concept for this ticket. Free to read, no XP cost."}
           </p>
-          <Markdown text={concept} />
+          {ticket.steppedLesson ? <SteppedLesson ticketId={ticket.id} lesson={ticket.steppedLesson} onePage={concept} /> : <Markdown text={concept} />}
         </div>
       )}
     </section>

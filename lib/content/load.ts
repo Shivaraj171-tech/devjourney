@@ -12,6 +12,7 @@ import type {
   Review,
   Season,
   SkillsCheck,
+  SteppedLesson,
   SkillsCheckItem,
   TaskFormatsContent,
   Ticket,
@@ -117,9 +118,55 @@ function loadTicket(seasonId: string, dir: string, slug: string, number: number,
       : {}),
     ...(existsSync(join(dir, "byte.yaml")) ? { byte: loadByte(dir) } : {}),
     ...(existsSync(join(dir, "formats.yaml")) ? { formats: loadFormats(dir, meta.id) } : {}),
+    ...(existsSync(join(dir, "lesson.yaml")) ? { steppedLesson: loadSteppedLessonRaw(dir) } : {}),
     ...(final ? { final: true as const } : {}),
     ...(meta.tutorial === true ? { tutorial: true as const } : {}),
   };
+}
+
+type LessonYaml = {
+  warmup: { intro: string; questions: (Question & { review: string })[] };
+  steps: { id: string; title: string; body: string; builds_on?: ({ step: string } | { ticket: string; fact: string })[]; check: Question }[];
+};
+
+/**
+ * lesson.yaml as read. Ticket titles for the links are filled in by `linkSteppedLessons` once
+ * every ticket is loaded (a step can build on a ticket in another season).
+ */
+function loadSteppedLessonRaw(dir: string): SteppedLesson {
+  const raw = readYaml<LessonYaml>(join(dir, "lesson.yaml"));
+  const titles = new Map(raw.steps.map((s) => [s.id, s.title]));
+  return {
+    warmup: {
+      intro: raw.warmup.intro,
+      questions: raw.warmup.questions.map(({ review, ...q }) => ({ ...q, review: { id: review, title: "" } })),
+    },
+    steps: raw.steps.map((s) => ({
+      id: s.id,
+      title: s.title,
+      body: s.body,
+      check: s.check,
+      buildsOn: (s.builds_on ?? []).map((b) =>
+        "step" in b ? { step: b.step, title: titles.get(b.step) ?? b.step } : { ticket: b.ticket, title: "", fact: b.fact },
+      ),
+    })),
+  };
+}
+
+/** Fill in the titles of the tickets that stepped lessons link back to. */
+function linkSteppedLessons(tickets: Ticket[]) {
+  const byId = new Map(tickets.map((t) => [t.id, t.title]));
+  const title = (id: string) => {
+    const t = byId.get(id);
+    if (t === undefined) throw new Error(`lesson.yaml links to unknown ticket ${id}`);
+    return t;
+  };
+  for (const t of tickets) {
+    const l = t.steppedLesson;
+    if (!l) continue;
+    for (const q of l.warmup.questions) q.review.title = title(q.review.id);
+    for (const s of l.steps) for (const b of s.buildsOn) if ("ticket" in b) b.title = title(b.ticket);
+  }
 }
 
 type FormatsYaml = {
@@ -296,6 +343,7 @@ export function loadSeasons(): Season[] {
     seasons.push(season);
   }
   addBountyInfo(seasons);
+  linkSteppedLessons(seasons.flatMap((s) => s.tickets));
   cache = seasons;
   return seasons;
 }

@@ -11,6 +11,18 @@ export type Question = {
   explain: string;
 };
 
+/** What a lesson step rests on: an earlier step of the same lesson, or a fact taught by an earlier ticket. */
+export type LessonBasis = { step: string; title: string } | { ticket: string; title: string; fact: string };
+
+/**
+ * A step-by-step lesson (lesson.yaml), shown in place of concept.md: a warm-up that finds what
+ * the learner already holds, then one reasoning step at a time, each closed by one check.
+ */
+export type SteppedLesson = {
+  warmup: { intro: string; questions: (Question & { review: { id: string; title: string } })[] };
+  steps: { id: string; title: string; body: string; buildsOn: LessonBasis[]; check: Question }[];
+};
+
 /** One real problem in a review ticket's pull request (from review.yaml). */
 export type ReviewIssue = {
   /** Path of a PR file, e.g. "app/tips.py". */
@@ -190,6 +202,8 @@ export type Ticket = {
   story: string;
   /** Short lesson on the ticket's new concept (concept.md), if any. */
   concept: string | null;
+  /** The same lesson step by step, with checks (lesson.yaml), if the ticket has one. */
+  steppedLesson?: SteppedLesson;
   hints: string[];
   questions: Question[];
   /** path -> file contents. The reference solution is never sent to the browser. */

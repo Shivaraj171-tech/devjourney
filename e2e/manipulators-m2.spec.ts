@@ -133,6 +133,8 @@ for (const [i, t] of codeTickets.entries()) {
     await page.getByTestId("lesson-toggle").click();
     const lesson = page.locator("#ticket-lesson");
     await expect(page.getByTestId("lesson-toggle")).toContainText("Deep lesson");
+    // A step-by-step lesson (lesson.yaml) shows concept.md's sections under "Read it as one page".
+    if (await page.getByTestId("lesson-one-page").count()) await page.getByTestId("lesson-one-page").click();
     const headings = lessonHeadings(t);
     expect(headings.length).toBeGreaterThanOrEqual(5);
     for (const section of headings) await expect(lesson.getByText(section, { exact: false }).first()).toBeVisible();
@@ -270,5 +272,51 @@ test("390px phone: the 6-DOF UR7e fits, renders all six joint frames, turns with
   await page.getByTestId("lab-3d").scrollIntoViewIfNeeded();
   await page.screenshot({ path: join(SHOTS, "m2-t06-ur5e-390.png") });
   await page.getByTestId("lab-3d").screenshot({ path: join(SHOTS, "m2-t06-ur5e-390-view.png") });
+  expect(errors).toEqual([]);
+});
+
+test("s42-t06's step-by-step lesson: warm-up with links back, one check per step, notes and progress kept", async ({ page }) => {
+  const errors = trackPageErrors(page);
+  await seedSolved(page, [...season1, ...m1.tickets, ...m2.tickets.slice(0, 5)]);
+  await page.goto(ticketUrl(ur5e.id));
+  await page.getByTestId("lesson-toggle").click();
+  const lesson = page.getByTestId("stepped-lesson");
+  await expect(lesson).toHaveAttribute("data-mode", "steps");
+  // Warm-up: a wrong answer links back to the ticket that teaches it.
+  const w0 = page.getByTestId("warmup-0");
+  await w0.locator("button[data-correct=false]").first().click();
+  await expect(w0).toContainText("Not quite");
+  await expect(w0.getByRole("link", { name: "Four numbers per joint" })).toHaveAttribute("href", /\/ticket\/s42-t04\/?#lesson/);
+  await w0.locator("button[data-correct=true]").click();
+  await expect(w0).toHaveAttribute("data-solved", "true");
+  // No steps until the lesson starts; then one at a time.
+  await expect(page.getByTestId("lesson-step-0")).toHaveCount(0);
+  await page.getByTestId("lesson-start").click();
+  await expect(page.getByTestId("lesson-step-0")).toBeVisible();
+  await expect(page.getByTestId("lesson-step-1")).toHaveCount(0);
+  await expect(page.getByTestId("lesson-step-0").getByTestId("lesson-builds-on")).toContainText("Four numbers per joint");
+  // The reasoning note is shown back next to the explanation.
+  await page.getByTestId("step-check-0-note").fill("A prefix of the chain stops at frame 3");
+  await page.getByTestId("step-check-0").locator("button[data-correct=false]").first().click();
+  await expect(page.getByTestId("step-check-0")).toContainText("Not quite");
+  await expect(page.getByTestId("lesson-step-1")).toHaveCount(0);
+  await page.getByTestId("step-check-0").locator("button[data-correct=true]").click();
+  await expect(page.getByTestId("step-check-0-your-note")).toContainText("frame 3");
+  await expect(page.getByTestId("lesson-step-1")).toBeVisible();
+  await expect(page.locator(":focus")).toHaveText(/^2\. /);
+  const steps = await page.locator("[data-testid^=lesson-step-]").count();
+  expect(steps).toBe(2);
+  // Answer the rest; reload: progress is kept on this device.
+  for (let i = 1; i < 7; i++) await page.getByTestId(`step-check-${i}`).locator("button[data-correct=true]").click();
+  await expect(page.getByTestId("lesson-finished")).toBeVisible();
+  await expect(page.getByTestId("lesson-progress")).toContainText("All 7 steps checked");
+  await page.reload();
+  if (!(await page.getByTestId("stepped-lesson").count())) await page.getByTestId("lesson-toggle").click();
+  await expect(page.getByTestId("lesson-progress")).toContainText("All 7 steps checked");
+  await expect(page.getByTestId("step-check-0-your-note")).toContainText("frame 3");
+  // The one-page version is still there.
+  await page.getByTestId("lesson-one-page").click();
+  await expect(page.getByTestId("stepped-lesson")).toHaveAttribute("data-mode", "page");
+  await expect(page.getByTestId("stepped-lesson")).toContainText("Typos that still look like a robot");
   expect(errors).toEqual([]);
 });
