@@ -125,7 +125,7 @@ function loadTicket(seasonId: string, dir: string, slug: string, number: number,
 }
 
 type LessonYaml = {
-  warmup: { intro: string; questions: (Question & { review: string })[] };
+  warmup: { intro?: string; questions: (Question & { review: string })[] };
   steps: { id: string; title: string; body: string; builds_on?: ({ step: string } | { ticket: string; fact: string })[]; check: Question }[];
 };
 
@@ -138,7 +138,7 @@ function loadSteppedLessonRaw(dir: string): SteppedLesson {
   const titles = new Map(raw.steps.map((s) => [s.id, s.title]));
   return {
     warmup: {
-      intro: raw.warmup.intro,
+      intro: raw.warmup.intro ?? "",
       questions: raw.warmup.questions.map(({ review, ...q }) => ({ ...q, review: { id: review, title: "" } })),
     },
     steps: raw.steps.map((s) => ({

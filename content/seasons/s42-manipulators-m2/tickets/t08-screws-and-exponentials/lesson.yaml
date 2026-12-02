@@ -1,0 +1,106 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "Rodrigues' formula for a turn θ about a unit axis ω is..."
+      choices:
+        - "I + sin θ [ω] + (1 - cos θ) [ω]²"
+        - "I + θ [ω]"
+        - "cos θ I + sin θ ω"
+      answer: 0
+      explain: "That is Rodrigues' formula, with [ω] the skew matrix of ω."
+      review: s41-t05
+    - prompt: "The UR7e's DH FK multiplies how many matrices?"
+      choices:
+        - "6, one per row"
+        - "12"
+        - "1"
+      answer: 0
+      explain: "One DH matrix per joint, chained from the base."
+      review: s42-t06
+
+steps:
+  - id: home
+    title: "Two measurements at home"
+    body: |
+      Forget link frames. Put the arm at its **home** pose (all joints 0) and write down, in the base frame: where the gripper is (a 4x4, M), and for each joint its axis, a direction ω and any point q on it. That's a **screw axis**.
+    check:
+      prompt: "What does the product of exponentials need, besides joint angles?"
+      choices:
+        - "The home gripper pose M and each joint's axis at home"
+        - "A DH frame on every link"
+        - "The joint velocities"
+      answer: 0
+      explain: "Only home measurements in the base frame. No link frames and no DH rules."
+
+  - id: last-first
+    title: "Move the last joint first"
+    builds_on:
+      - step: home
+    body: |
+      Turn joint 6 first: it spins the gripper about joint 6's home axis. Then joint 5: it carries joint 6 and the gripper about joint 5's home axis, which hasn't moved, since only joints after it have. Down to joint 1. Every turn is about an axis measured at home:
+
+      ```text
+      T(q) = e^([S1] q1) e^([S2] q2) ... e^([Sn] qn) M
+      ```
+    check:
+      prompt: "Why is joint 5's HOME axis the right one, even after joint 6 turned?"
+      choices:
+        - "Turning joint 6 moves only what comes after joint 5's axis"
+        - "Joint axes never move"
+        - "Joint 5 is turned first"
+      answer: 0
+      explain: "A joint moves only the links after it, so joint 5's own axis stays where it was at home."
+
+  - id: screw
+    title: "A turn as a velocity field"
+    builds_on:
+      - step: last-first
+    body: |
+      Spinning at unit speed about the axis (ω through q), a point p moves with velocity ω × (p - q) = ω × p + v, where v = -ω × q. The pair S = (ω, v) is the screw axis, angular part first (a prismatic joint: ω = 0, v = its direction). Any point q on the axis gives the same v.
+    check:
+      prompt: "ω = (0, 0, 1) through q = (1, 0, 0). What is v?"
+      choices:
+        - "(0, -1, 0)"
+        - "(0, 1, 0)"
+        - "(1, 0, 0)"
+      answer: 0
+      explain: "ω × q = (0, 0, 1) × (1, 0, 0) = (0, 1, 0), so v = -ω × q = (0, -1, 0)."
+
+  - id: exponential
+    title: "The exponential, block by block"
+    builds_on:
+      - step: screw
+      - ticket: s41-t05
+        fact: "Rodrigues' formula"
+    body: |
+      A linear equation's solution is a matrix exponential. Summed block by block (unit ω):
+
+      ```text
+      rotation:    I + sin θ [ω] + (1 - cos θ) [ω]²          Rodrigues
+      translation: G(θ) v,  G(θ) = I θ + (1 - cos θ) [ω] + (θ - sin θ) [ω]²
+      ```
+
+      The point moves round an arc. Only for a slide (ω = 0) does the translation become v θ.
+    check:
+      prompt: "A quarter turn about the vertical axis through (1, 0, 0). Where does the base origin go?"
+      choices:
+        - "(1, -1, 0), round an arc"
+        - "(0, -1.571, 0), straight along -y"
+        - "It stays at the origin"
+      answer: 0
+      explain: "It is 1 m from the axis, so it swings round to (1, -1, 0). v θ would be the wrong, straight-line answer."
+
+  - id: tests
+    title: "A point on the axis must stay put"
+    builds_on:
+      - step: exponential
+    body: |
+      Check the convention (here (ω, v); some libraries store (v, ω)), and that |ω| = 1: scale θ, not ω. Then test an AI's exponential with a point **on** the axis (it must not move) and with an axis that misses the origin (the origin moves round an arc, ending as far from the axis as it started). An exponential that only gets the rotation right passes every test through the origin.
+    check:
+      prompt: "Why must one test use an axis that misses the origin?"
+      choices:
+        - "Through the origin, v = 0 and a wrong G is invisible"
+        - "Axes through the origin can't be exponentiated"
+        - "It makes the test faster"
+      answer: 0
+      explain: "With q at the origin, v = -ω × q = 0, so the translation part is zero whatever G is."

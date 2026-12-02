@@ -456,7 +456,7 @@ def check_lesson_yaml(ticket_dir):
 
     Format:
         warmup:
-          intro: "..."
+          intro: "..."          # optional, after the standard warm-up line
           questions:            # 1-5, each a questions.yaml question plus
             - review: s42-t04   #   the id of an earlier ticket that teaches it
         steps:                  # 2 or more, in order
@@ -481,8 +481,10 @@ def check_lesson_yaml(ticket_dir):
     if not (ticket_dir / "concept.md").is_file():
         errors.append("lesson.yaml needs a concept.md too (its one-page version)")
     warmup = data.get("warmup")
-    if not isinstance(warmup, dict) or not is_nonempty_str(warmup.get("intro")) or not isinstance(warmup.get("questions"), list):
-        errors.append("lesson.yaml: 'warmup' needs an 'intro' and a 'questions' list")
+    if not isinstance(warmup, dict) or not isinstance(warmup.get("questions"), list):
+        errors.append("lesson.yaml: 'warmup' needs a 'questions' list")
+    elif "intro" in warmup and not is_nonempty_str(warmup["intro"]):
+        errors.append("lesson.yaml: the warm-up's 'intro' is empty (leave it out instead)")
     else:
         if not 1 <= len(warmup["questions"]) <= 5:
             errors.append("lesson.yaml: the warm-up needs 1-5 questions")

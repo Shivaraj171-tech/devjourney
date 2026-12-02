@@ -1,0 +1,112 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "Two planar links: what is the tip's x?"
+      choices:
+        - "l1 cos q1 + l2 cos(q1 + q2)"
+        - "l1 cos q1 + l2 cos q2"
+        - "(l1 + l2) cos(q1 + q2)"
+      answer: 0
+      explain: "The second link's angle is measured from the first, so it points at q1 + q2."
+      review: s42-t02
+    - prompt: "Rx(90°) turns the y axis onto which axis?"
+      choices:
+        - "z"
+        - "x"
+        - "-y"
+      answer: 0
+      explain: "A quarter turn about x takes y to z (and z to -y)."
+      review: s41-t03
+
+steps:
+  - id: yaw-pitch
+    title: "Yaw, then two pitches"
+    builds_on:
+      - ticket: s42-t02
+        fact: "the planar two-link arm"
+    body: |
+      Almost every industrial arm starts with the same three joints. A **base** joint turns the whole arm about the vertical (yaw). A **shoulder** and an **elbow**, both with horizontal axes, swing the arm up and down in the vertical plane the base points it into: base for direction, shoulder and elbow for reach and height.
+    check:
+      prompt: "Which joint decides the compass direction the arm points in?"
+      choices:
+        - "The base (joint 1)"
+        - "The shoulder (joint 2)"
+        - "The elbow (joint 3)"
+      answer: 0
+      explain: "The base turns about the vertical. Shoulder and elbow only move inside the plane it chose."
+
+  - id: tip-over
+    title: "Tip the next z axis over"
+    builds_on:
+      - step: yaw-pitch
+      - ticket: s41-t03
+        fact: "Rx(90°) sends y to z"
+    body: |
+      Joint 1 turns about z0 (up), but joint 2 must turn about a horizontal axis. So the first transform lifts, yaws, and tips:
+
+      ```text
+      T_0_1 = Tz(d1) Rz(q1) Rx(90°)
+      T_1_2 = Rz(q2) Tx(a2)
+      T_2_3 = Rz(q3) Tx(a3)
+      ```
+
+      After Rx(90°), frame 1's x still points horizontally (where the base faces), but its y points **up**. A turn about z1 by q2 swings x1 towards up: positive q2 lifts the arm.
+    check:
+      prompt: "After T_0_1, which of frame 1's axes points straight up?"
+      choices:
+        - "y1"
+        - "z1"
+        - "x1"
+      answer: 0
+      explain: "Rx(90°) sends y to z, so y1 points up and z1 lies horizontal, ready to be the shoulder's axis."
+
+  - id: position
+    title: "Read off the position"
+    builds_on:
+      - step: tip-over
+    body: |
+      Inside frame 1, links 2 and 3 are the planar arm of ticket 2:
+
+      ```text
+      r = a2 cos q2 + a3 cos(q2 + q3)     reach, along x1
+      h = a2 sin q2 + a3 sin(q2 + q3)     height above the shoulder
+      p = (r cos q1,  r sin q1,  d1 + h)
+      ```
+    check:
+      prompt: "d1 = 0.3, a2 = 0.4, a3 = 0.3, q = (90°, 90°, 0°). Where is the wrist?"
+      choices:
+        - "(0, 0, 1.0)"
+        - "(0, 0.7, 0.3)"
+        - "(0.7, 0, 0.3)"
+      answer: 0
+      explain: "q2 = 90° points both links straight up: r = 0, h = 0.7, so p = (0, 0, 0.3 + 0.7)."
+
+  - id: order
+    title: "Why the order matters"
+    builds_on:
+      - step: position
+    body: |
+      T_2_3 T_1_2 T_0_1 is also a valid product of rigid transforms, so Python computes it happily. But it applies the base's yaw last, in the forearm's frame, so the yaw turns only the last bit of the arm. At home every rotation is the identity or the same fixed twist and both orders agree. "It works at home" proves nothing.
+    check:
+      prompt: "The reversed product gives an orthonormal rotation and sensible numbers. Is it right?"
+      choices:
+        - "No: a valid-looking pose in the wrong place"
+        - "Yes: rigid transforms in any order give the same pose"
+        - "Yes, if it matches at home"
+      answer: 0
+      explain: "At (90°, 90°, 0°) the reversed product puts the wrist at (0.3, 0.4, 0.3) instead of (0, 0, 1.0)."
+
+  - id: applied-first
+    title: "\"Applied first\" to what?"
+    builds_on:
+      - step: order
+    body: |
+      When an AI says "the last transform is applied first", ask: applied first to what? In p_0 = T_0_1 T_1_2 T_2_3 p_3, the point is first expressed in frame 2, then 1, then 0: right to left in coordinates, while the chain still starts at the base. Then run a pose with all three joints non-zero.
+    check:
+      prompt: "Which pose tests a three-joint FK best?"
+      choices:
+        - "All three joints non-zero"
+        - "All zeros"
+        - "Only the base turned"
+      answer: 0
+      explain: "Only a pose with several joints moved separates the right order from the wrong one."

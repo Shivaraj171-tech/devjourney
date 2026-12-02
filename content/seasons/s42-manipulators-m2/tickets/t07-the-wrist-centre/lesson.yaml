@@ -1,0 +1,105 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "The columns of a rotation matrix are..."
+      choices:
+        - "the turned frame's x, y and z axes, in the old frame"
+        - "the old frame's axes, in the turned frame"
+        - "three unrelated numbers per axis"
+      answer: 0
+      explain: "Column k is where the turned frame's k-th axis points."
+      review: s41-t03
+    - prompt: "In the UR7e's home pose, the flange x is a2 + a3. Which rows set it?"
+      choices:
+        - "Rows 2 and 3, the upper arm and forearm"
+        - "Rows 4, 5 and 6, the wrist"
+        - "Row 1, the base"
+      answer: 0
+      explain: "The two long links walk along -x. The wrist offsets run along other axes."
+      review: s42-t06
+
+steps:
+  - id: spherical
+    title: "The point your wrist turns about"
+    body: |
+      Hold your forearm still and move only your wrist: your hand turns, but one point inside your wrist stays put. Most industrial arms copy that: their last three joint axes **intersect at one point**, the wrist centre. That's a **spherical wrist**: the hand takes any orientation, like a ball joint, while the centre stays fixed. The UR7e is a counter-example: its wrist axes are offset by d5 (and d4, d6) and never meet.
+    check:
+      prompt: "What makes a wrist spherical?"
+      choices:
+        - "Its last three joint axes meet in one point"
+        - "Its joints are ball joints"
+        - "It can turn 360° on every axis"
+      answer: 0
+      explain: "Three hinges whose axes meet in one point act like a ball joint about that point."
+
+  - id: split
+    title: "Three for position, three for orientation"
+    builds_on:
+      - step: spherical
+    body: |
+      The first three joints (base, shoulder, elbow) decide **where the wrist centre is**. The last three decide **which way the gripper faces** about it. Forward kinematics doesn't need this split, but it is why inverse kinematics of such arms has a closed form (Module 4): find the wrist centre, solve the arm for it, then solve the wrist.
+    check:
+      prompt: "On a spherical-wrist arm, which joints move the wrist centre?"
+      choices:
+        - "Joints 1, 2 and 3 only"
+        - "All six"
+        - "Joints 4, 5 and 6 only"
+      answer: 0
+      explain: "The wrist joints only turn about axes through the centre, so they can't move it."
+
+  - id: back-off
+    title: "From the flange back to the wrist centre"
+    builds_on:
+      - step: split
+    body: |
+      In a spherical wrist's DH table, rows 4 and 5 have a = 0 and d5 = 0, so frames 4 and 5 both sit at the centre: p_w = o4 = o5. The flange is d6 further along its own approach axis z6:
+
+      ```text
+      p_w = p_flange - d6 z6
+      ```
+    check:
+      prompt: "Flange at (0.5, 0.2, 0.3), pointing straight down (z6 = (0, 0, -1)), d6 = 0.1. Wrist centre?"
+      choices:
+        - "(0.5, 0.2, 0.4)"
+        - "(0.5, 0.2, 0.2)"
+        - "(0.4, 0.2, 0.3)"
+      answer: 0
+      explain: "p_w = p - d6 z6 = (0.5, 0.2, 0.3) - 0.1 (0, 0, -1): the centre sits 0.1 above a downward gripper."
+
+  - id: column
+    title: "z6 is a column, not a row"
+    builds_on:
+      - step: back-off
+      - ticket: s41-t03
+        fact: "the columns are the turned axes"
+    body: |
+      z6 in the base frame is the **third column** of T_0_6's rotation: (R[0][2], R[1][2], R[2][2]). The third **row** is something else: the z components of x6, y6 and z6. For a symmetric R (home, single quarter turns) both give the same numbers, so a test there passes with the bug.
+    check:
+      prompt: "Which code gets z6 out of R?"
+      choices:
+        - "[R[0][2], R[1][2], R[2][2]]"
+        - "R[2]"
+        - "[R[2][0], R[2][1], R[2][2]]"
+      answer: 0
+      explain: "Index the third entry of every row: that's the third column. R[2] is the third row."
+
+  - id: decoupling
+    title: "Why the wrist joints can't move p_w"
+    builds_on:
+      - step: column
+    body: |
+      T_3_4 = Rz(θ4) Tz(d4) Rx(α4): its origin is d4 along z3 whatever θ4 is, and frames 5 and 6 only turn about axes through that point:
+
+      ```text
+      p_w = T_0_3(q1, q2, q3) (0, 0, d4)
+      ```
+
+      Test any AI code at a random, unsymmetric pose, and check the property: moving only joints 4 to 6 must not move the wrist centre.
+    check:
+      prompt: "A test turns only joints 4, 5 and 6 and the computed wrist centre moves. What does that tell you?"
+      choices:
+        - "The wrist-centre code is wrong"
+        - "The arm isn't spherical, so it's fine"
+        - "The joints were turned too far"
+      answer: 0
+      explain: "p_w depends on q1, q2, q3 only. If it moves, the code (often a row taken for a column) is wrong."

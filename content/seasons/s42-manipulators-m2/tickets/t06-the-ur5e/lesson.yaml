@@ -2,7 +2,6 @@
 # what you already hold, then one reasoning step at a time, each closed by one check.
 # Shown in place of concept.md when present; "Read it as one page" still shows concept.md.
 warmup:
-  intro: "Three quick questions on what this lesson builds on. Miss one and you get a link to the ticket that teaches it."
   questions:
     - prompt: "One row of a DH table (a, α, d, θ) stands for..."
       choices:

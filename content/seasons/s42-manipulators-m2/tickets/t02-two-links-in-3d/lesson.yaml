@@ -1,0 +1,116 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "A move described in the moving frame's own axes (turn, then walk forward) multiplies onto which side?"
+      choices:
+        - "The right: T_new = T M"
+        - "The left: T_new = M T"
+        - "Either side gives the same result"
+      answer: 0
+      explain: "Moves in the moving frame post-multiply. Moves in the fixed world frame pre-multiply."
+      review: s41-t09
+    - prompt: "A revolute joint's transform, on its own, does what to its frame's origin?"
+      choices:
+        - "Leaves it where it is"
+        - "Moves it along the axis by q"
+        - "Moves it by the link length"
+      answer: 0
+      explain: "A revolute joint is a pure turn. The link length comes from a separate translation."
+      review: s42-t01
+
+steps:
+  - id: recipe
+    title: "One recipe for every arm"
+    builds_on:
+      - ticket: s41-t09
+        fact: "moving-frame moves post-multiply"
+    body: |
+      Forward kinematics (FK): given every joint's value, where is each part of the arm and which way does it face? One recipe:
+
+      1. Attach a frame to each link.
+      2. Write the transform from each link's frame to the next; it depends only on the joint between them.
+      3. Multiply them from the base outwards, each new one on the right.
+
+      Like walking along the arm with a compass: at each joint you turn **relative to the way you already face**, then walk the link.
+    check:
+      prompt: "Why do the link transforms multiply on the right?"
+      choices:
+        - "Each one is described in the current, moving frame"
+        - "Matrix multiplication only works that way"
+        - "The base frame changes with every joint"
+      answer: 0
+      explain: "Each step is turn-then-walk in your own current frame, and moving-frame moves post-multiply."
+
+  - id: one-link
+    title: "Turn, then walk the turned x axis"
+    builds_on:
+      - step: recipe
+    body: |
+      One planar joint and its link: turn about z, then walk l along the **turned** x axis:
+
+      ```text
+      T_(i-1)_i = Rz(q_i) Tx(l_i) = [ cos q  -sin q  0  l cos q ]
+                                    [ sin q   cos q  0  l sin q ]
+                                    [   0       0    1     0    ]
+                                    [   0       0    0     1    ]
+      ```
+    check:
+      prompt: "One link of length 0.5 at q = 90°. Where does its end land?"
+      choices:
+        - "(0, 0.5, 0)"
+        - "(0.5, 0, 0)"
+        - "(0.5, 0.5, 0)"
+      answer: 0
+      explain: "l cos 90° = 0 and l sin 90° = 0.5: the turned x axis points along y."
+
+  - id: chain
+    title: "Two links: the matrices add the angles"
+    builds_on:
+      - step: one-link
+    body: |
+      Chain them; touching names cancel: T_0_2 = T_0_1 T_1_2 = Rz(q1) Tx(l1) Rz(q2) Tx(l2). Its translation column is the familiar trigonometry:
+
+      ```text
+      x = l1 cos q1 + l2 cos(q1 + q2)
+      y = l1 sin q1 + l2 sin(q1 + q2)
+      ```
+
+      The rotation by q1 turned the angle q2 into q1 + q2 for us, and it keeps doing so when axes are not parallel, where trigonometry by hand gets hopeless.
+    check:
+      prompt: "l1 = 0.5, l2 = 0.4, q1 = q2 = 90°. Where is the tip?"
+      choices:
+        - "(-0.4, 0.5, 0)"
+        - "(0, 0.9, 0)"
+        - "(0.4, 0.5, 0)"
+      answer: 0
+      explain: "x = 0.5 cos 90° + 0.4 cos 180° = -0.4, y = 0.5 sin 90° + 0.4 sin 180° = 0.5. The forearm folds back."
+
+  - id: every-frame
+    title: "Every frame, not just the tip"
+    builds_on:
+      - step: chain
+    body: |
+      The frame of joint k in the base is the **running product** T_0_k = T_0_1 T_1_2 ... T_(k-1)_k. One loop computes them all: keep a running T, multiply each link onto its right, and save a copy after each step. Drawing, collision checks and the Jacobian (Module 3) all need these frames.
+    check:
+      prompt: "Code saves each link transform T_(k-1)_k instead of the running product. Which frame is still right?"
+      choices:
+        - "Only frame 1"
+        - "Every frame"
+        - "Only the tip"
+      answer: 0
+      explain: "T_0_1 is both the first link transform and the first running product. Every later frame is wrong."
+
+  - id: test-pose
+    title: "Test a pose you can draw"
+    builds_on:
+      - step: every-frame
+    body: |
+      When an AI gives you FK, test a pose you can draw by hand where the joints don't cancel out, such as 90° and 90°, and compare every intermediate frame, not just the tip. A test that checks only the elbow passes on code that saves link transforms.
+    check:
+      prompt: "Which test catches the most FK bugs?"
+      choices:
+        - "Every frame at a hand-drawn pose like (90°, 90°)"
+        - "The tip at the home pose (all zeros)"
+        - "Only the elbow at (90°, 90°)"
+      answer: 0
+      explain: "At home many mistakes cancel out, and the elbow alone can't see a wrong running product."

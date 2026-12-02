@@ -1,0 +1,112 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "In standard DH, joint i turns about the z axis of..."
+      choices:
+        - "frame i-1"
+        - "frame i"
+        - "the base, always"
+      answer: 0
+      explain: "Frame i-1 holds joint i's axis."
+      review: s42-t05
+    - prompt: "A revolute screw axis with unit direction ω through point q is..."
+      choices:
+        - "S = (ω, -ω × q)"
+        - "S = (ω, q)"
+        - "S = (q, ω)"
+      answer: 0
+      explain: "v = -ω × q, angular part first."
+      review: s42-t08
+
+steps:
+  - id: two-views
+    title: "One robot, two points of view"
+    builds_on:
+      - ticket: s42-t06
+        fact: "DH forward kinematics"
+      - ticket: s42-t08
+        fact: "the product of exponentials"
+    body: |
+      DH and the product of exponentials (PoE) describe the same fact, "joint i turns the rest of the arm about its axis", from two points of view. DH rides along the arm: each turn is about the z axis of a frame that moves with the links. PoE stands still in the base: each turn is about where that axis was at home. Both must give the same 4x4 for every q, or one of them is wrong.
+    check:
+      prompt: "DH and PoE give different 4x4s at one random pose. What follows?"
+      choices:
+        - "At least one of them is wrong"
+        - "Nothing, they use different conventions"
+        - "PoE is wrong, since DH is the standard"
+      answer: 0
+      explain: "They describe the same robot, so they must agree at every q."
+
+  - id: screws-from-dh
+    title: "Screws read off the home frames"
+    builds_on:
+      - step: two-views
+      - ticket: s42-t05
+        fact: "frame i-1 holds joint i's axis"
+    body: |
+      Let P_k be frame k at home, with z axis z_k and origin o_k. Joint i turns about z_(i-1) through o_(i-1):
+
+      ```text
+      S_i = (z_(i-1), -z_(i-1) × o_(i-1))      i = 1 .. n        M = P_n
+      ```
+
+      Joint 1 uses frame 0 (the base) and joint 6 uses frame 5. The flange frame holds no joint axis.
+    check:
+      prompt: "Which home frame gives the UR7e's joint 4 screw axis?"
+      choices:
+        - "Frame 3"
+        - "Frame 4"
+        - "Frame 5"
+      answer: 0
+      explain: "Joint i uses frame i-1, so joint 4 uses frame 3."
+
+  - id: conjugation
+    title: "The conjugation trick"
+    builds_on:
+      - step: screws-from-dh
+    body: |
+      "Turn by q about frame P's z axis", written in the base, is P Rz(q) P⁻¹: change into frame P, turn, change back. That is exactly the exponential of P's z-axis screw: P Rz(q) P⁻¹ = e^([S] q). On the two-link arm, the elbow's home frame is Tx(0.5); turning 90° about it swings the home tip (0.9, 0, 0) round to (0.5, 0.4, 0).
+    check:
+      prompt: "Why the P⁻¹ on the right of P Rz(q) P⁻¹?"
+      choices:
+        - "To express the point in frame P before turning it"
+        - "To undo the turn afterwards"
+        - "Because rotations need inverses to be valid"
+      answer: 0
+      explain: "Read right to left: into frame P, turn about its z, back to the base."
+
+  - id: proof
+    title: "Sliding the home frames to the right"
+    builds_on:
+      - step: conjugation
+    body: |
+      Each DH matrix splits as A_i(q_i) = Rz(q_i) A_i(0). Insert P⁻¹ P = I after each turn and the brackets become exponentials:
+
+      ```text
+      T_0_n(q) = e^([S1] q1) e^([S2] q2) ... e^([Sn] qn) P_n
+      ```
+
+      That's PoE with M = P_n: a proof. A non-zero DH θ offset is already inside the home frames, so PoE's q is the same joint value DH uses.
+    check:
+      prompt: "Taking joint i's axis from frame i (an off-by-one). Which test catches it?"
+      choices:
+        - "Moving one joint at a time"
+        - "The home pose"
+        - "Checking that each ω is a unit vector"
+      answer: 0
+      explain: "At home every exponential is I, so T = M whatever the screws. Only a moved joint shows the wrong axis."
+
+  - id: random-poses
+    title: "Twenty random poses before the algebra"
+    builds_on:
+      - step: proof
+    body: |
+      When an AI converts between kinematic descriptions, don't review the algebra line by line first: run both on twenty random configurations and compare the full 4x4s. Agreement at random poses is strong evidence; agreement at home is none.
+    check:
+      prompt: "An AI's DH-to-PoE conversion matches at home. How much does that tell you?"
+      choices:
+        - "Nothing: at home T = M for any screws"
+        - "It's correct"
+        - "Only the rotations are right"
+      answer: 0
+      explain: "Run random poses with all joints moved, and one joint at a time."

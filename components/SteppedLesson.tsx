@@ -97,7 +97,10 @@ export default function SteppedLesson({ ticketId, lesson, onePage }: { ticketId:
         <h3 id="lesson-warmup-title" className="text-sm font-semibold text-white">
           Warm-up: what this builds on
         </h3>
-        <p className="mt-1 text-xs text-slate-300">{lesson.warmup.intro}</p>
+        <p className="mt-1 text-xs text-slate-300">
+          A few quick questions on what this lesson needs. Miss one and you get a link to the ticket that teaches it.
+          {lesson.warmup.intro && ` ${lesson.warmup.intro}`}
+        </p>
         <div className="mt-2 space-y-3">
           {lesson.warmup.questions.map((q, qi) => (
             <Check

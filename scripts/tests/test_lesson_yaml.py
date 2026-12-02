@@ -17,7 +17,6 @@ import validate_content as vc  # noqa: E402
 
 GOOD = """\
 warmup:
-  intro: "Two quick ones."
   questions:
     - prompt: "Q?"
       choices: ["a", "b"]
