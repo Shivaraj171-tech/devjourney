@@ -74,3 +74,12 @@ class LessonYamlTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NoWarmupTest(LessonYamlTest):
+    def test_lesson_without_warmup_passes(self):
+        text = GOOD.split("steps:", 1)[1]
+        errors, links = self.check("steps:" + text)
+        self.assertEqual(errors, [])
+        self.assertEqual(links, ["s42-t04"])
+

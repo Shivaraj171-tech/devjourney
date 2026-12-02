@@ -1,0 +1,70 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "An AI's code calls a function you've never seen. What do you check?"
+      choices:
+        - "That its `def` really exists"
+        - "That the import line works"
+        - "That the name sounds right"
+      answer: 0
+      explain: "A plausible name can be a hallucinated API."
+      review: s04-t03
+
+steps:
+  - id: guesses
+    title: "Gaps get filled with guesses"
+    builds_on:
+      - ticket: s04-t03
+        fact: "AI guesses plausible names"
+    body: |
+      An AI assistant only knows what you tell it plus what it has seen elsewhere. Ask "write a refund report" and it fills every gap with a guess from some other codebase.
+    check:
+      prompt: "You ask for \"a refund report\" and nothing else. Where do the details come from?"
+      choices:
+        - "Guesses from other codebases"
+        - "Your project"
+        - "Your tests"
+      answer: 0
+      explain: "Every gap gets a guess."
+
+  - id: context
+    title: "Give it the whole picture"
+    builds_on:
+      - step: guesses
+    body: |
+      Give it *context*: your real function names, the inputs, the exact output, the edge cases and one worked example. It's like ordering a cake: "a birthday cake" gets you *a* cake; "chocolate, for 8 people, says Happy 30th Leo, no nuts" gets you *the* cake.
+    check:
+      prompt: "Which prompt gives the AI the most to go on?"
+      choices:
+        - "Real names, inputs, exact output, edge cases and a worked example"
+        - "\"Write a refund report\""
+        - "\"Make it good\""
+      answer: 0
+      explain: "Context makes the guesses disappear."
+
+  - id: edges
+    title: "Write down what done looks like"
+    builds_on:
+      - step: context
+    body: |
+      A good spec says exactly what happens at the edges, so the AI and your tests agree:
+
+      ```python
+      # Spec: "late means MORE than 45 minutes"
+      minutes = [50, 45, 70]
+      late = []
+      for m in minutes:
+          if m > 45:
+              late.append(m)
+      print(late)  # [50, 70]
+      ```
+
+      A vague prompt plus a confident answer gives code that runs but solves a different problem. If you can't write down what "done" looks like, the AI can't either.
+    check:
+      prompt: "With the spec \"late means MORE than 45 minutes\", is 45 late?"
+      choices:
+        - "No"
+        - "Yes"
+        - "The spec doesn't say"
+      answer: 0
+      explain: "The spec settles the edge, so code and tests agree."

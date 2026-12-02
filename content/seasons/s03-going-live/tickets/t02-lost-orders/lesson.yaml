@@ -1,0 +1,67 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "In `{\"lemonade\": 299}`, which part is the key?"
+      choices:
+        - "\"lemonade\""
+        - "299"
+        - "the braces"
+      answer: 0
+      explain: "The key finds its value."
+      review: s01-t06
+
+steps:
+  - id: json
+    title: "JSON: data as text"
+    builds_on:
+      - ticket: s01-t06
+        fact: "dictionaries hold keys and values"
+    body: |
+      *JSON* is a plain-text format for saving data or sending it to another program. `import json` loads Python's ready-made JSON tools (a *module*). `json.dumps` turns dictionaries, lists, strings, numbers, `True`/`False` and `None` into text, and `json.loads` turns that text back into Python values.
+
+      Think of moving house: you pack into labelled boxes and unpack in the new place.
+    check:
+      prompt: "Which one turns text back into Python values?"
+      choices:
+        - "`json.loads`"
+        - "`json.dumps`"
+        - "`import json`"
+      answer: 0
+      explain: "dumps packs into text, loads unpacks."
+
+  - id: keys
+    title: "JSON keys are text"
+    builds_on:
+      - step: json
+    body: |
+      ```python
+      text = json.dumps({"lemonade": 299, 7: "table"})
+      print(text)               # {"lemonade": 299, "7": "table"}
+      back = json.loads(text)
+      print(list(back))         # ['lemonade', '7']
+      ```
+
+      Values like `299` survive as numbers, but the key `7` came back as the text `"7"`. Number keys are quietly turned into strings when you save, so convert them back (for example with `int()`) when you load.
+    check:
+      prompt: "After a save and load, what is the key that was `7`?"
+      choices:
+        - "The text \"7\""
+        - "The number 7"
+        - "It's lost"
+      answer: 0
+      explain: "In JSON, dictionary keys are always text."
+
+  - id: items
+    title: "Walking a dictionary"
+    builds_on:
+      - step: keys
+    body: |
+      `for key, value in d.items():` gives you each pair in turn: the key in the first name, its value in the second. That's the place to put each key back the way it was, for example `int(key)`.
+    check:
+      prompt: "In `for key, value in d.items():`, what is `value`?"
+      choices:
+        - "The value that goes with that key"
+        - "The key's position"
+        - "The whole dictionary"
+      answer: 0
+      explain: "Each pair arrives as key, then value."

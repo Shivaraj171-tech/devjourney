@@ -1,0 +1,68 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "What does `.append()` do to the list it is called on?"
+      choices:
+        - "Changes that list itself, for everyone holding it"
+        - "Makes a new copy"
+        - "Nothing until you return it"
+      answer: 0
+      explain: "Every part of the program holding the same list sees the change."
+      review: s01-t05
+
+steps:
+  - id: result
+    title: "Result and side effect"
+    builds_on:
+      - ticket: s01-t05
+        fact: ".append() changes the list itself"
+    body: |
+      A function's *result* is what it returns. A *side effect* is anything else it changes along the way, such as adding an item to a list that was passed in. Some side effects are the whole point (like `add_item` in week one). Others are accidents.
+    check:
+      prompt: "A function adds an item to a list it was handed. That is..."
+      choices:
+        - "a side effect"
+        - "its result"
+        - "impossible in Python"
+      answer: 0
+      explain: "The result is only what it returns."
+
+  - id: accident
+    title: "An accidental side effect"
+    builds_on:
+      - step: result
+    body: |
+      Imagine asking a friend to add up your shopping list, and they hand it back with "tip: 10" written at the bottom.
+
+      ```python
+      def total_with_bag(prices):
+          prices.append(10)  # 10-cent paper bag
+          return sum(prices)
+
+      cart = [500, 300]
+      print(total_with_bag(cart))  # 810
+      print(cart)                  # [500, 300, 10]  <- the cart changed!
+      ```
+    check:
+      prompt: "After the call, what is `cart`?"
+      choices:
+        - "[500, 300, 10]"
+        - "[500, 300]"
+        - "810"
+      answer: 0
+      explain: "The function appended to the caller's own list."
+
+  - id: symptom
+    title: "Spotting it"
+    builds_on:
+      - step: accident
+    body: |
+      If calling a function twice gives two different answers, or your data looks different afterwards, look for a line that changes an input (like `.append()`) when the function only needed to *read* it.
+    check:
+      prompt: "Calling `total_with_bag(cart)` twice gives 810, then 820. Why?"
+      choices:
+        - "Each call appends another bag to the same cart"
+        - "sum() is unreliable"
+        - "The prices changed on the server"
+      answer: 0
+      explain: "The side effect piles up on every call."

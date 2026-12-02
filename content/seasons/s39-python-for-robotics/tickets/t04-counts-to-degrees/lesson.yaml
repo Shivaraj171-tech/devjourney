@@ -1,0 +1,79 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "`zip(plan, read)` gives you..."
+      choices:
+        - "one value from each list per pass"
+        - "the two lists joined end to end"
+        - "only the shorter list"
+      answer: 0
+      explain: "It walks them side by side."
+      review: s39-t03
+
+steps:
+  - id: loop
+    title: "The loop that builds a list"
+    builds_on:
+      - ticket: s01-t05
+        fact: ".append() adds to the end"
+    body: |
+      Robot code is full of loops that build a list from another list:
+
+      ```python
+      counts = [0, 1000, 2000]
+      degrees = []
+      for c in counts:
+          degrees.append(c * 360 / 4000)
+      print(degrees)   # [0.0, 90.0, 180.0]
+      ```
+    check:
+      prompt: "With 4000 counts per turn, what is 1000 counts in degrees?"
+      choices:
+        - "90.0"
+        - "360.0"
+        - "25.0"
+      answer: 0
+      explain: "1000 × 360 / 4000 = 90."
+
+  - id: comprehension
+    title: "The same thing in one line"
+    builds_on:
+      - step: loop
+    body: |
+      ```python
+      degrees = [c * 360 / 4000 for c in counts]
+      ```
+
+      Read it left to right: "c times 360 over 4000, for each c in counts". Put an `if` at the end to keep only some values, and anything that works in a `for` loop works here:
+
+      ```python
+      big = [d for d in degrees if d > 45]                 # [90.0, 180.0]
+      errors = [a - t for t, a in zip([0, 90], [1, 88])]   # [1, -2]
+      ```
+
+      `[[0.0 for j in range(3)] for i in range(3)]` is a 3 by 3 grid of zeros.
+    check:
+      prompt: "What is `[d for d in [10, 50, 90] if d > 45]`?"
+      choices:
+        - "[50, 90]"
+        - "[10]"
+        - "[10, 50, 90]"
+      answer: 0
+      explain: "The `if` keeps only values over 45."
+
+  - id: both-ways
+    title: "An if that only looks one way"
+    builds_on:
+      - step: comprehension
+    body: |
+      `e > 1.0` keeps errors that are too far ahead and drops every one that is too far behind. When "off by more than" means either way, compare the size: `abs(e) > 1.0`.
+
+      Test a comprehension with a negative value, a value exactly at the limit and an empty list. Those are the three inputs its filters miss.
+    check:
+      prompt: "Which filter keeps errors off by more than 1.0 in either direction?"
+      choices:
+        - "`abs(e) > 1.0`"
+        - "`e > 1.0`"
+        - "`e < 1.0`"
+      answer: 0
+      explain: "-2 is off by 2, but -2 > 1.0 is False."

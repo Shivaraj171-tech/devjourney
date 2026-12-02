@@ -1,0 +1,76 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "In a code review, which changes deserve the most attention?"
+      choices:
+        - "Also the small \"while I was in there\" lines"
+        - "Only the main feature"
+        - "Only the comments"
+      answer: 0
+      explain: "Nobody looks for bugs there."
+      review: s02-t05
+
+steps:
+  - id: input
+    title: "Don't trust input"
+    builds_on:
+      - ticket: s02-t05
+        fact: "reviewing a change"
+    body: |
+      Security bugs aren't crashes: the code "works", but someone can misuse it. Habit 1: anything a user, app or browser sends can be changed, so the server works out prices and permissions itself. Think of a shop till: the cashier scans the price tag, they don't ask the customer what the price is.
+
+      "The app already checks it" is not security. Anyone can skip your app and send requests to the server directly.
+    check:
+      prompt: "The app sends the price along with the order. Should the server use it?"
+      choices:
+        - "No: the server works out the price itself"
+        - "Yes, the app already checked it"
+        - "Yes, if it's a number"
+      answer: 0
+      explain: "Anyone can send the server a request with any price."
+
+  - id: secrets
+    title: "Keep secrets out of logs"
+    builds_on:
+      - step: input
+    body: |
+      Habit 2: card numbers and passwords never go into logs, error messages or receipts.
+
+      ```python
+      def card_for_logs(card_number):
+          return "**** " + card_number[-4:]
+
+      print(card_for_logs("4242424242424242"))  # **** 4242
+      ```
+
+      `card_number[-4:]` means "the last 4 characters" of the text.
+    check:
+      prompt: "What should a log line show of a card number?"
+      choices:
+        - "At most the last 4 digits"
+        - "The whole number, for debugging"
+        - "The first 12 digits"
+      answer: 0
+      explain: "Secrets never go into logs."
+
+  - id: injection
+    title: "Never glue input into commands"
+    builds_on:
+      - step: secrets
+    body: |
+      *SQL* is the language programs use to ask a database questions: `SELECT * FROM orders WHERE customer = 'Sam'` means "give me Sam's orders".
+
+      ```python
+      name = "x' OR '1'='1"
+      print(f"WHERE customer = '{name}'")  # WHERE customer = 'x' OR '1'='1'
+      ```
+
+      The name ends the quotes early, so the query now matches *every* customer (*SQL injection*). The safe way is a placeholder, like `WHERE customer = ?`, with the name passed separately so it is always treated as data.
+    check:
+      prompt: "How do you put a customer's name into a SQL query safely?"
+      choices:
+        - "A placeholder `?`, with the name passed separately"
+        - "An f-string"
+        - "Remove the quotes from the name"
+      answer: 0
+      explain: "Then the name is always data, never part of the command."

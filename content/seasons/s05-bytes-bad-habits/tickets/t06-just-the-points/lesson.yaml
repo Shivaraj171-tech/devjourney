@@ -1,0 +1,65 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "In a diff review, the riskiest lines are often..."
+      choices:
+        - "the small \"while I was in there\" changes"
+        - "the main feature"
+        - "blank lines"
+      answer: 0
+      explain: "Nobody is looking for bugs there."
+      review: s02-t05
+
+steps:
+  - id: scope
+    title: "Scope and scope creep"
+    builds_on:
+      - ticket: s02-t05
+        fact: "every changed line must belong"
+    body: |
+      *Scope* is what a change was asked to do. *Scope creep* is everything else that sneaks in: "while I was in there, I also...". AI assistants do this a lot, because adding things is cheap for them. Every extra is behaviour nobody agreed to and a new place for bugs. Like asking a mechanic to change a tyre and getting new paint and a louder horn.
+    check:
+      prompt: "A change adds a feature nobody asked for. That's..."
+      choices:
+        - "scope creep"
+        - "refactoring"
+        - "a regression"
+      answer: 0
+      explain: "It's behaviour nobody agreed to."
+
+  - id: example
+    title: "Double points on Saturday"
+    builds_on:
+      - step: scope
+    body: |
+      ```python
+      def points_message_plus(points, weekday):
+          if weekday == "Sat":
+              points = points * 2  # nobody asked for this
+          return f"You earned {points} points!"
+      ```
+
+      22 points on a Saturday shows "You earned 44 points!". Extras that tests don't cover still change behaviour: a default like `weekday="Mon"` hides an extra from every test that doesn't pass a weekday.
+    check:
+      prompt: "Why can tests pass with the Saturday extra still in?"
+      choices:
+        - "A default weekday hides it from tests that don't pass one"
+        - "The extra has no effect"
+        - "Tests never run on Saturday"
+      answer: 0
+      explain: "Untested behaviour is still behaviour."
+
+  - id: one-question
+    title: "One question per added line"
+    builds_on:
+      - step: example
+    body: |
+      Hold the request next to the diff and check every changed line against it. Anything not in the request comes out, and it gets its own ticket if someone wants it. Ask "which line of the request does this line serve?" for every line an AI adds.
+    check:
+      prompt: "An added line serves no line of the request. What happens to it?"
+      choices:
+        - "It comes out, and gets its own ticket if wanted"
+        - "It stays if it looks useful"
+        - "It stays if tests pass"
+      answer: 0
+      explain: "Small, reviewable changes only."

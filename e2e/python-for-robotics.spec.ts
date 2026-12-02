@@ -71,6 +71,8 @@ async function checkLesson(page: Page, t: TicketInfo) {
   await expect(toggle).toContainText("2-min lesson");
   if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
   const lesson = page.locator("#ticket-lesson");
+  // A step-by-step lesson (lesson.yaml) shows concept.md's sections under "Read it as one page".
+  if (await page.getByTestId("lesson-one-page").count()) await page.getByTestId("lesson-one-page").click();
   for (const heading of lessonHeadings(t)) await expect(lesson.getByText(heading, { exact: false }).first()).toBeVisible();
 }
 

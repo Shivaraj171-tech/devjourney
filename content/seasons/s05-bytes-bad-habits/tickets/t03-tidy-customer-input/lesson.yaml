@@ -1,0 +1,76 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "`\"hi\".upper()` gives..."
+      choices:
+        - "\"HI\""
+        - "\"Hi\""
+        - "\"hi\""
+      answer: 0
+      explain: "An ALL-CAPS copy."
+      review: s01-t07
+    - prompt: "In a list, position 0 is..."
+      choices:
+        - "the first item"
+        - "the last item"
+        - "empty"
+      answer: 0
+      explain: "Positions start at 0."
+      review: s01-t04
+
+steps:
+  - id: methods
+    title: "Built-in string tools"
+    builds_on:
+      - ticket: s01-t07
+        fact: ".upper() returns an ALL-CAPS copy"
+    body: |
+      `.strip()` removes spaces at both ends, `.lower()` and `.upper()` change case, `.startswith("+1")` checks the beginning, `.split(",")` cuts a string into a list, and `", ".join(parts)` glues a list back together. None of them change the original string: they return a new one.
+    check:
+      prompt: "After `name.strip()`, is `name` itself changed?"
+      choices:
+        - "No: strip returns a new string"
+        - "Yes"
+        - "Only if it had spaces"
+      answer: 0
+      explain: "String methods never change the original."
+
+  - id: slicing
+    title: "Slicing by position"
+    builds_on:
+      - step: methods
+      - ticket: s01-t04
+        fact: "positions start at 0"
+    body: |
+      `s[start:stop]` goes from `start` up to, but not including, `stop`. Leave a side empty to go to the end. Negative numbers count from the end. Like a loaf: `[:3]` is the first three slices, `[-4:]` is the last four, `[:-4]` is everything *except* the last four.
+
+      ```python
+      phone = "+1 555 010 2345"
+      print(phone[-4:])   # 2345
+      print(phone[:-4])   # +1 555 010
+      ```
+    check:
+      prompt: "What does `\"abcdef\"[-2:]` give?"
+      choices:
+        - "\"ef\""
+        - "\"abcd\""
+        - "\"ab\""
+      answer: 0
+      explain: "Negative numbers count from the end: the last two."
+
+  - id: split
+    title: "split keeps the spaces"
+    builds_on:
+      - step: slicing
+    body: |
+      `"a, b".split(",")` is `['a', ' b']`: the spaces next to the commas stay. Strip each part afterwards.
+
+      When AI code passes a keyword to a built-in method (`split(..., strip=True)`), check that the option really exists with `help(str.split)` or one quick run. Python only complains when the line runs.
+    check:
+      prompt: "Byte writes `text.split(\",\", strip=True)`. What do you do?"
+      choices:
+        - "Check the option exists with help(str.split) or one run"
+        - "Trust it, it reads well"
+        - "Remove the comma"
+      answer: 0
+      explain: "A made-up option only fails when that line runs."

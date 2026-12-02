@@ -1,0 +1,69 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "`zip(guesses, truth)` gives you..."
+      choices:
+        - "one guess and its true answer per pass"
+        - "all guesses, then all answers"
+        - "only matching pairs"
+      answer: 0
+      explain: "It walks the two lists side by side."
+      review: s39-t03
+
+steps:
+  - id: classifier
+    title: "A yes/no answer from numbers"
+    body: |
+      A classifier answers yes/no questions from numbers, like "will this grasp work?". Logistic regression gives each **feature** a weight, adds them up, and squashes the sum into a probability between 0 and 1. Training nudges the weights to make the training answers more likely.
+    check:
+      prompt: "Logistic regression's output is..."
+      choices:
+        - "a probability between 0 and 1"
+        - "any number"
+        - "a list of weights"
+      answer: 0
+      explain: "The weighted sum is squashed into 0 to 1."
+
+  - id: accuracy
+    title: "Score it on unseen data"
+    builds_on:
+      - step: classifier
+      - ticket: s39-t03
+        fact: "zip walks two lists together"
+    body: |
+      ```python
+      def accuracy(guesses, truth):
+          right = 0
+          for g, t in zip(guesses, truth):
+              right += g == t
+          return right / len(truth)
+
+      print(accuracy([1, 1, 0, 1], [1, 0, 0, 1]))  # 0.75
+      ```
+
+      The only score that matters is on data the model has never seen, measured the way it will be used.
+    check:
+      prompt: "3 of 4 guesses are right. What is the accuracy?"
+      choices:
+        - "0.75"
+        - "3"
+        - "0.25"
+      answer: 0
+      explain: "Right answers over the total."
+
+  - id: leak
+    title: "A data leak"
+    builds_on:
+      - step: accuracy
+    body: |
+      A **data leak** is a feature that secretly contains the answer. Grabby's slip sensor fires *during* the lift, when the box is already falling: it IS the failure. Like a forecast that "predicts" yesterday's rain by looking out of the window.
+
+      Held-out rows from the same logbook have the leak too, so they score 97% as well. Only data shaped like real use (before the grasp, no slip reading) shows the truth. For every feature ask: "would I have this number at the moment I need the prediction?"
+    check:
+      prompt: "Why doesn't a held-out test set from the same log catch the leak?"
+      choices:
+        - "Those rows contain the leaking feature too"
+        - "It's too small"
+        - "Held-out data is never used"
+      answer: 0
+      explain: "Only data shaped like real use leaves the leak out."

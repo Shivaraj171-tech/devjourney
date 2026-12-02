@@ -1,0 +1,77 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "`math.cos` expects its angle in..."
+      choices:
+        - "radians"
+        - "degrees"
+        - "either"
+      answer: 0
+      explain: "Convert with math.radians first."
+      review: s39-t05
+    - prompt: "For a direction, `cos` gives the across part and `sin` gives..."
+      choices:
+        - "the up part"
+        - "the length"
+        - "the angle"
+      answer: 0
+      explain: "Walk across with cos, up with sin."
+      review: s39-t05
+
+steps:
+  - id: question
+    title: "Where is the hand?"
+    builds_on:
+      - ticket: s39-t05
+        fact: "cos is across, sin is up"
+    body: |
+      Forward kinematics answers: "for these joint angles, where is the hand?" Think of directions with only turns and steps: "face 30°, walk 1 m; turn another 45°, walk 0.8 m". Each turn adds to the direction you were already facing.
+    check:
+      prompt: "The shoulder is at 30° and the elbow turns another 45°. Which way does the forearm point?"
+      choices:
+        - "75°"
+        - "45°"
+        - "15°"
+      answer: 0
+      explain: "Each turn adds to the direction you already face."
+
+  - id: walk
+    title: "Walk each link"
+    builds_on:
+      - step: question
+    body: |
+      The upper arm points along the shoulder angle, and the forearm along shoulder + elbow:
+
+      ```python
+      shoulder, elbow = math.radians(30), math.radians(45)
+      x = 1.0 * math.cos(shoulder) + 0.8 * math.cos(shoulder + elbow)
+      y = 1.0 * math.sin(shoulder) + 0.8 * math.sin(shoulder + elbow)
+      print(round(x, 2), round(y, 2))  # 1.07 1.27
+      ```
+
+      Forgetting to add the shoulder angle makes the forearm point as if the upper arm were flat.
+    check:
+      prompt: "The forearm's direction uses which angle?"
+      choices:
+        - "shoulder + elbow"
+        - "elbow only"
+        - "shoulder only"
+      answer: 0
+      explain: "The forearm rides on the upper arm."
+
+  - id: picture
+    title: "Poses you can picture"
+    builds_on:
+      - step: walk
+    body: |
+      `math.cos(90)` doesn't fail, it quietly returns -0.45 (the cosine of 90 *radians*). Unit bugs never crash; the robot just goes somewhere else.
+
+      Test kinematics on poses you can picture: 0° and 90° should land on the axes.
+    check:
+      prompt: "Both joints at 0° except the shoulder at 90°, links 1.0 and 0.8. Where is the hand?"
+      choices:
+        - "(0, 1.8): straight up"
+        - "(1.8, 0)"
+        - "(1.0, 0.8)"
+      answer: 0
+      explain: "If straight up doesn't come out as (0, 1.8), don't trust the rest."

@@ -1,0 +1,77 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "An AI says \"45 minutes or more is late\" but wrote `minutes > 45`. Which example shows it?"
+      choices:
+        - "Exactly 45"
+        - "50"
+        - "10"
+      answer: 0
+      explain: "The edge is where claim and code disagree."
+      review: s04-t01
+    - prompt: "A test checks the answer with..."
+      choices:
+        - "`assert`"
+        - "`print`"
+        - "`return`"
+      answer: 0
+      explain: "A wrong answer raises AssertionError."
+      review: s03-t03
+
+steps:
+  - id: spec
+    title: "Test the spec, not the look of the code"
+    builds_on:
+      - ticket: s03-t03
+        fact: "writing your own tests"
+    body: |
+      When an AI writes a function for you, don't ask "does this code look right?" Ask "does it do what the spec says?" Write tests from the *spec*, before you look closely at the code. Each rule in the spec becomes one or more examples with an expected answer.
+
+      It's like checking a delivery against your order list instead of the driver's receipt.
+    check:
+      prompt: "Where do your test examples come from?"
+      choices:
+        - "The spec"
+        - "The code"
+        - "The AI's explanation"
+      answer: 0
+      explain: "Checking against the code agrees with its mistakes."
+
+  - id: edge
+    title: "The spec's edge"
+    builds_on:
+      - step: spec
+    body: |
+      ```python
+      def shipping(kg):          # AI-written
+          return 5 if kg >= 10 else 0
+
+      # Spec: "MORE than 10 kg pays $5"
+      print(shipping(11) == 5)   # True
+      print(shipping(10) == 0)   # False
+      ```
+
+      The second check comes from the spec's edge and catches the `>=` slip.
+    check:
+      prompt: "Spec: more than 10 kg pays $5. What should `shipping(10)` be?"
+      choices:
+        - "0"
+        - "5"
+        - "10"
+      answer: 0
+      explain: "10 is not more than 10."
+
+  - id: by-definition
+    title: "Tests that agree by definition"
+    builds_on:
+      - step: edge
+    body: |
+      Don't copy the code's logic into your tests (like `expected = 5 if kg >= 10 else 0`). Then the test agrees with the code by definition, mistakes included. Write the expected numbers yourself, from the spec.
+    check:
+      prompt: "A test computes `expected = 5 if kg >= 10 else 0`. What's wrong?"
+      choices:
+        - "It copies the code's logic, so it can't catch the code's mistake"
+        - "Nothing"
+        - "It's too slow"
+      answer: 0
+      explain: "Write the expected numbers by hand, from the spec."

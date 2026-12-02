@@ -1,0 +1,65 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "An `if` runs its indented lines when its condition is..."
+      choices:
+        - "True"
+        - "False"
+        - "a number"
+      answer: 0
+      explain: "A conditional makes a decision on True or False."
+      review: s01-t03
+
+steps:
+  - id: words
+    title: "and, or, not"
+    builds_on:
+      - ticket: s01-t03
+        fact: "conditions are True or False"
+    body: |
+      A *boolean* is either `True` or `False`. Combine conditions with `and` (both must be true), `or` (at least one must be true) and `not` (flips true and false).
+
+      A fairground ride: you can get on if you're tall enough **and** you have a ticket. If the sign said "or", anyone with a ticket could ride, however small.
+    check:
+      prompt: "`True and False` is..."
+      choices:
+        - "False"
+        - "True"
+        - "an error"
+      answer: 0
+      explain: "`and` needs both to be true."
+
+  - id: short
+    title: "Short-circuiting"
+    builds_on:
+      - step: words
+    body: |
+      ```python
+      items = []
+      print(len(items) > 0 and items[0] == "pizza")  # False
+      ```
+
+      `and` stops as soon as it finds a `False`, so `items[0]` never runs and there's no crash. The left side is checked first, so the order of the parts matters.
+    check:
+      prompt: "Why doesn't `items[0]` crash on the empty list?"
+      choices:
+        - "`and` stops at the first False, so it never runs"
+        - "Empty lists have an item 0"
+        - "Python skips errors in conditions"
+      answer: 0
+      explain: "Swap the parts and it would crash."
+
+  - id: both
+    title: "\"Both\" means both"
+    builds_on:
+      - step: words
+    body: |
+      When a rule says "both", make sure *every* part is actually in your condition.
+    check:
+      prompt: "A badge needs at least 5 ratings and an average of 4.5 or more. The code checks only the average. What happens?"
+      choices:
+        - "A place with one 5-star rating gets the badge"
+        - "Nothing, rating is enough"
+        - "It crashes"
+      answer: 0
+      explain: "A missing part of an `and` lets too much through."

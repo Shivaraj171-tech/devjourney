@@ -1,0 +1,86 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "`sorted(pairs, key=by_count)` sorts by..."
+      choices:
+        - "whatever `by_count` returns for each item"
+        - "the first item only"
+        - "the order they were added"
+      answer: 0
+      explain: "key= decides what is compared."
+      review: s05-t05
+    - prompt: "A list comprehension `[f(x) for x in xs]` gives..."
+      choices:
+        - "a new list with f applied to each x"
+        - "only the first f(x)"
+        - "the list xs unchanged"
+      answer: 0
+      explain: "A new list from an old one, in one line."
+      review: s39-t04
+
+steps:
+  - id: value
+    title: "A function is a value"
+    builds_on:
+      - ticket: s39-t04
+        fact: "list comprehensions"
+    body: |
+      Without brackets, `travel` is the function itself, and you can hand it to another function. With brackets, `travel(log)` runs it now and gives you its result.
+
+      ```python
+      def each(logs, measure):
+          return [measure(log) for log in logs]
+
+      logs = [[0, 40, 0], [0, 90]]
+      print(each(logs, max))   # [40, 90]: max is called once per log
+      print(each(logs, len))   # [3, 2]
+      ```
+    check:
+      prompt: "What does `each(logs, len)` give for `[[0, 40, 0], [0, 90]]`?"
+      choices:
+        - "[3, 2]"
+        - "[40, 90]"
+        - "2"
+      answer: 0
+      explain: "len is called once per log."
+
+  - id: brackets
+    title: "Brackets run the function"
+    builds_on:
+      - step: value
+    body: |
+      `each(logs, max())` fails before `each` even starts: `max()` is called there and then, with nothing to compare. Pass `max`, without brackets, and `each` calls it later on every log.
+    check:
+      prompt: "Why does `each(logs, max())` fail?"
+      choices:
+        - "`max()` runs immediately, with nothing to compare"
+        - "max can't take a list"
+        - "each needs three arguments"
+      answer: 0
+      explain: "Pass the function, not its result."
+
+  - id: lambda
+    title: "key= and lambda"
+    builds_on:
+      - step: value
+      - ticket: s05-t05
+        fact: "sorting with key="
+    body: |
+      `max`, `min` and `sorted` take a `key`: a function that turns each item into the number to compare by. `lambda` writes a one-line function on the spot, with no name and no `return`.
+
+      ```python
+      joints = [("shoulder", [0, 40, 0]), ("elbow", [0, 90])]
+      top = max(joints, key=lambda joint: joint[1][-1])   # compare by the last angle
+      print(top[0])                                       # elbow
+      print(sorted([3, -5, 1], key=abs))                  # [1, 3, -5]
+      ```
+
+      For each `key=` you review, say out loud what it gives back for one real item. Then check which end `sorted` puts first.
+    check:
+      prompt: "What is `sorted([3, -5, 1], key=abs)`?"
+      choices:
+        - "[1, 3, -5]"
+        - "[-5, 1, 3]"
+        - "[1, 3, 5]"
+      answer: 0
+      explain: "Sorted by size, but the items themselves are kept."

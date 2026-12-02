@@ -1,0 +1,67 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "`actual - target` and `target - actual` differ in..."
+      choices:
+        - "sign only"
+        - "size only"
+        - "nothing"
+      answer: 0
+      explain: "Same size, opposite signs."
+      review: s39-t03
+
+steps:
+  - id: controller
+    title: "Where I want to be, how hard to push"
+    body: |
+      A controller turns "where I want to be" into "how hard to push", many times a second. Think of parking a car at a line: push harder when you're far away (**P**), add a little if you've been short for a while (**I**), and brake when you're closing in fast (**D**).
+    check:
+      prompt: "Which part of PID acts as the brake?"
+      choices:
+        - "D"
+        - "P"
+        - "I"
+      answer: 0
+      explain: "D reacts to how fast you're closing in."
+
+  - id: tick
+    title: "One tick by hand"
+    builds_on:
+      - step: controller
+      - ticket: s39-t03
+        fact: "the order of a subtraction sets the sign"
+    body: |
+      Each tick: `error = target - measured`, then
+
+      ```python
+      kp, ki, kd, dt = 40, 10, 10, 0.01
+      integral, prev_error, error = 0.05, 10.0, 8.0
+      derivative = (error - prev_error) / dt      # -200.0: closing in fast
+      torque = kp * error + ki * integral + kd * derivative
+      print(torque)  # -1679.5: brake hard, we'll arrive soon
+      ```
+    check:
+      prompt: "The error went from 10.0 to 8.0. What sign does the derivative have?"
+      choices:
+        - "Negative: we're closing in"
+        - "Positive"
+        - "Zero"
+      answer: 0
+      explain: "(8 - 10) / 0.01 = -200."
+
+  - id: flipped
+    title: "A sign error runs fine"
+    builds_on:
+      - step: tick
+    body: |
+      While the error shrinks, D pushes back. Without enough D, the joint overshoots and swings; with D's sign flipped, D pushes *harder* the faster it goes, and the swing grows. It doesn't crash: it runs and does exactly the wrong thing, as fast as the motor allows.
+
+      When an AI touches a controller, check one tick by hand, then look at the response curve, not just the final value.
+    check:
+      prompt: "The shoulder swings more and more each time. Likely cause?"
+      choices:
+        - "D's sign is flipped"
+        - "P is too small"
+        - "The tick is too short"
+      answer: 0
+      explain: "A flipped brake pushes harder the faster it goes."
