@@ -134,8 +134,8 @@ test("break it: Byte's own input meets the spec, a bad input is explained, the c
   await input.fill(item.example_input);
   await card.getByTestId("format-break-it-0-try").click();
   await expect(card.getByTestId("format-break-it-0-success")).toContainText("You broke it. +15 XP");
-  await expect(card.getByTestId("format-break-it-0-success")).toContainText("split_bill(1000, 3)");
-  await expect(tries.locator("li").first()).toContainText("[333, 333, 333]");
+  await expect(card.getByTestId("format-break-it-0-success")).toContainText("share_boxes(10, 3)");
+  await expect(tries.locator("li").first()).toContainText("[3, 3, 3]");
   await expect(page.getByTestId("xp-total")).toHaveText(`${xp + 15} XP`);
   await card.screenshot({ path: `${SHOTS}/formats-break-it.png` });
 

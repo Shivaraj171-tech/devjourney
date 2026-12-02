@@ -3,7 +3,9 @@
 // ticket switches on (or repairs) the part of the app it touched, so progress
 // is something you can see, not just a counter.
 // The mapping is keyed by ticket id; tickets that don't change what customers
-// see (reviews, tests, refactors) aren't listed.
+// see (reviews, tests, refactors) aren't listed. Season 1 is on the packing bench
+// (Grabby, the robot arm), so the parts of the app from before you joined are on
+// from the start; the app tickets begin in Season 2.
 import type { ReactNode } from "react";
 
 type Props = { solved: Set<string>; playerName: string; /** Inside a fold that already has the title and border. */ bare?: boolean };
@@ -21,7 +23,6 @@ function Feature({ on, label, children }: { on: boolean; label: string; children
 
 /** Ticket ids that switch on something visible in the app. */
 const FEATURE_TICKETS = [
-  "s01-t01", "s01-t02", "s01-t03", "s01-t04", "s01-t05", "s01-t06", "s01-t08", "s01-t09", "s01-t10",
   "s02-t02", "s02-t03", "s02-t04", "s03-t02", "s03-t05", "s03-t06",
 ];
 
@@ -32,7 +33,7 @@ export function featuresShippedText(solved: Set<string>): string {
 
 export default function AppPreview({ solved, playerName, bare = false }: Props) {
   const customer = playerName && playerName !== "You" ? playerName : "Sam";
-  const has = (n: number, season = 1) => solved.has(`s0${season}-t${String(n).padStart(2, "0")}`);
+  const has = (n: number, season = 1) => season === 1 || solved.has(`s0${season}-t${String(n).padStart(2, "0")}`);
   const shipped = FEATURE_TICKETS.filter((id) => solved.has(id)).length;
 
   return (
@@ -91,12 +92,12 @@ export default function AppPreview({ solved, playerName, bare = false }: Props) 
               <span className="block rounded-lg border border-violet-300 px-2 py-1 text-xs text-violet-700">↻ Order again</span>
             </Feature>
             <Feature on={has(8)} label="promo codes">
-              <span className="block rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-500">Promo code</span>
+              <span className="block rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-600">Promo code</span>
             </Feature>
           </div>
           <Feature on={has(2, 2)} label="rider tips">
             <div className="flex items-center gap-1 text-[11px]">
-              <span className="text-slate-500">Tip your rider:</span>
+              <span className="text-slate-600">Tip your rider:</span>
               {["10%", "15%", "20%"].map((t) => (
                 <span key={t} className={`rounded-md border px-1.5 py-0.5 ${t === "15%" ? "border-violet-500 bg-violet-50 text-violet-700" : "border-slate-300"}`}>{t}</span>
               ))}
@@ -123,9 +124,6 @@ export default function AppPreview({ solved, playerName, bare = false }: Props) 
           </Feature>
         </div>
       </div>
-      {has(7) && !has(8) && (
-        <p className="mt-3 text-center text-xs text-amber-300">You read the promo code module. Next up: make it safe to use.</p>
-      )}
     </section>
   );
 }

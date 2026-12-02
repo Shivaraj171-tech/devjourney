@@ -12,7 +12,7 @@ questions:
       - "1, because both orders come from the same class"
       - "It crashes, because ana has no items"
     answer: 0
-    explain: "__init__ makes a fresh list for every new order (items=None, the fix from your first week), so Sam's item never shows up in Ana's order."
+    explain: "__init__ makes a fresh list for every new order (items=None, the same fix as Grabby's pick plans in your first week), so Sam's item never shows up in Ana's order."
   - prompt: "Why is order.subtotal() better than every screen adding up order[\"items\"] itself?"
     choices:
       - "It runs faster, because methods are compiled before plain functions"

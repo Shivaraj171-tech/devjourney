@@ -1,0 +1,8 @@
+# Right: Byte handles the missing box before building the picking message.
+suggestion:
+  file: grabby/shelf.py
+  find: '    return "Picking " + label + " from slot " + slot'
+  replace: "    if slot is None:\n        return \"No box labelled \" + label + \" on the shelf\"\n    return \"Picking \" + label + \" from slot \" + slot"
+  correct: true
+  says: find_slot can hand back None, so I check for that first and say the box isn't there.
+  explain: '`find_slot` hands back `None` on purpose for a missing label. Checking `if slot is None` first means the `+` line only ever sees a real slot, and the message matches the one Rosa asked for.'

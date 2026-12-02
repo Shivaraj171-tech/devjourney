@@ -1,5 +1,5 @@
 // The step-through debugger: re-run one failing check with tracing in Pyodide
-// and walk through it line by line, on Season 1 ticket 4 (cart subtotal).
+// and walk through it line by line, on Season 1 ticket 4 (tray weight).
 import { expect, test, type Page } from "@playwright/test";
 import { runTests, seasonTickets, seedSolved, setEditorFile, ticketUrl, trackPageErrors, waitForPython } from "./helpers";
 
@@ -38,31 +38,31 @@ test("step through a failing check: lines, changing variables and the expected a
   const errors = trackPageErrors(page);
   await openT04(page);
 
-  const check = page.locator("li", { hasText: "last item is counted" });
+  const check = page.locator("li", { hasText: "three boxes" });
   await check.getByRole("button", { name: /Step through/ }).click();
   const dbg = page.getByTestId("debugger");
   await expect(dbg).toBeVisible();
-  await expect(dbg).toContainText("last item is counted");
+  await expect(dbg).toContainText("three boxes");
   await expect(page.getByTestId("debugger-position")).toContainText(/Step 1 of \d+/);
-  await expect(page.getByTestId("debugger-caption")).toHaveText("cart_subtotal is called with prices = [450, 299]");
-  await expect(page.getByTestId("debugger-stack")).toContainText("test_last_item_is_counted");
+  await expect(page.getByTestId("debugger-caption")).toHaveText("tray_weight is called with weights = [1200, 800, 1500]");
+  await expect(page.getByTestId("debugger-stack")).toContainText("test_three_boxes");
 
   // Step forward with the button and the keyboard: the highlighted line moves.
-  await expect.poll(() => highlightedLine(page, t04.filesEditable[0])).toBe(8);
+  await expect.poll(() => highlightedLine(page, t04.filesEditable[0])).toBe(9);
   await page.getByRole("button", { name: "Next step" }).click();
-  await expect.poll(() => highlightedLine(page, t04.filesEditable[0])).toBe(10);
+  await expect.poll(() => highlightedLine(page, t04.filesEditable[0])).toBe(11);
   await page.getByTestId("debugger-caption").click(); // focus outside the editor for arrow keys
   await page.keyboard.press("ArrowRight");
-  await expect.poll(() => highlightedLine(page, t04.filesEditable[0])).toBe(11);
+  await expect.poll(() => highlightedLine(page, t04.filesEditable[0])).toBe(12);
   await expect(variable(page, "total")).toContainText("0");
   await expect(variable(page, "total")).toHaveAttribute("data-changed", "new");
 
   await page.getByRole("button", { name: "Next step" }).click();
-  await expect(variable(page, "i")).toContainText("0");
-  // Back round the loop: total changed from 0 to 450.
+  await expect(variable(page, "w")).toContainText("1200");
+  // Back round the loop: total changed from 0 to 1200.
   await page.getByRole("button", { name: "Next step" }).click();
   await expect(page.getByTestId("debugger-caption")).toContainText("back to the top of the loop");
-  await expect(variable(page, "total")).toContainText("450");
+  await expect(variable(page, "total")).toContainText("1200");
   await expect(variable(page, "total")).toHaveAttribute("data-changed", "changed");
   await page.keyboard.press("ArrowLeft");
   await expect(variable(page, "total")).toContainText("0");
@@ -72,12 +72,12 @@ test("step through a failing check: lines, changing variables and the expected a
   const slider = page.getByRole("slider", { name: "Step" });
   const max = Number(await slider.getAttribute("max"));
   await slider.fill(String(max - 1));
-  await expect(page.getByTestId("debugger-caption")).toHaveText("cart_subtotal returns 450");
+  await expect(page.getByTestId("debugger-caption")).toHaveText("tray_weight returns 1500");
   await page.getByRole("button", { name: "Next step" }).click();
   await expect(page.getByTestId("debugger-position")).toHaveText(new RegExp(`Step ${max + 1} of ${max + 1}`));
   await expect(page.getByRole("button", { name: "Next step" })).toBeDisabled();
   const result = page.getByTestId("debugger-result");
-  await expect(result).toContainText("should be 749, got 450");
+  await expect(result).toContainText("should be 3500 g, got 1500 g");
 
   await page.getByRole("button", { name: /Close the debugger/ }).click();
   await expect(dbg).toHaveCount(0);
@@ -89,10 +89,10 @@ test("step through a failing check: lines, changing variables and the expected a
 test("a very long loop stops after 300 steps", async ({ page }) => {
   await openT04(page);
   // Finishes quickly in a normal run, but takes far more than 300 steps.
-  const code = "def cart_subtotal(prices):\n    total = 0\n    while total < 10_000:\n        total += 1\n    return total\n";
+  const code = "def tray_weight(weights):\n    total = 0\n    while total < 10_000:\n        total += 1\n    return total\n\n\ndef overloaded(weights):\n    return False\n";
   await setEditorFile(page, t04.id, t04.filesEditable[0], code);
   await runTests(page);
-  await page.locator("li", { hasText: "empty cart is zero" }).getByRole("button", { name: /Step through/ }).click();
+  await page.locator("li", { hasText: "empty tray" }).getByRole("button", { name: /Step through/ }).click();
   await expect(page.getByTestId("debugger-position")).toContainText("Step 1 of 301");
   await page.getByRole("slider", { name: "Step" }).fill("300");
   await expect(page.getByTestId("debugger-caption")).toHaveText("Stopped after 300 steps. Is there a loop that never ends?");
@@ -101,7 +101,7 @@ test("a very long loop stops after 300 steps", async ({ page }) => {
 test("the debugger fits a phone screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openT04(page);
-  await page.locator("li", { hasText: "three items" }).getByRole("button", { name: /Step through/ }).click();
+  await page.locator("li", { hasText: "three boxes" }).getByRole("button", { name: /Step through/ }).click();
   await expect(page.getByTestId("debugger")).toBeVisible();
   await page.getByRole("button", { name: "Next step" }).click();
   await page.getByRole("button", { name: "Next step" }).click();

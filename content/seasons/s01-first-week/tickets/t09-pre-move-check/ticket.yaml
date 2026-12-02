@@ -1,0 +1,10 @@
+id: s01-t09
+title: "Show me the pre-move check"
+type: feature
+level: junior
+track: building
+concepts: [lists, none, functions]
+new_concept: functions
+estimated_minutes: 20
+tests_visible: true
+files_editable: [grabby/precheck.py]

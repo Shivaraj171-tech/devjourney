@@ -63,7 +63,7 @@ test("trace table: all right on the first check is +15 XP; the grid is saved", a
   await page.goto("/dev/formats/s01-t04/");
   const card = page.getByTestId("format-trace-0");
   await expect(card).toBeVisible();
-  await expect(card.getByTestId("format-trace-0-code")).toContainText("def cart_subtotal");
+  await expect(card.getByTestId("format-trace-0-code")).toContainText("def tray_weight");
   // One row per step to fill, one column per watched variable.
   await expect(card.locator("tbody tr")).toHaveCount(item.rows);
   await expect(card.locator("thead th")).toHaveText(["Step", ...item.watch]);

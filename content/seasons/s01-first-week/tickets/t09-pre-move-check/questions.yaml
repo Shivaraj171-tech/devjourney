@@ -1,0 +1,22 @@
+questions:
+- prompt: '`def area(w, h): return w * h`. What is `area(3, 4)`?'
+  choices:
+  - '7'
+  - '12'
+  - None
+  answer: 1
+  explain: The inputs go in, 3 * 4 comes back out.
+- prompt: Why call `must_stop` in `precheck` instead of writing `distance_mm < 200` again?
+  choices:
+  - It runs faster
+  - The helper already has the edge right (<=), and copying the maths can lose it
+  - Python does not allow the same comparison twice
+  answer: 1
+  explain: A copied rule can drift from the real one. Calling the helper keeps one rule in one place.
+- prompt: '`def f(x, temps=None):`. What is `temps` inside `f(5)`?'
+  choices:
+  - '0'
+  - None
+  - An empty list
+  answer: 1
+  explain: Left out, it takes its default, None.

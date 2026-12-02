@@ -212,7 +212,7 @@ class CrossSeasonTests(TempDirTestCase):
 class RealContentTests(unittest.TestCase):
     def test_season_two_follows_season_one(self):
         root = vc.REPO_ROOT / "content" / "seasons"
-        s1_last = vc.files_in(root / "s01-first-week" / "tickets" / "t10-leaky-orders" / "solution")
+        s1_last = vc.files_in(root / "s01-first-week" / "tickets" / "t10-yesterdays-moves" / "solution")
         s2_first = vc.files_in(root / "s02-week-two" / "tickets" / "t01-byte-tips" / "starter")
         for rel, path in s1_last.items():
             self.assertEqual(path.read_bytes(), s2_first[rel].read_bytes(), rel)

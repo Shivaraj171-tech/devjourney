@@ -1,19 +1,14 @@
-# Byte's very first suggestion: the f is back, but retyping the line quietly lost the comma.
+# Wrong: Byte drops the braces and glues a number onto a string, which Python refuses.
 suggestion:
-  file: app/greeting.py
-  find: "    return \"Welcome back to Orbit Orders, {name}!\""
-  replace: "    return f\"Welcome back to Orbit Orders {name}!\""
+  file: grabby/status.py
+  find: '    return "{ROBOT_NAME} ready, battery {battery}%"'
+  replace: '    return ROBOT_NAME + " ready, battery " + battery + "%"'
   correct: false
+  says: Braces are fiddly. I joined the pieces with + instead, so the name and the number go straight in.
   why:
     choices:
-      # None of the reasons names the defect: the learner has to compare the two lines to know
-      # which claim is true (the old option 1 said "dropped the comma", which gave it away).
-      - "The `f` is back and nothing else on the line changed, so customers see the same greeting with their own name."
-      - "The `f` is back, but something else on the line changed too, so customers would see a different greeting."
-      - "An f-string can't hold `{name}`, so it would crash."
+    - 'Accept: + joins strings, so this builds the same line without any braces'
+    - 'Reject: battery is a number, and adding a number to a string raises TypeError'
+    - 'Accept: f-strings only arrived in newer Python, so joining with + works on more of the robots we run'
     answer: 1
-  says: "Missing `f`. Without it, Python prints `{name}` as plain text. Fixed."
-  explain: >-
-    The `f` is right, but Byte retyped the whole line and dropped the comma: customers would now see
-    "Welcome back to Orbit Orders Sam!". When an AI rewrites a line, compare ALL of it with what it
-    should say, not just the part you asked about. The tests compare the exact text, so they catch it.
+  explain: '`+` only joins strings to strings. `battery` is the number 87, so `" ready, battery " + 87` raises `TypeError`. Adding one `f` before the quote is the whole fix.'

@@ -95,11 +95,8 @@ type Props = {
   bounties?: BountyCard[];
   /** For the coding profile: concepts per ticket and warm-up (no code or answers). */
   profileContent?: ProfileContent;
-  /**
-   * The Python bridge into robotics (a side floor with `opens: start`), if this build has one.
-   * lead: every floor open from the start, in content order (the bridge among them); tickets: theirs, in all.
-   */
-  bridge?: { id: string; lead?: string[]; tickets: number } | null;
+  /** The Python bridge into robotics (a side floor with `opens: start`), if this build has one. */
+  bridge?: { id: string; tickets: number } | null;
 };
 
 /** One line on what's inside each side floor, for its locked row. */
@@ -220,12 +217,11 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
   const track = trackOf(progress);
   const season1Done = !!seasons[0] && seasons[0].tickets.every((t) => isSolved(t.id));
   // Robotics: the Python bridge first until Season 1 is done. Other tracks keep the content order.
-  const leadIds = bridge ? (bridge.lead ?? [bridge.id]) : [];
-  const roboticsLabs = bridge ? roboticsOrder(labs, season1Done, leadIds) : labs;
+  const roboticsLabs = bridge ? roboticsOrder(labs, season1Done, bridge.id) : labs;
   // Phone, python track: the bridge (open from the start) is one sentence under "Side floors", not a
   // row of its own, so the home stays under its 4,600 px budget. Robotics shows it in its own section.
-  const inlineLabs = compact && track === "python" ? labs.filter((l) => leadIds.includes(l.id)) : [];
-  const sideLabs = track === "robotics" ? [] : labs.filter((l) => !inlineLabs.includes(l));
+  const bridgeInline = compact && track === "python" && bridge ? labs.find((l) => l.id === bridge.id) : undefined;
+  const sideLabs = track === "robotics" ? [] : labs.filter((l) => l !== bridgeInline);
   // Robotics track: the first open robotics floor with work left starts unfolded, started or not.
   const unfoldedLab = track === "robotics" ? roboticsLabs.find((l) => l.labOpen && l.workLeft)?.id : labs.find((l) => l.candidate)?.lab.id;
   const storyLane: Lane = {
@@ -340,15 +336,15 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
       <SectionHead id="side-floors-title" title="Side floors" link={linkOn === "side-floors" ? trackLink : null} />
       <p className="mt-1 max-w-prose text-slate-300">
         Optional extras. They never block the story, and each opens when you have learned what it needs.
-        {inlineLabs.map((l) => (
-          <span key={l.id}>
+        {bridgeInline && (
+          <>
             {" "}
-            <Link href={`/ticket/${(l.rooms.find((r) => r.state === "open") ?? l.rooms[0]).ticket.id}`} data-testid={l.id === bridge?.id ? "bridge-inline" : `start-inline-${l.id}`} className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4">
-              {l.lab.label}
+            <Link href={`/ticket/${(bridgeInline.rooms.find((r) => r.state === "open") ?? bridgeInline.rooms[0]).ticket.id}`} data-testid="bridge-inline" className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4">
+              {bridgeInline.lab.label}
             </Link>{" "}
-            is open now, {l.rooms.filter((r) => r.state === "done").length} of {l.rooms.length} merged.
-          </span>
-        ))}
+            is open now, {bridgeInline.rooms.filter((r) => r.state === "done").length} of {bridgeInline.rooms.length} merged.
+          </>
+        )}
       </p>
       {returning ? (
         <div className="mt-4 space-y-6">
@@ -377,7 +373,7 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
       <p className="mt-1 max-w-prose text-slate-300">
         {season1Done || !bridge
           ? "Grabby the packing arm, then the maths of real robot arms in 3D. The Python story is below."
-          : `Start with ${leadIds.map((id) => labs.find((l) => l.id === id)?.lab.label).filter(Boolean).join(", then ") || "the Python bridge"}, or finish Floor 1. Either way opens the Robotics Lab. The Python story is below.`}
+          : `Start with ${labs.find((l) => l.id === bridge.id)?.lab.label ?? "the Python bridge"}, or finish Floor 1. Either one opens the Robotics Lab. The Python story is below.`}
       </p>
       <div className="mt-4 divide-y divide-rule overflow-hidden rounded-xl border border-rule">{roboticsLabs.map(labBoard)}</div>
     </section>

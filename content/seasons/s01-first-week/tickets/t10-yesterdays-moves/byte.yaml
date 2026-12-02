@@ -1,0 +1,8 @@
+# Right: Byte copies the list before adding to it, so nothing is shared.
+suggestion:
+  file: grabby/plan.py
+  find: '    moves.append("reach " + box)'
+  replace: "    moves = list(moves)\n    moves.append(\"reach \" + box)"
+  correct: true
+  says: Copy the list first, then append to the copy. The default and your list both stay untouched.
+  explain: '`list(moves)` makes a fresh copy on every call, so appending never touches the shared default or the list that was passed in. Using `None` as the default is the more common way to write it, and both are correct.'

@@ -341,7 +341,7 @@ class TutorialFlagTests(unittest.TestCase):
         import yaml
         root = Path(__file__).resolve().parents[2] / "content" / "seasons" / "s01-first-week" / "tickets"
         flagged = sorted(d.name for d in root.iterdir() if (yaml.safe_load((d / "ticket.yaml").read_text()) or {}).get("tutorial"))
-        self.assertEqual(flagged, ["t01-welcome", "t02-menu-prices"])
+        self.assertEqual(flagged, ["t01-welcome", "t02-four-metres-away"])
 
 
 # ---------- Byte's calibration (curriculum audit): verify, don't reject by habit ----------

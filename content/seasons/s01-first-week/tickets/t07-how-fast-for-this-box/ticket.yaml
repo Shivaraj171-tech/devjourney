@@ -1,0 +1,10 @@
+id: s01-t07
+title: "How fast does Grabby move this box?"
+type: read
+level: junior
+track: reading
+concepts: [conditionals, dictionaries, reading-code]
+new_concept: reading-code
+estimated_minutes: 20
+tests_visible: true
+files_editable: []

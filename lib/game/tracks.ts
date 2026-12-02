@@ -57,15 +57,11 @@ export function homeSections(track: Track): HomeSection[] {
   return ["building", "side-floors"];
 }
 
-/**
- * Robotics floors as the robotics track lists them: the starting floors (the bridge, and any
- * other floor open from the start, in content order) first until Season 1 is done, then last.
- */
-export function roboticsOrder<T extends { id: string }>(floors: T[], season1Done: boolean, leadIds: string | string[] = BRIDGE_FLOOR_ID): T[] {
-  const ids = typeof leadIds === "string" ? [leadIds] : leadIds;
-  const lead = floors.filter((f) => ids.includes(f.id));
-  const rest = floors.filter((f) => !ids.includes(f.id));
-  return season1Done ? [...rest, ...lead] : [...lead, ...rest];
+/** Robotics floors as the robotics track lists them: the bridge first until Season 1 is done, then last. */
+export function roboticsOrder<T extends { id: string }>(floors: T[], season1Done: boolean, bridgeId: string = BRIDGE_FLOOR_ID): T[] {
+  const bridge = floors.filter((f) => f.id === bridgeId);
+  const rest = floors.filter((f) => f.id !== bridgeId);
+  return season1Done ? [...rest, ...bridge] : [...bridge, ...rest];
 }
 
 /**

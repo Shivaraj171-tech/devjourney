@@ -11,6 +11,6 @@ issues:
     explain: >-
       **A "tidy-up" brought back an old bug.** Byte changed `>=` to `>`, so an order of exactly $25.00 pays the $3.99
       delivery fee again, even though the docstring (and Priya's campaign) promise free delivery at $25.00 *or more*.
-      It's the very bug you fixed in your first week! Small, unrelated changes in a PR deserve as much attention as
+      It's the same edge bug as Grabby's safety stop from your first week! Small, unrelated changes in a PR deserve as much attention as
       the main feature, because nobody is looking for bugs there.
 merged: false

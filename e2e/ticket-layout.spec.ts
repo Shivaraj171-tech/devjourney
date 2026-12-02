@@ -67,15 +67,15 @@ test("Run shows a check pill with progress since the last run; hints open next t
   await open(page, t.id);
   await waitForPython(page);
   const pill = page.getByTestId("check-pill");
-  await expect(pill).toContainText("0/4");
+  await expect(pill).toContainText("0/5");
   await runTests(page);
-  await expect(pill).toContainText(/\d\/4/);
+  await expect(pill).toContainText(/\d\/5/);
   await expect(page.getByTestId("check-delta")).toHaveCount(0); // first run: nothing to compare yet
 
   await setEditorFile(page, t.id, t.filesEditable[0], solutionFile(t, t.filesEditable[0]));
   await runTests(page);
   await expect(page.getByTestId("check-delta")).toContainText("+");
-  await expect(pill).toContainText("4/4");
+  await expect(pill).toContainText("5/5");
 });
 
 test("review tickets: an instruction bar above the code and a flag on every line", async ({ page }) => {

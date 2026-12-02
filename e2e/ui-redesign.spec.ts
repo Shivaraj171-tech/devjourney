@@ -17,7 +17,7 @@ test("keyboard: Esc then Tab leaves the editor without changing the code, and re
   await seedSolved(page, []);
   await page.goto(ticketUrl(t01.id));
   await waitForPython(page);
-  const before = await editorValue(page, t01.id, "app/greeting.py");
+  const before = await editorValue(page, t01.id, "grabby/status.py");
   await focusEditor(page);
   // The hint says how to get out.
   await expect(page.getByTestId("editor-keyboard-hint")).toContainText("Esc");
@@ -29,7 +29,7 @@ test("keyboard: Esc then Tab leaves the editor without changing the code, and re
   await expect(page.getByTestId("results-resizer")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByTestId("run-tests")).toBeFocused();
-  expect(await editorValue(page, t01.id, "app/greeting.py")).toBe(before);
+  expect(await editorValue(page, t01.id, "grabby/status.py")).toBe(before);
 
   // Enter on the focused button runs the checks: the whole loop works without a mouse.
   await page.keyboard.press("Enter");
@@ -41,13 +41,13 @@ test("keyboard: Ctrl+M makes Tab move focus out of the editor (and back to inden
   await seedSolved(page, []);
   await page.goto(ticketUrl(t01.id));
   await waitForPython(page);
-  const before = await editorValue(page, t01.id, "app/greeting.py");
+  const before = await editorValue(page, t01.id, "grabby/status.py");
   await focusEditor(page);
   await page.keyboard.press("Control+m");
   await expect(page.getByTestId("editor-keyboard-hint")).toContainText("Tab now moves focus");
   await page.keyboard.press("Tab");
   await expect(page.getByTestId("results-resizer")).toBeFocused();
-  expect(await editorValue(page, t01.id, "app/greeting.py")).toBe(before);
+  expect(await editorValue(page, t01.id, "grabby/status.py")).toBe(before);
   // And on to Run tests: no trap.
   await page.keyboard.press("Tab");
   await expect(page.getByTestId("run-tests")).toBeFocused();
@@ -58,8 +58,8 @@ test("feedback: code that fails to load says so, keeps the real check count, and
   await page.goto(ticketUrl(t01.id));
   await waitForPython(page);
   // An indentation error at the top of the file: the import fails, so no check can run.
-  const broken = "    " + ((await editorValue(page, t01.id, "app/greeting.py")) ?? "");
-  await setEditorFile(page, t01.id, "app/greeting.py", broken);
+  const broken = "    " + ((await editorValue(page, t01.id, "grabby/status.py")) ?? "");
+  await setEditorFile(page, t01.id, "grabby/status.py", broken);
   await runTests(page);
   const total = await page.getByTestId("acceptance-checklist").locator("li").count();
   expect(total).toBeGreaterThan(1);

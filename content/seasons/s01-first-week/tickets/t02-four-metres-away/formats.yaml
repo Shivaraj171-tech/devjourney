@@ -1,0 +1,38 @@
+predict:
+- code: 'rail_mm = 1000
+
+    sections = 3
+
+    print(rail_mm / sections)
+
+    print(rail_mm // sections)
+
+    '
+  question: Grabby's 1000 mm rail is split into 3 equal sections. What does this print?
+  answer: '333.3333333333333
+
+    333
+
+    '
+  choices:
+  - '333.3333333333333
+
+    333
+
+    '
+  - '333
+
+    333
+
+    '
+  - '333.33
+
+    333.0
+
+    '
+  - '333.3333333333333
+
+    333.3333333333333
+
+    '
+  explain: '`/` always gives a float, even when it can''t divide evenly, so you get all those 3s. `//` rounds down to a whole number: 333. Three sections of 333 mm add up to 999, so a millimetre goes missing. Keep that in mind when Byte splits work up.'

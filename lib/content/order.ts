@@ -138,23 +138,6 @@ export function bridgeFloor<S extends OrderSeason>(seasons: S[]): S | null {
   );
 }
 
-/**
- * The robotics starting floors: every side floor open from the start (`opens: start`), in
- * content order, when this build has a bridge (e.g. Robot Python Basics, then Python for
- * Robotics). [] without a bridge.
- */
-export function startFloors<S extends OrderSeason>(seasons: S[]): S[] {
-  return bridgeFloor(seasons) ? seasons.filter((s) => isSideFloor(s) && s.opensAtStart === true) : [];
-}
-
-/** The bridge prop of the HQ: the bridge's id, the starting floors' ids and their ticket count. */
-export function bridgeSummary<S extends OrderSeason>(seasons: S[]): { id: string; lead: string[]; tickets: number } | null {
-  const bridge = bridgeFloor(seasons);
-  if (!bridge) return null;
-  const lead = startFloors(seasons);
-  return { id: bridge.id, lead: lead.map((s) => s.id), tickets: lead.reduce((n, s) => n + s.tickets.length, 0) };
-}
-
 /** Index of the final-exam season (`final: true`), or -1. */
 export function finalSeasonIndex(seasons: OrderSeason[]): number {
   return seasons.findIndex((s) => s.final === true);

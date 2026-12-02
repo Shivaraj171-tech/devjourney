@@ -1,0 +1,12 @@
+break_it:
+- says: '`share_boxes` splits a batch of boxes fairly between arms. Tested it on 9 boxes for 3 arms: [3, 3, 3]. Works!'
+  code: "def share_boxes(boxes, arms):\n    share = boxes // arms\n    return [share] * arms\n"
+  spec: Return a list of `arms` shares that add up EXACTLY to `boxes`, and no two shares differ by more than 1.
+  call: share_boxes({input})
+  input_hint: boxes, arms (e.g. 9, 3)
+  helpers: "def spec_ok(boxes, arms, shares):\n    return (len(shares) == arms\n            and sum(shares) == boxes\n            and max(shares) - min(shares) <= 1)\n"
+  check: spec_ok({input}, result)
+  normal_input: 9, 3
+  example_input: 10, 3
+  miss: Right for that input. What number of boxes can't be split evenly?
+  explain: '`//` rounds each share down, so whenever the boxes don''t divide evenly the leftovers vanish: 10 for 3 gives [3, 3, 3], which is 9. Byte tested one input that happens to divide evenly. A fix hands the leftover boxes out one by one: [4, 3, 3].'
