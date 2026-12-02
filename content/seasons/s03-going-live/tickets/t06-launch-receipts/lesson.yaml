@@ -1,81 +1,67 @@
 # Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
 warmup:
   questions:
-    - prompt: "A test passes when..."
-      choices:
-        - "its assert finds the right answer"
-        - "it prints something"
-        - "it runs slowly"
-      answer: 0
-      explain: "A wrong answer raises AssertionError."
-      review: s03-t03
-
+  - prompt: A test passes when...
+    choices:
+    - its assert finds the right answer
+    - it prints something
+    - it runs slowly
+    answer: 0
+    explain: A wrong answer raises AssertionError.
+    review: s03-t03
 steps:
-  - id: copies
-    title: "Copies start to disagree"
-    builds_on:
-      - ticket: s01-t09
-        fact: "functions built from other functions"
-    body: |
-      *Refactoring* means changing how code is organised without changing what it does. A common case: the same few lines are copy-pasted in several places. Sooner or later someone changes one copy and forgets the others. Think of three cooks each with their own copy of a recipe: when the chef changes it, two keep cooking the old dish.
-    check:
-      prompt: "What does refactoring change?"
-      choices:
-        - "How code is organised, not what it does"
-        - "What the code does"
-        - "Only the tests"
-      answer: 0
-      explain: "Same behaviour, better shape."
+- id: copies
+  title: Copies start to disagree
+  builds_on:
+  - ticket: s01-t09
+    fact: functions built from other functions
+  body: '*Refactoring* means changing how code is organised without changing what it does. A common case: the same few lines are copy-pasted in several places. Sooner or later someone changes one copy and forgets the others. Think of three cooks each with their own copy of a recipe: when the chef changes it, two keep cooking the old dish.
 
-  - id: one-function
-    title: "One function, one place"
-    builds_on:
-      - step: copies
-    body: |
-      ```python
-      def with_tax(cents):
-          return cents + cents * 10 // 100
+    '
+  check:
+    prompt: What does refactoring change?
+    choices:
+    - How code is organised, not what it does
+    - What the code does
+    - Only the tests
+    answer: 0
+    explain: Same behaviour, better shape.
+- id: one-function
+  title: One function, one place
+  builds_on:
+  - step: copies
+  body: "```python\ndef with_lid(grams):\n    return grams + 150\n\ndef shelf_label(grams):\n    return f\"{with_lid(grams)} g\"\n\nprint(shelf_label(1000))  # 1150 g\nprint(with_lid(450))      # 600\n```\n\nEvery weight goes through `with_lid`, so a new, heavier lid is a one-line change. Pin one card on the wall and everyone stays in sync.\n"
+  check:
+    prompt: The lid gets heavier. How many lines change?
+    choices:
+    - One, inside `with_lid`
+    - One per place that shows a weight
+    - None
+    answer: 0
+    explain: Every weight goes through the one function.
+- id: green
+  title: Green before, green after
+  builds_on:
+  - step: one-function
+  - ticket: s03-t03
+    fact: writing tests
+  body: 'Refactor in small steps and run the tests after each one. If the tests were green before, they must still be green after: that''s how you know nothing changed by accident.
 
-      def menu_price(cents):
-          return f"${with_tax(cents) / 100:.2f}"
-
-      print(menu_price(1000))  # $11.00
-      print(with_tax(450))     # 495
-      ```
-
-      Every price goes through `with_tax`, so a new tax rate is a one-line change. Pin one card on the wall and everyone stays in sync.
-    check:
-      prompt: "The tax rate changes. How many lines change?"
-      choices:
-        - "One, inside `with_tax`"
-        - "One per place that shows a price"
-        - "None"
-      answer: 0
-      explain: "Every price goes through the one function."
-
-  - id: green
-    title: "Green before, green after"
-    builds_on:
-      - step: one-function
-      - ticket: s03-t03
-        fact: "writing tests"
-    body: |
-      Refactor in small steps and run the tests after each one. If the tests were green before, they must still be green after: that's how you know nothing changed by accident.
-    check:
-      prompt: "A test that passed before your refactor now fails. What does that mean?"
-      choices:
-        - "The refactor changed what the code does"
-        - "The test is out of date, delete it"
-        - "Nothing, refactors break tests"
-      answer: 0
-      explain: "A refactor must not change behaviour."
-
+    '
+  check:
+    prompt: A test that passed before your refactor now fails. What does that mean?
+    choices:
+    - The refactor changed what the code does
+    - The test is out of date, delete it
+    - Nothing, refactors break tests
+    answer: 0
+    explain: A refactor must not change behaviour.
 challenge:
-  prompt: You move copy-pasted tax maths into `with_tax`. Before the change all tests were green; after, one is red. What does that tell you?
+  prompt: You move copy-pasted lid maths into `with_lid`. Before the change all tests were green; after, one is red. What does that tell you?
   choices:
   - 'One copy did different maths: behaviour changed, so check before merging'
   - Delete the red test
   - Refactors always break one test
-  - The tax rate changed
+  - The lid got heavier
   answer: 0
   explain: Green before, green after. A red test means the copies disagreed and the refactor changed what the code does.

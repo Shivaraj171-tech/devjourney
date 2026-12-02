@@ -1,19 +1,23 @@
 id: w031
-title: "Ask the order"
+title: Ask the job
 concept: classes
 after: s03-t01
 code: |
-  class Order:
-      def __init__(self, customer, items):
+  class Job:
+      def __init__(self, customer, boxes):
           self.customer = customer
-          self.items = items
+          self.boxes = boxes
 
-      def subtotal(self):
-          return sum(self.items)
+      def total_weight(self):
+          return sum(self.boxes)
 
-  order = Order("Sam", [1250, 450])
-  print(order.subtotal())
-question: "What does this print?"
-choices: ["1700", "[1250, 450]", "Sam", "It crashes: subtotal() was called without self"]
+  job = Job("Sam", [1250, 450])
+  print(job.total_weight())
+question: What does this print?
+choices:
+- '1700'
+- '[1250, 450]'
+- Sam
+- 'It crashes: total_weight() was called without self'
 answer: 0
-explain: "Python passes the order in as self automatically, so self.items is [1250, 450]. Their sum is 1700."
+explain: Python passes the job in as self automatically, so self.boxes is [1250, 450]. Their sum is 1700.

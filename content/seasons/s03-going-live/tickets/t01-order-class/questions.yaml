@@ -1,22 +1,22 @@
 questions:
-  - prompt: "In order.add_item(450), what is self inside add_item?"
-    choices:
-      - "The number 450"
-      - "The Order object called order"
-      - "The Order class itself, shared by every order"
-    answer: 1
-    explain: "Python passes the object before the dot as the first argument, self. The 450 arrives as price_cents."
-  - prompt: "sam = Order(1001, \"Sam\") and ana = Order(1002, \"Ana\"). After sam.add_item(1250), what is ana.item_count()?"
-    choices:
-      - "0, because each object has its own items list"
-      - "1, because both orders come from the same class"
-      - "It crashes, because ana has no items"
-    answer: 0
-    explain: "__init__ makes a fresh list for every new order (items=None, the same fix as Grabby's pick plans in your first week), so Sam's item never shows up in Ana's order."
-  - prompt: "Why is order.subtotal() better than every screen adding up order[\"items\"] itself?"
-    choices:
-      - "It runs faster, because methods are compiled before plain functions"
-      - "The maths lives in one place"
-      - "order[\"items\"] can be changed by anyone, but self.items is locked"
-    answer: 1
-    explain: "Keeping data and the code that uses it together gives you one source of truth. That's the main reason classes exist."
+- prompt: In job.add_box(450), what is self inside add_box?
+  choices:
+  - The number 450
+  - The Job object called job
+  - The Job class itself, shared by every job
+  answer: 1
+  explain: Python passes the object before the dot as the first argument, self. The 450 arrives as weight_g.
+- prompt: sam = Job(1001, "Sam") and ana = Job(1002, "Ana"). After sam.add_box(1250), what is ana.box_count()?
+  choices:
+  - 0, because each object has its own boxes list
+  - 1, because both jobs come from the same class
+  - It crashes, because ana has no boxes
+  answer: 0
+  explain: __init__ makes a fresh list for every new job (boxes=None, the same fix as Grabby's pick plans in your first week), so Sam's box never shows up in Ana's job.
+- prompt: Why is job.total_weight() better than every screen adding up the list itself?
+  choices:
+  - It runs faster, because methods are compiled before plain functions
+  - The maths lives in one place
+  - A plain list can be changed by anyone, but self.boxes is locked
+  answer: 1
+  explain: Keeping data and the code that uses it together gives you one source of truth. That's the main reason classes exist.

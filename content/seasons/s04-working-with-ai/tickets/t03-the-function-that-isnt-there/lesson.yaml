@@ -1,76 +1,63 @@
 # Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
 warmup:
   questions:
-    - prompt: "`from app.cart import cart_subtotal` lets you use..."
-      choices:
-        - "the function `cart_subtotal` from `app/cart.py`"
-        - "every file in `app`"
-        - "a copy of the cart"
-      answer: 0
-      explain: "Then you can call it as if it were written right here."
-      review: s01-t09
-
+  - prompt: '`from grabby.tray import tray_weight` lets you use...'
+    choices:
+    - the function `tray_weight` from `grabby/tray.py`
+    - every file in `grabby`
+    - a copy of the tray
+    answer: 0
+    explain: Then you can call it as if it were written right here.
+    review: s01-t09
 steps:
-  - id: guess
-    title: "A name that sounds perfect"
-    body: |
-      AI assistants learn from millions of codebases, so they're very good at guessing what a function is *probably* called. Sometimes they guess a name that sounds perfect but doesn't exist in *your* code: a *hallucinated API*. It's like sending a letter to "the Billing Department" when your company calls it "Accounts".
-    check:
-      prompt: "What is a hallucinated API?"
-      choices:
-        - "A plausible function name that doesn't exist in your code"
-        - "A function that is very slow"
-        - "A function with a typo in its docstring"
-      answer: 0
-      explain: "It looks right, and it bounces."
+- id: guess
+  title: A name that sounds perfect
+  body: 'AI assistants learn from millions of codebases, so they''re very good at guessing what a function is *probably* called. Sometimes they guess a name that sounds perfect but doesn''t exist in *your* code: a *hallucinated API*. It''s like sending a letter to "the Billing Department" when your company calls it "Accounts".
 
-  - id: sneaky
-    title: "It imports fine"
-    builds_on:
-      - step: guess
-      - ticket: s01-t09
-        fact: "importing from another file"
-    body: |
-      `import app.refunds` only checks the *module* exists. A missing function is looked up when that line runs.
+    '
+  check:
+    prompt: What is a hallucinated API?
+    choices:
+    - A plausible function name that doesn't exist in your code
+    - A function that is very slow
+    - A function with a typo in its docstring
+    answer: 0
+    explain: It looks right, and it bounces.
+- id: sneaky
+  title: It imports fine
+  builds_on:
+  - step: guess
+  - ticket: s01-t09
+    fact: importing from another file
+  body: "`import grabby.counterweight` only checks the *module* exists. A missing function is looked up when that line runs.\n\n```python\nimport math\n\ndef area(r):\n    return math.circle_area(r)  # there's no such function\n\nprint(\"imported fine\")  # imported fine\narea(2)  # AttributeError: module 'math' has no attribute 'circle_area'\n```\n"
+  check:
+    prompt: When does Python notice that `math.circle_area` doesn't exist?
+    choices:
+    - When that line runs
+    - At `import math`
+    - Never
+    answer: 0
+    explain: The import only checks the module.
+- id: find-def
+  title: Find the def
+  builds_on:
+  - step: sneaky
+  body: '"It imports" and "it compiles" don''t prove a function exists. For every function an AI''s code calls, open the module and find the `def`, or run that line once.
 
-      ```python
-      import math
-
-      def area(r):
-          return math.circle_area(r)  # there's no such function
-
-      print("imported fine")  # imported fine
-      area(2)  # AttributeError: module 'math' has no attribute 'circle_area'
-      ```
-    check:
-      prompt: "When does Python notice that `math.circle_area` doesn't exist?"
-      choices:
-        - "When that line runs"
-        - "At `import math`"
-        - "Never"
-      answer: 0
-      explain: "The import only checks the module."
-
-  - id: find-def
-    title: "Find the def"
-    builds_on:
-      - step: sneaky
-    body: |
-      "It imports" and "it compiles" don't prove a function exists. For every function an AI's code calls, open the module and find the `def`, or run that line once.
-    check:
-      prompt: "How do you prove a function an AI calls really exists?"
-      choices:
-        - "Find its `def` in the module, or run that line once"
-        - "The import works"
-        - "The AI said so"
-      answer: 0
-      explain: "Only the def, or running the line, proves it."
-
+    '
+  check:
+    prompt: How do you prove a function an AI calls really exists?
+    choices:
+    - Find its `def` in the module, or run that line once
+    - The import works
+    - The AI said so
+    answer: 0
+    explain: Only the def, or running the line, proves it.
 challenge:
-  prompt: Byte's code does `from app import refunds` and calls `refunds.total()`. The import works and the file compiles. What do you know?
+  prompt: Byte's code does `from grabby import counterweight` and calls `counterweight.total()`. The import works and the file compiles. What do you know?
   choices:
-  - Only that app/refunds.py exists
-  - That refunds.total exists
+  - Only that grabby/counterweight.py exists
+  - That counterweight.total exists
   - That the code is correct
   - Nothing at all
   answer: 0

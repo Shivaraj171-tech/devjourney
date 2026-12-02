@@ -1,5 +1,5 @@
-"""CI for YOUR tests: it runs the tests in team_tests/test_vouchers.py against
-the real late_voucher and against other versions of it, including the
+"""CI for YOUR tests: it runs the tests in team_tests/test_slowdown.py against
+the real heavy_slowdown and against other versions of it, including the
 attempts Byte threw away this morning.
 
 Good tests pass on the real code AND fail on every wrong version.
@@ -7,64 +7,64 @@ Good tests pass on the real code AND fail on every wrong version.
 
 import sys
 
-import app.vouchers
-import team_tests.test_vouchers as your_tests
+import grabby.slowdown
+import team_tests.test_slowdown as your_tests
 
-REAL_LATE_VOUCHER = app.vouchers.late_voucher
+REAL_HEAVY_SLOWDOWN = grabby.slowdown.heavy_slowdown
 
 
-def bytes_attempt_1(delivery_minutes):
-    """Byte's first attempt: >= 45, so exactly 45 minutes already gets a voucher."""
-    if delivery_minutes > 60:
-        return 500
-    if delivery_minutes >= 45:
-        return 300
+def bytes_attempt_1(trip_g):
+    """Byte's first attempt: >= 4500, so a trip of exactly 4500 g already slows down."""
+    if trip_g > 6000:
+        return 5
+    if trip_g >= 4500:
+        return 3
     return 0
 
 
-def bytes_attempt_2(delivery_minutes):
-    """Byte's second attempt: >= 60, so exactly 60 minutes gets the big voucher."""
-    if delivery_minutes >= 60:
-        return 500
-    if delivery_minutes > 45:
-        return 300
+def bytes_attempt_2(trip_g):
+    """Byte's second attempt: >= 6000, so exactly 6000 g gets the big slowdown."""
+    if trip_g >= 6000:
+        return 5
+    if trip_g > 4500:
+        return 3
     return 0
 
 
-def swapped_amounts(delivery_minutes):
-    """The two voucher amounts the wrong way round."""
-    if delivery_minutes > 60:
-        return 300
-    if delivery_minutes > 45:
-        return 500
+def swapped_amounts(trip_g):
+    """The two slowdowns the wrong way round."""
+    if trip_g > 6000:
+        return 3
+    if trip_g > 4500:
+        return 5
     return 0
 
 
-def no_big_voucher(delivery_minutes):
-    """Someone forgot the $5.00 voucher: every late order gets $3.00."""
-    if delivery_minutes > 45:
-        return 300
+def no_big_slowdown(trip_g):
+    """Someone forgot the big slowdown: every heavy trip slows down by 3."""
+    if trip_g > 4500:
+        return 3
     return 0
 
 
 def find_your_tests():
-    """Every test_ function in team_tests/test_vouchers.py, by name."""
+    """Every test_ function in team_tests/test_slowdown.py, by name."""
     return {name: func for name, func in vars(your_tests).items() if name.startswith("test_") and callable(func)}
 
 
-def run_your_tests(voucher_function):
-    """Run all your tests with late_voucher swapped for voucher_function.
+def run_your_tests(slowdown_function):
+    """Run all your tests with heavy_slowdown swapped for slowdown_function.
 
     Returns {test name: problem} for every test that failed (empty if all passed).
-    The swap covers `from app.vouchers import late_voucher` and `import app.vouchers`.
+    The swap covers `from grabby.slowdown import heavy_slowdown` and `import grabby.slowdown`.
     """
     swapped = []
     for name, module in list(sys.modules.items()):
-        if module is None or not (name == "app" or name.startswith(("app.", "team_tests"))):
+        if module is None or not (name == "grabby" or name.startswith(("grabby.", "team_tests"))):
             continue
         for attr, value in list(vars(module).items()):
-            if value is REAL_LATE_VOUCHER:
-                setattr(module, attr, voucher_function)
+            if value is REAL_HEAVY_SLOWDOWN:
+                setattr(module, attr, slowdown_function)
                 swapped.append((module, attr))
     failed = {}
     try:
@@ -75,45 +75,45 @@ def run_your_tests(voucher_function):
                 failed[name] = f"{type(exc).__name__}: {exc}"
     finally:
         for module, attr in swapped:
-            setattr(module, attr, REAL_LATE_VOUCHER)
+            setattr(module, attr, REAL_HEAVY_SLOWDOWN)
     return failed
 
 
-def check_caught(voucher_function, what):
-    failed = run_your_tests(voucher_function)
+def check_caught(slowdown_function, what):
+    failed = run_your_tests(slowdown_function)
     assert failed, (
         f"Your tests didn't notice this wrong version: {what}. Every one of your tests still passed. "
-        f"Add a test with a number of minutes where this version gives a different voucher than the spec says."
+        f"Add a test with a trip weight where this version gives a different slowdown than the spec says."
     )
 
 
 def test_you_have_at_least_three_tests():
     names = sorted(find_your_tests())
     assert len(names) >= 3, (
-        f"team_tests/test_vouchers.py should have at least 3 test functions (names starting with test_), "
+        f"team_tests/test_slowdown.py should have at least 3 test functions (names starting with test_), "
         f"found {len(names)}: {names}"
     )
 
 
 def test_your_tests_pass_on_the_real_code():
-    failed = run_your_tests(REAL_LATE_VOUCHER)
+    failed = run_your_tests(REAL_HEAVY_SLOWDOWN)
     assert not failed, (
-        f"Your tests should all pass on the real late_voucher, but these failed: {failed}. "
-        f"Check your expected amounts against the spec: 45 or less is 0, 46 to 60 is 300, more than 60 is 500."
+        f"Your tests should all pass on the real heavy_slowdown, but these failed: {failed}. "
+        f"Check your expected numbers against the spec: 4500 or less is 0, 4501 to 6000 is 3, more than 6000 is 5."
     )
 
 
 def test_your_tests_catch_bytes_first_attempt():
-    check_caught(bytes_attempt_1, "Byte's first attempt, where exactly 45 minutes already gets a $3.00 voucher")
+    check_caught(bytes_attempt_1, "Byte's first attempt, where a trip of exactly 4500 g already slows down by 3")
 
 
 def test_your_tests_catch_bytes_second_attempt():
-    check_caught(bytes_attempt_2, "Byte's second attempt, where exactly 60 minutes gets the $5.00 voucher")
+    check_caught(bytes_attempt_2, "Byte's second attempt, where exactly 6000 g gets the big slowdown of 5")
 
 
 def test_your_tests_catch_swapped_amounts():
-    check_caught(swapped_amounts, "the two voucher amounts swapped ($5.00 for a bit late, $3.00 for very late)")
+    check_caught(swapped_amounts, "the two slowdowns swapped (5 for a bit heavy, 3 for very heavy)")
 
 
-def test_your_tests_catch_a_missing_big_voucher():
-    check_caught(no_big_voucher, "every late order gets $3.00, even a 90-minute one")
+def test_your_tests_catch_a_missing_big_slowdown():
+    check_caught(no_big_slowdown, "every heavy trip slows down by 3, even a 9000 g one")

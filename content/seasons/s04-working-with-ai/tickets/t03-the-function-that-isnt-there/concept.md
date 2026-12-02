@@ -4,7 +4,7 @@ AI assistants learn from millions of codebases, so they're very good at guessing
 
 It's like a new colleague confidently sending a letter to "the Billing Department" when your company calls it "Accounts". It looks right, and it bounces.
 
-Python makes this sneaky: `import app.refunds` only checks the *module* exists. A missing function is looked up when that line runs.
+Python makes this sneaky: `import grabby.counterweight` only checks the *module* exists. A missing function is looked up when that line runs.
 
 ```python
 import math

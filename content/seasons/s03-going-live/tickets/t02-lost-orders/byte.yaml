@@ -1,51 +1,43 @@
-# Right: Byte converts the id once, before the Order is built, so the key and the Order agree.
+# Right: Byte converts the id once, before the Job is built, so the key and the Job agree.
 suggestion:
-  file: app/storage.py
-  find: '        order = Order(order_id, fields["customer"], fields["items"])'
-  replace: "        order_id = int(order_id)  # JSON keys are always text: \"1001\" -> 1001\n        order = Order(order_id,\
-    \ fields[\"customer\"], fields[\"items\"])"
+  file: grabby/storage.py
+  find: '        job = Job(job_id, fields["customer"], fields["boxes"])'
+  replace: "        job_id = int(job_id)  # JSON keys are always text: \"1001\" -> 1001\n        job = Job(job_id, fields[\"customer\"], fields[\"boxes\"])"
   correct: true
   why:
     choices:
-    - '`int()` fails on JSON text like "1001", so loading crashes on every order.'
-    - Only the dictionary key is fixed; the Order inside keeps its text id.
-    - The id is a number again before the Order is built, so both match.
+    - '`int()` fails on JSON text like "1001", so loading crashes on every job.'
+    - Only the dictionary key is fixed; the Job inside keeps its text id.
+    - The id is a number again before the Job is built, so both match.
     answer: 2
-  says: "JSON turned your keys into text. I convert each id back with int() before the Order is built."
-  explain: 'Byte is right. JSON keys are always text, so the loop gets "1001". Converting it once, at the top of
-    the loop, means the Order is built with 1001 and stored under 1001: loaded[1001] works and order.order_id is
-    a number again, just as it was before saving.'
-
-# Prompt card: ask Byte to explain before it changes anything.
+  says: JSON turned your keys into text. I convert each id back with int() before the Job is built.
+  explain: 'Byte is right. JSON keys are always text, so the loop gets "1001". Converting it once, at the top of the loop, means the Job is built with 1001 and stored under 1001: loaded[1001] works and job.job_id is a number again, just as it was before saving.'
 prompt:
-  goal: "Understand why order lookups fail after the JSON round trip, before changing any code."
+  goal: Understand why job lookups fail after the JSON round trip, before changing any code.
   options:
-    - prompt: "Is storage.py correct? Just say yes or no."
-      response_code: |
-        # Yes! orders_to_json and orders_from_json are perfectly symmetrical. 🤖
-      verdict: wrong
-      feedback: >-
-        A yes/no question gets a confident yes/no answer, with no reasoning to check. Byte is just as sure
-        when it's wrong, so ask for the WHY.
-    - prompt: "fix storage.py so orders survive the 3 a.m. restart: lookups by order number fail after loading, so make sure the ids in the dictionary always match whatever ids the JSON file has in it."
-      response_code: |
-        for order_id, fields in data.items():
-            orders[str(order_id)] = Order(str(order_id), fields["customer"], fields["items"])
-      verdict: vague
-      feedback: >-
-        Byte "fixed" it by making every id text, so lookups by number (1001) still fail, now everywhere.
-        Without understanding the problem, neither of you can tell a fix from a guess.
-    - prompt: "Explain step by step what happens to the id 1001 on its way through orders_to_json and orders_from_json, with a tiny example. Don't change code yet."
-      response_code: |
-        import json
+  - prompt: Is storage.py correct? Just say yes or no.
+    response_code: '# Yes! jobs_to_json and jobs_from_json are perfectly symmetrical. 🤖
 
-        text = json.dumps({1001: {"customer": "Sam"}})
-        print(text)        # {"1001": {"customer": "Sam"}}
-        data = json.loads(text)
-        print(list(data))  # ['1001']  <- JSON keys are always text
-      verdict: good
-      feedback: >-
-        Asking for an explanation with a runnable example gives you something you can check, and "don't
-        change any code yet" keeps Byte from guessing. Now you know WHAT to fix; where to fix it is still
-        your call.
+      '
+    verdict: wrong
+    feedback: A yes/no question gets a confident yes/no answer, with no reasoning to check. Byte is just as sure when it's wrong, so ask for the WHY.
+  - prompt: 'fix storage.py so jobs survive the 3 a.m. restart: lookups by job number fail after loading, so make sure the ids in the dictionary always match whatever ids the JSON file has in it.'
+    response_code: "for job_id, fields in data.items():\n    jobs[str(job_id)] = Job(str(job_id), fields[\"customer\"], fields[\"boxes\"])\n"
+    verdict: vague
+    feedback: Byte "fixed" it by making every id text, so lookups by number (1001) still fail, now everywhere. Without understanding the problem, neither of you can tell a fix from a guess.
+  - prompt: Explain step by step what happens to the id 1001 on its way through jobs_to_json and jobs_from_json, with a tiny example. Don't change code yet.
+    response_code: 'import json
+
+
+      text = json.dumps({1001: {"customer": "Sam"}})
+
+      print(text)        # {"1001": {"customer": "Sam"}}
+
+      data = json.loads(text)
+
+      print(list(data))  # [''1001'']  <- JSON keys are always text
+
+      '
+    verdict: good
+    feedback: Asking for an explanation with a runnable example gives you something you can check, and "don't change any code yet" keeps Byte from guessing. Now you know WHAT to fix; where to fix it is still your call.
   best: 2

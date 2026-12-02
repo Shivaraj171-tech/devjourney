@@ -7,4 +7,4 @@ concepts: [loops, strings, functions, specs-and-context]
 new_concept: specs-and-context
 estimated_minutes: 15
 tests_visible: true
-files_editable: [app/refund_report.py]
+files_editable: [grabby/heavy_report.py]

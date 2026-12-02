@@ -1,13 +1,17 @@
 id: w021
-title: "Two names, one cart"
+title: Two names, one plan
 concept: mutable-shared-data
 after: s01-t10
 code: |
-  sam_cart = [1250]
-  ana_cart = sam_cart
-  ana_cart.append(299)
-  print(sam_cart)
-question: "What does this print?"
-choices: ["[1250]", "[1250, 299]", "[299]", "[1250, 1250, 299]"]
+  cell1_plan = ["reach"]
+  cell2_plan = cell1_plan
+  cell2_plan.append("lift")
+  print(cell1_plan)
+question: What does this print?
+choices:
+- '[''reach'']'
+- '[''reach'', ''lift'']'
+- '[''lift'']'
+- '[''reach'', ''reach'', ''lift'']'
 answer: 1
-explain: "ana_cart = sam_cart doesn't copy the list; both names point at the same one. Adding through either name changes it for both."
+explain: cell2_plan = cell1_plan doesn't copy the list; both names point at the same one. Adding through either name changes it for both.

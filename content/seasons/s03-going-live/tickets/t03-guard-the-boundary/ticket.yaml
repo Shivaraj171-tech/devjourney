@@ -7,4 +7,4 @@ concepts: [conditionals, functions, code-review, writing-tests]
 new_concept: writing-tests
 estimated_minutes: 20
 tests_visible: true
-files_editable: [team_tests/test_delivery.py]
+files_editable: [team_tests/test_safety.py]

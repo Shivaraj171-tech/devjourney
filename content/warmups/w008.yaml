@@ -1,17 +1,20 @@
 id: w008
-title: "Which label wins?"
+title: Which warning wins?
 concept: conditionals
 after: s01-t03
 code: |
-  def delivery_label(minutes):
-      if minutes > 10:
-          return "Soon"
-      elif minutes > 30:
-          return "Running late"
-      return "Almost there"
+  def temp_label(celsius):
+      if celsius > 40:
+          return "Warm"
+      elif celsius > 70:
+          return "Too hot"
+      return "OK"
 
-  print(delivery_label(45))
-question: "What does this print?"
-choices: ["Soon", "Running late", "Almost there"]
+  print(temp_label(85))
+question: What does this print?
+choices:
+- Warm
+- Too hot
+- OK
 answer: 0
-explain: "Python uses the first branch whose condition is True, and 45 > 10 already is. The > 30 check needs to come first."
+explain: Python uses the first branch whose condition is True, and 85 > 40 already is. The > 70 check needs to come first.

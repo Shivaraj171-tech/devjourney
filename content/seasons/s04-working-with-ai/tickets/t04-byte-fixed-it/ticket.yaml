@@ -7,4 +7,4 @@ concepts: [strings, functions, writing-tests, regressions]
 new_concept: regressions
 estimated_minutes: 12
 tests_visible: true
-files_editable: [app/apology.py]
+files_editable: [grabby/stickers.py]

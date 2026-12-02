@@ -1,17 +1,8 @@
 # Right: Byte's edge tests, each expected value straight from SPEC-41. The learner checks them against the spec.
 suggestion:
-  file: team_tests/test_vouchers.py
+  file: team_tests/test_slowdown.py
   find: '# TODO: add tests of your own below, one for each part of the spec (and its edges).'
-  replace: "def test_exactly_45_minutes_is_on_time():\n    voucher = late_voucher(45)\n    assert voucher == 0,\
-    \ f\"45 minutes is still on time, so no voucher, got {voucher}\"\n\n\ndef test_46_minutes_gets_the_small_voucher():\n\
-    \    voucher = late_voucher(46)\n    assert voucher == 300, f\"46 minutes is late: a $3.00 voucher (300), got\
-    \ {voucher}\"\n\n\ndef test_exactly_60_minutes_gets_the_small_voucher():\n    voucher = late_voucher(60)\n \
-    \   assert voucher == 300, f\"60 minutes is still the $3.00 voucher (300), got {voucher}\"\n\n\ndef test_61_minutes_gets_the_big_voucher():\n\
-    \    voucher = late_voucher(61)\n    assert voucher == 500, f\"more than 60 minutes gets a $5.00 voucher (500),\
-    \ got {voucher}\""
+  replace: "def test_exactly_4500_g_is_not_heavy():\n    slow = heavy_slowdown(4500)\n    assert slow == 0, f\"4500 g is not heavy yet, so no slowdown, got {slow}\"\n\n\ndef test_4501_g_gets_the_small_slowdown():\n    slow = heavy_slowdown(4501)\n    assert slow == 3, f\"4501 g is heavy: slow down by 3, got {slow}\"\n\n\ndef test_exactly_6000_g_gets_the_small_slowdown():\n    slow = heavy_slowdown(6000)\n    assert slow == 3, f\"6000 g is still the small slowdown (3), got {slow}\"\n\n\ndef test_6001_g_gets_the_big_slowdown():\n    slow = heavy_slowdown(6001)\n    assert slow == 5, f\"more than 6000 g gets the big slowdown (5), got {slow}\""
   correct: true
-  says: "Written from SPEC-41, not from my code: both edges, and both voucher sizes."
-  explain: 'Byte is right: every expected value comes from the spec, not from attempt 3. 45 is on time (catches
-    attempt 1''s `>= 45`), 60 is still $3.00 (catches attempt 2''s `>= 60`), and 46 and 61 check both voucher sizes
-    (catching the swapped amounts and the missing $5.00). Checking each expected value against SPEC-41 is what makes
-    these tests trustworthy, whoever typed them.'
+  says: 'Written from SPEC-41, not from my code: both edges, and both slowdown sizes.'
+  explain: 'Byte is right: every expected value comes from the spec, not from attempt 3. 4500 is not heavy (catches attempt 1''s `>= 4500`), 6000 is still a slowdown of 3 (catches attempt 2''s `>= 6000`), and 4501 and 6001 check both slowdown sizes (catching the swapped amounts and the missing big slowdown). Checking each expected value against SPEC-41 is what makes these tests trustworthy, whoever typed them.'

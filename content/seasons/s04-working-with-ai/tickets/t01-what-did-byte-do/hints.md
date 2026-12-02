@@ -1,5 +1,5 @@
-Take Byte's summary one claim at a time and find the line of code that decides it. Each claim lives in a different place: `is_late`, `late_refund` or `wrong_item_refund`.
+Take Byte's summary one claim at a time and find the line of code that decides it. Each claim lives in a different place: `is_heavy`, `heavy_counterweight` or `dropped_box_repack`.
 ---
-For "45 minutes or more", look at the comparison in `is_late`: is it `>` or `>=`? For "food only", look at what `late_refund` takes 20% of: `order_total` comes from `app/receipts.py`, so check what that total includes.
+For "4500 g or more", look at the comparison in `is_heavy`: is it `>` or `>=`? For "boxes only", look at what `heavy_counterweight` takes 20% of: `trip_weight` comes from `grabby/reports.py`, so check what that weight includes.
 ---
-`is_late(45)` is `45 > 45`, which is False, so exactly 45 minutes gets nothing. `order_total` is subtotal - discount + delivery fee, so the refund includes the delivery fee. `wrong_item_refund` returns just `item_price`, not the whole order.
+`is_heavy(4500)` is `4500 > 4500`, which is False, so a trip of exactly 4500 g gets nothing. `trip_weight` is boxes + foam + carton, so the counterweight counts the foam and the carton. `dropped_box_repack` returns just `box_g`, not the whole job.

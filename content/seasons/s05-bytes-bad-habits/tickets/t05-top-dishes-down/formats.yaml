@@ -1,40 +1,21 @@
 break_it:
-  - says: "Second try at top_dishes: sorted by count, biggest first, as (dish, count) pairs. Tested on margherita and lemonade, perfect!"
-    code: |
-      def by_count(pair):
-          return pair[1]
-
-      def top_dishes(counts, n=3):
-          return sorted(counts.items(), key=by_count, reverse=True)[:n]
-    spec: >-
-      `top_dishes(counts, n)` returns the `n` most ordered dishes as `(dish, count)` tuples, most
-      ordered first. Dishes with the same count go in A-Z order.
-    call: "top_dishes({input})"
-    input_hint: "counts, n (e.g. {\"margherita\": 41, \"lemonade\": 30}, 2)"
-    helpers: |
-      def spec_ok(counts, n, top):
-          ranked = sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))
-          return top == ranked[:n]
-    check: "spec_ok({input}, result)"
-    normal_input: "{\"margherita\": 41, \"lemonade\": 30}, 2"
-    example_input: "{\"tea\": 5, \"soup\": 5}, 2"
-    miss: "Byte gets that one right. Read the spec's last sentence: what happens when two dishes have the same count?"
-    explain: >-
-      Python's sort keeps tied items in the order they arrived, even with `reverse=True`, so two dishes
-      with the same count come out in dictionary order, not A-Z. A key that returns a tuple,
-      `(-count, dish)`, settles ties by name.
+- says: 'Second try at top_picks: sorted by count, biggest first, as (label, count) pairs. Tested on bolts and nuts, perfect!'
+  code: "def by_count(pair):\n    return pair[1]\n\ndef top_picks(counts, n=3):\n    return sorted(counts.items(), key=by_count, reverse=True)[:n]\n"
+  spec: '`top_picks(counts, n)` returns the `n` most picked labels as `(label, count)` tuples, most picked first. Labels with the same count go in A-Z order.'
+  call: top_picks({input})
+  input_hint: 'counts, n (e.g. {"bolts": 41, "nuts": 30}, 2)'
+  helpers: "def spec_ok(counts, n, top):\n    ranked = sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))\n    return top == ranked[:n]\n"
+  check: spec_ok({input}, result)
+  normal_input: '{"bolts": 41, "nuts": 30}, 2'
+  example_input: '{"nuts": 5, "eggs": 5}, 2'
+  miss: 'Byte gets that one right. Read the spec''s last sentence: what happens when two labels have the same count?'
+  explain: Python's sort keeps tied items in the order they arrived, even with `reverse=True`, so two labels with the same count come out in dictionary order, not A-Z. A key that returns a tuple, `(-count, label)`, settles ties by name.
 trace:
-  - code: |
-      def podium(scores):
-          ranked = sorted(scores, reverse=True)
-          gold, silver = ranked[0], ranked[1]
-          gap = gold - silver
-          return gap
-
-      result = podium([7, 9, 4])
-    watch: [ranked, gold, silver, gap]
-    rows: 3
-    explain: >-
-      `sorted(..., reverse=True)` returns a NEW list, biggest first: [9, 7, 4] (the list passed in is
-      left alone). Line 3 unpacks a tuple, so `gold` and `silver` both get their values in ONE step,
-      and the gap is 9 - 7 = 2.
+- code: "def podium(scores):\n    ranked = sorted(scores, reverse=True)\n    gold, silver = ranked[0], ranked[1]\n    gap = gold - silver\n    return gap\n\nresult = podium([7, 9, 4])\n"
+  watch:
+  - ranked
+  - gold
+  - silver
+  - gap
+  rows: 3
+  explain: '`sorted(..., reverse=True)` returns a NEW list, biggest first: [9, 7, 4] (the list passed in is left alone). Line 3 unpacks a tuple, so `gold` and `silver` both get their values in ONE step, and the gap is 9 - 7 = 2.'

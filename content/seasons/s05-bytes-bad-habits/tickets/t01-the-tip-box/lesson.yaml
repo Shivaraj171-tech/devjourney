@@ -1,75 +1,62 @@
 # Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
 warmup:
   questions:
-    - prompt: "How do you read a traceback?"
-      choices:
-        - "From the bottom up: the last line names the error"
-        - "From the top down"
-        - "Only the first line matters"
-      answer: 0
-      explain: "The lines above show how the program got there."
-      review: s02-t03
-
+  - prompt: How do you read a traceback?
+    choices:
+    - 'From the bottom up: the last line names the error'
+    - From the top down
+    - Only the first line matters
+    answer: 0
+    explain: The lines above show how the program got there.
+    review: s02-t03
 steps:
-  - id: try
-    title: "try and except"
-    builds_on:
-      - ticket: s02-t03
-        fact: "errors and tracebacks"
-    body: |
-      `try:` runs some code; if it raises an error, Python jumps to the matching `except` block instead of crashing. Name the error you *expect*: `int("15%")` raises `ValueError`, so `except ValueError:` handles a bad tip box and nothing else.
-    check:
-      prompt: "Which error does `int(\"15%\")` raise?"
-      choices:
-        - "ValueError"
-        - "KeyError"
-        - "None, it gives 15"
-      answer: 0
-      explain: "\"15%\" isn't a whole number."
+- id: try
+  title: try and except
+  builds_on:
+  - ticket: s02-t03
+    fact: errors and tracebacks
+  body: '`try:` runs some code; if it raises an error, Python jumps to the matching `except` block instead of crashing. Name the error you *expect*: `int("15%")` raises `ValueError`, so `except ValueError:` handles a bad foam box and nothing else.
 
-  - id: small
-    title: "A small try, a useful except"
-    builds_on:
-      - step: try
-    body: |
-      ```python
-      def tip_percent(text):
-          try:
-              return int(text)
-          except ValueError:
-              return f"not a whole number: {text}"
+    '
+  check:
+    prompt: Which error does `int("15%")` raise?
+    choices:
+    - ValueError
+    - KeyError
+    - None, it gives 15
+    answer: 0
+    explain: '"15%" isn''t a whole number.'
+- id: small
+  title: A small try, a useful except
+  builds_on:
+  - step: try
+  body: "```python\ndef foam_percent(text):\n    try:\n        return int(text)\n    except ValueError:\n        return f\"not a whole number: {text}\"\n\nprint(foam_percent(\"15\"))   # 15\nprint(foam_percent(\"15%\"))  # not a whole number: 15%\n```\n\nKeep the `try` small (just the line that can fail for a known reason), and make the `except` say what went wrong and how to fix it.\n"
+  check:
+    prompt: What should go inside the `try`?
+    choices:
+    - Just the line that can fail for a known reason
+    - The whole function
+    - Nothing
+    answer: 0
+    explain: Otherwise it catches errors you didn't mean to.
+- id: switched-off
+  title: The switched-off smoke detector
+  builds_on:
+  - step: small
+  body: 'A smoke detector that only beeps at smoke is useful. One that''s switched off is "quiet", but you''d never know about a fire. `except Exception:` is the switched-off detector: it catches *every* error, including bugs in your own code.
 
-      print(tip_percent("15"))   # 15
-      print(tip_percent("15%"))  # not a whole number: 15%
-      ```
 
-      Keep the `try` small (just the line that can fail for a known reason), and make the `except` say what went wrong and how to fix it.
-    check:
-      prompt: "What should go inside the `try`?"
-      choices:
-        - "Just the line that can fail for a known reason"
-        - "The whole function"
-        - "Nothing"
-      answer: 0
-      explain: "Otherwise it catches errors you didn't mean to."
+    A bare `except:` or `except Exception:` with a default like `0` turns a crash into a wrong answer. Crashes are loud and get fixed; wrong answers stay quiet for weeks.
 
-  - id: switched-off
-    title: "The switched-off smoke detector"
-    builds_on:
-      - step: small
-    body: |
-      A smoke detector that only beeps at smoke is useful. One that's switched off is "quiet", but you'd never know about a fire. `except Exception:` is the switched-off detector: it catches *every* error, including bugs in your own code.
-
-      A bare `except:` or `except Exception:` with a default like `0` turns a crash into a wrong answer. Crashes are loud and get fixed; wrong answers stay quiet for weeks.
-    check:
-      prompt: "AI code says it \"can never crash\" and uses `except Exception: return 0`. What's the risk?"
-      choices:
-        - "Real bugs become quiet wrong answers"
-        - "None, it's safe"
-        - "It runs slower"
-      answer: 0
-      explain: "Ask which error it really meant to catch."
-
+    '
+  check:
+    prompt: 'AI code says it "can never crash" and uses `except Exception: return 0`. What''s the risk?'
+    choices:
+    - Real bugs become quiet wrong answers
+    - None, it's safe
+    - It runs slower
+    answer: 0
+    explain: Ask which error it really meant to catch.
 challenge:
   prompt: '`try: return int(text.strip())` `except Exception: return 0`. What does it return for None, and why is that bad?'
   choices:

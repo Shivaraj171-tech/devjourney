@@ -1,13 +1,17 @@
 id: w014
-title: "Price update"
+title: Speed update
 concept: dictionaries
 after: s01-t06
 code: |
-  menu = {"margherita": 1250, "lemonade": 299}
-  menu["lemonade"] = 349
-  menu["tiramisu"] = 550
-  print(len(menu), menu["lemonade"])
-question: "What does this print?"
-choices: ["3 349", "3 299", "4 349", "2 349"]
+  speeds = {"base": 30, "elbow": 25}
+  speeds["elbow"] = 20
+  speeds["wrist"] = 15
+  print(len(speeds), speeds["elbow"])
+question: What does this print?
+choices:
+- 3 20
+- 3 25
+- 4 20
+- 2 20
 answer: 0
-explain: "Assigning to an existing key replaces its value, and a new key adds a new pair. So there are 3 items and lemonade is now 349."
+explain: Assigning to an existing key replaces its value, and a new key adds a new pair. So there are 3 joints and the elbow is now 20.

@@ -1,7 +1,7 @@
 **From:** Leo (Customer Support)
-**Ticket:** BUG-302: "Order not found" after the night restart
+**Ticket:** BUG-302: "Job not found" after the night restart
 
-Eleven messages before 9 a.m., all from beta testers who ordered late last night. Every one of them sees **Order not found** on the *Track my order* screen. One just says "where is my food".
-Maya says the server restarts at 3 a.m. for updates, and `app/storage.py` (Byte's work) saves all open orders as JSON first and loads them back afterwards.
-The orders are still in the saved file. I can see Sam's margherita right there. Looking them up by order number fails.
-Can you find what changes on the way through JSON and fix the loading, so a restart is invisible to customers?
+Eleven messages before 9 a.m., all from the morning shift. Every Grabby on the line shows **Job not found** for the jobs that were half packed last night, and the arms just stand there. One message just says "where did my parcels go".
+Rosa says the controllers restart at 3 a.m. for updates, and `grabby/storage.py` (Byte's work) saves all open jobs as JSON first and loads them back afterwards.
+The jobs are still in the saved file. I can see Sam's three boxes right there. Looking them up by job number fails.
+Can you find what changes on the way through JSON and fix the loading, so a restart is invisible to the line?

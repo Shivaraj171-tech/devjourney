@@ -1,77 +1,67 @@
 # Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
 warmup:
   questions:
-    - prompt: "In a code review, how do you check a line against its promise?"
-      choices:
-        - "Plug in a real example and work out the result"
-        - "Read the comment next to it"
-        - "Ask the author"
-      answer: 0
-      explain: "An example shows what the line really does."
-      review: s02-t01
-
+  - prompt: In a code review, how do you check a line against its promise?
+    choices:
+    - Plug in a real example and work out the result
+    - Read the comment next to it
+    - Ask the author
+    answer: 0
+    explain: An example shows what the line really does.
+    review: s02-t01
 steps:
-  - id: description
-    title: "The explanation is not the code"
-    builds_on:
-      - ticket: s02-t01
-        fact: "check each line against the promise"
-    body: |
-      An AI assistant can write a function in seconds and explain it just as fast. The explanation always *sounds* sure of itself, but it is a description of the code, not the code. Sometimes it describes what you asked for instead of what it actually wrote.
+- id: description
+  title: The explanation is not the code
+  builds_on:
+  - ticket: s02-t01
+    fact: check each line against the promise
+  body: 'An AI assistant can write a function in seconds and explain it just as fast. The explanation always *sounds* sure of itself, but it is a description of the code, not the code. Sometimes it describes what you asked for instead of what it actually wrote.
 
-      Think of a friend giving you directions with total confidence: you still glance at the street signs. The code is the street sign.
-    check:
-      prompt: "An AI's explanation and its code disagree. Which one does the program follow?"
-      choices:
-        - "The code"
-        - "The explanation"
-        - "Whichever is newer"
-      answer: 0
-      explain: "The explanation is only a description."
 
-  - id: example
-    title: "Run a small example"
-    builds_on:
-      - step: description
-    body: |
-      ```python
-      def is_late(minutes):
-          return minutes > 45  # claim: "45 minutes or more is late"
+    Think of a friend giving you directions with total confidence: you still glance at the street signs. The code is the street sign.
 
-      print(is_late(50))  # True
-      print(is_late(45))  # False
-      ```
+    '
+  check:
+    prompt: An AI's explanation and its code disagree. Which one does the program follow?
+    choices:
+    - The code
+    - The explanation
+    - Whichever is newer
+    answer: 0
+    explain: The explanation is only a description.
+- id: example
+  title: Run a small example
+  builds_on:
+  - step: description
+  body: "```python\ndef is_heavy(trip_g):\n    return trip_g > 4500  # claim: \"4500 g or more is heavy\"\n\nprint(is_heavy(5000))  # True\nprint(is_heavy(4500))  # False\n```\n\nThe claim says 4500 is heavy, but `>` means *more than* 4500, so the example at exactly 4500 disproves it.\n"
+  check:
+    prompt: Which example disproves the claim?
+    choices:
+    - '`is_heavy(4500)`'
+    - '`is_heavy(5000)`'
+    - '`is_heavy(1000)`'
+    answer: 0
+    explain: Edges like exactly 4500 are where descriptions and code disagree.
+- id: evidence
+  title: Confidence is not evidence
+  builds_on:
+  - step: example
+  body: '"100% tested" means nothing until you see the tests. Check each claim against the real lines, and when in doubt, run a small example.
 
-      The claim says 45 is late, but `>` means *more than* 45, so the example at exactly 45 disproves it.
-    check:
-      prompt: "Which example disproves the claim?"
-      choices:
-        - "`is_late(45)`"
-        - "`is_late(50)`"
-        - "`is_late(10)`"
-      answer: 0
-      explain: "Edges like exactly 45 are where descriptions and code disagree."
-
-  - id: evidence
-    title: "Confidence is not evidence"
-    builds_on:
-      - step: example
-    body: |
-      "100% tested" means nothing until you see the tests. Check each claim against the real lines, and when in doubt, run a small example.
-    check:
-      prompt: "Byte says the function is \"100% tested\". What do you do?"
-      choices:
-        - "Look at the tests, then check the edges yourself"
-        - "Trust it and merge"
-        - "Ask Byte again"
-      answer: 0
-      explain: "A claim is not evidence until you've seen it."
-
+    '
+  check:
+    prompt: Byte says the function is "100% tested". What do you do?
+    choices:
+    - Look at the tests, then check the edges yourself
+    - Trust it and merge
+    - Ask Byte again
+    answer: 0
+    explain: A claim is not evidence until you've seen it.
 challenge:
-  prompt: 'Byte says: "Orders over 45 minutes are late, and I tested it." The code is `minutes >= 45`. What do you check first?'
+  prompt: 'Byte says: "Trips over 4500 g are heavy, and I tested it." The code is `trip_g >= 4500`. What do you check first?'
   choices:
-  - 'Run 45: the claim says on time, the code says late'
-  - Run 50
+  - 'Run 4500: the claim says not heavy, the code says heavy'
+  - Run 5000
   - Ask Byte for its tests' names
   - 'Nothing: it was tested'
   answer: 0

@@ -1,47 +1,33 @@
 parsons:
-  - goal: >-
-      Riders carry at most 4 items per bag. `bags_needed(items)` returns how many bags an order
-      of `items` items needs: take 4 items away for every bag, while there are items left.
-      Two of these lines are Byte's, and both are wrong.
-    lines:
-      - "def bags_needed(items):"
-      - "    bags = 0"
-      - "    while items > 0:"
-      - "        items = items - 4"
-      - "        bags = bags + 1"
-      - "    return bags"
-    distractors:
-      - line: "    while items >= 0:"
-        replaces: 2
-        explain: >-
-          With `>= 0` the loop runs once more when the items reach exactly 0, so 8 items need 3 bags
-          and an empty order needs 1. Keep going only while there are items LEFT: `> 0`.
-      - line: "    bags = 1"
-        replaces: 1
-        explain: >-
-          Starting at 1 counts a bag before any items are packed, so every answer is one too big and an
-          empty order still gets a bag. Start counting at 0.
-    check: |
-      assert bags_needed(8) == 2, bags_needed(8)
-      assert bags_needed(9) == 3, bags_needed(9)
-      assert bags_needed(1) == 1, bags_needed(1)
-      assert bags_needed(0) == 0, bags_needed(0)
-    explain: >-
-      A start (`bags = 0`), a step that moves towards the end (`items = items - 4`) and a condition
-      that the step eventually makes false (`items > 0`): every while loop needs all three.
-trace:
-  - code: |
-      def halvings(minutes):
-          pings = 0
-          while minutes > 0:
-              minutes = minutes // 2
-              pings = pings + 1
-          return pings
+- goal: 'A tray holds at most 4 boxes. `trays_needed(boxes)` returns how many trays a job of `boxes` boxes needs: take 4 boxes away for every tray, while there are boxes left. Two of these lines are Byte''s, and both are wrong.'
+  lines:
+  - 'def trays_needed(boxes):'
+  - '    trays = 0'
+  - '    while boxes > 0:'
+  - '        boxes = boxes - 4'
+  - '        trays = trays + 1'
+  - '    return trays'
+  distractors:
+  - line: '    while boxes >= 0:'
+    replaces: 2
+    explain: 'With `>= 0` the loop runs once more when the boxes reach exactly 0, so 8 boxes need 3 trays and an empty job needs 1. Keep going only while there are boxes LEFT: `> 0`.'
+  - line: '    trays = 1'
+    replaces: 1
+    explain: Starting at 1 counts a tray before any boxes are loaded, so every answer is one too big and an empty job still gets a tray. Start counting at 0.
+  check: 'assert trays_needed(8) == 2, trays_needed(8)
 
-      total = halvings(6)
-    watch: [minutes, pings]
-    rows: 8
-    explain: >-
-      The first row is the call itself: `minutes` starts at 6. Then the loop body runs while
-      `minutes > 0`: 6 → 3 → 1 → 0, one ping each time. When `minutes` reaches 0 the condition is
-      False and the loop stops, so `halvings(6)` is 3. The step (`// 2`) is what makes the loop end.
+    assert trays_needed(9) == 3, trays_needed(9)
+
+    assert trays_needed(1) == 1, trays_needed(1)
+
+    assert trays_needed(0) == 0, trays_needed(0)
+
+    '
+  explain: 'A start (`trays = 0`), a step that moves towards the end (`boxes = boxes - 4`) and a condition that the step eventually makes false (`boxes > 0`): every while loop needs all three.'
+trace:
+- code: "def halvings(seconds):\n    tries = 0\n    while seconds > 0:\n        seconds = seconds // 2\n        tries = tries + 1\n    return tries\n\ntotal = halvings(6)\n"
+  watch:
+  - seconds
+  - tries
+  rows: 8
+  explain: 'The first row is the call itself: `seconds` starts at 6. Then the loop body runs while `seconds > 0`: 6 → 3 → 1 → 0, one try each time. When `seconds` reaches 0 the condition is False and the loop stops, so `halvings(6)` is 3. The step (`// 2`) is what makes the loop end.'

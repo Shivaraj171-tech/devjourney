@@ -1,15 +1,18 @@
 id: w017
-title: "No delivery note"
+title: No note for this box
 concept: None
 after: s01-t08
 code: |
-  def find_note(order):
-      """Return the delivery note, or None if there isn't one."""
-      return order.get("note")
+  def find_note(box):
+      """Return the handling note, or None if there isn't one."""
+      return box.get("note")
 
-  note = find_note({"customer": "Sam"})
+  note = find_note({"label": "bolts"})
   print(note is None)
-question: "What does this print?"
-choices: ["False", "True", "It crashes with KeyError"]
+question: What does this print?
+choices:
+- 'False'
+- 'True'
+- It crashes with KeyError
 answer: 1
-explain: ".get() without a default gives back None for a missing key instead of crashing. So note is None and the check prints True."
+explain: .get() without a default gives back None for a missing key instead of crashing. So note is None and the check prints True.
