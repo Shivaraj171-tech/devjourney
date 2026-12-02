@@ -1,14 +1,18 @@
 id: w027
-title: "What is the KeyError telling you?"
+title: What is the KeyError telling you?
 concept: tracebacks
 after: s02-t03
 code: |
-  def checkout(order):
-      fee = 399
-      return order["subtotal"] + fee
+  def trip(job):
+      carton = 400
+      return job["boxes_g"] + carton
 
-  print(checkout({"customer": "Sam", "total": 1250}))
-question: "This crashes with KeyError: 'subtotal'. What does that tell you?"
-choices: ["The order dictionary has no key called \"subtotal\"", "The variable subtotal was never created", "The subtotal is 0", "The delivery fee is wrong"]
+  print(trip({"customer": "Sam", "weight_g": 1250}))
+question: 'This crashes with KeyError: ''boxes_g''. What does that tell you?'
+choices:
+- The job dictionary has no key called "boxes_g"
+- The variable boxes_g was never created
+- The boxes weigh 0 g
+- The carton weight is wrong
 answer: 0
-explain: "A KeyError names the dictionary key that was missing. This order uses \"total\", so the caller and checkout disagree about the key name."
+explain: A KeyError names the dictionary key that was missing. This job uses "weight_g", so the caller and trip disagree about the key name.

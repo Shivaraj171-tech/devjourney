@@ -1,21 +1,26 @@
-**Strings**
+**Variables and strings**
 
-First, two words you'll see everywhere. A *variable* is a name that holds a value, like `city = "Lisbon"`. A *function* is the box the code lives in: `def greet(name):` makes a function called `greet`, and calling `greet("Sam")` runs it with `name` set to `"Sam"`. Inside, `return` hands the answer back to whoever called it.
-
-Today's new idea: a *string* is a piece of text, like a name or a message. You write one by putting text inside quotes: `"Hello"`.
-
-Think of a fill-in-the-blank birthday card: "Happy birthday, ____!" In Python, an **f-string** fills the blank. Put the letter `f` right before the opening quote, and anything inside curly braces `{ }` is replaced by the value of that variable.
+A variable is a name for a value. A string is text, written between quotes.
 
 ```python
-city = "Lisbon"
-plain = "We deliver in {city}"
-filled = f"We deliver in {city}"
-print(plain)   # We deliver in {city}
-print(filled)  # We deliver in Lisbon
+robot = "Grabby"      # a string
+battery = 87          # a whole number
+print(robot)          # Grabby
 ```
 
-Only the second line has the `f`, so only it fills in the blank.
+**Putting values into text**
 
-**The missing `f` is silent.** Python won't warn you if you forget the `f`. The curly braces just show up as normal characters, so the mistake is easy to miss until a customer sees it.
+To build a line of text from variables, put an `f` straight before the opening quote. Inside an f-string, a name in curly braces `{}` is replaced by its value.
 
-**Strings from Byte.** When an AI writes a string with `{ }` in it, check the `f` is there, then run it once with a real value.
+```python
+robot = "Grabby"
+battery = 87
+print(f"{robot} ready, battery {battery}%")   # Grabby ready, battery 87%
+print("{robot} ready, battery {battery}%")    # {robot} ready, battery {battery}%
+```
+
+Without the `f`, Python sees ordinary text. The braces and the names inside them are printed as they are, and nothing is filled in. No error appears, which is why this slip is easy to miss.
+
+**Checking Byte's text**
+
+Byte, the bench's coding assistant, writes a lot of these lines. When a screen shows braces or variable names, look first for a missing `f`.

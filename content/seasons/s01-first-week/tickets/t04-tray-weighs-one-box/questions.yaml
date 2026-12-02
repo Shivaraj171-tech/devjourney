@@ -1,0 +1,22 @@
+questions:
+- prompt: '`weights = [300, 400, 500]`. What is `weights[1]`?'
+  choices:
+  - '300'
+  - '400'
+  - '500'
+  answer: 1
+  explain: Counting starts at 0, so index 1 is the second item.
+- prompt: How many times does the body of `for w in [5, 6, 7, 8]:` run?
+  choices:
+  - '3'
+  - '4'
+  - '5'
+  answer: 1
+  explain: Once per item, and the list has four.
+- prompt: Before the fix, what did `tray_weight([100, 200, 50])` give?
+  choices:
+  - '350'
+  - '200'
+  - '50'
+  answer: 2
+  explain: Each pass replaced the total, so only the last box, 50 g, was left.

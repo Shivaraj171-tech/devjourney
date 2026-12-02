@@ -1,48 +1,57 @@
 predict:
-  - code: |
-      code = "  orbit20 "
-      print(code.strip().upper())
-      phone = "+1 555 010 2345"
-      print(phone[-4:])
-      print(phone[3:6])
-    question: "What does this print?"
-    answer: |
-      ORBIT20
-      2345
-      555
-    choices:
-      - |
-        ORBIT20
-        2345
-        555
-      - |
-        ORBIT20
-        +1 555 010
-        555
-      - |
-        ORBIT20
-        2345
-        555 0
-      - |
-        orbit20
-        2345
-        555
-    explain: >-
-      `.strip()` removes the spaces at both ends, then `.upper()` makes capitals. `[-4:]` is the last
-      four characters. `[3:6]` starts at position 3 (counting from 0, so the "5" after "+1 ") and stops
-      BEFORE position 6: three characters, "555".
-trace:
-  - code: |
-      def initials(name):
-          result = ""
-          for word in name.split():
-              result = result + word[0].upper()
-          return result
+- code: 'label = "  glass "
 
-      short = initials("ana maria lopez")
-    watch: [word, result]
-    rows: 7
-    explain: >-
-      `result` starts as an empty string and grows by one letter per word: `word[0]` is the first
-      character and `.upper()` returns a NEW capital letter (strings never change in place). So
-      `result` goes '' → 'A' → 'AM' → 'AML'.
+    print(label.strip().upper())
+
+    phone = "+1 555 010 2345"
+
+    print(phone[-4:])
+
+    print(phone[3:6])
+
+    '
+  question: What does this print?
+  answer: 'GLASS
+
+    2345
+
+    555
+
+    '
+  choices:
+  - 'GLASS
+
+    2345
+
+    555
+
+    '
+  - 'GLASS
+
+    +1 555 010
+
+    555
+
+    '
+  - 'GLASS
+
+    2345
+
+    555 0
+
+    '
+  - 'glass
+
+    2345
+
+    555
+
+    '
+  explain: '`.strip()` removes the spaces at both ends, then `.upper()` makes capitals. `[-4:]` is the last four characters. `[3:6]` starts at position 3 (counting from 0, so the "5" after "+1 ") and stops BEFORE position 6: three characters, "555".'
+trace:
+- code: "def initials(name):\n    result = \"\"\n    for word in name.split():\n        result = result + word[0].upper()\n    return result\n\nshort = initials(\"ana maria lopez\")\n"
+  watch:
+  - word
+  - result
+  rows: 7
+  explain: '`result` starts as an empty string and grows by one letter per word: `word[0]` is the first character and `.upper()` returns a NEW capital letter (strings never change in place). So `result` goes '''' → ''A'' → ''AM'' → ''AML''.'

@@ -1,0 +1,67 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: '`d = {"elbow": 25}`. What does `d.get("wrist", 10)` give?'
+    choices:
+    - '10'
+    - '25'
+    - KeyError
+    answer: 0
+    explain: A missing key gives the default.
+    review: s01-t06
+steps:
+- id: strategy
+  title: A 3-step way to read code
+  body: '1. **Start from the function name and docstring.** They say what the code *claims* to do.
+
+    2. **Follow the inputs.** For each parameter, see where it''s used.
+
+    3. **Find where the value is computed.** Look for the `return` lines, then trace backwards.
+
+    '
+  check:
+    prompt: Where do you start reading an unfamiliar function?
+    choices:
+    - The name and docstring
+    - The last line
+    - The longest line
+    answer: 0
+    explain: They tell you what it claims to do.
+- id: upper
+  title: An ALL-CAPS copy
+  builds_on:
+  - ticket: s01-t01
+    fact: strings are text in quotes
+  body: '`text.upper()` gives an ALL-CAPS copy of a string: `"glass".upper()` is `"GLASS"`. The original is not changed. Code uses it so that "glass" and "GLASS" count as the same label.
+
+    '
+  check:
+    prompt: What is `"Eggs".upper()`?
+    choices:
+    - '"EGGS"'
+    - '"Eggs"'
+    - '"eggs"'
+    answer: 0
+    explain: Every letter in capitals.
+- id: exits
+  title: Every way out of the function
+  builds_on:
+  - step: strategy
+  body: "An early `return` can end a function before the main calculation runs. Go through the `if` lines from the top with your numbers, and stop at the first one that is true.\n\n```python\ndef lift_time(weight_g, seconds_per_kg):\n    if weight_g <= 0:\n        return 0\n    return weight_g * seconds_per_kg // 1000\n```\n"
+  check:
+    prompt: What does `lift_time(0, 2)` return?
+    choices:
+    - '0'
+    - '2'
+    - An error
+    answer: 0
+    explain: The early return ends it at once.
+challenge:
+  prompt: 'Tomás adds a rule at the very end of `pick_speed`, after `return NORMAL_SPEED`: `if label.upper() == "EGGS": return 3`. What does `pick_speed("eggs", 500)` give now?'
+  choices:
+  - 8, the new line is never reached
+  - 3, the new rule
+  - 20, the normal speed
+  - '0'
+  answer: 0
+  explain: The fragile check returns 8 for EGGS long before the end, and code after the last return never runs. Reading every way out of a function catches this.

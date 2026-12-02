@@ -1,0 +1,22 @@
+questions:
+- prompt: In a Python traceback, where do you find the actual error message?
+  choices:
+  - On the first line, under 'Traceback (most recent call last)'
+  - 'On the last line, e.g. ''ZeroDivisionError: division by zero'''
+  - Tracebacks don't include the error message, only file names
+  answer: 1
+  explain: Tracebacks list the calls oldest-first, so the error type and message are at the bottom, right under the line that failed.
+- prompt: grip_label already had an 'if len(scores) == 0' check. Why did it still crash?
+  choices:
+  - len() raises an error on an empty list, so the check itself crashed
+  - The check came after average_grip(scores), so the division ran before the check
+  - '''New cup'' isn''t a number, so a grip function isn''t allowed to return it'
+  answer: 1
+  explain: Code runs top to bottom. The guard has to come before the work it protects, or the crash happens before Python ever reaches the check.
+- prompt: Other cells were fine. Why only cell 4?
+  choices:
+  - Its cup was the only one with no scores yet
+  - Its number is 4, and the screen code can only show cells 1 to 3
+  - Its cup had so many scores that the average was too big to round
+  answer: 0
+  explain: The logs show scores=0 when the cup was fitted. Dividing by len([]) is dividing by zero, which only happens for brand-new cups.

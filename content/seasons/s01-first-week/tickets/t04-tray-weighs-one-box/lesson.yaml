@@ -1,0 +1,84 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: The rule is '200 mm or closer'. Which condition matches it?
+    choices:
+    - distance <= 200
+    - distance < 200
+    - distance > 200
+    answer: 0
+    explain: '''Or closer'' includes 200.'
+    review: s01-t03
+steps:
+- id: list
+  title: A tray is a list
+  body: 'A list keeps values in order, between square brackets.
+
+
+    ```python
+
+    weights = [2500, 2500, 900]
+
+    print(len(weights))   # 3
+
+    print(weights[0])     # 2500: counting starts at 0
+
+    ```
+
+    '
+  check:
+    prompt: What is `weights[0]` for `[700, 300]`?
+    choices:
+    - '700'
+    - '300'
+    - An error
+    answer: 0
+    explain: Index 0 is the first item.
+- id: for
+  title: A loop visits each item
+  builds_on:
+  - step: list
+  body: "A `for` loop runs its indented lines once per item. The loop variable holds the current item.\n\n```python\nfor w in weights:\n    print(w)          # 2500, then 2500, then 900\n```\n"
+  check:
+    prompt: How many times does `for w in [1, 2, 3]:` run its body?
+    choices:
+    - '3'
+    - '2'
+    - '1'
+    answer: 0
+    explain: Once per item.
+- id: range
+  title: Counting with range
+  builds_on:
+  - step: for
+  body: "To count instead of visiting items, loop over `range(n)`. It starts at 0 and stops *before* n.\n\n```python\nfor i in range(3):\n    print(i)          # 0, then 1, then 2\n```\n"
+  check:
+    prompt: Which numbers does `range(4)` give?
+    choices:
+    - 0, 1, 2, 3
+    - 1, 2, 3, 4
+    - 0, 1, 2, 3, 4
+    answer: 0
+    explain: It stops before 4.
+- id: total
+  title: Adding up as you go
+  builds_on:
+  - step: for
+  body: "Start a total at 0 before the loop and add each item inside it.\n\n```python\ntotal = 0\nfor w in weights:\n    total = total + w   # 2500, then 5000, then 5900\n```\n\nWrite `total = w` instead and each pass throws the old total away, leaving only the last item.\n"
+  check:
+    prompt: With `total = w` in the loop, what is left after `[4, 5, 6]`?
+    choices:
+    - '6'
+    - '15'
+    - '4'
+    answer: 0
+    explain: Each pass replaces the total, so the last item wins.
+challenge:
+  prompt: 'Byte counts heavy boxes: `count = 0`, then `for w in weights: if w > 2000: count = 1`. What does it give for `[2500, 3000, 900]`?'
+  choices:
+  - 1, though two boxes are heavy
+  - 2, which is right
+  - '0'
+  - '3'
+  answer: 0
+  explain: '`count = 1` sets the count instead of adding to it. A counter needs `count = count + 1`, the same running-total idea as the tray weight.'

@@ -1,13 +1,17 @@
 id: w004
-title: "Three pizzas, please"
+title: Three boxes on the tray
 concept: numbers
 after: s01-t02
 code: |
-  price_cents = 450
-  quantity = 3
-  total = price_cents * quantity
-  print(f"${total / 100:.2f}")
-question: "What does this print?"
-choices: ["$4.50", "$13.50", "$1350.00", "$135.00"]
+  box_g = 450
+  boxes = 3
+  total = box_g * boxes
+  print(f"{total / 1000:.2f} kg")
+question: What does this print?
+choices:
+- 0.45 kg
+- 1.35 kg
+- 1350.00 kg
+- 135.00 kg
 answer: 1
-explain: "450 * 3 is 1350 cents, and dividing by 100 gives 13.5 dollars, shown with 2 decimals."
+explain: 450 * 3 is 1350 grams, and dividing by 1000 gives 1.35 kilograms, shown with 2 decimals.

@@ -1,0 +1,11 @@
+id: s02-t03
+title: "Cell 4 is down after a cup change"
+type: incident
+level: junior
+track: debugging
+concepts: [lists, conditionals, functions, tracebacks]
+new_concept: tracebacks
+estimated_minutes: 15
+tests_visible: true
+files_editable: [grabby/grip.py]
+time_limit_minutes: 15

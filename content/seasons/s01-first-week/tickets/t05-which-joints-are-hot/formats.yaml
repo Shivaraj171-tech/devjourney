@@ -1,0 +1,17 @@
+predict:
+- code: 'temps = [40]
+
+    result = temps.append(72)
+
+    print(result)
+
+    print(len(temps))
+
+    '
+  question: Type exactly what this prints (two lines).
+  answer: 'None
+
+    2
+
+    '
+  explain: '`.append()` changes the list itself and gives back nothing, so `result` is `None`. The list now holds two readings. That''s why `temps = temps.append(...)` is a classic bug: it throws the list away.'

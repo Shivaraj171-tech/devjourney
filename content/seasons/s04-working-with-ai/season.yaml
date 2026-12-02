@@ -1,11 +1,11 @@
 id: s04
 title: "Month Two: Working with Byte"
 intro: |
-  Orbit Orders survived its first month live, and support is busy with late
-  deliveries, refunds and apologies. Byte, the office AI assistant, now writes a
-  lot of our first drafts. It writes them fast and always sounds sure.
+  Orbit Orders survived its first month live, and the packing line now sees
+  heavy parcels every hour. Byte, the office AI assistant, writes a lot of our
+  first drafts for Grabby. It writes them fast and always sounds sure.
   This month you work WITH it: check what it claims, test what it writes, catch
-  what it invents, and give it enough context to do a decent job. Maya's rule
+  what it invents, and give it enough context to do a decent job. Rosa's rule
   for the month: "AI writes code, you own it."
 tickets:
   - t01-what-did-byte-do

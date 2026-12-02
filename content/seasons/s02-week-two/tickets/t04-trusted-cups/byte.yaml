@@ -1,0 +1,24 @@
+# Right: both rules from the docstring, with the count checked first so [] never reaches the average.
+suggestion:
+  file: grabby/badges.py
+  find: '    return average_grip(scores) >= TRUSTED_MIN_AVERAGE'
+  replace: '    return len(scores) >= TRUSTED_MIN_TESTS and average_grip(scores) >= TRUSTED_MIN_AVERAGE'
+  correct: true
+  says: After Wednesday, safety first. Enough tests AND a high average, and an empty list can't crash it.
+  explain: 'Byte is right. Both rules from the docstring are there, using the existing constants, and the count comes first: `and` stops at the first False, so `average_grip` never sees an empty list. One lucky pick no longer earns the badge.'
+prompt:
+  goal: Ask Byte to finish `is_trusted` in grabby/badges.py.
+  options:
+  - prompt: make is_trusted better
+    response_code: "def is_trusted(scores):\n    return average_grip(scores) >= 4.0\n"
+    verdict: vague
+    feedback: '"Better" to Byte meant "more cups get the badge": it lowered the bar to 4.0 and still crashes on []. If you don''t state the rule, Byte invents one.'
+  - prompt: Add a check for at least 5 scores to is_trusted in grabby/badges.py. Keep the existing 4.5 average rule, combine the two with `and` so both have to be true, and keep it all on one line so the badge code stays short, readable and fast.
+    response_code: "def is_trusted(scores):\n    return average_grip(scores) >= TRUSTED_MIN_AVERAGE and len(scores) >= 5\n"
+    verdict: vague
+    feedback: Closer, but you didn't mention the empty list, so Byte put the average first and [] still divides by zero. It also typed 5 instead of using TRUSTED_MIN_TESTS. Edge cases you don't mention are edge cases Byte doesn't handle.
+  - prompt: 'is_trusted: True only with at least TRUSTED_MIN_TESTS scores AND average >= TRUSTED_MIN_AVERAGE. [] must return False without crashing; exactly 5 scores averaging 4.5 is True.'
+    response_code: "def is_trusted(scores):\n    return len(scores) >= TRUSTED_MIN_TESTS and average_grip(scores) >= TRUSTED_MIN_AVERAGE\n"
+    verdict: good
+    feedback: The full rule, the existing names, and the edge cases, including the one that caused Wednesday's incident. Byte put the length check first so it guards the average. Check it against the tests before you accept it.
+  best: 2

@@ -1,0 +1,37 @@
+questions:
+- prompt: Which function decides how fast a box is swung?
+  choices:
+  - fragile_speed
+  - pick_speed
+  - FRAGILE
+  answer: 1
+  explain: pick_speed takes the label and the weight and returns the speed. fragile_speed only looks up the slow speed, and FRAGILE is a dictionary, not a function.
+- prompt: What does `pick_speed("glass", 4000)` return?
+  choices:
+  - '13: 4000 g is a heavy box'
+  - '5: the lowercase label still counts as GLASS, and the fragile check comes first'
+  - '0: lowercase labels are not in the dictionary'
+  answer: 1
+  explain: fragile_speed calls label.upper() first, so "glass" becomes "GLASS" (5). That return happens before the heavy check is reached.
+- prompt: What does `pick_speed("books", 0)` return?
+  choices:
+  - '20'
+  - '13'
+  - '0'
+  answer: 2
+  explain: 0 g means nothing is held, so the first if returns 0 before anything else is looked at.
+- prompt: What does `pick_speed("bricks", 3000)` return?
+  choices:
+  - '13'
+  - '13.333333333333334'
+  - '20'
+  answer: 0
+  explain: 3000 g counts as heavy (3000 or more). 20 * 2 is 40, and 40 // 3 rounds down to 13.
+- prompt: 'Byte sums up the file as: "pick_speed gives 20 for every box that isn''t fragile." Which call proves that summary wrong?'
+  choices:
+  - pick_speed("books", 1000)
+  - pick_speed("tools", 2999)
+  - pick_speed("bricks", 3000)
+  - pick_speed("glass", 100)
+  answer: 2
+  explain: Bricks aren't fragile, and 3000 g is heavy, so the answer is 13, not 20. The first two really do give 20, and glass is fragile, so it doesn't test the summary.

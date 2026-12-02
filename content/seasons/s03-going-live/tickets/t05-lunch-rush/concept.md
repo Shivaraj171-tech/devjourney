@@ -1,16 +1,16 @@
 **Performance: lists vs sets**
 
-Code that's fast with 10 items can crawl with 10,000. `x in a_list` checks the items one by one, so it slows down as the list grows. Do that inside a loop over another big list and the work *multiplies*: twice the orders means four times the work.
+Code that's fast with 10 items can crawl with 10,000. `x in a_list` checks the items one by one, so it slows down as the list grows. Do that inside a loop over another big list and the work *multiplies*: twice the jobs means four times the work.
 
 A *set* is built for "is it in there?" questions: `x in a_set` is just as quick however big the set is. `set(a_list)` builds one in a single pass.
 
 Think of finding a friend at a concert by checking every face, versus calling their name and having them wave back.
 
 ```python
-sent = [1001, 1002, 1003]
-sent_set = set(sent)          # one pass over the list
-print(1002 in sent_set)       # True
-print(1004 in sent_set)       # False
+packed = [1001, 1002, 1003]
+packed_set = set(packed)      # one pass over the list
+print(1002 in packed_set)     # True
+print(1004 in packed_set)     # False
 ```
 
 Sets have no order and no duplicates, so use them for checking and keep the list when order matters.

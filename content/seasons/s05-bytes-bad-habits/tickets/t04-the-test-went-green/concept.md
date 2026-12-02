@@ -1,20 +1,20 @@
 **Nested data**
 
-Real data is often a container inside a container: a dictionary of categories, where each category holds a *list* of dishes, and each dish is itself a *dictionary*. You reach inside one level at a time, from the outside in.
+Real data is often a container inside a container: a dictionary of shelves, where each shelf holds a *list* of boxes, and each box is itself a *dictionary*. You reach inside one level at a time, from the outside in.
 
-Think of a filing cabinet: the cabinet has drawers (categories), each drawer holds folders (dishes), and each folder has labelled pages (`"name"`, `"price"`). "The name of the first pizza" means: drawer `"pizza"`, first folder, page `"name"`.
+Think of a filing cabinet: the cabinet has drawers (shelves), each drawer holds folders (boxes), and each folder has labelled pages (`"label"`, `"weight"`). "The label of the first box on the top shelf" means: drawer `"top"`, first folder, page `"label"`.
 
 ```python
-board = {"pizza": [{"name": "marinara", "vegan": True}],
-         "drinks": [{"name": "lemonade", "vegan": True}]}
-print(board["pizza"][0]["name"])  # marinara
-for category in board:
-    for dish in board[category]:
-        print(category, dish["name"])  # pizza marinara, then drinks lemonade
+shelves = {"top": [{"label": "glass_jars", "fragile": True}],
+           "bottom": [{"label": "bulbs", "fragile": True}]}
+print(shelves["top"][0]["label"])  # glass_jars
+for shelf in shelves:
+    for box in shelves[shelf]:
+        print(shelf, box["label"])  # top glass_jars, then bottom bulbs
 ```
 
-The outer loop gives you each *key* of the dictionary (a category name, a string). The inner loop gives you each *dish dictionary* in that category's list. Before you use a variable, say out loud which level it is: "category is a string, dish is a dictionary".
+The outer loop gives you each *key* of the dictionary (a shelf name, a string). The inner loop gives you each *box dictionary* on that shelf's list. Before you use a variable, say out loud which level it is: "shelf is a string, box is a dictionary".
 
-**Category or dish?** Mixing up the levels is the usual nested-data bug: saving `category` when you meant `dish["name"]` runs without any error and gives the wrong answer.
+**Shelf or box?** Mixing up the levels is the usual nested-data bug: saving `shelf` when you meant `box["label"]` runs without any error and gives the wrong answer.
 
 When an AI "fixes" a red test, look at which file its diff changes. If it changed the test's expected value to match the code's output, the bug is still there and the test can't catch it any more.

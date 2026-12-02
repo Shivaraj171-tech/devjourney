@@ -1,16 +1,20 @@
 id: w019
-title: "Functions inside functions"
+title: Functions inside functions
 concept: functions
 after: s01-t09
 code: |
-  def with_fee(cents):
-      return cents + 399
+  def with_carton(grams):
+      return grams + 400
 
-  def label(cents):
-      return f"${cents / 100:.2f}"
+  def label(grams):
+      return f"{grams / 1000:.1f} kg"
 
-  print(label(with_fee(1000)))
-question: "What does this print?"
-choices: ["$10.00", "$13.99", "$3.99", "$1399.00"]
+  print(label(with_carton(1000)))
+question: What does this print?
+choices:
+- 1.0 kg
+- 1.4 kg
+- 0.4 kg
+- 1400.0 kg
 answer: 1
-explain: "The inner call runs first: with_fee(1000) returns 1399. Then label turns 1399 cents into \"$13.99\"."
+explain: 'The inner call runs first: with_carton(1000) returns 1400. Then label turns 1400 grams into "1.4 kg".'

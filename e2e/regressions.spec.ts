@@ -11,7 +11,7 @@ const file = t01.filesEditable[0];
 test("exit() in learner code is a normal test result with an explanation", async ({ page }) => {
   await page.goto(ticketUrl(t01.id));
   await waitForPython(page);
-  for (const code of ['print("bye")\nraise SystemExit(1)\n', "def greet(name):\n    exit()\n"]) {
+  for (const code of ['print("bye")\nraise SystemExit(1)\n', "def status_line(battery):\n    exit()\n"]) {
     await setEditorFile(page, t01.id, file, code);
     await runTests(page);
     await expect(page.getByTestId("run-error")).toHaveCount(0);
@@ -114,7 +114,7 @@ test("the 2-minute lesson on s01-t01 unfolds in the brief and shows the Strings 
   await page.getByTestId("lesson-one-page").click();
   // The toggle label also says "Strings" now (human concept names), so take the lesson title.
   await expect(lesson.getByText("Strings", { exact: true }).last()).toBeVisible();
-  const code = lesson.locator("pre").first();
+  const code = lesson.locator("pre").filter({ hasText: 'f"' }).first();
   await expect(code).toBeVisible();
   await expect(code).toContainText('f"');
   await toggle.click();

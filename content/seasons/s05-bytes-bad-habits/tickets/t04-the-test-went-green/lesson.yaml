@@ -1,90 +1,73 @@
 # Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
 warmup:
   questions:
-    - prompt: "`stock[\"apples\"]` looks up..."
-      choices:
-        - "the value for the key \"apples\""
-        - "item number apples"
-        - "every key"
-      answer: 0
-      explain: "Square brackets with a key find its value."
-      review: s01-t06
-    - prompt: "Where should test expectations come from?"
-      choices:
-        - "The spec, written by hand"
-        - "The code's current output"
-        - "The AI"
-      answer: 0
-      explain: "Otherwise the test agrees with the bug."
-      review: s04-t02
-
+  - prompt: '`MAX_SPEED["base"]` looks up...'
+    choices:
+    - the value for the key "base"
+    - item number base
+    - every key
+    answer: 0
+    explain: Square brackets with a key find its value.
+    review: s01-t06
+  - prompt: Where should test expectations come from?
+    choices:
+    - The spec, written by hand
+    - The code's current output
+    - The AI
+    answer: 0
+    explain: Otherwise the test agrees with the bug.
+    review: s04-t02
 steps:
-  - id: levels
-    title: "Containers inside containers"
-    builds_on:
-      - ticket: s01-t06
-        fact: "dictionary lookups"
-    body: |
-      Real data is often a dictionary of categories, where each category holds a *list* of dishes, and each dish is itself a *dictionary*. Reach inside one level at a time, from the outside in. Like a filing cabinet: drawers (categories), folders (dishes), labelled pages (`"name"`, `"price"`).
+- id: levels
+  title: Containers inside containers
+  builds_on:
+  - ticket: s01-t06
+    fact: dictionary lookups
+  body: "Real data is often a dictionary of shelves, where each shelf holds a *list* of boxes, and each box is itself a *dictionary*. Reach inside one level at a time, from the outside in. Like a filing cabinet: drawers (shelves), folders (boxes), labelled pages (`\"label\"`, `\"weight\"`).\n\n```python\nshelves = {\"top\": [{\"label\": \"glass_jars\", \"fragile\": True}],\n           \"bottom\": [{\"label\": \"bulbs\", \"fragile\": True}]}\nprint(shelves[\"top\"][0][\"label\"])  # glass_jars\n```\n"
+  check:
+    prompt: What is `shelves["top"][0]`?
+    choices:
+    - The first box's dictionary
+    - The string "glass_jars"
+    - The list of bottom boxes
+    answer: 0
+    explain: Drawer "top", first folder. Add ["label"] for the page.
+- id: loops
+  title: Name each level out loud
+  builds_on:
+  - step: levels
+  body: "```python\nfor shelf in shelves:\n    for box in shelves[shelf]:\n        print(shelf, box[\"label\"])  # top glass_jars, then bottom bulbs\n```\n\nThe outer loop gives each *key* (a shelf name, a string). The inner loop gives each *box dictionary*. Saving `shelf` when you meant `box[\"label\"]` runs without any error and gives the wrong answer.\n"
+  check:
+    prompt: In the inner loop, what is `box`?
+    choices:
+    - A dictionary
+    - A string
+    - A list
+    answer: 0
+    explain: shelf is a string, box is a dictionary.
+- id: green
+  title: Green the wrong way
+  builds_on:
+  - step: loops
+  - ticket: s04-t02
+    fact: expected values come from the spec
+  body: 'When an AI "fixes" a red test, look at which file its diff changes. If it changed the test''s expected value to match the code''s output, the bug is still there and the test can''t catch it any more.
 
-      ```python
-      board = {"pizza": [{"name": "marinara", "vegan": True}],
-               "drinks": [{"name": "lemonade", "vegan": True}]}
-      print(board["pizza"][0]["name"])  # marinara
-      ```
-    check:
-      prompt: "What is `board[\"pizza\"][0]`?"
-      choices:
-        - "The first pizza's dictionary"
-        - "The string \"marinara\""
-        - "The list of drinks"
-      answer: 0
-      explain: "Drawer \"pizza\", first folder. Add [\"name\"] for the page."
-
-  - id: loops
-    title: "Name each level out loud"
-    builds_on:
-      - step: levels
-    body: |
-      ```python
-      for category in board:
-          for dish in board[category]:
-              print(category, dish["name"])  # pizza marinara, then drinks lemonade
-      ```
-
-      The outer loop gives each *key* (a category name, a string). The inner loop gives each *dish dictionary*. Saving `category` when you meant `dish["name"]` runs without any error and gives the wrong answer.
-    check:
-      prompt: "In the inner loop, what is `dish`?"
-      choices:
-        - "A dictionary"
-        - "A string"
-        - "A list"
-      answer: 0
-      explain: "category is a string, dish is a dictionary."
-
-  - id: green
-    title: "Green the wrong way"
-    builds_on:
-      - step: loops
-      - ticket: s04-t02
-        fact: "expected values come from the spec"
-    body: |
-      When an AI "fixes" a red test, look at which file its diff changes. If it changed the test's expected value to match the code's output, the bug is still there and the test can't catch it any more.
-    check:
-      prompt: "Byte's fix changes only the test's expected value. Is the bug fixed?"
-      choices:
-        - "No: the test now agrees with the bug"
-        - "Yes, the test is green"
-        - "Only on Mondays"
-      answer: 0
-      explain: "Fix the code, not the expectation."
-
+    '
+  check:
+    prompt: Byte's fix changes only the test's expected value. Is the bug fixed?
+    choices:
+    - 'No: the test now agrees with the bug'
+    - Yes, the test is green
+    - Only on Mondays
+    answer: 0
+    explain: Fix the code, not the expectation.
 challenge:
-  prompt: '`for category in board: for dish in board[category]: vegan.append(category)`. For the example board, what does `vegan` hold?'
+  prompt: '`for shelf in shelves: for box in shelves[shelf]: fragile.append(shelf)`. For the example shelves, what does `fragile` hold?'
   choices:
-  - '[''pizza'', ''drinks'']'
-  - '[''marinara'', ''lemonade'']'
+  - '[''top'', ''bottom'']'
+  - '[''glass_jars'', ''bulbs'']'
   - An error
   - '[]'
   answer: 0
-  explain: It runs without error but saves the category, a string, instead of dish["name"].
+  explain: It runs without error but saves the shelf, a string, instead of box["label"].

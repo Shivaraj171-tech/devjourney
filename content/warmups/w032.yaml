@@ -1,19 +1,23 @@
 id: w032
-title: "The status that never changed"
+title: The status that never changed
 concept: classes
 after: s03-t01
 code: |
-  class Order:
+  class Job:
       def __init__(self, customer):
           self.customer = customer
           self.status = "new"
 
-      def mark_ready(self):
-          status = "ready"
-  order = Order("Ana")
-  order.mark_ready()
-  print(order.status)
-question: "What does this print?"
-choices: ["ready", "new", "None", "It crashes"]
+      def mark_packed(self):
+          status = "packed"
+  job = Job("Ana")
+  job.mark_packed()
+  print(job.status)
+question: What does this print?
+choices:
+- packed
+- new
+- None
+- It crashes
 answer: 1
-explain: "status = \"ready\" only makes a local variable inside the method. To change the order itself, it must be self.status = \"ready\"."
+explain: status = "packed" only makes a local variable inside the method. To change the job itself, it must be self.status = "packed".

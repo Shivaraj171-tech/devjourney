@@ -1,16 +1,20 @@
 id: w024
-title: "The bag that keeps coming back"
+title: The lid that keeps coming back
 concept: side-effects
 after: s02-t02
 code: |
-  def total_with_bag(prices):
-      prices.append(10)  # 10-cent paper bag
-      return sum(prices)
+  def total_with_lid(weights):
+      weights.append(10)  # a 10 g lid
+      return sum(weights)
 
-  cart = [500, 300]
-  total_with_bag(cart)
-  print(total_with_bag(cart))
-question: "What does the last line print?"
-choices: ["810", "820", "800", "It crashes"]
+  tray = [500, 300]
+  total_with_lid(tray)
+  print(total_with_lid(tray))
+question: What does the last line print?
+choices:
+- '810'
+- '820'
+- '800'
+- It crashes
 answer: 1
-explain: "Each call appends another 10 to the same cart list, so the second call adds two bags. Working out a total shouldn't change the cart."
+explain: Each call appends another 10 to the same tray list, so the second call adds two lids. Working out a total shouldn't change the tray.

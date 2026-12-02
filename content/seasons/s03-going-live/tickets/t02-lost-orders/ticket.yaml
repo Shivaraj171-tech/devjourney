@@ -1,5 +1,5 @@
 id: s03-t02
-title: "Orders vanish after a restart"
+title: "Jobs vanish after a restart"
 type: bug
 level: junior
 track: systems
@@ -7,4 +7,4 @@ concepts: [dictionaries, classes, strings, json]
 new_concept: json
 estimated_minutes: 20
 tests_visible: true
-files_editable: [app/storage.py]
+files_editable: [grabby/storage.py]

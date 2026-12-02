@@ -10,7 +10,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { PROGRESS_KEY, editorValue, readProgress, revealByteCard, runTests, seasonTickets, seedSolved, setEditorFile, ticketUrl, trackPageErrors, waitForPython } from "./helpers";
 
 const season1 = seasonTickets();
-const T6 = season1[5]; // "Order again": dictionaries, its starter crashes with a KeyError
+const T6 = season1[5]; // "New wrist fitted": dictionaries, its starter crashes with a KeyError
 const SHOTS = process.env.PROFILE_SHOTS_DIR;
 
 async function shot(page: Page, name: string) {
@@ -89,7 +89,7 @@ test("KeyErrors + Byte waved through: dictionaries focus with evidence, 'trusts 
   await expect(page).toHaveURL(/\/profile\/?$/);
   const dict = page.getByTestId("focus-dictionaries");
   await expect(dict).toBeVisible();
-  await expect(dict.getByTestId("focus-evidence")).toContainText("3 KeyErrors on #6 “Order again? KeyError.”");
+  await expect(dict.getByTestId("focus-evidence")).toContainText("3 KeyErrors on #6 “New wrist fitted. KeyError.”");
   // Practice made for this focus area: the bounty, the lesson and the warm-ups.
   await expect(dict.getByTestId("practice-bounty")).toHaveAttribute("href", "/ticket/s50-t05/");
   await expect(dict.getByTestId("practice-lesson")).toHaveAttribute("href", `/ticket/${T6.id}/#lesson`);

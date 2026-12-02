@@ -1,0 +1,94 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: In a traceback, which line names the error?
+    choices:
+    - The last line
+    - The first line
+    - The line with the most code
+    answer: 0
+    explain: Read it bottom up.
+    review: s02-t03
+steps:
+- id: bools
+  title: True, False, and, or, not
+  builds_on:
+  - ticket: s01-t03
+    fact: conditions are True or False
+  body: 'A *boolean* is `True` or `False`. Combine conditions with `and` (both true), `or` (at least one true) and `not` (flips it).
+
+
+    ```python
+
+    door_closed = True
+
+    start_pressed = False
+
+    print(door_closed and start_pressed)  # False
+
+    print(door_closed or start_pressed)   # True
+
+    print(not start_pressed)              # True
+
+    ```
+
+    '
+  check:
+    prompt: What is `True or False`?
+    choices:
+    - 'True'
+    - 'False'
+    - An error
+    answer: 0
+    explain: One true side is enough for or.
+- id: short
+  title: and stops early
+  builds_on:
+  - step: bools
+  body: '`and` stops at the first `False`, so the right side may never run.
+
+
+    ```python
+
+    boxes = []
+
+    print(len(boxes) > 0 and boxes[0] == "glass")  # False, no crash
+
+    ```
+
+
+    This is *short-circuiting*. Put the cheap, safe check first so it guards the risky one.
+
+    '
+  check:
+    prompt: Why is there no IndexError above?
+    choices:
+    - and stopped before boxes[0] ran
+    - Empty lists have a 0th item
+    - print hides errors
+    answer: 0
+    explain: The left side was False.
+- id: both
+  title: '"Both" means both'
+  builds_on:
+  - step: short
+  body: 'When a rule says "both", make sure *every* part is in your condition, and remember the left side is checked first.
+
+    '
+  check:
+    prompt: 'Rule: at least 5 scores AND average 4.5 or more. Byte checks only the average. Which cup is wrongly trusted?'
+    choices:
+    - One with a single score of 5
+    - One with five scores of 4
+    - One with no scores
+    answer: 0
+    explain: The count rule is missing.
+challenge:
+  prompt: Grabby may move when the door is closed and (the start button is pressed or the timer has run out). Which line matches?
+  choices:
+  - door_closed and (start or timer_done)
+  - door_closed and start or timer_done
+  - (door_closed or start) and timer_done
+  - not door_closed and start
+  answer: 0
+  explain: Without the brackets, `and` binds tighter than `or`, so a finished timer alone would move the arm with the door open.

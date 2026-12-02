@@ -76,7 +76,7 @@ test("every Season 5 ticket can be played in the browser", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("Byte edits the test: accepting it turns nothing green, and the real fix keeps Maya's test", async ({ page }) => {
+test("Byte edits the test: accepting it turns nothing green, and the real fix keeps Rosa's test", async ({ page }) => {
   const errors = trackPageErrors(page);
   const t = season5.find((x) => x.filesEditable.some((f) => f.startsWith("team_tests/")))!;
   const sug = byteOf(t).suggestion;
@@ -103,12 +103,12 @@ test("Byte edits the test: accepting it turns nothing green, and the real fix ke
   expect((await readProgress(page)).tickets[t.id].solved).toBe(false);
 
   // Fixing only the code isn't enough while the edited test is still there.
-  const code = t.filesEditable.find((f) => f.startsWith("app/"))!;
+  const code = t.filesEditable.find((f) => f.startsWith("grabby/"))!;
   await setEditorFile(page, t.id, code, solutionFile(t, code));
   await runTests(page);
   await expect(page.getByTestId("run-summary")).not.toContainText("All checks passed");
 
-  // Put Maya's test back as she wrote it: everything passes.
+  // Put Rosa's test back as she wrote it: everything passes.
   await setEditorFile(page, t.id, sug.file, solutionFile(t, sug.file));
   await runTests(page);
   await expect(page.getByTestId("run-summary")).toContainText("All checks passed");
@@ -136,7 +136,7 @@ test("Byte explains the traceback wrongly: the logs disagree, and rejecting with
   // Byte's "skip the bad rows" code would have skipped every row: the banner stays empty.
   await waitForPython(page);
   await setEditorFile(page, t.id, sug.file, readFileSync(join(t.dir, "starter", sug.file), "utf-8").replace(
-    "    for dish, count in top_dishes(counts):\n        parts.append(f\"{dish} ({count})\")",
+    "    for label, count in top_picks(counts):\n        parts.append(f\"{label} ({count})\")",
     sug.replace,
   ));
   await runTests(page);

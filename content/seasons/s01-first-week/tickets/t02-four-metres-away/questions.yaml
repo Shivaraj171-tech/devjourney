@@ -1,0 +1,22 @@
+questions:
+- prompt: What does `1500 / 1000` give?
+  choices:
+  - '1'
+  - '1.5'
+  - '15'
+  answer: 1
+  explain: '`/` gives a float, and 1500 mm is one and a half metres.'
+- prompt: What does `750 // 1000` give?
+  choices:
+  - '0.75'
+  - '0'
+  - '1'
+  answer: 1
+  explain: '`//` divides and drops everything after the decimal point, so 0.75 becomes 0.'
+- prompt: A sensor reads 250 mm. Before the fix, what did `mm_to_m(250)` say?
+  choices:
+  - '0.25'
+  - '2.5'
+  - '25'
+  answer: 1
+  explain: Dividing by 100 gives 2.5, which is 10 times the real 0.25 m.

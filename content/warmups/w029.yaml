@@ -1,14 +1,17 @@
 id: w029
-title: "Safe thanks to and"
+title: Safe thanks to and
 concept: boolean-logic
 after: s02-t04
 code: |
-  ratings = []
-  if len(ratings) > 0 and sum(ratings) / len(ratings) >= 4.5:
-      print("Top rated")
+  scores = []
+  if len(scores) > 0 and sum(scores) / len(scores) >= 4.5:
+      print("Trusted")
   else:
       print("Not yet")
-question: "What does this print?"
-choices: ["Top rated", "ZeroDivisionError: division by zero", "Not yet"]
+question: What does this print?
+choices:
+- Trusted
+- 'ZeroDivisionError: division by zero'
+- Not yet
 answer: 2
-explain: "and stops at the first False, so the division never runs for an empty list. That's called short-circuiting."
+explain: and stops at the first False, so the division never runs for an empty list. That's called short-circuiting.

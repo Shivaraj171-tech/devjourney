@@ -49,13 +49,13 @@ test("writing-tests ticket: a test that doesn't catch the bug isn't enough", asy
   await waitForPython(page);
   const file = t.filesEditable[0];
 
-  // A test that always passes doesn't catch broken versions of delivery_fee.
-  await setEditorFile(page, t.id, file, "from app.delivery import delivery_fee\n\n\ndef test_nothing():\n    assert True\n");
+  // A test that always passes doesn't catch broken versions of must_stop.
+  await setEditorFile(page, t.id, file, "from grabby.safety import must_stop\n\n\ndef test_nothing():\n    assert True\n");
   await runTests(page);
   await expect(page.getByTestId("run-summary")).not.toContainText("All checks passed");
 
   // A test that asserts the wrong rule fails against the real code.
-  await setEditorFile(page, t.id, file, "from app.delivery import delivery_fee\n\n\ndef test_wrong():\n    assert delivery_fee(2500) == 399\n");
+  await setEditorFile(page, t.id, file, "from grabby.safety import must_stop\n\n\ndef test_wrong():\n    assert must_stop(200) == False\n");
   await runTests(page);
   await expect(page.getByTestId("run-summary")).not.toContainText("All checks passed");
   expect((await readProgress(page)).tickets[t.id].solved).toBe(false);

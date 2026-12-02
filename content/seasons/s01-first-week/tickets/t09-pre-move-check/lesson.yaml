@@ -1,0 +1,77 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: A function ends without reaching any `return`. What does the caller get back?
+    choices:
+    - None
+    - '0'
+    - An empty string
+    answer: 0
+    explain: No return means None.
+    review: s01-t08
+steps:
+- id: io
+  title: Inputs in, return out
+  body: "A function takes values in through its `def` brackets and hands one back with `return`.\n\n```python\ndef double(n):\n    return n * 2\n\nx = double(4)   # x is 8\n```\n"
+  check:
+    prompt: What does `x` hold after `x = double(5)`?
+    choices:
+    - '10'
+    - '5'
+    - None
+    answer: 0
+    explain: The returned value.
+- id: import
+  title: Functions built from other functions
+  builds_on:
+  - step: io
+  body: 'To use a function from another file, `import` it at the top, then call it.
+
+
+    ```python
+
+    from grabby.tray import tray_weight
+
+
+    load = tray_weight([1200, 800])   # 2000
+
+    ```
+
+
+    Each helper already gets its own details right, so a function built from them does too.
+
+    '
+  check:
+    prompt: Why call a helper instead of copying its maths in?
+    choices:
+    - The helper's details, like an edge case, come along
+    - Copying is not allowed in Python
+    - It makes the helper faster
+    answer: 0
+    explain: One rule in one place.
+- id: optional
+  title: An optional argument
+  builds_on:
+  - step: io
+  - ticket: s01-t08
+    fact: checking for None with is None
+  body: '`temps=None` means the caller may leave `temps` out, and then it is `None`. Check before using it: `if temps is None:`. A one-line choice reads `"stop" if stop else "clear"`.
+
+    '
+  check:
+    prompt: What does `"stop" if False else "clear"` give?
+    choices:
+    - '"clear"'
+    - '"stop"'
+    - 'False'
+    answer: 0
+    explain: The condition is False, so the second value.
+challenge:
+  prompt: Byte's `precheck` sets `move = "no" if too_heavy and stop else "yes"`. Which situation does it get dangerously wrong?
+  choices:
+  - 'A light tray with a hand 150 mm away: it says yes'
+  - 'A heavy tray with a hand 150 mm away: it says no'
+  - 'A light tray and a clear bench: it says yes'
+  - None, it is right
+  answer: 0
+  explain: '`and` needs both to be true, so a single reason to stay still is ignored. Any one reason should stop the arm, which is `or`.'

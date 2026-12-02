@@ -1,17 +1,21 @@
 id: w049
-title: "Drawers and folders"
+title: Drawers and folders
 concept: nested-data
 after: s05-t04
 code: |
-  board = {
-      "pizza": [{"name": "marinara", "vegan": True}],
-      "sides": [{"name": "olives", "vegan": True}, {"name": "fries", "vegan": False}],
+  shelves = {
+      "top": [{"label": "glass_jars", "fragile": True}],
+      "middle": [{"label": "eggs", "fragile": True}, {"label": "nuts", "fragile": False}],
   }
   count = 0
-  for category in board:
-      count = count + len(board[category])
-  print(count, board["sides"][1]["name"])
-question: "What does this print?"
-choices: ["3 fries", "2 fries", "3 olives", "2 olives"]
+  for shelf in shelves:
+      count = count + len(shelves[shelf])
+  print(count, shelves["middle"][1]["label"])
+question: What does this print?
+choices:
+- 3 nuts
+- 2 nuts
+- 3 eggs
+- 2 eggs
 answer: 0
-explain: "The loop adds up the length of each category's LIST of dishes (1 + 2 = 3), not the number of categories (2). board[\"sides\"][1] is the second side (counting from 0), so its name is \"fries\"."
+explain: The loop adds up the length of each shelf's LIST of boxes (1 + 2 = 3), not the number of shelves (2). shelves["middle"][1] is the second box (counting from 0), so its label is "nuts".

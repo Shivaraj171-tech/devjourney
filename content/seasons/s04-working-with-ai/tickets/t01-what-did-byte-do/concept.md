@@ -5,13 +5,13 @@ An AI assistant can write a function in seconds and explain it just as fast. The
 Think of a friend giving you directions with total confidence: helpful, but you still glance at the street signs. The code is the street sign. Check each claim against the real lines, and when in doubt, run a small example.
 
 ```python
-def is_late(minutes):
-    return minutes > 45  # claim: "45 minutes or more is late"
+def is_heavy(trip_g):
+    return trip_g > 4500  # claim: "4500 g or more is heavy"
 
-print(is_late(50))  # True
-print(is_late(45))  # False
+print(is_heavy(5000))  # True
+print(is_heavy(4500))  # False
 ```
 
-The claim says 45 is late, but `>` means *more than* 45, so the example at exactly 45 disproves it.
+The claim says 4500 is heavy, but `>` means *more than* 4500, so the example at exactly 4500 disproves it.
 
-Confidence is not evidence. "100% tested" means nothing until you see the tests, and edges like "exactly 45" are where descriptions and code most often disagree.
+Confidence is not evidence. "100% tested" means nothing until you see the tests, and edges like "exactly 4500" are where descriptions and code most often disagree.

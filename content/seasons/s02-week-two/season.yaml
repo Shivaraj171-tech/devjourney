@@ -2,13 +2,13 @@ id: s02
 title: "Week Two: The AI Pair"
 intro: |
   Monday: Byte, the office robot that did our autocomplete last week, got
-  promoted to AI pair programmer. It now writes whole features and opens its own
-  pull requests, *fast*. Some of them are right. This week you review Byte's
-  pull requests, fix what slips through, and keep production up when it doesn't.
-  Reading and checking code is now half the job.
+  promoted to AI pair programmer. It now writes whole features for Grabby and
+  opens its own pull requests, *fast*. Some of them are right. This week you
+  review Byte's pull requests, fix what slips through, and keep the packing
+  bench running when it doesn't. Reading and checking code is now half the job.
 tickets:
-  - t01-byte-tips
-  - t02-runaway-tips
-  - t03-new-restaurant-down
-  - t04-top-rated
-  - t05-small-order-fee
+  - t01-byte-foam
+  - t02-runaway-foam
+  - t03-new-cup-down
+  - t04-trusted-cups
+  - t05-slow-zone

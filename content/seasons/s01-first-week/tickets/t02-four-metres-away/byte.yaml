@@ -1,0 +1,14 @@
+# Wrong: Byte reaches for floor division, and every box under a metre becomes 0 m away.
+suggestion:
+  file: grabby/sensors.py
+  find: '    return mm / 100'
+  replace: '    return mm // 1000'
+  correct: false
+  says: 'Fixed the units: 1000 mm in a metre. I used // so the answer stays a clean number.'
+  why:
+    choices:
+    - 'Accept: 1000 is the right number of millimetres in a metre'
+    - 'Accept: // and / give the same answer whenever both numbers are whole'
+    - 'Reject: // drops the decimals, so 400 mm comes out as 0'
+    answer: 2
+  explain: 1000 is right, but `//` throws away the part after the decimal point. `400 // 1000` is `0`, so a box 40 cm away would look like it is touching the gripper. Keep `/`.

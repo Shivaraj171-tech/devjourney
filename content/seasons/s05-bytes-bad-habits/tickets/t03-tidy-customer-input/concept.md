@@ -11,7 +11,7 @@ phone = "+1 555 010 2345"
 print(phone[-4:])            # 2345
 print(phone[:-4])            # +1 555 010
 print(phone.startswith("+1"))  # True
-print(" Nuts, dairy ".strip().lower().split(", "))  # ['nuts', 'dairy']
+print(" Glass, eggs ".strip().lower().split(", "))  # ['glass', 'eggs']
 ```
 
 `split(",")` keeps the spaces next to the commas: `"a, b".split(",")` is `['a', ' b']`. Strip each part afterwards.

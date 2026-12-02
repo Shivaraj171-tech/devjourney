@@ -1,0 +1,17 @@
+title: Add a 500 mm slow zone
+author: Byte 🤖
+description: 'Per Rosa''s request, Grabby now moves at half speed when anything is under 500 mm away, shown as its own line in the pre-move check.
+
+  New function `slow_down` in `grabby/safety.py`, plus the new Speed line in `precheck`.
+
+  While I was in there I also tidied up `must_stop` a little: one line instead of four. Lines marked + are new or changed. Thanks for reviewing.
+
+  '
+files:
+- grabby/safety.py
+- grabby/precheck.py
+issues:
+- file: grabby/safety.py
+  line: 9
+  explain: '**A "tidy-up" brought back an old bug.** Byte folded the `if` into one line and changed `<=` to `<` on the way, so something exactly 200 mm away no longer stops the arm, even though the docstring at the top (and the tape on the bench) say 200 mm *or closer*. It''s the very bug you fixed in your first week! Small, unrelated changes in a PR deserve as much attention as the main feature, because nobody is looking for bugs there.'
+merged: false

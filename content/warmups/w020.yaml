@@ -1,14 +1,18 @@
 id: w020
-title: "Arguments in the wrong order"
+title: Arguments in the wrong order
 concept: functions
 after: s01-t09
 code: |
-  def price_after_discount(subtotal_cents, discount_cents):
-      return subtotal_cents - discount_cents
+  def room_left(limit_g, load_g):
+      return limit_g - load_g
 
-  # a $20.00 order with a $3.00 discount
-  print(price_after_discount(300, 2000))
-question: "What does this print?"
-choices: ["1700", "2300", "-1700", "It crashes"]
+  # a 5000 g tray holding 3000 g of boxes
+  print(room_left(3000, 5000))
+question: What does this print?
+choices:
+- '2000'
+- '8000'
+- '-2000'
+- It crashes
 answer: 2
-explain: "Arguments are matched by position, so subtotal_cents is 300 and discount_cents is 2000. 300 - 2000 is -1700."
+explain: Arguments are matched by position, so limit_g is 3000 and load_g is 5000. 3000 - 5000 is -2000.

@@ -1,0 +1,84 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: '`hot = []`, then `hot.append(3)`. What is `hot`?'
+    choices:
+    - '[3]'
+    - '[]'
+    - '3'
+    answer: 0
+    explain: append adds one item.
+    review: s01-t05
+steps:
+- id: dict
+  title: Look things up by name
+  body: 'A dictionary pairs keys with values. Look a value up by its key.
+
+
+    ```python
+
+    speeds = {"base": 30, "elbow": 25}
+
+    print(speeds["base"])      # 30
+
+    print("wrist" in speeds)   # False
+
+    ```
+
+    '
+  check:
+    prompt: What does `speeds["elbow"]` give?
+    choices:
+    - '25'
+    - '30'
+    - '"elbow"'
+    answer: 0
+    explain: The value stored under that key.
+- id: keyerror
+  title: A missing key stops the program
+  builds_on:
+  - step: dict
+  body: 'Square brackets only work for keys that exist. `speeds["wrist"]` stops with `KeyError: ''wrist''`.
+
+    '
+  check:
+    prompt: 'What does `{"base": 30}["wrist"]` do?'
+    choices:
+    - Raises KeyError
+    - Gives None
+    - Gives 0
+    answer: 0
+    explain: Brackets never guess.
+- id: get
+  title: get, with a default
+  builds_on:
+  - step: keyerror
+  body: '```python
+
+    print(speeds.get("wrist", 10))   # 10
+
+    print(speeds.get("wrist"))       # None
+
+    ```
+
+
+    Leave out the default and you get `None`, which only moves the crash further down.
+
+    '
+  check:
+    prompt: What does `speeds.get("base", 10)` give, when base is 30?
+    choices:
+    - '30'
+    - '10'
+    - None
+    answer: 0
+    explain: The default is only used when the key is missing.
+challenge:
+  prompt: 'Grabby counts box colours: `counts = {}` then `for c in colours: counts[c] = counts.get(c, 0) + 1`. What is `counts` for `["red", "blue", "red"]`?'
+  choices:
+  - '{"red": 2, "blue": 1}'
+  - '{"red": 1, "blue": 1}'
+  - KeyError on the first red
+  - '{"red": 3}'
+  answer: 0
+  explain: .get(c, 0) starts each new colour at 0 instead of raising KeyError, then adds 1. Red is seen twice.

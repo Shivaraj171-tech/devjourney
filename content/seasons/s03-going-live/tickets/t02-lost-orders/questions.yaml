@@ -1,22 +1,22 @@
 questions:
-  - prompt: "What does json.dumps({1001: \"Sam\"}) return?"
-    choices:
-      - "The text {\"1001\": \"Sam\"}"
-      - "The text {1001: \"Sam\"}"
-      - "It raises an error, because keys must be strings"
-    answer: 0
-    explain: "json.dumps quietly turns number keys into strings, because JSON only has text keys. That's why the orders came back as '1001'."
-  - prompt: "After the fix, which of these still doesn't survive a JSON round trip unchanged?"
-    choices:
-      - "The items list [1250, 450], because lists come back as tuples"
-      - "An Order object, which json can't save"
-      - "The status text \"cooking\", because JSON only stores numbers and lists"
-    answer: 1
-    explain: "json only knows basic types like dictionaries, lists, strings and numbers. That's why orders_to_json copies each Order's data into a plain dictionary, and orders_from_json builds a new Order from it."
-  - prompt: "Why did the bug only show up after the 3 a.m. restart?"
-    choices:
-      - "Orders created during the day were never saved, so there was nothing to load"
-      - "Before the restart the orders were the originals in memory; only loaded orders had text ids"
-      - "The night update changed the Order class, so old saved orders no longer fit it"
-    answer: 1
-    explain: "The data only changed shape on its way through JSON. Bugs at the boundary between a program and its saved data often hide until a restart, a deploy or a second server."
+- prompt: 'What does json.dumps({1001: "Sam"}) return?'
+  choices:
+  - 'The text {"1001": "Sam"}'
+  - 'The text {1001: "Sam"}'
+  - It raises an error, because keys must be strings
+  answer: 0
+  explain: json.dumps quietly turns number keys into strings, because JSON only has text keys. That's why the jobs came back as '1001'.
+- prompt: After the fix, which of these still doesn't survive a JSON round trip unchanged?
+  choices:
+  - The boxes list [1250, 450], because lists come back as tuples
+  - A Job object, which json can't save
+  - The status text "packing", because JSON only stores numbers and lists
+  answer: 1
+  explain: json only knows basic types like dictionaries, lists, strings and numbers. That's why jobs_to_json copies each Job's data into a plain dictionary, and jobs_from_json builds a new Job from it.
+- prompt: Why did the bug only show up after the 3 a.m. restart?
+  choices:
+  - Jobs created during the day were never saved, so there was nothing to load
+  - Before the restart the jobs were the originals in memory; only loaded jobs had text ids
+  - The night update changed the Job class, so old saved jobs no longer fit it
+  answer: 1
+  explain: The data only changed shape on its way through JSON. Bugs at the boundary between a program and its saved data often hide until a restart, an update or a second controller.

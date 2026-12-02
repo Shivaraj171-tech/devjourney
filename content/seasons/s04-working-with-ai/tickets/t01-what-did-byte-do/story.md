@@ -1,8 +1,8 @@
-**From:** Leo (Customer Support)
-**Ticket:** READ-401: What do late customers actually get back?
+**From:** Sofia (Shift Lead)
+**Ticket:** READ-401: What does Grabby really do with heavy trips?
 
-Month two. Over the weekend Byte wrote `app/refunds.py`, and this morning it posted this summary in the team chat:
-> Byte: "Done. Customers get **20% back if their order takes 45 minutes or more**. The refund is on the **food only**, so delivery fees are never refunded. And if any item is wrong, the customer gets the **whole order refunded**. 100% tested and verified."
+Month two. Over the weekend Byte wrote `grabby/counterweight.py`, and this morning it posted this summary in the team chat:
+> Byte: "Done. Grabby adds counterweight for **trips of 4500 g or more**: 20% of the trip. It's 20% of the **boxes only**, so foam and the carton are never counted. And if a box is dropped, the **whole job is packed again**. 100% tested and verified."
 
-I was about to paste that straight into the support FAQ. Maya says we only publish what the code really does.
-Could you read `app/refunds.py` and tell me where Byte's summary is right and where it isn't? I'd rather find out from you than from a customer with a screenshot.
+I was about to paste that straight into the shift handbook. Rosa says we only write down what the code really does.
+Could you read `grabby/counterweight.py` and tell me where Byte's summary is right and where it isn't? I'd rather find out from you than from a tipped-over arm.

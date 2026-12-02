@@ -1,38 +1,46 @@
 predict:
-  - code: |
-      for text in ["15", "ten", "20"]:
-          try:
-              percent = int(text)
-              print("tip", percent)
-          except ValueError:
-              print("bad tip:", text)
-      print("done")
-    question: "What does this print?"
-    answer: |
-      tip 15
-      bad tip: ten
-      tip 20
-      done
-    choices:
-      - |
-        tip 15
-        bad tip: ten
-        tip 20
-        done
-      - |
-        tip 15
-        bad tip: ten
-        done
-      - |
-        tip 15
-        tip ten
-        bad tip: ten
-        tip 20
-        done
-      - |
-        tip 15
-        bad tip: ten
-    explain: >-
-      When `int("ten")` raises ValueError, Python skips the rest of the `try` (so "tip ten" is never
-      printed), runs the `except` block, and then carries on with the loop as normal. A caught error
-      doesn't stop the program: "20" and "done" still run.
+- code: "for text in [\"15\", \"ten\", \"20\"]:\n    try:\n        percent = int(text)\n        print(\"foam\", percent)\n    except ValueError:\n        print(\"bad foam:\", text)\nprint(\"done\")\n"
+  question: What does this print?
+  answer: 'foam 15
+
+    bad foam: ten
+
+    foam 20
+
+    done
+
+    '
+  choices:
+  - 'foam 15
+
+    bad foam: ten
+
+    foam 20
+
+    done
+
+    '
+  - 'foam 15
+
+    bad foam: ten
+
+    done
+
+    '
+  - 'foam 15
+
+    foam ten
+
+    bad foam: ten
+
+    foam 20
+
+    done
+
+    '
+  - 'foam 15
+
+    bad foam: ten
+
+    '
+  explain: 'When `int("ten")` raises ValueError, Python skips the rest of the `try` (so "foam ten" is never printed), runs the `except` block, and then carries on with the loop as normal. A caught error doesn''t stop the program: "20" and "done" still run.'

@@ -1,14 +1,17 @@
 id: w044
-title: "Fixed one, broke one"
+title: Fixed one, broke one
 concept: regressions
 after: s04-t04
 code: |
   def label(text):
-      return text.upper()  # fix: "orbit20" -> "ORBIT20"
+      return text.upper()  # fix: "glass" -> "GLASS"
 
-  print(label("orbit20"))
-  print(label("Ana's Cafe"))
-question: "label used to return the text exactly as given, and the menu also uses it for restaurant names. The fix makes promo codes uppercase. What does the second print show?"
-choices: ["Ana's Cafe", "ANA'S CAFE", "Ana's cafe"]
+  print(label("glass"))
+  print(label("Ana's Bakery"))
+question: label used to return the text exactly as given, and the stickers also use it for customer names. The fix makes box labels uppercase. What does the second print show?
+choices:
+- Ana's Bakery
+- ANA'S BAKERY
+- Ana's bakery
 answer: 1
-explain: "upper() changes every letter, so the restaurant name that used to show as \"Ana's Cafe\" now shouts \"ANA'S CAFE\". The fix worked for promo codes, but every other caller of label changed too: that's a regression."
+explain: 'upper() changes every letter, so the customer name that used to show as "Ana''s Bakery" now shouts "ANA''S BAKERY". The fix worked for box labels, but every other caller of label changed too: that''s a regression.'

@@ -1,0 +1,17 @@
+# Prompt card: the prompt that should have produced this PR. Say what NOT to change.
+prompt:
+  goal: Write the prompt that gets Byte to add the slow zone, and nothing else.
+  options:
+  - prompt: add a slow zone
+    response_code: "SLOW_DISTANCE = 0.5\n\n\ndef slow_down(distance):\n    return distance < SLOW_DISTANCE\n"
+    verdict: vague
+    feedback: 'No distance, no units: Byte used metres, while every distance in our code is in millimetres, so a hand 300 mm away (300) would never count as close.'
+  - prompt: 'Add slow_down(distance_mm) to grabby/safety.py: True under 500 mm, otherwise False. And while you''re in there, clean up safety.py: shorter names, one-line returns, whatever reads best.'
+    response_code: "STOP = 200\nSLOW = 500\n\n\ndef must_stop(d):\n    return d < STOP\n\n\ndef slow_down(d):\n    return d < SLOW\n"
+    verdict: wrong
+    feedback: 'You invited a clean-up, and Byte rewrote the safety stop: new names that break every caller, and `<` where the rule needs `<=`. Unrequested changes are where regressions hide, so ask for exactly one change.'
+  - prompt: 'In grabby/safety.py, add slow_down(distance_mm): return True for anything under 500 mm, otherwise False. All distances are in millimetres. Don''t change must_stop or any other existing code.'
+    response_code: "SLOW_DISTANCE = 500  # millimetres\n\n\ndef slow_down(distance_mm):\n    \"\"\"True when something is under 500 mm away: Grabby moves at half speed.\"\"\"\n    return distance_mm < SLOW_DISTANCE\n"
+    verdict: good
+    feedback: Exact name, exact rule, the units, and a clear "don't change anything else". A PR made from this prompt would have nothing unrelated in it to review.
+  best: 2

@@ -1,23 +1,22 @@
 questions:
-  - prompt: "Why did the greeting show the literal text {name}?"
-    choices:
-      - "The name variable was empty when greet() ran"
-      - "The string had no f in front, so Python left {name} as plain text"
-      - "greet() needs a print() inside it before {name} gets filled in"
-    answer: 1
-    explain: "Only f-strings replace {name} with the variable's value. Without the f, the curly braces are just ordinary characters."
-  - prompt: "With name = \"Sam\", what does f\"Hi, {name}!\" give you?"
-    choices:
-      - "\"Hi, {name}!\""
-      - "\"Hi, name!\""
-      - "\"Hi, Sam!\""
-      - "An error, because name needs quotes inside the braces"
-    answer: 2
-    explain: "Inside an f-string, {name} is replaced by the value of the variable name, which is \"Sam\"."
-  - prompt: "Byte autocompletes `return \"Welcome back to Orbit Orders, {name}!\"` (no f). Which check would catch it?"
-    choices:
-      - "Check that greet(\"Sam\") starts with \"Welcome back to Orbit Orders, \""
-      - "Check that \"Sam\" appears in greet(\"Sam\")"
-      - "Check that greet(\"Sam\") gives back some text that isn't empty"
-    answer: 1
-    explain: "Only a check that looks for the real name can tell {name} from Sam. The other two pass on Byte's line too."
+- prompt: '`battery = 40`. What does `print("Battery {battery}%")` show?'
+  choices:
+  - Battery 40%
+  - Battery {battery}%
+  - An error, because battery is a number
+  answer: 1
+  explain: Without the `f`, the braces are ordinary characters. Python prints the text exactly as written.
+- prompt: '`name = "Grabby"`. Which line prints `Hi Grabby`?'
+  choices:
+  - print("Hi name")
+  - print(f"Hi {name}")
+  - print(f"Hi name")
+  answer: 1
+  explain: Only an f-string fills in a name, and only when the name is inside braces.
+- prompt: Why did the night shift see no error message?
+  choices:
+  - The code ran fine and returned text, just the wrong text
+  - Errors are hidden on the robot's screen
+  - Python fixed the string by itself
+  answer: 0
+  explain: A plain string with braces is valid Python. It runs without complaint and hands back the wrong words.

@@ -1,85 +1,72 @@
 # Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
 warmup:
   questions:
-    - prompt: "A variable is..."
-      choices:
-        - "a name that holds a value"
-        - "a function"
-        - "a file"
-      answer: 0
-      explain: "Like `city = \"Lisbon\"`."
-      review: s01-t01
-    - prompt: "A function that builds on another one..."
-      choices:
-        - "calls it and uses what it returns"
-        - "copies its code"
-        - "can't use it"
-      answer: 0
-      explain: "Like a coffee machine calling its own smaller parts."
-      review: s01-t09
-
+  - prompt: A variable is...
+    choices:
+    - a name that holds a value
+    - a function
+    - a file
+    answer: 0
+    explain: Like `battery = 87`.
+    review: s01-t01
+  - prompt: A function that builds on another one...
+    choices:
+    - calls it and uses what it returns
+    - copies its code
+    - can't use it
+    answer: 0
+    explain: Like the pre-move check calling must_stop and overloaded.
+    review: s01-t09
 steps:
-  - id: blueprint
-    title: "A blueprint for your own values"
-    builds_on:
-      - ticket: s01-t09
-        fact: "functions built from other functions"
-    body: |
-      A *class* is a blueprint for making your own kind of value. It bundles data (*attributes*) with functions that work on that data (*methods*). Each value made from a class is an *object*, with its own copy of the data. Think of a cookie cutter: the class is the cutter, the objects are the cookies, each decorated differently.
-    check:
-      prompt: "Two objects made from the same class..."
-      choices:
-        - "each have their own copy of the data"
-        - "share one copy of the data"
-        - "can't have different values"
-      answer: 0
-      explain: "Same shape, different decorations."
+- id: blueprint
+  title: A blueprint for your own values
+  builds_on:
+  - ticket: s01-t09
+    fact: functions built from other functions
+  body: 'A *class* is a blueprint for making your own kind of value. It bundles data (*attributes*) with functions that work on that data (*methods*). Each value made from a class is an *object*, with its own copy of the data. Think of a cookie cutter: the class is the cutter, the objects are the cookies, each decorated differently.
 
-  - id: init
-    title: "__init__ sets up the object"
-    builds_on:
-      - step: blueprint
-    body: |
-      ```python
-      class Counter:
-          def __init__(self, start):
-              self.count = start
-          def add_one(self):
-              self.count = self.count + 1
-      c = Counter(5)
-      c.add_one()
-      print(c.count)  # 6
-      ```
+    '
+  check:
+    prompt: Two objects made from the same class...
+    choices:
+    - each have their own copy of the data
+    - share one copy of the data
+    - can't have different values
+    answer: 0
+    explain: Same shape, different decorations.
+- id: init
+  title: __init__ sets up the object
+  builds_on:
+  - step: blueprint
+  body: "```python\nclass Counter:\n    def __init__(self, start):\n        self.count = start\n    def add_one(self):\n        self.count = self.count + 1\nc = Counter(5)\nc.add_one()\nprint(c.count)  # 6\n```\n\n`__init__` runs when you write `Counter(5)` and sets up the new object.\n"
+  check:
+    prompt: After `c = Counter(5)`, what is `c.count`?
+    choices:
+    - '5'
+    - '6'
+    - '0'
+    answer: 0
+    explain: '`__init__` stored the start value; `add_one` hasn''t run yet.'
+- id: self
+  title: Who is self?
+  builds_on:
+  - step: init
+  body: 'Inside a method, `self` is the object the method was called on. When you write `job.add_box(450)`, Python runs `add_box` with `self` = `job` and `weight_g` = `450`. You never pass `self` yourself.
 
-      `__init__` runs when you write `Counter(5)` and sets up the new object.
-    check:
-      prompt: "After `c = Counter(5)`, what is `c.count`?"
-      choices:
-        - "5"
-        - "6"
-        - "0"
-      answer: 0
-      explain: "`__init__` stored the start value; `add_one` hasn't run yet."
 
-  - id: self
-    title: "Who is self?"
-    builds_on:
-      - step: init
-    body: |
-      Inside a method, `self` is the object the method was called on. When you write `order.add_item(450)`, Python runs `add_item` with `self` = `order` and `price_cents` = `450`. You never pass `self` yourself.
+    Reach the object''s data through `self`. Writing `count` instead of `self.count` looks for an ordinary variable and gives a `NameError`.
 
-      Reach the object's data through `self`. Writing `count` instead of `self.count` looks for an ordinary variable and gives a `NameError`.
-    check:
-      prompt: "A method uses `count = count + 1`. What happens?"
-      choices:
-        - "NameError: it should be `self.count`"
-        - "It adds one to the object's count"
-        - "Nothing"
-      answer: 0
-      explain: "Without `self.`, Python looks for an ordinary variable."
-
+    '
+  check:
+    prompt: A method uses `count = count + 1`. What happens?
+    choices:
+    - 'NameError: it should be `self.count`'
+    - It adds one to the object's count
+    - Nothing
+    answer: 0
+    explain: Without `self.`, Python looks for an ordinary variable.
 challenge:
-  prompt: '`class Order:` with `__init__(self)` setting `self.items = []` and `add(self, p)` doing `self.items.append(p)`. After `a = Order(); b = Order(); a.add(450)`, what is `b.items`?'
+  prompt: '`class Job:` with `__init__(self)` setting `self.boxes = []` and `add(self, w)` doing `self.boxes.append(w)`. After `a = Job(); b = Job(); a.add(450)`, what is `b.boxes`?'
   choices:
   - '[]: each object has its own data'
   - '[450]'

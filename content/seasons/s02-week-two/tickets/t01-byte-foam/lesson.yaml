@@ -1,0 +1,62 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: '`total = 0`, then `for w in [2, 3]: total = total + w`. What is `total`?'
+    choices:
+    - '5'
+    - '3'
+    - '0'
+    answer: 0
+    explain: A running total keeps every item.
+    review: s01-t04
+steps:
+- id: what
+  title: What a review is
+  body: 'A *code review* is reading a change before it goes live, looking for bugs the author missed. Code from a person or an AI gets checked the same way.
+
+    '
+  check:
+    prompt: Who reviews code that Byte wrote?
+    choices:
+    - A person, the same way as anyone's code
+    - Nobody, AI code is already tested
+    - Byte itself
+    answer: 0
+    explain: Nothing merges without a human review.
+- id: steps
+  title: Three steps
+  builds_on:
+  - step: what
+  body: "1. **Read the description and docstrings.** What is the code *supposed* to do?\n2. **Check each line against that promise.** Plug in a real example.\n3. **Look for edge cases and side effects.** Empty lists, exact limits, data changed by accident.\n\n```python\ndef needs_two_hands(box_count):\n    \"\"\"Trays with 3 or more boxes need both grippers.\"\"\"\n    return box_count > 3\n\nprint(needs_two_hands(3))  # False, but the docstring promises True\n```\n"
+  check:
+    prompt: Which input shows the bug in `needs_two_hands`?
+    choices:
+    - '3'
+    - '5'
+    - '0'
+    answer: 0
+    explain: The edge of the rule, where > and >= disagree.
+- id: changed
+  title: Right answer, changed input
+  builds_on:
+  - step: steps
+  body: 'A function can return the right-looking answer while quietly changing something it was handed, like appending to a list it was given. And only flag real problems: "looks unusual" is not the same as "is wrong".
+
+    '
+  check:
+    prompt: A total function appends to the list it was given. What goes wrong?
+    choices:
+    - The caller's list changes
+    - The total is always 0
+    - Nothing, append is safe
+    answer: 0
+    explain: The caller's data now holds something it never had.
+challenge:
+  prompt: Byte's `boxes_left(weights, picked)` does `weights.pop()` once per picked box and returns `len(weights)`. The docstring says the tray list must not change. What happens on the second call with the same list?
+  choices:
+  - It gives a smaller answer, because the first call already removed boxes
+  - The same answer both times
+  - It crashes on the first call
+  - It returns the weights
+  answer: 0
+  explain: '`pop` changes the list it was given. The first call removes boxes from the real tray, so the second starts from fewer.'

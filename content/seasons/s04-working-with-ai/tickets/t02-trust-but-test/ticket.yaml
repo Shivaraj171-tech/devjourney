@@ -7,4 +7,4 @@ concepts: [conditionals, functions, writing-tests, test-first-verification]
 new_concept: test-first-verification
 estimated_minutes: 15
 tests_visible: true
-files_editable: [team_tests/test_vouchers.py]
+files_editable: [team_tests/test_slowdown.py]

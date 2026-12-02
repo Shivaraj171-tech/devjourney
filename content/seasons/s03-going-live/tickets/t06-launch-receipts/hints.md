@@ -1,5 +1,5 @@
-Start with `order_total`: copy the three lines that work out `total` from `receipt_email` (the correct copy) into it, and `return` the total instead of formatting it. Run the tests: the `order_total` checks should go green.
+Start with `trip_weight`: copy the three lines that work out `total` from `screen_report` (a correct copy) into it, and `return` the weight instead of formatting it. Run the tests: the `trip_weight` checks should go green.
 ---
-Now replace the maths in each message with one call to `order_total`, storing its result in `total`. Pass the `promo_code` along, or the discount gets lost again. `loyalty_points` can floor-divide `order_total`'s result by 100 directly.
+Now replace the maths in each message with one call to `trip_weight`, storing its result in `total`. Pass the `foam_percent` along, or the foam gets lost again. `label_kg` can floor-divide `trip_weight`'s result by 1000 directly.
 ---
-`order_total` needs three steps: the order's subtotal, the discount for that subtotal and promo code, and the subtotal minus the discount plus the delivery fee on the subtotal. In `receipt_email` and `confirmation_sms`, swap the old maths lines for the one `order_total` call; in `loyalty_points`, return its result floor-divided by 100.
+`trip_weight` needs three steps: the job's total box weight, the foam for that weight and percent, and the boxes plus the foam plus the carton. In `screen_report` and `driver_text`, swap the old maths lines for the one `trip_weight` call; in `label_kg`, return its result floor-divided by 1000.

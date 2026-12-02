@@ -1,0 +1,7 @@
+trace:
+- code: "def tray_weight(weights):\n    total = 0\n    for w in weights:\n        total = total + w\n    return total\n\nload = tray_weight([1200, 800, 1500])\n"
+  watch:
+  - w
+  - total
+  rows: 7
+  explain: Each time round the loop, `w` takes the NEXT box first, then `total` grows by it. A loop over the list itself (`for w in weights`) visits every box, the last one (1500) included, so the total ends at 3500.

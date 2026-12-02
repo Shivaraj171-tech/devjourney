@@ -1,0 +1,81 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: '`battery = 87`. What does `print(f"battery {battery}%")` show?'
+    choices:
+    - battery 87%
+    - battery {battery}%
+    - '87'
+    answer: 0
+    explain: The f fills in the value.
+    review: s01-t01
+steps:
+- id: numbers
+  title: Two kinds of number
+  body: 'Whole numbers are `int`, like `400`. Numbers with a decimal point are `float`, like `0.4`. The signs `+`, `-`, `*` and `/` do arithmetic.
+
+
+    ```python
+
+    mm = 400
+
+    print(mm / 1000)    # 0.4
+
+    print(mm * 2)       # 800
+
+    ```
+
+
+    `/` always gives a float: `1000 / 1000` is `1.0`.
+
+    '
+  check:
+    prompt: What does `2000 / 1000` give?
+    choices:
+    - '2.0'
+    - '2'
+    - '0.5'
+    answer: 0
+    explain: '`/` always hands back a float.'
+- id: units
+  title: Units hide inside numbers
+  builds_on:
+  - step: numbers
+  body: 'There are 1000 millimetres in a metre, so millimetres to metres is divide by 1000. Divide by 100 instead and every answer is 10 times too big.
+
+    '
+  check:
+    prompt: A box is 600 mm away. How many metres is that?
+    choices:
+    - '0.6'
+    - '6'
+    - '60'
+    answer: 0
+    explain: 600 / 1000 is 0.6.
+- id: floor
+  title: // throws the decimals away
+  builds_on:
+  - step: numbers
+  body: '`//` divides and drops everything after the decimal point, so `400 // 1000` is `0`. Handy for counting whole things, wrong for distances.
+
+
+    To check a conversion, try a value you know, like 1000 mm, which must be exactly 1 m.
+
+    '
+  check:
+    prompt: What does `400 // 1000` give?
+    choices:
+    - '0'
+    - '0.4'
+    - '1'
+    answer: 0
+    explain: 0.4 with the decimals dropped is 0.
+challenge:
+  prompt: Grabby's tray sensor reads 2500 mm, and someone wrote `metres = 2500 // 100`. What is `metres`, and what should it be?
+  choices:
+  - 25, and it should be 2.5
+  - 2.5, which is right
+  - 2, and it should be 2.5
+  - 25.0, and it should be 0.25
+  answer: 0
+  explain: 'Two slips: dividing by 100 instead of 1000, and // where / was needed. 2500 // 100 is 25, while 2500 / 1000 is 2.5.'

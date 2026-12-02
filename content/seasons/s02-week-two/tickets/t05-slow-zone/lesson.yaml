@@ -1,0 +1,73 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: A rule says "200 mm or closer". Which comparison fits?
+    choices:
+    - <=
+    - <
+    - '>'
+    answer: 0
+    explain: '''Or closer'' includes the edge.'
+    review: s01-t03
+  - prompt: In a review, what do you check each line against?
+    choices:
+    - The promise in the description and docstrings
+    - How short the line is
+    - Whether Byte wrote it
+    answer: 0
+    explain: Code must keep its promise.
+    review: s02-t01
+steps:
+- id: diff
+  title: Plus, minus, unchanged
+  builds_on:
+  - ticket: s02-t01
+    fact: how to review a change
+  body: "A *diff* shows only the lines that changed. **+** added, **-** removed, a space unchanged.\n\n```\n def pre_move(weights, distance_mm):\n     ok = not overloaded(weights)\n-    ok = ok and not must_stop(distance_mm)\n     return ok\n```\n"
+  check:
+    prompt: What did that diff do?
+    choices:
+    - Removed the obstacle check
+    - Added an obstacle check
+    - Changed nothing
+    answer: 0
+    explain: The - line is gone, and nothing stops the arm for an obstacle now.
+- id: belongs
+  title: Does each line belong?
+  builds_on:
+  - step: diff
+  body: 'For each **+** or **-** line, ask: is this part of what the description says the PR does? If yes, is it correct? If not, why is it here?
+
+    '
+  check:
+    prompt: A PR for a new feature also edits an unrelated function. What do you do?
+    choices:
+    - Check that line just as carefully
+    - Skip it, it's not the feature
+    - Approve, tidy-ups are always safe
+    answer: 0
+    explain: Every changed line must belong and be right.
+- id: while
+  title: While I was in there
+  builds_on:
+  - step: belongs
+  body: 'The riskiest lines are often the small "while I was in there" changes next to the main feature. Nobody is looking for bugs there.
+
+    '
+  check:
+    prompt: Byte's description says it "tidied up" a function. What does that tell a reviewer?
+    choices:
+    - Read that function's change closely
+    - That function is fine
+    - Nothing
+    answer: 0
+    explain: A tidy-up is a change, and changes break things.
+challenge:
+  prompt: 'Diff: `-    if weight_g >= HEAVY_BOX:` / `+    if weight_g > HEAVY_BOX:` in a PR titled "Add EGGS to the fragile list". Which box is now handled wrongly?'
+  choices:
+  - A box of exactly 3000 g
+  - A box of 3001 g
+  - A box of eggs
+  - A 0 g box
+  answer: 0
+  explain: 'The edge moved: 3000 g used to count as heavy and now moves at full speed. And the change has nothing to do with the PR''s title.'

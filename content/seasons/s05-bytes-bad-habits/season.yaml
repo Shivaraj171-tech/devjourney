@@ -6,9 +6,9 @@ intro: |
   doesn't have. It "fixes" red tests by changing the test. It explains errors it
   hasn't read, and it can't resist adding extras. This month you learn the
   Python behind each habit (try/except, while loops, string methods, nested
-  data, tuples and sorting) and how to spot it in a diff before it ships. Maya's
-  rule for the month: "Small, reviewable changes. If I can't read it in two
-  minutes, it's too big."
+  data, tuples and sorting) and how to spot it in a diff before it reaches
+  Grabby. Rosa's rule for the month: "Small, reviewable changes. If I can't
+  read it in two minutes, it's too big."
 tickets:
   - t01-the-tip-box
   - t02-ping-the-riders

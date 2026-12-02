@@ -1,42 +1,25 @@
-# Partial: Byte writes subtotal(); label() is yours.
+# Partial: Byte writes total_weight(); label() is yours.
 suggestion:
-  file: app/order.py
-  find: "        return 0  # TODO"
-  replace: "        return cart_subtotal(self.items)"
+  file: grabby/job.py
+  find: '        return 0  # TODO'
+  replace: '        return tray_weight(self.boxes)'
   correct: true
   partial: true
-  says: "subtotal() done: cart_subtotal already adds up a list of prices, so I reused it. label() is yours."
-  explain: >-
-    Correct for one method: self.items is this order's list, and cart_subtotal adds it up. label()
-    still returns "": build it from self.order_id, self.customer and self.subtotal(), with format_price
-    for the dollars.
-
-# Prompt card: give Byte the real names, or it invents them.
+  says: 'total_weight() done: tray_weight already adds up a list of weights, so I reused it. label() is yours.'
+  explain: 'Correct for one method: self.boxes is this job''s list, and tray_weight adds it up. label() still returns "": build it from self.job_id, self.customer and self.total_weight(), with " g" after the number.'
 prompt:
-  goal: "Ask Byte to write `Order.label()` for the kitchen screen."
+  goal: Ask Byte to write `Job.label()` for Grabby's screen.
   options:
-    - prompt: "Write label() for the Order class. It should return a friendly kitchen-screen line with the order number, the customer's name and the total price in dollars, exactly like 'Order 1001 for Sam: $17.00', for any order."
-      response_code: |
-        def label(self):
-            return f"Order {self.id} for {self.customer_name}: {self.total_price().format()}"
-      verdict: wrong
-      feedback: >-
-        self.id, self.customer_name and total_price() don't exist: Byte guessed what an Order "usually" has.
-        Python only complains when the line runs, so this would crash the kitchen screen, not your editor.
-    - prompt: "Write a label function that shows the order."
-      response_code: |
-        def label(self):
-            print(f"Order {self.order_id} for {self.customer}: {self.subtotal()}")
-      verdict: vague
-      feedback: >-
-        "Shows" made Byte print instead of return, so label() gives back None, and the price is raw cents
-        (1700). Say exactly what the function returns, with an example.
-    - prompt: "Write Order.label() in app/order.py. Return e.g. 'Order 1001 for Sam: $17.00'. Use self.order_id, self.customer, self.subtotal() and format_price from app/menu.py (already imported)."
-      response_code: |
-        def label(self):
-            return f"Order {self.order_id} for {self.customer}: {format_price(self.subtotal())}"
-      verdict: good
-      feedback: >-
-        Real attribute and function names plus an exact example: nothing left to invent. Byte's line uses
-        only things that exist in order.py.
+  - prompt: 'Write label() for the Job class. It should return a friendly screen line with the job number, the customer''s name and the total weight in grams, exactly like ''Job 1001 for Sam: 1700 g'', for any job.'
+    response_code: "def label(self):\n    return f\"Job {self.id} for {self.customer_name}: {self.weight_total()} g\"\n"
+    verdict: wrong
+    feedback: 'self.id, self.customer_name and weight_total() don''t exist: Byte guessed what a Job "usually" has. Python only complains when the line runs, so this would crash Grabby''s screen, not your editor.'
+  - prompt: Write a label function that shows the job.
+    response_code: "def label(self):\n    print(f\"Job {self.job_id} for {self.customer}: {self.boxes}\")\n"
+    verdict: vague
+    feedback: '"Shows" made Byte print instead of return, so label() gives back None, and it prints the raw list ([1250, 450]) instead of the total. Say exactly what the function returns, with an example.'
+  - prompt: 'Write Job.label() in grabby/job.py. Return e.g. ''Job 1001 for Sam: 1700 g''. Use self.job_id, self.customer and self.total_weight().'
+    response_code: "def label(self):\n    return f\"Job {self.job_id} for {self.customer}: {self.total_weight()} g\"\n"
+    verdict: good
+    feedback: 'Real attribute and method names plus an exact example: nothing left to invent. Byte''s line uses only things that exist in job.py.'
   best: 2

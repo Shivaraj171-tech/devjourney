@@ -1,20 +1,20 @@
 id: s01
 title: "Your First Week"
 intro: >
-  Orbit Orders is a small team building a food-ordering app, and as of today
-  you're its newest junior developer. Week one is small fixes in a codebase you've
-  never seen, for customers who notice everything. Maya, the tech lead, has
-  queued your first tickets. Some of this code came from Byte, the office robot's
-  autocomplete, and was accepted without anyone checking it. Spotting that is
-  part of the job.
+  Orbit Orders is a small team building a food-delivery app, and as of today
+  you're its newest junior developer. Week one is on the packing bench, with
+  Rosa and Grabby, the robot arm that packs every order before a rider takes it.
+  Small fixes in code you've never seen, on a robot that notices everything.
+  Some of this code came from Byte, the office robot's autocomplete, and was
+  accepted without anyone checking it. Spotting that is part of the job.
 tickets:
   - t01-welcome
-  - t02-menu-prices
-  - t03-free-delivery
-  - t04-cart-subtotal
-  - t05-cart-badge
-  - t06-order-again
-  - t07-find-the-discount
-  - t08-no-promo-crash
-  - t09-order-summary
-  - t10-leaky-orders
+  - t02-four-metres-away
+  - t03-stop-at-the-line
+  - t04-tray-weighs-one-box
+  - t05-which-joints-are-hot
+  - t06-no-speed-for-the-wrist
+  - t07-how-fast-for-this-box
+  - t08-no-box-no-message
+  - t09-pre-move-check
+  - t10-yesterdays-moves

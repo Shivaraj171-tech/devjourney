@@ -7,14 +7,14 @@ Think of moving house: you pack your things into labelled boxes, and unpack them
 ```python
 import json
 
-text = json.dumps({"lemonade": 299, 7: "table"})
-print(text)               # {"lemonade": 299, "7": "table"}
+text = json.dumps({"GLASS": 5, 7: "cell"})
+print(text)            # {"GLASS": 5, "7": "cell"}
 back = json.loads(text)
-print(back["lemonade"])   # 299
-print(list(back))         # ['lemonade', '7']
+print(back["GLASS"])   # 5
+print(list(back))      # ['GLASS', '7']
 ```
 
-Values like `299` survive the trip as numbers, but the key `7` came back as the text `"7"`. (`list(back)` lists a dictionary's keys.)
+Values like `5` survive the trip as numbers, but the key `7` came back as the text `"7"`. (`list(back)` lists a dictionary's keys.)
 
 Today's code also walks through a dictionary with `for key, value in d.items():`, which gives you each pair in turn: the key in the first name, its value in the second.
 

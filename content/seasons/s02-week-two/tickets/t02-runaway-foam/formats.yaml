@@ -1,0 +1,7 @@
+trace:
+- code: "def add_foam(weights, foam):\n    weights.append(foam)\n    return len(weights)\n\ntray = [100]\nn = add_foam(tray, 50)\nn = add_foam(tray, 25)\n"
+  watch:
+  - tray
+  - n
+  rows: 3
+  explain: '`tray` is never assigned again after line 5, yet it changes: `weights` inside `add_foam` is the SAME list as `tray`, so `.append` changes the caller''s list. That is a side effect, and it is why the list keeps growing with every call.'

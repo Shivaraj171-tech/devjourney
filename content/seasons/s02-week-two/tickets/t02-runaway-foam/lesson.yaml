@@ -1,0 +1,65 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: Which line in Byte's PR changed the tray list?
+    choices:
+    - weights.append(foam)
+    - return int(boxes_g * percent)
+    - FOAM_PERCENTS = [10, 15, 20]
+    answer: 0
+    explain: append changes the list it is called on.
+    review: s02-t01
+steps:
+- id: result
+  title: Result and side effect
+  builds_on:
+  - ticket: s02-t01
+    fact: check each line against the promise
+  body: 'A function''s *result* is what it returns. A *side effect* is anything else it changes along the way, such as adding an item to a list that was passed in. Some side effects are the whole point; others are accidents.
+
+    '
+  check:
+    prompt: Appending to a list you were given is...
+    choices:
+    - a side effect
+    - the result
+    - a return value
+    answer: 0
+    explain: It changes something outside the function.
+- id: example
+  title: The tray that changed
+  builds_on:
+  - step: result
+  body: "```python\ndef total_with_lid(weights):\n    weights.append(80)  # an 80 g lid\n    return sum(weights)\n\ntray = [500, 300]\nprint(total_with_lid(tray))  # 880\nprint(tray)                  # [500, 300, 80]  <- the tray changed!\n```\n"
+  check:
+    prompt: What does a second `total_with_lid(tray)` print?
+    choices:
+    - '960'
+    - '880'
+    - '800'
+    answer: 0
+    explain: 'The first lid is still in the list, so a second one is added: 500 + 300 + 80 + 80.'
+- id: spot
+  title: How to spot it
+  builds_on:
+  - step: example
+  body: 'If calling a function twice gives two different answers, or your data looks different afterwards, look for a line that changes an input when the function only needed to *read* it. And `//` keeps weights whole: `1999 * 15 // 100` is 299.
+
+    '
+  check:
+    prompt: Two calls with the same list give two answers. Look for...
+    choices:
+    - a line that changes the input
+    - a missing import
+    - a typo in the docstring
+    answer: 0
+    explain: Something is changing between the calls.
+challenge:
+  prompt: '`def heaviest(weights): weights.sort(); return weights[-1]`. It returns the right number. What else happens?'
+  choices:
+  - The caller's tray list is now sorted, a side effect
+  - Nothing else
+  - It crashes on the second call
+  - It returns the lightest box
+  answer: 0
+  explain: '`.sort()` sorts the list in place. `max(weights)` gives the same answer without changing the list.'

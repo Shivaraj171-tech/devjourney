@@ -2,10 +2,10 @@ id: s03
 title: "Month One: Going Live"
 intro: |
   Two weeks in, the investors liked the demo, and this month Orbit Orders goes
-  live: actual customers paying actual money at lunchtime. The code has to grow
-  up. Orders need a proper shape, they need to survive a server restart, and the
-  team needs tests it can trust. Maya has planned the month. Byte has promised
-  to be careful, more or less.
+  live: real customers, and every order packed by a row of Grabbys on the
+  packing line. The robot code has to grow up. Packing jobs need a proper shape,
+  they need to survive a controller restart, and the team needs tests it can
+  trust. Rosa has planned the month. Byte has promised to be careful, more or less.
 tickets:
   - t01-order-class
   - t02-lost-orders

@@ -1,5 +1,5 @@
 id: s03-t06
-title: "One total to rule them all"
+title: "One trip weight to rule them all"
 type: feature
 level: junior
 track: building
@@ -7,4 +7,4 @@ concepts: [functions, classes, writing-tests, refactoring]
 new_concept: refactoring
 estimated_minutes: 20
 tests_visible: true
-files_editable: [app/receipts.py]
+files_editable: [grabby/reports.py]

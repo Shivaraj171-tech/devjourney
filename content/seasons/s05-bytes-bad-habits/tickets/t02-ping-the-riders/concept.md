@@ -2,7 +2,7 @@
 
 A `for` loop walks through something you already have, like a list. A `while` loop keeps going *as long as a condition is true*, which is what you need when you don't know in advance how many rounds it will take: "keep retrying while the wait is short enough".
 
-Think of stirring a sauce "until it thickens". Nobody tells you "stir 40 times"; you check before every stir, and you stop as soon as the check says so.
+Think of tightening a jar lid "until it stops turning". Nobody tells you "turn it 12 times"; you check before every turn, and you stop as soon as the check says so.
 
 ```python
 wait = 1

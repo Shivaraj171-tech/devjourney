@@ -1,17 +1,7 @@
 trace:
-  - code: |
-      def count_items(orders):
-          count = 0
-          for order in orders:
-              for item in order["items"]:
-                  count = count + 1
-          return count
-
-      orders = [{"id": 1, "items": ["pizza", "cola"]}, {"id": 2, "items": ["salad"]}]
-      n = count_items(orders)
-    watch: [item, count]
-    rows: 7
-    explain: >-
-      Two loops, one inside the other: the outer one picks an order (a dict), the inner one walks
-      that order's `"items"` list. The inner loop finishes ALL of order 1's items ('pizza', 'cola')
-      before the outer loop moves on to order 2. Three items in total, so `count` ends at 3.
+- code: "def count_boxes(jobs):\n    count = 0\n    for job in jobs:\n        for box in job[\"boxes\"]:\n            count = count + 1\n    return count\n\njobs = [{\"id\": 1, \"boxes\": [\"bolts\", \"nuts\"]}, {\"id\": 2, \"boxes\": [\"eggs\"]}]\nn = count_boxes(jobs)\n"
+  watch:
+  - box
+  - count
+  rows: 7
+  explain: 'Two loops, one inside the other: the outer one picks a job (a dict), the inner one walks that job''s `"boxes"` list. The inner loop finishes ALL of job 1''s boxes (''bolts'', ''nuts'') before the outer loop moves on to job 2. Three boxes in total, so `count` ends at 3.'

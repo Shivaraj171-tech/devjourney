@@ -1,14 +1,17 @@
 id: w040
-title: "Same behaviour, one place"
+title: Same behaviour, one place
 concept: refactoring
 after: s03-t06
 code: |
-  def email_total(subtotal, discount, fee):
-      return f"Email: {subtotal - discount + fee}"
+  def screen_weight(boxes, foam, carton):
+      return f"Screen: {boxes + foam + carton}"
 
-  def sms_total(subtotal, discount, fee):
-      return f"SMS: {subtotal + fee}"
-question: "You move the maths into one helper, total(subtotal, discount, fee), for both messages. Which helper keeps email_total's behaviour exactly?"
-choices: ["def total(subtotal, discount, fee): return subtotal + fee", "def total(subtotal, discount, fee): return subtotal - (discount + fee)", "def total(subtotal, discount, fee): return subtotal - discount + fee"]
+  def driver_weight(boxes, foam, carton):
+      return f"Driver: {boxes + carton}"
+question: You move the maths into one helper, trip(boxes, foam, carton), for both messages. Which helper keeps screen_weight's behaviour exactly?
+choices:
+- 'def trip(boxes, foam, carton): return boxes + carton'
+- 'def trip(boxes, foam, carton): return boxes - (foam + carton)'
+- 'def trip(boxes, foam, carton): return boxes + foam + carton'
 answer: 2
-explain: "A refactor must give the same results as before, so the helper copies email_total's maths exactly. Notice sms_total forgot the discount: sharing one helper fixes that copy too."
+explain: 'A refactor must give the same results as before, so the helper copies screen_weight''s maths exactly. Notice driver_weight forgot the foam: sharing one helper fixes that copy too.'

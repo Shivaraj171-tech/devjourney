@@ -1,0 +1,8 @@
+# Wrong: Byte copies the stop rule in by hand and loses the edge of the safety line.
+suggestion:
+  file: grabby/precheck.py
+  find: '    nearest_note = "clear"'
+  replace: '    nearest_note = "stop" if distance_mm < 200 else "clear"'
+  correct: false
+  says: 'No need for another import: the stop rule is just distance under 200 mm.'
+  explain: The rule is 200 mm or closer. Copying it in with `<` brings back the edge bug from the safety-stop ticket, and the placeholders are still zeros. Call `must_stop(distance_mm)` and the helpers for the other lines.
