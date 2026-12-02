@@ -1,7 +1,7 @@
 # Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
 warmup:
   questions:
-    - prompt: "In standard DH, joint i turns about the z axis of..."
+    - prompt: "Standard DH: which frame's z axis is joint i's axis?"
       choices:
         - "frame i-1"
         - "frame i"
@@ -44,7 +44,7 @@ steps:
       - ticket: s42-t05
         fact: "frame i-1 holds joint i's axis"
     body: |
-      Let P_k be frame k at home, with z axis z_k and origin o_k. Joint i turns about z_(i-1) through o_(i-1):
+      Let P_k be frame k at home, with z axis z_k and origin o_k. Joint i spins on the axis z_(i-1), which passes through o_(i-1):
 
       ```text
       S_i = (z_(i-1), -z_(i-1) × o_(i-1))      i = 1 .. n        M = P_n

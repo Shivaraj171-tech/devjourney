@@ -1,0 +1,135 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "At a singularity, the Jacobian..."
+      choices:
+        - "loses rank, and some gripper direction needs infinite joint speed"
+        - "becomes the identity"
+        - "gets an extra column"
+      answer: 0
+      explain: "Dependent columns: one direction of motion is lost."
+      review: s43-t06
+    - prompt: "v = J q̇ says the gripper's velocity is..."
+      choices:
+        - "the Jacobian times the joint speeds"
+        - "the joint speeds divided by J"
+        - "the sum of the joint angles"
+      answer: 0
+      explain: "J maps joint speeds to gripper velocity."
+      review: s43-t02
+
+steps:
+  - id: budget
+    title: "What a speed budget buys"
+    builds_on:
+      - ticket: s43-t02
+        fact: "v = J q̇"
+    body: |
+      Give the joints a "speed budget": any q̇ with |q̇| ≤ 1. The gripper velocities v = J q̇ that budget can buy fill an ellipsoid (a linear map turns a ball into an ellipsoid). Its long axis is the direction the arm moves in most easily; its short axis the hardest one.
+    check:
+      prompt: "The ellipsoid's short axis is..."
+      choices:
+        - "the direction the gripper finds hardest to move in"
+        - "the direction it moves in most easily"
+        - "always vertical"
+      answer: 0
+      explain: "The same joint-speed budget buys the least gripper speed along the short axis."
+
+  - id: flat
+    title: "It goes flat at a singularity"
+    builds_on:
+      - step: budget
+      - ticket: s43-t06
+        fact: "a singularity loses one direction"
+    body: |
+      Near a singularity the short axis shrinks to nothing: the ellipsoid goes flat, and moving that way costs enormous joint speed. Two numbers summarise the shape: its volume (Yoshikawa's manipulability w) and how stretched it is (the condition number κ, longest over shortest radius).
+    check:
+      prompt: "What does a flat ellipsoid tell you?"
+      choices:
+        - "The arm is near a singularity"
+        - "The arm is at its fastest"
+        - "The Jacobian has no columns"
+      answer: 0
+      explain: "One radius has shrunk to almost nothing: that direction is nearly lost."
+
+  - id: radii
+    title: "Radii from singular values"
+    builds_on:
+      - step: budget
+    body: |
+      With J invertible, q̇ = J⁻¹ v, so |q̇|² ≤ 1 becomes
+
+      ```text
+      vᵀ (J Jᵀ)⁻¹ v ≤ 1
+      ```
+
+      J Jᵀ is symmetric, so it has orthogonal eigenvectors u_k and real eigenvalues λ_k ≥ 0. Along u_k the condition reads |v|² / λ_k ≤ 1, so the radius is
+
+      ```text
+      r_k = sqrt(λ_k) = σ_k        (the singular values of J)
+      ```
+    check:
+      prompt: "J Jᵀ has eigenvalues 4 and 0.25. What are the ellipse's radii?"
+      choices:
+        - "2 and 0.5"
+        - "4 and 0.25"
+        - "16 and 0.0625"
+      answer: 0
+      explain: "Radii are square roots of the eigenvalues of J Jᵀ: σ, not σ²."
+
+  - id: yoshikawa
+    title: "Yoshikawa's manipulability"
+    builds_on:
+      - step: radii
+    body: |
+      The ellipsoid's volume is (4π/3) r1 r2 r3, so the measure is
+
+      ```text
+      w = sqrt(det(J Jᵀ)) = σ1 σ2 σ3 = |det J|   (for a square J)
+      ```
+
+      For a redundant arm (more joints than directions) J isn't square, but sqrt(det(J Jᵀ)) still works. That's why it's the textbook definition.
+
+      Example: J = [[0, -0.5], [2, 0]] stretches x by 2 and y by 0.5, then turns by 90°. Radii 2 and 0.5, so w = 2 x 0.5 = 1 = |det J|.
+    check:
+      prompt: "Why is w defined as sqrt(det(J Jᵀ)) rather than |det J|?"
+      choices:
+        - "It still works when J isn't square, for a redundant arm"
+        - "It is faster to compute"
+        - "|det J| is always zero"
+      answer: 0
+      explain: "For square J they agree; only sqrt(det(J Jᵀ)) handles more joints than directions."
+
+  - id: kappa
+    title: "Two different questions"
+    builds_on:
+      - step: yoshikawa
+    body: |
+      w falls to 0 at a singularity but also shrinks if you just scale the arm down. κ = σ_max / σ_min only measures how lopsided the ellipsoid is (1 = a ball, ∞ = flat).
+
+      Here every entry of Jv is in the same unit (m/s per rad/s), so scaling the arm, or switching from metres to millimetres, scales all of Jv together and κ doesn't change. That is only true when J's rows share one unit: ticket 9's 6x6 Jacobian mixes m/s rows with rad/s rows, and there κ depends on the length unit.
+    check:
+      prompt: "You build the same arm at half the size. What happens to w and κ for Jv?"
+      choices:
+        - "w shrinks, κ stays the same"
+        - "Both stay the same"
+        - "κ shrinks, w stays the same"
+      answer: 0
+      explain: "Every radius halves: the volume shrinks, but longest over shortest is unchanged."
+
+  - id: sqrt
+    title: "The missing square root"
+    builds_on:
+      - step: radii
+    body: |
+      Using λ as the radius squares everything: big directions look bigger, small ones much smaller, and the ellipsoid looks flatter than it is (κ squared). Using det(J Jᵀ) without the root gives w², which is tiny when w is merely small. Both mistakes keep the eigenvectors right, so the picture points the right way and looks plausible.
+
+      "The singular values are the eigenvalues of J Jᵀ" is a sentence AIs (and people) write all the time. Check one diagonal case by hand, and check the units: radii are in m/s per rad/s, like J's entries.
+    check:
+      prompt: "Your ellipsoid points the right way but looks much flatter than expected. Likely bug?"
+      choices:
+        - "Eigenvalues of J Jᵀ used as radii, without the square root"
+        - "The eigenvectors are wrong"
+        - "J was transposed"
+      answer: 0
+      explain: "Skipping the root squares every radius, so κ comes out squared while the axes still point right."
