@@ -107,6 +107,11 @@ test("the 2-minute lesson on s01-t01 unfolds in the brief and shows the Strings 
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   const lesson = page.getByTestId("lesson");
+  // The step-by-step lesson opens at step 1 (the course's first lesson has no warm-up);
+  // its one-page version is the original concept.md.
+  await expect(page.getByTestId("lesson-warmup")).toHaveCount(0);
+  await expect(page.getByTestId("lesson-step-0")).toBeVisible();
+  await page.getByTestId("lesson-one-page").click();
   // The toggle label also says "Strings" now (human concept names), so take the lesson title.
   await expect(lesson.getByText("Strings", { exact: true }).last()).toBeVisible();
   const code = lesson.locator("pre").first();
