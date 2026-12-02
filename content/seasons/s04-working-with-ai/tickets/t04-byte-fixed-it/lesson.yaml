@@ -1,0 +1,67 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "Where do good test examples come from?"
+      choices:
+        - "The spec"
+        - "The code under test"
+        - "The AI's explanation"
+      answer: 0
+      explain: "Then the tests can disagree with a mistake."
+      review: s04-t02
+
+steps:
+  - id: regression
+    title: "A fix that breaks something else"
+    body: |
+      A *regression* is when a change breaks something that used to work. The new problem goes away, but an old case quietly changes. AI fixes are especially prone to this, because the AI focuses on the one example you gave it.
+
+      Think of a plumber who fixes the kitchen drip and turns off the bathroom water while doing it.
+    check:
+      prompt: "What is a regression?"
+      choices:
+        - "Something that used to work and broke after a change"
+        - "A brand-new bug in new code"
+        - "A slow test"
+      answer: 0
+      explain: "The old case changed while the new one got fixed."
+
+  - id: example
+    title: "Iphone"
+    builds_on:
+      - step: regression
+    body: |
+      ```python
+      def shout(word):
+          return word.capitalize()  # fix for "hi" -> "Hi"
+
+      print(shout("hi"))      # Hi
+      print(shout("iPhone"))  # Iphone
+      ```
+
+      The fix works for `"hi"`, but `"iPhone"` used to stay as typed and now doesn't: `capitalize()` also lowercases the rest.
+    check:
+      prompt: "What does `\"iPhone\".capitalize()` give?"
+      choices:
+        - "Iphone"
+        - "IPhone"
+        - "iPhone"
+      answer: 0
+      explain: "capitalize also lowercases everything after the first letter."
+
+  - id: safety-net
+    title: "Run all the tests"
+    builds_on:
+      - step: example
+      - ticket: s04-t02
+        fact: "tests from the spec"
+    body: |
+      Tests you already have are your safety net: run *all* of them after every fix, not just the new one. When you read a fix, ask "what else goes through this line?" A one-line change to a shared helper changes every caller.
+    check:
+      prompt: "After a fix, which tests do you run?"
+      choices:
+        - "All of them"
+        - "Only the new one"
+        - "None, the fix is small"
+      answer: 0
+      explain: "The old tests catch the old cases that changed."

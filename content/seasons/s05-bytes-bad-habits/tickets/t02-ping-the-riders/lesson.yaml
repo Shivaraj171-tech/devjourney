@@ -1,0 +1,68 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "A `for` loop over a list runs..."
+      choices:
+        - "once for each item"
+        - "until a condition is false"
+        - "forever"
+      answer: 0
+      explain: "It walks through something you already have."
+      review: s01-t04
+
+steps:
+  - id: while
+    title: "while: as long as a condition is true"
+    builds_on:
+      - ticket: s01-t04
+        fact: "for loops"
+    body: |
+      A `while` loop keeps going *as long as a condition is true*, which is what you need when you don't know in advance how many rounds it will take. Think of stirring a sauce "until it thickens": you check before every stir, and stop as soon as the check says so.
+    check:
+      prompt: "When do you want `while` instead of `for`?"
+      choices:
+        - "When you don't know in advance how many rounds it takes"
+        - "When you have a list"
+        - "Never"
+      answer: 0
+      explain: "for walks through what you have; while checks each round."
+
+  - id: three
+    title: "Start, step, condition"
+    builds_on:
+      - step: while
+    body: |
+      ```python
+      wait = 1
+      while wait <= 8:
+          print(wait)       # prints 1, then 2, 4 and 8
+          wait = wait * 2
+      print("stop at", wait)  # stop at 16
+      ```
+
+      Every `while` loop needs a **start** (`wait = 1`), a **step** that changes something each round (`wait = wait * 2`), and a **condition** that the step eventually makes false. Use the value, *then* step, or you skip the first value.
+    check:
+      prompt: "What is `wait` when the loop stops?"
+      choices:
+        - "16"
+        - "8"
+        - "1"
+      answer: 0
+      explain: "8 passes the check and doubles to 16, which fails it."
+
+  - id: forever
+    title: "The loop that never ends"
+    builds_on:
+      - step: three
+    body: |
+      If nothing in the body moves the condition towards false, the loop never ends and the program freezes. Starting at `wait = 0` does it too: `0 * 2` is still `0`.
+
+      For every `while` an AI writes, trace the first and last round by hand, and point at the line that makes it stop.
+    check:
+      prompt: "The same loop starts at `wait = 0`. What happens?"
+      choices:
+        - "It never ends: 0 * 2 is still 0"
+        - "It prints 0 once"
+        - "It stops at 16"
+      answer: 0
+      explain: "The step never moves the condition towards false."

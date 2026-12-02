@@ -1,0 +1,79 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "`for key, value in d.items():` gives you..."
+      choices:
+        - "each pair of a dictionary, key then value"
+        - "only the keys"
+        - "only the values"
+      answer: 0
+      explain: "items() gives the (key, value) pairs."
+      review: s03-t02
+    - prompt: "Which line of a traceback names the error?"
+      choices:
+        - "The last one"
+        - "The first one"
+        - "None of them"
+      answer: 0
+      explain: "Read it from the bottom up."
+      review: s02-t03
+
+steps:
+  - id: tuple
+    title: "Tuples and unpacking"
+    builds_on:
+      - ticket: s03-t02
+        fact: "walking a dictionary with .items()"
+    body: |
+      A *tuple* is a small, fixed group of values in round brackets, like `("margherita", 41)`: a dish and its count. `dish, count = pair` *unpacks* it into two names, and so does `for dish, count in pairs:`. Unpacking only works if each item really has exactly two parts.
+    check:
+      prompt: "After `dish, count = (\"tea\", 2)`, what is `count`?"
+      choices:
+        - "2"
+        - "\"tea\""
+        - "(\"tea\", 2)"
+      answer: 0
+      explain: "The second name gets the second part."
+
+  - id: key
+    title: "Sorting with key="
+    builds_on:
+      - step: tuple
+    body: |
+      `sorted(things, key=f)` sorts by whatever `f` returns for each item. Like a race results board: sort the lines by the time column, but keep each line together.
+
+      ```python
+      pairs = [("tea", 2), ("margherita", 41), ("lemonade", 30)]
+      def by_count(pair):
+          return pair[1]
+      print(sorted(pairs, key=by_count, reverse=True)[0])  # ('margherita', 41)
+      ```
+
+      A key can return a tuple too: Python compares the first items, and only looks at the second ones on a tie. `(-count, dish)` puts big counts first, then names A-Z.
+    check:
+      prompt: "What does `key=by_count` sort by?"
+      choices:
+        - "Each pair's count"
+        - "The dish names"
+        - "The order they were added"
+      answer: 0
+      explain: "by_count returns pair[1], the count."
+
+  - id: keys-only
+    title: "Sorting a dictionary gives keys"
+    builds_on:
+      - step: key
+      - ticket: s02-t03
+        fact: "reading a traceback"
+    body: |
+      `sorted(counts)` sorts the dictionary's KEYS only, plain strings. `for dish, count in ["margherita"]` then tries to unpack the 10 letters of "margherita" into two names: `ValueError: too many values to unpack`.
+
+      When an AI explains an error, compare its story with the traceback's last line and the line it points at. If they don't match, trust the traceback.
+    check:
+      prompt: "Why does unpacking `\"margherita\"` into `dish, count` fail?"
+      choices:
+        - "A string unpacks into its letters: 10, not 2"
+        - "Strings can't be sorted"
+        - "count is missing from the menu"
+      answer: 0
+      explain: "sorted(counts) gave keys only, so each item is a plain string."
