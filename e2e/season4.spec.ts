@@ -39,32 +39,32 @@ test("every Season 4 ticket can be played in the browser", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("testing Byte's vouchers: tests copied from Byte's first attempt aren't enough", async ({ page }) => {
+test("testing Byte's slowdown: tests copied from Byte's first attempt aren't enough", async ({ page }) => {
   const t = season4.find((x) => x.filesEditable.some((f) => f.startsWith("team_tests/")))!;
   await seedSolved(page, [...earlier, ...season4.slice(0, season4.indexOf(t))]);
   await page.goto(ticketUrl(t.id));
   await waitForPython(page);
   const file = t.filesEditable[0];
-  const header = "from app.vouchers import late_voucher\n\n\n";
+  const header = "from grabby.slowdown import heavy_slowdown\n\n\n";
 
   // Tests that only check far from the edges pass, but miss Byte's >= slips.
   await setEditorFile(
     page, t.id, file,
     header +
-      "def test_a():\n    assert late_voucher(10) == 0\n\n\n" +
-      "def test_b():\n    assert late_voucher(50) == 300\n\n\n" +
-      "def test_c():\n    assert late_voucher(90) == 500\n",
+      "def test_a():\n    assert heavy_slowdown(3000) == 0\n\n\n" +
+      "def test_b():\n    assert heavy_slowdown(5000) == 3\n\n\n" +
+      "def test_c():\n    assert heavy_slowdown(9000) == 5\n",
   );
   await runTests(page);
   await expect(page.getByTestId("run-summary")).not.toContainText("All checks passed");
 
-  // Expectations copied from Byte's first attempt (45 gets a voucher) fail on the real code.
+  // Expectations copied from Byte's first attempt (4500 g already slows down) fail on the real code.
   await setEditorFile(
     page, t.id, file,
     header +
-      "def test_a():\n    assert late_voucher(45) == 300\n\n\n" +
-      "def test_b():\n    assert late_voucher(60) == 300\n\n\n" +
-      "def test_c():\n    assert late_voucher(61) == 500\n",
+      "def test_a():\n    assert heavy_slowdown(4500) == 3\n\n\n" +
+      "def test_b():\n    assert heavy_slowdown(6000) == 3\n\n\n" +
+      "def test_c():\n    assert heavy_slowdown(6001) == 5\n",
   );
   await runTests(page);
   await expect(page.getByTestId("run-summary")).not.toContainText("All checks passed");

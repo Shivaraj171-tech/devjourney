@@ -80,8 +80,8 @@ test("every Season 1 ticket can be solved in the browser", async ({ page }) => {
   await expect(page.getByTestId(`room-${s2first.id}`)).toHaveAttribute("data-state", "open");
   await expect(page.getByTestId("continue")).toHaveAttribute("href", new RegExp(`/ticket/${s2first.id}/?$`));
   await expect(page.getByTestId("onboarding")).toHaveCount(0);
-  // Season 1 is on the packing bench: the app's own features start shipping in Season 2.
-  await expect(page.getByText(/^0\/\d+ features shipped$/)).toBeVisible();
+  // Season 1 lit up the first part of Grabby's screen: 9 of its features are shipped.
+  await expect(page.getByText(/^9\/\d+ features shipped$/)).toBeVisible();
   const xpText = await page.getByTestId("xp-total").textContent();
   expect(Number(xpText?.replace(/\D/g, ""))).toBeGreaterThan(0);
   await page.screenshot({ path: "test-results/e2e/hq-season-complete.png", fullPage: true });

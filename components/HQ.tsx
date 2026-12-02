@@ -6,7 +6,7 @@
 // floor you're on opens into a board), and the side floors (Robotics Lab,
 // Manipulators, Bug Bounty). Newcomers see those as locked floors with what's
 // inside and what opens them. The record (badges, the practice leaderboard,
-// the app you're building) closes the page.
+// the robot you're building) closes the page.
 // The learning track (lib/game/tracks.ts) only changes what comes first: python is
 // the layout above; robotics puts the robotics floors above the story; mix adds an
 // "Open now" list of every ticket you can start, across tracks.
@@ -464,8 +464,8 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
               <details className="rounded-lg border border-rule" data-testid="app-preview-fold">
                 <summary className="min-h-11 cursor-pointer px-5 py-3">
                   <span className="font-display font-bold text-ink">
-                    <Icon name="scooter" className="mr-2 h-5 w-5" />
-                    The app you&apos;re building
+                    <Icon name="arm" className="mr-2 h-5 w-5" />
+                    The robot you&apos;re building
                   </span>
                   <span className="mt-0.5 block text-sm text-slate-300">{featuresShippedText(solvedIds)}</span>
                 </summary>
