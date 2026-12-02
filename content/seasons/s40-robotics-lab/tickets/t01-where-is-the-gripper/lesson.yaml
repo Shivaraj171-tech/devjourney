@@ -75,3 +75,13 @@ steps:
         - "(1.0, 0.8)"
       answer: 0
       explain: "If straight up doesn't come out as (0, 1.8), don't trust the rest."
+
+challenge:
+  prompt: Shoulder 90°, elbow 90°, links 1.0 and 0.8, radians used correctly. Where is the hand?
+  choices:
+  - (-0.8, 1.0)
+  - (0, 1.8)
+  - (0.8, 1.0)
+  - (1.0, 0.8)
+  answer: 0
+  explain: The upper arm points straight up to (0, 1.0). The forearm points at 90 + 90 = 180°, so it walks 0.8 to the left.

@@ -69,3 +69,13 @@ steps:
         - "Rename the variable"
       answer: 0
       explain: "Without the `f`, the braces are printed as they are."
+
+challenge:
+  prompt: '`name = "Sam"`. Which line prints Hello, Sam! ?'
+  choices:
+  - '`print(f"Hello, {name}!")`'
+  - '`print("Hello, {name}!")`'
+  - '`print(f"Hello, name!")`'
+  - '`print("Hello, " {name} "!")`'
+  answer: 0
+  explain: Only the f-string fills the braces with the variable's value. Without the f, {name} is printed as it is.

@@ -63,3 +63,13 @@ steps:
         - "It stays if tests pass"
       answer: 0
       explain: "Small, reviewable changes only."
+
+challenge:
+  prompt: 'Request: "show the points earned". Byte''s diff adds the message, a Saturday double-points rule, and `weekday="Mon"` as a default. What comes out?'
+  choices:
+  - The Saturday rule and its weekday input
+  - 'Nothing: the tests pass'
+  - Only the default
+  - The message
+  answer: 0
+  explain: Neither serves the request. The default only hides the extra from tests; it doesn't make it agreed.

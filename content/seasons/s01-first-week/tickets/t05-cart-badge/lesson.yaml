@@ -65,3 +65,13 @@ steps:
         - "\"tea\""
       answer: 0
       explain: "append returns None, and that's what got stored."
+
+challenge:
+  prompt: '`cart = []`, then `def add(c, x): c = c.append(x)` and `add(cart, "tea")`. What is `cart` afterwards?'
+  choices:
+  - '[''tea'']'
+  - None
+  - '[]'
+  - An error
+  answer: 0
+  explain: append changed the caller's list before its None was stored in the local name c. Only c became None; cart kept the tea.

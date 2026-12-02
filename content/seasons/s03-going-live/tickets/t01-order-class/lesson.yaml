@@ -77,3 +77,13 @@ steps:
         - "Nothing"
       answer: 0
       explain: "Without `self.`, Python looks for an ordinary variable."
+
+challenge:
+  prompt: '`class Order:` with `__init__(self)` setting `self.items = []` and `add(self, p)` doing `self.items.append(p)`. After `a = Order(); b = Order(); a.add(450)`, what is `b.items`?'
+  choices:
+  - '[]: each object has its own data'
+  - '[450]'
+  - None
+  - An error
+  answer: 0
+  explain: __init__ runs for each new object and gives it its own list, unlike a shared default argument.

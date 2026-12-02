@@ -74,3 +74,13 @@ steps:
         - "Remove the comma"
       answer: 0
       explain: "A made-up option only fails when that line runs."
+
+challenge:
+  prompt: '`" Nuts, dairy ".strip().split(",")` gives what?'
+  choices:
+  - '[''Nuts'', '' dairy'']'
+  - '[''nuts'', ''dairy'']'
+  - '[''Nuts'', ''dairy'']'
+  - '['' Nuts'', '' dairy '']'
+  answer: 0
+  explain: strip only trims the ends of the whole string; split(",") keeps the space after the comma. Strip each part too.

@@ -69,3 +69,13 @@ steps:
         - "An error"
       answer: 0
       explain: "The first `return` ends the function before the maths."
+
+challenge:
+  prompt: '`def tip(bill, pct):` returns 0 if `bill <= 0`, else `bill * pct // 100`. What is `tip(-500, 15)` and `tip(199, 15)`?'
+  choices:
+  - 0 and 29
+  - -75 and 29
+  - 0 and 29.85
+  - -75 and 30
+  answer: 0
+  explain: 'The early return catches -500. For 199: 199 × 15 = 2985, and // 100 rounds down to 29.'

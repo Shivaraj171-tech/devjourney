@@ -60,3 +60,13 @@ steps:
         - "Only $25"
       answer: 0
       explain: "One must get free delivery, the other must not."
+
+challenge:
+  prompt: 'Rule: free delivery for $25 or more. Which pair of tests catches BOTH `> 25` and `>= 24` bugs?'
+  choices:
+  - 25 is free, and 24.99 is not
+  - 25 is free, and 5 is not
+  - 100 is free, and 24.99 is not
+  - 26 is free, and 24 is not
+  answer: 0
+  explain: 25 catches > 25. 24.99 catches >= 24, which would wrongly make it free. Exactly X and the value just below it.

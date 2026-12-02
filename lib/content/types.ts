@@ -21,6 +21,8 @@ export type LessonBasis = { step: string; title: string } | { ticket: string; ti
 export type SteppedLesson = {
   warmup: { intro: string; questions: (Question & { review: { id: string; title: string } })[] };
   steps: { id: string; title: string; body: string; buildsOn: LessonBasis[]; check: Question }[];
+  /** Optional: one harder check after the last step, combining what the steps taught. */
+  challenge?: Question;
 };
 
 /** One real problem in a review ticket's pull request (from review.yaml). */

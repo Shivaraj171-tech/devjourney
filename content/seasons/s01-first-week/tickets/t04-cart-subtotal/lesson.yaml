@@ -65,3 +65,13 @@ steps:
         - "Nothing"
       answer: 0
       explain: "The last item was skipped: check where the range stops."
+
+challenge:
+  prompt: '`prices = [1250, 450, 299]`. A loop uses `range(1, len(prices))`. What subtotal does it give?'
+  choices:
+  - '749: it skips prices[0]'
+  - '1999: every item'
+  - '1700: it skips the last item'
+  - An IndexError
+  answer: 0
+  explain: 'range(1, 3) gives 1 and 2, so the first item (1250) is never added: 450 + 299 = 749.'

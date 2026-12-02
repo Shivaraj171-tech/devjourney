@@ -69,3 +69,13 @@ steps:
         - "Nothing, refactors break tests"
       answer: 0
       explain: "A refactor must not change behaviour."
+
+challenge:
+  prompt: You move copy-pasted tax maths into `with_tax`. Before the change all tests were green; after, one is red. What does that tell you?
+  choices:
+  - 'One copy did different maths: behaviour changed, so check before merging'
+  - Delete the red test
+  - Refactors always break one test
+  - The tax rate changed
+  answer: 0
+  explain: Green before, green after. A red test means the copies disagreed and the refactor changed what the code does.

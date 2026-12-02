@@ -62,3 +62,13 @@ steps:
         - "Nothing"
       answer: 0
       explain: "Ask: what's the laziest behaviour that scores best?"
+
+challenge:
+  prompt: 'Rewards: +10 for reaching the box (episode ends), +1 for every move that ends nearer the box, nothing else. Episodes last up to 40 moves. What might the robot learn?'
+  choices:
+  - Wobble towards and away to farm the +1s before grabbing
+  - Always grab straight away
+  - Never move
+  - 'Nothing: the rewards are fine'
+  answer: 0
+  explain: Ask what the laziest behaviour that scores best is. Paying for progress can be farmed; make each move cost a little instead.

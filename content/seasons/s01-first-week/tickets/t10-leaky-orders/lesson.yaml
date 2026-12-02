@@ -87,3 +87,13 @@ steps:
         - "It deletes the old list"
       answer: 0
       explain: "Code inside the function runs each time; the default ran only once."
+
+challenge:
+  prompt: '`def add(item, cup=[])` appends item and returns cup. You call `a = add("tea")`, then `b = add("milk", [])`, then `c = add("sugar")`. What is `c`?'
+  choices:
+  - '[''tea'', ''sugar'']'
+  - '[''sugar'']'
+  - '[''tea'', ''milk'', ''sugar'']'
+  - '[''milk'', ''sugar'']'
+  answer: 0
+  explain: b used its own fresh list, so milk never touched the shared default. a and c share the one default list.

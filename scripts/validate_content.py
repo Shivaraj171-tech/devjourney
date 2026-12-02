@@ -468,6 +468,7 @@ def check_lesson_yaml(ticket_dir):
               - ticket: s42-t04
                 fact: "..."
             check: {prompt, choices, answer, explain}
+        challenge: {prompt, choices, answer, explain}   # optional: one harder check at the end
     Ticket ids are checked against the whole course in check_lesson_links.
     """
     path = ticket_dir / "lesson.yaml"
@@ -524,6 +525,8 @@ def check_lesson_yaml(ticket_dir):
                     compile(match.group(1), f"lesson.yaml step {i} block {j}", "exec")
                 except SyntaxError as exc:
                     errors.append(f"{where}: python block {j} has a syntax error: {exc.msg}")
+    if "challenge" in data:
+        errors += check_choice_question(data["challenge"], "lesson.yaml: challenge")
     return errors
 
 

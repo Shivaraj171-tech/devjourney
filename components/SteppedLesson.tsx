@@ -11,6 +11,7 @@
 //   3. "Why do you think so?": an optional note before answering, shown back next to the
 //      explanation. Notes and progress stay in this browser (localStorage); the lesson works
 //      without it.
+//   4. Challenge (optional): once every step is checked, one harder check that combines them.
 // No XP: the lesson is free, like concept.md. "Read it as one page" still shows concept.md.
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -19,8 +20,8 @@ import { shuffledOrder } from "@/lib/game/shuffle";
 import Markdown, { InlineMarkdown } from "./Markdown";
 import Icon from "@/components/icons/Icon";
 
-type Saved = { warmup: Record<number, number>; warmupDone: boolean; done: string[]; notes: Record<string, string> };
-const EMPTY: Saved = { warmup: {}, warmupDone: false, done: [], notes: {} };
+type Saved = { warmup: Record<number, number>; warmupDone: boolean; done: string[]; notes: Record<string, string>; challenge: boolean };
+const EMPTY: Saved = { warmup: {}, warmupDone: false, done: [], notes: {}, challenge: false };
 const keyFor = (ticketId: string) => `devjourney.lesson.${ticketId}`;
 
 function readSaved(ticketId: string): Saved {
@@ -33,6 +34,7 @@ function readSaved(ticketId: string): Saved {
       warmupDone: v.warmupDone === true,
       done: Array.isArray(v.done) ? v.done.filter((d) => typeof d === "string") : [],
       notes: v.notes && typeof v.notes === "object" ? v.notes : {},
+      challenge: v.challenge === true,
     };
   } catch {
     return EMPTY;
@@ -181,10 +183,29 @@ export default function SteppedLesson({ ticketId, lesson, onePage }: { ticketId:
           </section>
         ))}
 
+      {started && finished && lesson.challenge && (
+        <section aria-labelledby="lesson-challenge-title" data-testid="lesson-challenge" className="rounded-xl border border-byte/40 bg-slate-900/60 p-3">
+          <h3 id="lesson-challenge-title" className="text-sm font-semibold text-white">
+            One harder one
+          </h3>
+          <p className="mt-1 mb-2 text-xs text-slate-300">Optional. It puts the steps above together, so take your time.</p>
+          <Check
+            testId="lesson-challenge-check"
+            seed={`${ticketId}:challenge`}
+            q={lesson.challenge}
+            solved={saved.challenge}
+            onPick={(c) => {
+              if (c === lesson.challenge?.answer) update((s) => ({ ...s, challenge: true }));
+            }}
+            missHelp={<>Look back over the steps above; each one holds a piece of the answer.</>}
+          />
+        </section>
+      )}
+
       {started && finished && (
         <p data-testid="lesson-finished" className="text-sm text-emerald-300">
           <Icon name="check" className="mr-1" />
-          Every step checked. Next, the code: the tests use exactly these numbers.
+          Every step checked. Next, the code.
         </p>
       )}
     </div>

@@ -65,3 +65,13 @@ steps:
         - "$5"
       answer: 0
       explain: "The exact limit is where `>` and `>=` disagree."
+
+challenge:
+  prompt: Free delivery is for orders of $25 or more. Which test pair proves `total >= 25` is right and `total > 25` is wrong?
+  choices:
+  - 25 must be free, and 24.99 must not be
+  - 100 must be free, and 5 must not be
+  - 26 must be free, and 24 must not be
+  - 0 must not be free
+  answer: 0
+  explain: Only the exact limit tells >= and > apart; the value just below checks the other side.

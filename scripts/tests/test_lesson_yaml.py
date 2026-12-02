@@ -83,3 +83,9 @@ class NoWarmupTest(LessonYamlTest):
         self.assertEqual(errors, [])
         self.assertEqual(links, ["s42-t04"])
 
+    def test_challenge_is_checked(self):
+        ok = GOOD + 'challenge: {prompt: "Q?", choices: ["a", "b"], answer: 0, explain: "Because."}\n'
+        self.assertEqual(self.check(ok)[0], [])
+        bad = GOOD + 'challenge: {prompt: "Q?", choices: ["a", "b"], answer: 5, explain: "Because."}\n'
+        self.assertTrue(any("challenge" in e for e in self.check(bad)[0]))
+

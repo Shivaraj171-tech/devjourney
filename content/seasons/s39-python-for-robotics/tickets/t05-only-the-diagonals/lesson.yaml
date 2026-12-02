@@ -82,3 +82,13 @@ steps:
         - "`value is 0`"
       answer: 0
       explain: "cos(90°) comes out as 6.1e-17, not 0."
+
+challenge:
+  prompt: Code aims with `math.degrees(math.atan2(x, y))`. Which test catches the bug?
+  choices:
+  - The point (1, 0) must give 0°
+  - The point (1, 1) must give 45°
+  - The point (2, 2) must give 45°
+  - Any point on the diagonal
+  answer: 0
+  explain: On the diagonal x = y, so the swap is invisible. (1, 0) gives 90° with the swap.

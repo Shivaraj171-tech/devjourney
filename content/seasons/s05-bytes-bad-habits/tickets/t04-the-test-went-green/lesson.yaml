@@ -78,3 +78,13 @@ steps:
         - "Only on Mondays"
       answer: 0
       explain: "Fix the code, not the expectation."
+
+challenge:
+  prompt: '`for category in board: for dish in board[category]: vegan.append(category)`. For the example board, what does `vegan` hold?'
+  choices:
+  - '[''pizza'', ''drinks'']'
+  - '[''marinara'', ''lemonade'']'
+  - An error
+  - '[]'
+  answer: 0
+  explain: It runs without error but saves the category, a string, instead of dish["name"].

@@ -65,3 +65,13 @@ steps:
         - "The whole dictionary"
       answer: 0
       explain: "Each pair arrives as key, then value."
+
+challenge:
+  prompt: 'You save `{7: "table"}` with json.dumps and load it back as `back`. Which line finds "table"?'
+  choices:
+  - '`back["7"]`'
+  - '`back[7]`'
+  - '`back.get(7)`'
+  - '`back[0]`'
+  answer: 0
+  explain: JSON keys are text, so 7 came back as "7". back[7] raises KeyError and .get(7) gives None.

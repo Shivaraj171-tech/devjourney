@@ -68,3 +68,13 @@ steps:
         - "550"
       answer: 0
       explain: "add_tax adds 10%, then the f-string adds the currency."
+
+challenge:
+  prompt: '`add_tax` returns `cents + cents * 10 // 100`. `price_label` calls `add_tax(cents)` but never stores or uses its result, then returns `f"{cents} cents"`. What is `price_label(500)`?'
+  choices:
+  - '"500 cents": the taxed value was thrown away'
+  - '"550 cents"'
+  - None
+  - An error
+  answer: 0
+  explain: Calling a function doesn't change your variable. You have to store what it returns, like total = add_tax(cents).

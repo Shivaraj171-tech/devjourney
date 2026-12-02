@@ -65,3 +65,13 @@ steps:
         - "The data is too clean"
       answer: 0
       explain: "Each step overshoots by more than the last."
+
+challenge:
+  prompt: Inputs are box sizes in centimetres (around 100) and the loss climbs to nan. What two changes do you try?
+  choices:
+  - Scale the inputs to around -1..2, and lower the learning rate
+  - Add more hidden units
+  - Train for longer
+  - Use more data
+  answer: 0
+  explain: Big inputs saturate tanh and multiply every nudge; a big learning rate overshoots. Both make the loss blow up.

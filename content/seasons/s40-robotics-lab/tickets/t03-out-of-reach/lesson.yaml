@@ -82,3 +82,13 @@ steps:
         - "-140"
       answer: 0
       explain: "min caps it at 140, max keeps it above -140."
+
+challenge:
+  prompt: A box 1.5 m away. The elbow-up answer has elbow -150°, the elbow-down answer has elbow 150°; ELBOW is (-140, 140). What should Grabby do?
+  choices:
+  - 'Refuse: in the ring, but neither pose fits the elbow limit'
+  - Use elbow-up, clamped to -140°
+  - 'Use either: the box is in the ring'
+  - Use elbow-down
+  answer: 0
+  explain: Both questions must pass. Clamping a joint to its limit moves the gripper somewhere else, not to the box.

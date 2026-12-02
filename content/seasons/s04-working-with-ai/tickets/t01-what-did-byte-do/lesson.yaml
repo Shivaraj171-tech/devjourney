@@ -66,3 +66,13 @@ steps:
         - "Ask Byte again"
       answer: 0
       explain: "A claim is not evidence until you've seen it."
+
+challenge:
+  prompt: 'Byte says: "Orders over 45 minutes are late, and I tested it." The code is `minutes >= 45`. What do you check first?'
+  choices:
+  - 'Run 45: the claim says on time, the code says late'
+  - Run 50
+  - Ask Byte for its tests' names
+  - 'Nothing: it was tested'
+  answer: 0
+  explain: The edge is where description and code disagree, and "I tested it" isn't evidence.

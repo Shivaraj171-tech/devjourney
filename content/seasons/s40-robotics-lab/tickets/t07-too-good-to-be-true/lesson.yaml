@@ -67,3 +67,13 @@ steps:
         - "Held-out data is never used"
       answer: 0
       explain: "Only data shaped like real use leaves the leak out."
+
+challenge:
+  prompt: 'A model predicts grasp success with features: box weight, grip width, and "gripper current during lift". It scores 97% on held-out rows. What do you ask?'
+  choices:
+  - Is gripper current during lift known before the grasp?
+  - Is 97% high enough?
+  - How many rows were held out?
+  - Is it logistic regression?
+  answer: 0
+  explain: A reading taken during the lift may already contain the outcome. Only features you'd have at prediction time count.

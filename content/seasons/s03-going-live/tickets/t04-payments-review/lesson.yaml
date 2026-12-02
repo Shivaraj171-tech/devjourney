@@ -74,3 +74,13 @@ steps:
         - "Remove the quotes from the name"
       answer: 0
       explain: "Then the name is always data, never part of the command."
+
+challenge:
+  prompt: A checkout endpoint takes `price` and `card_number` from the request, logs the request, and runs `f"... WHERE id = '{order_id}'"`. How many of the three habits does it break?
+  choices:
+  - All three
+  - One
+  - Two
+  - None
+  answer: 0
+  explain: It trusts the client's price, logs the card number, and glues input into SQL.

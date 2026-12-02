@@ -68,3 +68,13 @@ steps:
         - "Try only the box in front"
       answer: 0
       explain: "Forward kinematics must land back on the box."
+
+challenge:
+  prompt: Byte's IK uses `math.atan(y / x)` for the aim. Which target exposes it?
+  choices:
+  - A box behind the robot, like (-1.2, -0.5)
+  - The box at (1.2, 0.5)
+  - A box at (1.0, 0.5)
+  - Any box in front
+  answer: 0
+  explain: atan only knows the slope, so (-1.2, -0.5) aims the same way as (1.2, 0.5). Check every side by running FK back.
