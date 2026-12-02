@@ -3,7 +3,8 @@
 // one-page concept.md lesson. The idea: find what the learner already holds, then move one
 // reasoning step at a time, and check each step before building on it.
 //   1. Warm-up: a few questions on what the lesson builds on. A miss links to the ticket that
-//      teaches it (its lesson opens at /ticket/<id>/#lesson).
+//      teaches it (its lesson opens at /ticket/<id>/#lesson). A lesson with no warm-up (the
+//      course's first) starts at step 1.
 //   2. Steps: each says which earlier step or ticket it builds on, then ends with one check.
 //      The next step appears once the check is answered right, so nothing is built on a step
 //      that didn't land. A wrong answer points back at what the step builds on.
@@ -79,7 +80,8 @@ export default function SteppedLesson({ ticketId, lesson, onePage }: { ticketId:
     );
   }
 
-  const started = saved.warmupDone || saved.done.length > 0;
+  const hasWarmup = lesson.warmup.questions.length > 0;
+  const started = !hasWarmup || saved.warmupDone || saved.done.length > 0;
   return (
     <div data-testid="stepped-lesson" data-mode="steps" data-done={saved.done.length} className="space-y-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300">
@@ -93,46 +95,48 @@ export default function SteppedLesson({ ticketId, lesson, onePage }: { ticketId:
         )}
       </div>
 
-      <section aria-labelledby="lesson-warmup-title" data-testid="lesson-warmup" className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
-        <h3 id="lesson-warmup-title" className="text-sm font-semibold text-white">
-          Warm-up: what this builds on
-        </h3>
-        <p className="mt-1 text-xs text-slate-300">
-          A few quick questions on what this lesson needs. Miss one and you get a link to the ticket that teaches it.
-          {lesson.warmup.intro && ` ${lesson.warmup.intro}`}
-        </p>
-        <div className="mt-2 space-y-3">
-          {lesson.warmup.questions.map((q, qi) => (
-            <Check
-              key={qi}
-              testId={`warmup-${qi}`}
-              seed={`${ticketId}:warmup:${qi}`}
-              q={q}
-              solved={saved.warmup[qi] === q.answer}
-              onPick={(c) => update((s) => ({ ...s, warmup: { ...s.warmup, [qi]: c } }))}
-              missHelp={
-                <>
-                  This comes from{" "}
-                  <Link href={`/ticket/${q.review.id}/#lesson`} className="font-semibold text-ink underline underline-offset-4">
-                    {q.review.title}
-                  </Link>
-                  . Its lesson is worth a reread first, or try again.
-                </>
-              }
-            />
-          ))}
-        </div>
-        {!started && (
-          <button
-            type="button"
-            data-testid="lesson-start"
-            onClick={() => update((s) => ({ ...s, warmupDone: true }))}
-            className="mt-3 rounded-lg border border-byte/60 px-3 py-1.5 text-sm font-semibold text-ink hover:bg-byte/15"
-          >
-            Start the lesson
-          </button>
-        )}
-      </section>
+      {hasWarmup && (
+        <section aria-labelledby="lesson-warmup-title" data-testid="lesson-warmup" className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+          <h3 id="lesson-warmup-title" className="text-sm font-semibold text-white">
+            Warm-up: what this builds on
+          </h3>
+          <p className="mt-1 text-xs text-slate-300">
+            A few quick questions on what this lesson needs. Miss one and you get a link to the ticket that teaches it.
+            {lesson.warmup.intro && ` ${lesson.warmup.intro}`}
+          </p>
+          <div className="mt-2 space-y-3">
+            {lesson.warmup.questions.map((q, qi) => (
+              <Check
+                key={qi}
+                testId={`warmup-${qi}`}
+                seed={`${ticketId}:warmup:${qi}`}
+                q={q}
+                solved={saved.warmup[qi] === q.answer}
+                onPick={(c) => update((s) => ({ ...s, warmup: { ...s.warmup, [qi]: c } }))}
+                missHelp={
+                  <>
+                    This comes from{" "}
+                    <Link href={`/ticket/${q.review.id}/#lesson`} className="font-semibold text-ink underline underline-offset-4">
+                      {q.review.title}
+                    </Link>
+                    . Its lesson is worth a reread first, or try again.
+                  </>
+                }
+              />
+            ))}
+          </div>
+          {!started && (
+            <button
+              type="button"
+              data-testid="lesson-start"
+              onClick={() => update((s) => ({ ...s, warmupDone: true }))}
+              className="mt-3 rounded-lg border border-byte/60 px-3 py-1.5 text-sm font-semibold text-ink hover:bg-byte/15"
+            >
+              Start the lesson
+            </button>
+          )}
+        </section>
+      )}
 
       {started &&
         lesson.steps.slice(0, shown).map((step, i) => (
