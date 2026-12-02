@@ -1,0 +1,84 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "Inverse kinematics of a two-link arm usually has how many answers?"
+      choices:
+        - "Two: elbow up or down"
+        - "One"
+        - "None"
+      answer: 0
+      explain: "The triangle folds either way."
+      review: s40-t02
+    - prompt: "A check for `X or more` should test..."
+      choices:
+        - "exactly X"
+        - "only values far above X"
+        - "only 0"
+      answer: 0
+      explain: "Bugs live at the boundary."
+      review: s01-t03
+
+steps:
+  - id: ring
+    title: "Is the box in the ring?"
+    builds_on:
+      - ticket: s40-t02
+        fact: "two-link inverse kinematics"
+    body: |
+      Too far: more than both links stretched out (1.8 m). Too close: less than the forearm folded back over the upper arm (1.0 - 0.8 = 0.2 m). Inside that ring there is a pose.
+    check:
+      prompt: "A box is 0.1 m from the shoulder. Can Grabby reach it?"
+      choices:
+        - "No: it's closer than 0.2 m"
+        - "Yes, it's close"
+        - "Only with the elbow up"
+      answer: 0
+      explain: "Too close is out of reach too."
+
+  - id: limits
+    title: "Is the pose inside every limit?"
+    builds_on:
+      - step: ring
+    body: |
+      A real joint can't spin forever: cables, the table and the arm itself get in the way. Each joint has a **range**, like a door that only opens 110°.
+
+      ```python
+      SHOULDER = (-20, 200)
+      ELBOW = (-140, 140)
+
+      def within_limits(shoulder, elbow):
+          shoulder_ok = SHOULDER[0] <= shoulder <= SHOULDER[1]
+          elbow_ok = ELBOW[0] <= elbow <= ELBOW[1]
+          return shoulder_ok and elbow_ok
+
+      print(within_limits(46, -97), within_limits(31, -147))  # True False
+      ```
+
+      If the first answer breaks a limit, try the other elbow.
+    check:
+      prompt: "Why is `within_limits(31, -147)` False?"
+      choices:
+        - "-147 is below the elbow's lower limit, -140"
+        - "31 is outside the shoulder range"
+        - "Both are fine"
+      answer: 0
+      explain: "Every joint must be inside its range."
+
+  - id: both-ends
+    title: "Both ends of every limit"
+    builds_on:
+      - step: limits
+      - ticket: s01-t03
+        fact: "test the exact limit"
+    body: |
+      To *command* a joint safely, clamp it: `max(low, min(high, value))` keeps any value inside the range.
+
+      A check that covers only one side (the far edge, or one joint) passes every test that only tries that side. For every limit an AI checks, look for the lower and the upper bound, for every joint.
+    check:
+      prompt: "What does `max(-140, min(140, 150))` give?"
+      choices:
+        - "140"
+        - "150"
+        - "-140"
+      answer: 0
+      explain: "min caps it at 140, max keeps it above -140."

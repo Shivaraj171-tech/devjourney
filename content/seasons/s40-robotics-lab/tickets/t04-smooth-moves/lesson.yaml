@@ -1,0 +1,68 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "`range(3)` stops at..."
+      choices:
+        - "2: it never includes 3"
+        - "3"
+        - "4"
+      answer: 0
+      explain: "Up to, but not including."
+      review: s01-t04
+
+steps:
+  - id: blend
+    title: "A straight-line blend"
+    body: |
+      A trajectory is the list of poses a robot is sent, one per tick, to get from A to B. At fraction `t` of the way (0 at the start, 1 at the goal), each angle is `start + (goal - start) * t`. Like a dimmer slider, every joint slides at an even pace.
+    check:
+      prompt: "Start 0, goal 30, t = 0.5. What angle?"
+      choices:
+        - "15"
+        - "30"
+        - "0.5"
+      answer: 0
+      explain: "0 + 30 × 0.5."
+
+  - id: posts
+    title: "Fence posts and gaps"
+    builds_on:
+      - step: blend
+      - ticket: s01-t04
+        fact: "range stops before n"
+    body: |
+      `steps` steps need `steps + 1` poses, so `t` runs over `0/steps, 1/steps, ..., steps/steps`:
+
+      ```python
+      start, goal, steps = 0, 30, 3
+      for i in range(steps + 1):
+          t = i / steps
+          print(start + (goal - start) * t)  # 0.0, 10.0, 20.0, 30.0
+      ```
+
+      `range(steps)` stops before `steps`, so `t` never reaches 1 and the goal pose is never sent.
+    check:
+      prompt: "With `range(steps)` instead of `range(steps + 1)`, what's missing?"
+      choices:
+        - "The goal pose"
+        - "The start pose"
+        - "Nothing"
+      answer: 0
+      explain: "t never reaches 1."
+
+  - id: biggest
+    title: "Size the steps from the biggest turn"
+    builds_on:
+      - step: posts
+    body: |
+      Enough steps that the joint with the **biggest** turn stays under the motor's limit per tick: `ceil(biggest_turn / max_step)`. Every other joint then moves less than that per tick. Sizing from one joint only lets the others jump.
+
+      For any path, print the first pose, the last pose and the largest change between two neighbours.
+    check:
+      prompt: "One joint turns 30°, another 90°, max 10° per tick. How many steps?"
+      choices:
+        - "9, from the 90° joint"
+        - "3, from the 30° joint"
+        - "12"
+      answer: 0
+      explain: "The biggest turn sets the count."

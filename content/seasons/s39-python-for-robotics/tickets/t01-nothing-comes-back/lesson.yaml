@@ -1,0 +1,78 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "A function with no `return` line gives back..."
+      choices:
+        - "None"
+        - "0"
+        - "whatever it printed"
+      answer: 0
+      explain: "No return means None."
+      review: s01-t09
+
+steps:
+  - id: return
+    title: "return hands a value back"
+    builds_on:
+      - ticket: s01-t09
+        fact: "inputs in, return out"
+    body: |
+      A function takes values in through its brackets and hands one value back through `return`. The caller catches that value and can store it, compare it or pass it on.
+
+      ```python
+      def reach(upper, fore):
+          return upper + fore
+
+      r = reach(1.0, 0.8)   # r is 1.8
+      print(r <= 2.0)       # True
+      ```
+    check:
+      prompt: "What is `r` after `r = reach(1.0, 0.8)`?"
+      choices:
+        - "1.8"
+        - "None"
+        - "True"
+      answer: 0
+      explain: "The returned value is stored in r."
+
+  - id: print
+    title: "print is for people"
+    builds_on:
+      - step: return
+    body: |
+      `print` writes text on the screen for a person to read, and the caller gets nothing from it. A function that ends without `return` gives back `None`.
+
+      ```python
+      def shown(upper, fore):
+          print(upper + fore)   # 1.8 appears on the screen
+
+      s = shown(1.0, 0.8)
+      print(s)                  # None
+      ```
+
+      The screen shows 1.8 either way, so the bug hides until some code uses the value. Then `1.5 <= None` stops with `TypeError: '<=' not supported`.
+    check:
+      prompt: "A comparison fails with a TypeError that mentions None. Where do you look?"
+      choices:
+        - "For a function that prints its value instead of returning it"
+        - "At the comparison operator"
+        - "At the screen output"
+      answer: 0
+      explain: "A printed number looks like a result, but nothing came back."
+
+  - id: pair
+    title: "Two values at once"
+    builds_on:
+      - step: return
+    body: |
+      `return x, y` gives the caller a pair, and `x, y = position()` unpacks it into two names. Grabby's code does this on nearly every page.
+
+      To check one of Byte's functions, call it and look at the value: `print(repr(max_reach()))`. If that line says `None`, the function never returns anything.
+    check:
+      prompt: "`position()` ends with `return x, y`. How do you catch both values?"
+      choices:
+        - "`x, y = position()`"
+        - "`x = position()` and `y = position()`"
+        - "`print(position())`"
+      answer: 0
+      explain: "Unpack the pair into two names."

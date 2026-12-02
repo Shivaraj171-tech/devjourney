@@ -1,0 +1,70 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "Forward kinematics answers..."
+      choices:
+        - "for these joint angles, where is the hand?"
+        - "which angles reach this point?"
+        - "how fast does the hand move?"
+      answer: 0
+      explain: "Angles in, position out."
+      review: s40-t01
+
+steps:
+  - id: backwards
+    title: "Going backwards"
+    builds_on:
+      - ticket: s40-t01
+        fact: "forward kinematics"
+    body: |
+      Inverse kinematics goes backwards: "the box is at (x, y); which joint angles get the gripper there?" It's what your arm does when you reach for a cup without thinking about your elbow.
+    check:
+      prompt: "Inverse kinematics takes in..."
+      choices:
+        - "a target position, and gives joint angles"
+        - "joint angles, and gives a position"
+        - "a speed"
+      answer: 0
+      explain: "It runs forward kinematics in reverse."
+
+  - id: triangle
+    title: "A triangle with three known sides"
+    builds_on:
+      - step: backwards
+    body: |
+      Shoulder, elbow, gripper form a triangle. You know all three sides (1.0, 0.8, and the distance to the box), so the **law of cosines** gives the elbow angle. Then aim the shoulder at the box and correct for the bend:
+
+      ```python
+      x, y = 1.2, 0.5
+      c = (x * x + y * y - 1.0**2 - 0.8**2) / (2 * 1.0 * 0.8)
+      elbow = math.acos(c)
+      shoulder = math.atan2(y, x) - math.atan2(0.8 * math.sin(elbow), 1.0 + 0.8 * math.cos(elbow))
+      # -15.3° and 88.2°
+      ```
+
+      Most points have two answers: elbow bent one way or the other ("down" and "up"), like your own arm.
+    check:
+      prompt: "How many ways can the arm usually reach a point?"
+      choices:
+        - "Two: elbow up or elbow down"
+        - "One"
+        - "Infinitely many"
+      answer: 0
+      explain: "The triangle can fold either way."
+
+  - id: atan2
+    title: "atan2, and the check back"
+    builds_on:
+      - step: triangle
+    body: |
+      `math.atan(y / x)` only knows the slope: (1, 1) and (-1, -1) give the same angle, and x = 0 divides by zero. `math.atan2(y, x)` gets the direction right all the way round.
+
+      Check inverse kinematics by running it back through forward kinematics, for targets on every side, not just the easy one in front.
+    check:
+      prompt: "How do you check an inverse kinematics answer?"
+      choices:
+        - "Run the angles through forward kinematics and compare with the target"
+        - "Check the angles are under 180°"
+        - "Try only the box in front"
+      answer: 0
+      explain: "Forward kinematics must land back on the box."

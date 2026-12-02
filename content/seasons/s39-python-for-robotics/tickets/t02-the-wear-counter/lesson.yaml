@@ -1,0 +1,74 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "Which numbers does `range(3)` give?"
+      choices:
+        - "0, 1, 2"
+        - "1, 2, 3"
+        - "0, 1, 2, 3"
+      answer: 0
+      explain: "Up to, but not including, 3."
+      review: s01-t04
+
+steps:
+  - id: log
+    title: "A joint log is a list"
+    builds_on:
+      - ticket: s01-t04
+        fact: "lists are counted from 0"
+    body: |
+      ```python
+      angles = [0.0, 20.0, 40.0, 20.0]
+      print(angles[0])     # 0.0, the first reading
+      print(angles[-1])    # 20.0, the last reading
+      print(len(angles))   # 4
+      angles.append(0.0)   # one more tick on the end
+      print(max(angles), min(angles), sum(angles))   # 40.0 0.0 80.0
+      ```
+    check:
+      prompt: "What does `angles[-1]` give?"
+      choices:
+        - "The last reading"
+        - "The first reading"
+        - "An error"
+      answer: 0
+      explain: "-1 counts from the end."
+
+  - id: neighbours
+    title: "Comparing neighbours"
+    builds_on:
+      - step: log
+    body: |
+      To compare neighbours you need positions, so loop over indexes with `range`:
+
+      ```python
+      for i in range(len(angles) - 1):   # i is 0, 1, 2, then 3
+          step = angles[i + 1] - angles[i]
+      ```
+
+      Five readings have four gaps between them, so the loop runs `len(angles) - 1` times and `angles[i + 1]` stays inside the list. Run it once more and `i + 1` is 5, past the end: `IndexError: list index out of range`.
+    check:
+      prompt: "How many steps are there between 5 readings?"
+      choices:
+        - "4"
+        - "5"
+        - "6"
+      answer: 0
+      explain: "Four gaps between five readings."
+
+  - id: abs
+    title: "Steps down are negative"
+    builds_on:
+      - step: neighbours
+    body: |
+      A move down gives a negative step. Add the steps as they are and out-and-back sums to zero, the same as the last angle minus the first. Wear, distance and effort count the size of each step, and `abs(-20.0)` is 20.0.
+
+      Walk Byte's loop on paper with three or four readings that include a step down.
+    check:
+      prompt: "The joint goes 0, 20, 40, 20, 0. How much has it travelled?"
+      choices:
+        - "80, adding abs() of each step"
+        - "0, adding the steps as they are"
+        - "40, the highest angle"
+      answer: 0
+      explain: "Out and back cancels to 0 unless you take the size of each step."

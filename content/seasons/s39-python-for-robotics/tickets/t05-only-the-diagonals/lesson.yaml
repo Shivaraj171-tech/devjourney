@@ -1,0 +1,84 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "A list comprehension with `if` at the end..."
+      choices:
+        - "keeps only the values that pass"
+        - "stops at the first value that fails"
+        - "sorts the values"
+      answer: 0
+      explain: "Like a loop with an if around the append."
+      review: s39-t04
+
+steps:
+  - id: radians
+    title: "Python works in radians"
+    body: |
+      Motors and people talk in degrees. Python's `math` module works in radians: a full turn is `2 * math.pi`, about 6.28, so 90° is `math.pi / 2`. Convert on the way in and on the way out with `math.radians` and `math.degrees`.
+    check:
+      prompt: "90° in radians is..."
+      choices:
+        - "math.pi / 2"
+        - "90"
+        - "2 * math.pi"
+      answer: 0
+      explain: "A full turn is 2π, so a quarter is π/2."
+
+  - id: cos-sin
+    title: "From an angle to a point, and back"
+    builds_on:
+      - step: radians
+    body: |
+      ```python
+      a = math.radians(30)
+      x, y = 1.2 * math.cos(a), 1.2 * math.sin(a)
+      print(round(x, 3), round(y, 3))   # 1.039 0.6
+      back = math.degrees(math.atan2(y, x))
+      print(round(back, 3))             # 30.0
+      ```
+
+      `cos` gives the across part of a direction and `sin` the up part. `atan2(y, x)` goes back from a point to its angle, between -180° and 180°. It looks at both signs, so it knows (-1, 1) is at 135° and never divides by zero.
+    check:
+      prompt: "Which angle does `atan2` give for the point (-1, 1)?"
+      choices:
+        - "135°"
+        - "-45°"
+        - "45°"
+      answer: 0
+      explain: "It looks at both signs, so the quadrant survives."
+
+  - id: y-first
+    title: "atan2 wants y first"
+    builds_on:
+      - step: cos-sin
+    body: |
+      `math.atan2(x, y)` runs without complaint and gives the angle measured from the y axis instead. On the 45° line x and y are equal, so a swap looks right there and nowhere else. Some textbooks print it as atan2(x, y), so check which order your source uses.
+
+      Test the four directions, 0°, 90°, 180° and -90°, plus one off the diagonal.
+    check:
+      prompt: "Grabby aims right only on the diagonal. What's the likely bug?"
+      choices:
+        - "atan2's arguments are swapped"
+        - "Degrees and radians are mixed up"
+        - "The arm is too short"
+      answer: 0
+      explain: "On the 45° line x and y are equal, which hides the swap."
+
+  - id: close-enough
+    title: "Floats are almost never exactly equal"
+    builds_on:
+      - step: cos-sin
+    body: |
+      Computers store most decimals a tiny bit off. `0.1 + 0.2 == 0.3` is False, and `math.cos(math.radians(90))` is 6.1e-17. Compare with a tolerance that means something on the arm:
+
+      ```python
+      print(abs(0.1 + 0.2 - 0.3) <= 1e-9)   # True
+      ```
+    check:
+      prompt: "How should you check that a cosine is zero?"
+      choices:
+        - "`abs(value) <= a small tolerance`"
+        - "`value == 0`"
+        - "`value is 0`"
+      answer: 0
+      explain: "cos(90°) comes out as 6.1e-17, not 0."

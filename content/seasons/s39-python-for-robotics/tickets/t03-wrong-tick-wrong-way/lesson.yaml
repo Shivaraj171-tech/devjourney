@@ -1,0 +1,74 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "How many steps are there between 5 readings in a log?"
+      choices:
+        - "4"
+        - "5"
+        - "6"
+      answer: 0
+      explain: "So the loop runs len - 1 times."
+      review: s39-t02
+
+steps:
+  - id: zip
+    title: "zip walks two lists together"
+    builds_on:
+      - ticket: s39-t02
+        fact: "looping over a joint log"
+    body: |
+      A robot keeps parallel lists: the plan for each tick and what the encoder read at each tick. `zip` hands you one value from each list per pass.
+
+      ```python
+      plan = [0.0, 5.0, 10.0]
+      read = [0.0, 6.0, 9.0]
+      for target, actual in zip(plan, read):
+          print(actual - target)   # 0.0, then 1.0, then -1.0
+      ```
+
+      If one list is shorter, `zip` simply stops early: no error, one pair fewer.
+    check:
+      prompt: "The encoder dropped its last reading. What does `zip(plan, read)` do?"
+      choices:
+        - "Stops early, one pair fewer, no error"
+        - "Raises an error"
+        - "Pairs the last plan with None"
+      answer: 0
+      explain: "Check the lengths when a count comes out short."
+
+  - id: enumerate
+    title: "enumerate gives a counter"
+    builds_on:
+      - step: zip
+    body: |
+      ```python
+      for tick, angle in enumerate(read):
+          print(tick, angle)       # 0 0.0, then 1 6.0, then 2 9.0
+      ```
+
+      The counter starts at 0, like list indexes, so `read[tick]` is always `angle`. `enumerate(read, start=1)` counts from 1 instead: fine for people ("box 1 of 3"), but the numbers no longer match the indexes.
+    check:
+      prompt: "With `enumerate(read, start=1)`, is `read[tick]` still `angle`?"
+      choices:
+        - "No: the counter is one ahead of the index"
+        - "Yes"
+        - "Only for the first item"
+      answer: 0
+      explain: "start=1 is for people, not for indexing."
+
+  - id: sign
+    title: "Order matters in a subtraction"
+    builds_on:
+      - step: zip
+    body: |
+      `actual - target` and `target - actual` have the same size and opposite signs. Pick one, write it in the docstring, and test a case where the joint is ahead.
+
+      Feed the report a list where you know the answer: a single spike, at a known tick, in a known direction. If the report doesn't name that tick and that sign, it is wrong.
+    check:
+      prompt: "The joint read 6.0 where the plan said 5.0. What is `actual - target`?"
+      choices:
+        - "1.0: the joint is ahead"
+        - "-1.0"
+        - "11.0"
+      answer: 0
+      explain: "The other order gives the same size, opposite sign."

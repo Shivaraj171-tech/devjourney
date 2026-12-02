@@ -1,0 +1,67 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "Logistic regression gives each feature..."
+      choices:
+        - "a weight, and adds them up"
+        - "a separate model"
+        - "a yes/no answer"
+      answer: 0
+      explain: "Then it squashes the sum into a probability."
+      review: s40-t07
+
+steps:
+  - id: stack
+    title: "A stack of weighted sums"
+    builds_on:
+      - ticket: s40-t07
+        fact: "weighted sums of features"
+    body: |
+      Each hidden unit adds up `weight * input` for every input and squashes the total with `tanh` (into -1 to 1); the outputs are weighted sums of those. Training shows it one example at a time and nudges every weight a little against its share of the error: **gradient descent**. The **learning rate** is the size of that nudge.
+    check:
+      prompt: "What is the learning rate?"
+      choices:
+        - "The size of each nudge to the weights"
+        - "How many examples there are"
+        - "The number of hidden units"
+      answer: 0
+      explain: "Small turns, check, turn again."
+
+  - id: scale
+    title: "Input scale"
+    builds_on:
+      - step: stack
+    body: |
+      `tanh` flattens out for big inputs, and every weight's nudge is multiplied by its input:
+
+      ```python
+      print(round(math.tanh(0.5), 3), round(math.tanh(1.5), 3))      # 0.462 0.905
+      print(round(math.tanh(50.0), 3), round(math.tanh(150.0), 3))   # 1.0 1.0
+      ```
+
+      Inputs in centimetres (around 100) push every hidden unit to exactly 1 or -1, where it can't tell boxes apart. Scale inputs to around -1..2 first.
+    check:
+      prompt: "Why can't the network tell a 50 cm box from a 150 cm one?"
+      choices:
+        - "tanh gives 1.0 for both: it has flattened out"
+        - "The weights are too small"
+        - "It needs more examples"
+      answer: 0
+      explain: "Scale the inputs down first."
+
+  - id: rate
+    title: "Too big a learning rate"
+    builds_on:
+      - step: stack
+    body: |
+      Like adjusting a shower: turn too far each time and you swing between freezing and scalding, further every time. Too big a learning rate overshoots by more each step: the loss grows until it's infinite, then `nan`. Python carries on with `inf` and `nan`, and the network just outputs nonsense.
+
+      Before trusting a training setup, look at the input ranges and plot the loss curve. It should fall, not climb.
+    check:
+      prompt: "The loss climbs every epoch, then turns into nan. Likely cause?"
+      choices:
+        - "The learning rate is too big"
+        - "Too few hidden units"
+        - "The data is too clean"
+      answer: 0
+      explain: "Each step overshoots by more than the last."

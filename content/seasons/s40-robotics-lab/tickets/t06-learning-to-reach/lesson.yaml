@@ -1,0 +1,64 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "`d[\"key\"]` on a dictionary gives..."
+      choices:
+        - "the value stored under that key"
+        - "the key's position"
+        - "all keys"
+      answer: 0
+      explain: "Look up a value by its key."
+      review: s01-t06
+
+steps:
+  - id: score
+    title: "Training by score"
+    body: |
+      Reinforcement learning is training by score, like a dog learning tricks for treats: the learner tries moves, gets a **reward** after each one, and slowly prefers moves that lead to more reward in total. It maximises the **total** reward of an episode, so the rewards define the goal. `done = True` ends the episode.
+    check:
+      prompt: "What does the learner try to maximise?"
+      choices:
+        - "The total reward of an episode"
+        - "The reward of the next move only"
+        - "The number of moves"
+      answer: 0
+      explain: "So the rewards define the goal."
+
+  - id: table
+    title: "The Q table"
+    builds_on:
+      - step: score
+      - ticket: s01-t06
+        fact: "dictionary lookups"
+    body: |
+      `Q[state][action]` is "how much reward I expect if I do this here and play well after". After each move, nudge that guess towards what happened:
+
+      ```python
+      alpha, gamma = 0.5, 0.9
+      q_here, reward, best_next = 0.0, -1.0, 10.0
+      q_here += alpha * (reward + gamma * best_next - q_here)
+      print(q_here)  # 4.0
+      ```
+    check:
+      prompt: "In the update, what does `alpha` control?"
+      choices:
+        - "How far the guess moves towards what happened"
+        - "The reward"
+        - "Which action is picked"
+      answer: 0
+      explain: "With alpha 0.5 the guess moves half way: from 0 to 4.0."
+
+  - id: lazy
+    title: "The laziest way to score"
+    builds_on:
+      - step: score
+    body: |
+      The learner finds the easiest way to score, not the one you meant. Pay +1 for every move spent *near* the box and it learns to stay near forever (40 moves × 1 beats grabbing it once). Reward the result (reaching the box ends the episode with a bonus) and make every other move cost a little, so faster is better.
+    check:
+      prompt: "A reward pays +1 for every move near the box. What does the robot learn?"
+      choices:
+        - "To hover near the box and never grab it"
+        - "To grab the box fast"
+        - "Nothing"
+      answer: 0
+      explain: "Ask: what's the laziest behaviour that scores best?"
