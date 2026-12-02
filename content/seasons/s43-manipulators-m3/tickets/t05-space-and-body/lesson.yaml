@@ -1,0 +1,162 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "Ṙ Rᵀ and Rᵀ Ṙ both give an angular velocity. How do they differ?"
+      choices:
+        - "Ṙ Rᵀ is in the base frame, Rᵀ Ṙ in the body's own frame"
+        - "They are always equal"
+        - "One is linear velocity, the other angular"
+      answer: 0
+      explain: "Same spin, two sets of axes: w_b = Rᵀ w."
+      review: s43-t04
+    - prompt: "A point at radius r on a body spinning with w moves at..."
+      choices:
+        - "w × r"
+        - "r × w × r"
+        - "|w| + |r|"
+      answer: 0
+      explain: "The bicycle wheel: perpendicular to axle and spoke."
+      review: s43-t03
+
+steps:
+  - id: which-point
+    title: "The velocity of which point?"
+    builds_on:
+      - ticket: s43-t03
+        fact: "points of a spinning body move at w × r"
+    body: |
+      A rigid body's motion right now is a spin w plus a velocity, but the velocity of WHICH point? Every point of a spinning body moves differently. A twist V = (w, v) picks one: v is the velocity of the body point currently passing through the reference frame's origin (imagine the body extended forever, bolted to the gripper).
+
+      Choose the base frame and you get the space twist V_s; choose the gripper's own frame and you get the body twist V_b. Same motion, different bookkeeping.
+    check:
+      prompt: "In a twist V = (w, v), v is the velocity of..."
+      choices:
+        - "the body point passing through the reference frame's origin"
+        - "the gripper, always"
+        - "the body's centre of mass"
+      answer: 0
+      explain: "The body is imagined extended forever; v belongs to its point at the frame origin."
+
+  - id: rates
+    title: "From pose rates to twists"
+    builds_on:
+      - step: which-point
+      - ticket: s43-t04
+        fact: "Ṙ Rᵀ is base frame, Rᵀ Ṙ is body frame"
+    body: |
+      With T the gripper's pose and Ṫ its rate of change:
+
+      ```text
+      [V_s] = Ṫ T⁻¹   (base frame)          [V_b] = T⁻¹ Ṫ   (gripper frame)
+      ```
+
+      The same "which side" story as ticket 4's Ṙ Rᵀ and Rᵀ Ṙ, now for 4x4s.
+    check:
+      prompt: "Which gives the body twist [V_b]?"
+      choices:
+        - "T⁻¹ Ṫ"
+        - "Ṫ T⁻¹"
+        - "Ṫ T"
+      answer: 0
+      explain: "The inverse on the left gives the gripper-frame version, like Rᵀ Ṙ."
+
+  - id: adjoint
+    title: "Changing frames: the adjoint"
+    builds_on:
+      - step: rates
+    body: |
+      A twist written in frame b becomes, in frame a (with T_ab = (R, p)):
+
+      ```text
+      w_a = R w_b                   v_a = R v_b + p × (R w_b)
+
+      Ad(T_ab) = [[ R,      0 ],      a 6x6, for twists ordered (w, v)
+                  [ [p] R,  R ]]
+      ```
+
+      The extra p × w is the lever: spinning about an axis away from the new origin drags the new origin around.
+    check:
+      prompt: "Why does v_a have the extra term p × (R w_b)?"
+      choices:
+        - "Spinning about an axis away from the new origin drags that origin around"
+        - "To convert units"
+        - "It cancels the rotation R"
+      answer: 0
+      explain: "The lever: the new origin sits off the spin axis, so the spin moves it."
+
+  - id: by-hand
+    title: "A spin 1 m from the origin, by hand"
+    builds_on:
+      - step: adjoint
+    body: |
+      A frame 1 m up z, spinning about its own x axis. The frames aren't turned (R = I), so w stays (1, 0, 0). The base origin sits 1 m below that axis, so it is dragged along +y:
+
+      ```text
+      v = p × w = (0, 0, 1) × (1, 0, 0) = (0, 1, 0)
+      Ad V_b = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0]
+      ```
+    check:
+      prompt: "An adjoint applied to this case returns no linear part. What's wrong?"
+      choices:
+        - "The lever [p] R is missing"
+        - "Nothing, a pure spin has no linear part"
+        - "w should be (0, 1, 0)"
+      answer: 0
+      explain: "Spinning 1 m away from the origin drags it at 1 m/s; zero v means the p × w term was dropped."
+
+  - id: jacobians
+    title: "Space and body Jacobians"
+    builds_on:
+      - step: adjoint
+    body: |
+      The space Jacobian: joint i's screw S_i (measured at home) is carried along by the joints before it:
+
+      ```text
+      J_s column i = Ad(e^[S1]q1 ... e^[S(i-1)]q(i-1)) S_i
+      ```
+
+      The body Jacobian is the same columns in the gripper's frame: J_b = Ad(T⁻¹) J_s, with T = T_sb(q). Twists are what the product of exponentials speaks, and Module 4's inverse kinematics uses the body one.
+    check:
+      prompt: "How do you get J_b from J_s?"
+      choices:
+        - "J_b = Ad(T⁻¹) J_s"
+        - "J_b = J_s transposed"
+        - "J_b = Ad(T) J_s"
+      answer: 0
+      explain: "Ad(T⁻¹) rewrites each base-frame column in the gripper's frame."
+
+  - id: geometric
+    title: "Back to the geometric Jacobian"
+    builds_on:
+      - step: jacobians
+      - ticket: s43-t03
+        fact: "J = [Jv; Jw] gives the gripper point's velocity"
+    body: |
+      The gripper point's own velocity is v_s + w × p: Jw = top rows of J_s, Jv = bottom rows + w × p. Three Jacobians, one motion.
+
+      So v_s is NOT the gripper's velocity: in the 3D view it's drawn at the base origin, and it can be large even when the gripper barely moves.
+    check:
+      prompt: "The gripper barely moves but v_s is large. Is that a bug?"
+      choices:
+        - "No: v_s is the velocity of the body point at the base origin"
+        - "Yes, v_s is the gripper's velocity"
+        - "Yes, v_s must always be small"
+      answer: 0
+      explain: "The gripper's own velocity is v_s + w × p."
+
+  - id: ordering
+    title: "Where [p]R goes"
+    builds_on:
+      - step: adjoint
+    body: |
+      Ordering conventions bite. Modern Robotics (and this track) orders twists (w, v), with [p]R in the BOTTOM-left of the adjoint. Other books order them (v, w), and their adjoint has [p]R in the TOP-right. Each is right for its own ordering; mixing them is wrong in a way that passes any test where p = 0.
+
+      In this track the twists of `vel/screw_jac.py` put the spin first and `vel/geometric.py` puts it last, so read the docstring before stacking one under the other. When an AI writes an adjoint, ask which twist ordering it assumes.
+    check:
+      prompt: "Why does a mixed-up adjoint ordering slip past many tests?"
+      choices:
+        - "With p = 0 the [p] R block is zero, so both layouts agree"
+        - "Both orderings are always equal"
+        - "Tests never use the adjoint"
+      answer: 0
+      explain: "Only an offset p exposes where [p] R sits; test a spin about an axis away from the origin."

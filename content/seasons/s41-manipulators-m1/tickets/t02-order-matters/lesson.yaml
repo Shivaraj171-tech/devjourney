@@ -1,0 +1,96 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "In a rotation matrix R, the columns are..."
+      choices:
+        - "where the axes land after the turn"
+        - "the angles of each turn"
+        - "the rows written backwards"
+      answer: 0
+      explain: "Column 0 is the turned x, column 1 the turned y."
+      review: s41-t01
+    - prompt: "Rv is computed entry by entry as..."
+      choices:
+        - "row i of R dotted with v"
+        - "column i of R times v[i]"
+        - "R[i][i] times v[i]"
+      answer: 0
+      explain: "Each entry of Rv is a row of R dotted with v."
+      review: s41-t01
+
+steps:
+  - id: phone
+    title: "Turn your phone twice"
+    body: |
+      Pick up your phone, screen facing you. Turn it a quarter turn about the vertical axis, then tip it a quarter turn about the left-right axis. Now start again and do the two turns the other way round. The phone ends up in a different pose. In 3D, turns **don't commute**: the order is part of the instruction.
+    check:
+      prompt: "Two quarter turns about different axes, done in the opposite order..."
+      choices:
+        - "usually give a different pose"
+        - "always give the same pose"
+        - "cancel out"
+      answer: 0
+      explain: "In 3D, turns don't commute."
+
+  - id: product
+    title: "Rows dotted with columns"
+    builds_on:
+      - step: phone
+      - ticket: s41-t01
+        fact: "Rv is rows of R dotted with v"
+    body: |
+      Turn v by A, then turn the result by B: w = B (A v). Write out entry i and regroup the sums:
+
+      ```text
+      w_i = Σ_k B[i][k] (Σ_j A[k][j] v_j) = Σ_j (Σ_k B[i][k] A[k][j]) v_j
+      C[i][j] = Σ_k B[i][k] · A[k][j]     (row i of B · column j of A)
+      ```
+
+      The bracket is the matrix product C = BA. Shapes: an n×m matrix times an m×p matrix is n×p; the inner sizes must match.
+    check:
+      prompt: "A is 2×3 and B is 3×2. What shape is A B?"
+      choices:
+        - "2×2"
+        - "3×3"
+        - "It can't be multiplied"
+      answer: 0
+      explain: "The inner sizes (3 and 3) match; the outer ones give the shape."
+
+  - id: right-to-left
+    title: "\"Then\" runs right to left"
+    builds_on:
+      - step: product
+    body: |
+      In C = BA the turn done **first** (A) sits on the **right**, next to v. "A, then B" is written B A. That is not a convention you can choose: it falls out of w = B(Av). Writing `matmul(first, second)` gives the turns in the opposite order.
+
+      This rule is for turns about the **fixed world** axes. Turns about the box's **own moving** axes compose the other way (A B); you'll meet that in transform chains (ticket 9).
+    check:
+      prompt: "Turn by A, then by B, about the fixed world axes. Which matrix?"
+      choices:
+        - "B A"
+        - "A B"
+        - "A + B"
+      answer: 0
+      explain: "The first turn sits next to v, on the right."
+
+  - id: numbers
+    title: "Two quarter turns you can picture"
+    builds_on:
+      - step: right-to-left
+    body: |
+      A quarter turn about z sends x → y. A quarter turn about x sends y → z and leaves x alone. So:
+
+      ```text
+      "z then x":  x → y → z        (Rx Rz) x = z
+      "x then z":  x → x → y        (Rz Rx) x = y
+      ```
+
+      Different results, so Rx Rz ≠ Rz Rx. In 2D all turns share one axis, so they commute, which is why the flat table never showed the bug. One hand-checkable case like this catches a swapped product every time.
+    check:
+      prompt: "Quarter turn about z, then a quarter turn about x. Where does the x axis end up?"
+      choices:
+        - "Along z"
+        - "Along y"
+        - "Along x"
+      answer: 0
+      explain: "z sends x to y, then x sends y to z."

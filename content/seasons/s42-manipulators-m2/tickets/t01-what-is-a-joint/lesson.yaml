@@ -1,0 +1,128 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "How many numbers does it take to say where a free rigid body is in space and which way it faces?"
+      choices:
+        - "6: three for position, three for orientation"
+        - "3: x, y and z"
+        - "9: the entries of a rotation matrix"
+      answer: 0
+      explain: "Three numbers place it and three more turn it. A rotation matrix has 9 entries, but only 3 of them are free."
+      review: s41-t08
+    - prompt: "A turn by angle q about a unit axis u, as a matrix, comes from..."
+      choices:
+        - "Rodrigues' formula, R(u, q)"
+        - "Adding q to every entry of the identity"
+        - "A quaternion slerp"
+      answer: 0
+      explain: "Rodrigues' formula turns an axis and an angle into a rotation matrix."
+      review: s41-t05
+
+steps:
+  - id: links-joints
+    title: "Links and joints"
+    body: |
+      A robot arm is a chain of rigid **links** joined by **joints**. Each joint lets the link after it move in exactly one way relative to the link before it:
+
+      - a **revolute** joint (R) turns about an axis, like a door hinge. Its joint variable q is an angle;
+      - a **prismatic** joint (P) slides along an axis, like a drawer. Its q is a distance.
+
+      Where the axis is and which way it points is fixed geometry. Only q changes.
+    check:
+      prompt: "A lift that raises a platform straight up is which kind of joint?"
+      choices:
+        - "Prismatic: q is a distance"
+        - "Revolute: q is an angle"
+        - "Both at once"
+      answer: 0
+      explain: "It slides along one axis, so it is prismatic, and its q is how far it has slid."
+
+  - id: joint-transform
+    title: "A joint is a transform of one number"
+    builds_on:
+      - step: links-joints
+      - ticket: s41-t05
+        fact: "R(u, q) turns by q about u"
+    body: |
+      So a joint is a 4x4 transform that depends on one number. For a unit axis u:
+
+      ```text
+      revolute:   T(q) = [ R(u, q)  0 ]
+                         [   0      1 ]
+      prismatic:  T(q) = [ I    q u ]
+                         [ 0     1  ]
+      ```
+
+      Nothing in between: a revolute joint never moves its own origin, and a prismatic joint never turns its axes.
+    check:
+      prompt: "A prismatic joint along u = (0, 0, 1) at q = 0.2. What does it do to its frame?"
+      choices:
+        - "Moves it 0.2 up, axes unchanged"
+        - "Turns it 0.2 rad about z"
+        - "Moves it 0.2 up and turns it 0.2 rad"
+      answer: 0
+      explain: "Its rotation part is I and its translation is q u = (0, 0, 0.2): a pure slide."
+
+  - id: grubler
+    title: "Counting freedoms"
+    builds_on:
+      - step: joint-transform
+    body: |
+      The number of independent ways a mechanism can move is its **degrees of freedom** (DOF). Count N links **including the ground** and J joints, joint i allowing f_i freedoms. Each moving link alone has m freedoms (6 in space, 3 in the plane); each joint removes m - f_i of them:
+
+      ```text
+      dof = m (N - 1 - J) + sum(f_i)
+      ```
+    check:
+      prompt: "A planar four-bar: 4 links counting the ground, 4 hinges, m = 3. Its DOF?"
+      choices:
+        - "1"
+        - "4"
+        - "3"
+      answer: 0
+      explain: "3 (4 - 1 - 4) + 4 = -3 + 4 = 1. One motor drives the whole loop."
+
+  - id: open-chain
+    title: "A serial arm: one DOF per joint"
+    builds_on:
+      - step: grubler
+    body: |
+      A serial arm has one joint per moving link, so J = N - 1 and the first term vanishes: dof = sum(f_i). Six revolute joints give 6 DOF. Forgetting that the ground is a link (N - J instead of N - 1 - J) gives a six-joint arm 12.
+    check:
+      prompt: "A serial arm with 7 revolute joints has how many DOF?"
+      choices:
+        - "7"
+        - "6, the maximum in space"
+        - "14"
+      answer: 0
+      explain: "Open chain: dof = sum(f_i) = 7. More than 6 is possible; it means the arm is redundant."
+
+  - id: why-six
+    title: "Why six joints"
+    builds_on:
+      - step: open-chain
+    body: |
+      A pose is six numbers, so an arm needs at least six joints to reach an arbitrary pose in its workspace. With five, some orientations are always missing. With seven it is **redundant**: infinitely many joint settings give the same pose, which lets it dodge obstacles while holding the gripper still.
+    check:
+      prompt: "What does a seventh joint buy an arm?"
+      choices:
+        - "Many joint settings for one pose, to dodge obstacles"
+        - "Poses a six-joint arm can never reach in any orientation"
+        - "Nothing; the seventh joint is locked in use"
+      answer: 0
+      explain: "Six already cover position and orientation. The seventh adds a family of ways to hold the same pose."
+
+  - id: two-pure-cases
+    title: "Test the two pure cases"
+    builds_on:
+      - step: joint-transform
+    body: |
+      For any AI-written joint code, test the two pure cases: a revolute joint must leave its origin where it is, and a prismatic joint must leave every axis exactly as it was. Also make sure a prismatic axis is a unit vector before multiplying by q, or "slide 0.2 m" slides further.
+    check:
+      prompt: "AI code slides a prismatic joint along u = (0, 0, 2) by q = 0.2. What's wrong?"
+      choices:
+        - "u isn't a unit vector, so it slides 0.4"
+        - "Nothing, the direction is right"
+        - "A prismatic joint can't slide along z"
+      answer: 0
+      explain: "q u = (0, 0, 0.4). Normalise the axis first, then multiply by q."

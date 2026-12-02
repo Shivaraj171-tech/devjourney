@@ -430,6 +430,115 @@ def check_questions(path, min_questions=1):
     return errors
 
 
+def check_choice_question(q, where):
+    """One multiple-choice question (prompt, choices, answer, explain), as in questions.yaml."""
+    errors = []
+    if not isinstance(q, dict):
+        return [f"{where} must be a mapping"]
+    for field in ["prompt", "explain"]:
+        if not is_nonempty_str(q.get(field)):
+            errors.append(f"{where}: '{field}' is missing or empty")
+    choices = q.get("choices")
+    if not isinstance(choices, list) or not all(is_nonempty_str(c) for c in choices):
+        return errors + [f"{where}: 'choices' must be a list of non-empty strings"]
+    if not MIN_CHOICES <= len(choices) <= MAX_CHOICES:
+        errors.append(f"{where}: has {len(choices)} choices, needs {MIN_CHOICES}-{MAX_CHOICES}")
+    if len({c.strip() for c in choices}) != len(choices):
+        errors.append(f"{where}: choices must all be different")
+    answer = q.get("answer")
+    if not isinstance(answer, int) or isinstance(answer, bool) or not 0 <= answer < len(choices):
+        errors.append(f"{where}: 'answer' must be a 0-based index into choices")
+    return errors
+
+
+def check_lesson_yaml(ticket_dir):
+    """A step-by-step lesson (lesson.yaml, shown in place of concept.md, which must exist too).
+
+    Format:
+        warmup:
+          intro: "..."          # optional, after the standard warm-up line
+          questions:            # 1-5, each a questions.yaml question plus
+            - review: s42-t04   #   the id of an earlier ticket that teaches it
+        steps:                  # 2 or more, in order
+          - id: table           # unique within the lesson
+            title: "..."
+            body: |             # Markdown, like concept.md
+            builds_on:          # optional: earlier steps of this lesson, or earlier tickets
+              - step: product
+              - ticket: s42-t04
+                fact: "..."
+            check: {prompt, choices, answer, explain}
+    Ticket ids are checked against the whole course in check_lesson_links.
+    """
+    path = ticket_dir / "lesson.yaml"
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        return [f"lesson.yaml is not valid YAML: {exc}"]
+    if not isinstance(data, dict):
+        return ["lesson.yaml must be a mapping with 'warmup' and 'steps'"]
+    errors = []
+    if not (ticket_dir / "concept.md").is_file():
+        errors.append("lesson.yaml needs a concept.md too (its one-page version)")
+    warmup = data.get("warmup")
+    if not isinstance(warmup, dict) or not isinstance(warmup.get("questions"), list):
+        errors.append("lesson.yaml: 'warmup' needs a 'questions' list")
+    elif "intro" in warmup and not is_nonempty_str(warmup["intro"]):
+        errors.append("lesson.yaml: the warm-up's 'intro' is empty (leave it out instead)")
+    else:
+        if not 1 <= len(warmup["questions"]) <= 5:
+            errors.append("lesson.yaml: the warm-up needs 1-5 questions")
+        for i, q in enumerate(warmup["questions"], start=1):
+            where = f"lesson.yaml: warm-up question {i}"
+            errors += check_choice_question(q, where)
+            if isinstance(q, dict) and not is_nonempty_str(q.get("review")):
+                errors.append(f"{where}: 'review' (the ticket that teaches it) is missing")
+    steps = data.get("steps")
+    if not isinstance(steps, list) or len(steps) < 2:
+        return errors + ["lesson.yaml: 'steps' must list at least 2 steps"]
+    seen = set()
+    for i, step in enumerate(steps, start=1):
+        where = f"lesson.yaml: step {i}"
+        if not isinstance(step, dict):
+            errors.append(f"{where} must be a mapping")
+            continue
+        for field in ["id", "title", "body"]:
+            if not is_nonempty_str(step.get(field)):
+                errors.append(f"{where}: '{field}' is missing or empty")
+        sid = step.get("id")
+        if sid in seen:
+            errors.append(f"{where}: id {sid!r} is used twice")
+        for b in step.get("builds_on") or []:
+            if isinstance(b, dict) and "step" in b:
+                if b["step"] not in seen:
+                    errors.append(f"{where}: builds on step {b['step']!r}, which isn't an earlier step")
+            elif not (isinstance(b, dict) and is_nonempty_str(b.get("ticket")) and is_nonempty_str(b.get("fact"))):
+                errors.append(f"{where}: each 'builds_on' entry is {{step: id}} or {{ticket: id, fact: text}}")
+        seen.add(sid)
+        errors += check_choice_question(step.get("check"), f"{where}: check")
+        if isinstance(step.get("body"), str):
+            for j, match in enumerate(PYTHON_BLOCK.finditer(step["body"]), start=1):
+                try:
+                    compile(match.group(1), f"lesson.yaml step {i} block {j}", "exec")
+                except SyntaxError as exc:
+                    errors.append(f"{where}: python block {j} has a syntax error: {exc.msg}")
+    return errors
+
+
+def lesson_ticket_links(ticket_dir):
+    """Every ticket id a lesson.yaml links to (warm-up reviews, builds_on tickets)."""
+    try:
+        data = yaml.safe_load((ticket_dir / "lesson.yaml").read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError):
+        return []
+    ids = [q.get("review") for q in (data.get("warmup") or {}).get("questions") or [] if isinstance(q, dict)]
+    for step in data.get("steps") or []:
+        for b in (step.get("builds_on") or []) if isinstance(step, dict) else []:
+            if isinstance(b, dict) and "ticket" in b:
+                ids.append(b["ticket"])
+    return [i for i in ids if isinstance(i, str)]
+
+
 PYTHON_BLOCK = re.compile(r"^```python[ \t]*\n(.*?)^```[ \t]*$", re.MULTILINE | re.DOTALL)
 ANY_BLOCK = re.compile(r"^```[^\n]*\n(.*?)^```[ \t]*$", re.MULTILINE | re.DOTALL)
 TITLE_LINE = re.compile(r"^\*\*[^*].*\*\*$")
@@ -617,6 +726,8 @@ def check_ticket_meta(ticket_dir, final=False, side_quest=False, side_floor=Fals
         errors += check_questions(questions_file, MIN_READ_QUESTIONS if is_read else 1)
     if (ticket_dir / "concept.md").is_file():
         errors += check_concept(ticket_dir / "concept.md", long=long_lesson)
+    if (ticket_dir / "lesson.yaml").is_file():
+        errors += check_lesson_yaml(ticket_dir)
     if ticket_type == "review":
         errors += check_review(ticket_dir)
     if ticket_type == "incident":
@@ -1892,7 +2003,7 @@ SLOP_MAX_COLON_PER_K = 30
 SLOP_NGRAM = 7
 SLOP_NGRAM_FILES = 3
 SLOP_MAX_HEADING_LESSONS = 3
-SLOP_YAML_FILES = ("questions.yaml", "byte.yaml", "formats.yaml", "review.yaml", "season.yaml")
+SLOP_YAML_FILES = ("questions.yaml", "byte.yaml", "formats.yaml", "review.yaml", "season.yaml", "lesson.yaml")
 # YAML keys whose values are code, ids or data, never prose.
 SLOP_SKIP_KEYS = {
     "id", "file", "files", "find", "replace", "code", "starter", "solution", "files_editable", "concepts",
@@ -2115,6 +2226,10 @@ def validate_content(content_dir):
     for label, errors in check_season_requires(seasons_root).items():
         report.setdefault(label, []).extend(errors)
     report["byte/why-lengths"] = check_byte_why_lengths(seasons_root)
+    ids = all_ticket_ids(seasons_root)
+    report["lesson.yaml/links"] = [
+        f"{p.parent.relative_to(seasons_root)}: lesson.yaml links to unknown ticket {t}"
+        for p in sorted(seasons_root.glob("*/tickets/*/lesson.yaml")) for t in lesson_ticket_links(p.parent) if t not in ids]
     warmups_dir = Path(content_dir) / "warmups"
     if warmups_dir.is_dir():
         report["warmups"] = validate_warmups(warmups_dir, all_ticket_ids(seasons_root))

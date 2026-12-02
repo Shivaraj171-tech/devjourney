@@ -1,0 +1,133 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "Damped least squares caps the step multiplier at..."
+      choices:
+        - "1/(2λ)"
+        - "1/λ²"
+        - "nothing, it is unbounded"
+      answer: 0
+      explain: "σ / (σ² + λ²) peaks at σ = λ."
+      review: s44-t07
+    - prompt: "The full-pose error for Newton is..."
+      choices:
+        - "the body twist V_b = log(T_sb⁻¹ T_sd)"
+        - "the target position minus the current one"
+        - "the difference of the rotation matrices"
+      answer: 0
+      explain: "A pose error is a motion, the log of the relative pose."
+      review: s44-t06
+
+steps:
+  - id: assumptions
+    title: "Three assumptions that fail at the edge"
+    builds_on:
+      - ticket: s44-t05
+        fact: "Newton-Raphson IK"
+    body: |
+      Textbook Newton assumes three things: a solution exists, the guess is close, and the Jacobian stays invertible on the way. At the edge of the workspace all three fail at once. The target may be a hair out of reach (a box measured 1 cm too far), the arm has to stretch out (the elbow singularity), and each linearisation is valid only for small steps.
+
+      A production solver is Newton plus guard rails: damping so a nearly-singular J can't demand huge steps, and a clamp so no single iteration swings a joint further than the linear model can be trusted.
+    check:
+      prompt: "Why is the edge of the workspace so hard for Newton?"
+      choices:
+        - "No solution may exist, the arm is near the elbow singularity, and big steps leave the linear model"
+        - "The Jacobian is too small to compute"
+        - "Joint limits stop it"
+      answer: 0
+      explain: "All three of Newton's assumptions fail there at once."
+
+  - id: damped
+    title: "Error and damped step"
+    builds_on:
+      - step: assumptions
+      - ticket: s44-t06
+        fact: "the body twist error"
+      - ticket: s44-t07
+        fact: "damped least squares"
+    body: |
+      The error, as in ticket 6: V_b = log(T_sb⁻¹ T_sd), solved against the body Jacobian J_b. The step, as in ticket 7:
+
+      ```text
+      dq = J_bᵀ (J_b J_bᵀ + λ² I)⁻¹ V_b
+      ```
+
+      Near the stretched elbow one singular value of J_b goes to zero; the damped multiplier σ/(σ² + λ²) never exceeds 1/(2λ).
+    check:
+      prompt: "Near the stretched elbow, what keeps the step from exploding?"
+      choices:
+        - "The damping: the multiplier never exceeds 1/(2λ)"
+        - "The body twist"
+        - "Nothing, it explodes"
+      answer: 0
+      explain: "As σ goes to zero the damped multiplier goes to zero too."
+
+  - id: clamp
+    title: "The clamp"
+    builds_on:
+      - step: damped
+    body: |
+      Even a damped step can be large when the error is large. Scale it down, keeping its direction, so that no joint moves more than MAX_STEP:
+
+      ```text
+      m = max_i |dq_i|        if m > MAX_STEP:  dq ← dq · MAX_STEP / m
+      ```
+
+      dq = (0, 4.47, -9.1, 4.63, 0, 0) with MAX_STEP = 0.2 becomes (0, 0.0982, -0.2, 0.1018, 0, 0): same direction, same ratios, short enough to trust.
+    check:
+      prompt: "Why scale the whole step instead of clipping each joint to ±MAX_STEP?"
+      choices:
+        - "Scaling keeps the step's direction; clipping changes it"
+        - "Clipping is slower"
+        - "Scaling makes the step longer"
+      answer: 0
+      explain: "Clipping each joint separately changes the ratios, so the step points somewhere else."
+
+  - id: success
+    title: "What success means now"
+    builds_on:
+      - step: clamp
+    body: |
+      For a reachable target: the error goes under the tolerance (more iterations than plain Newton, because damping trades speed for safety). For an unreachable one: the error stops changing, at the best compromise the damping allows, and no joint ever jumped. Both are success. Thrashing is the failure.
+    check:
+      prompt: "The target is 1 cm out of reach. What counts as success?"
+      choices:
+        - "The error settles at a best compromise, and no joint ever jumped"
+        - "The error reaches zero"
+        - "The solver raises an error"
+      answer: 0
+      explain: "An unreachable target can't be hit; settling calmly is the goal."
+
+  - id: thrash
+    title: "Why plain Newton thrashes"
+    builds_on:
+      - step: success
+    body: |
+      Out of reach, Newton aims each step at a point that doesn't exist. Near the singularity its step along the stretched direction is ~1/σ: huge. It overshoots to a sharply bent elbow, the next step overshoots back, and every so often σ is tiny enough for a step of several radians: the log's joint 3 at -9.1 rad.
+
+      "Fewest iterations" is the wrong metric for a robot. A solver that converges in 6 iterations on easy targets and swings a joint through 520° in one step on hard ones is worse than one that takes 30 and never surprises you.
+    check:
+      prompt: "Solver A: 6 iterations, but one step swings a joint 520°. Solver B: 30 iterations, no jumps. Which do you ship?"
+      choices:
+        - "B: it never surprises you"
+        - "A: fewer iterations"
+        - "Either, they reach the same pose"
+      answer: 0
+      explain: "On a robot, a sudden big swing is the failure, not a few extra iterations."
+
+  - id: test-edge
+    title: "Test the edge on purpose"
+    builds_on:
+      - step: thrash
+    body: |
+      Test a target exactly at reach, one a little beyond, one near a wrist flip.
+
+      Ask an AI to "speed up my IK" and it will often remove damping and limits first. Before accepting any IK simplification, run it on a target 1 cm out of reach and check the biggest joint step and whether the error settles.
+    check:
+      prompt: "An AI \"sped up\" your IK. What test do you run first?"
+      choices:
+        - "A target 1 cm out of reach: check the biggest joint step and whether the error settles"
+        - "An easy target in the middle of the workspace"
+        - "Count the lines of code"
+      answer: 0
+      explain: "Simplifications usually remove the guard rails, and the edge is where that shows."

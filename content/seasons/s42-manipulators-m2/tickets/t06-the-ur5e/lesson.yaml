@@ -1,0 +1,174 @@
+# The step-by-step version of concept.md (same facts, same numbers): a warm-up that finds
+# what you already hold, then one reasoning step at a time, each closed by one check.
+# Shown in place of concept.md when present; "Read it as one page" still shows concept.md.
+warmup:
+  questions:
+    - prompt: "One row of a DH table (a, α, d, θ) stands for..."
+      choices:
+        - "one 4x4 matrix: the move from frame i-1 to frame i"
+        - "the length and mass of link i"
+        - "the joint angle limits of joint i"
+      answer: 0
+      explain: "Each row is one homogeneous transform, Rz(θ) Tz(d) Tx(a) Rx(α), taking frame i-1 to frame i."
+      review: s42-t04
+    - prompt: "You know T_0_1 and T_1_2. How do you get T_0_2?"
+      choices:
+        - "T_0_1 T_1_2, multiplied in that order"
+        - "T_1_2 T_0_1"
+        - "T_0_1 + T_1_2"
+      answer: 0
+      explain: "Transforms chain left to right along the arm: base to frame 1, then frame 1 to frame 2."
+      review: s42-t02
+    - prompt: "In standard DH, joint i turns about the z axis of which frame?"
+      choices:
+        - "frame i-1"
+        - "frame i"
+        - "the base frame, always"
+      answer: 0
+      explain: "Frame i-1 holds joint i's axis as its z axis: z0 is joint 1's axis, z1 is joint 2's, and so on."
+      review: s42-t05
+
+steps:
+  - id: product
+    title: "Six rows, one product"
+    builds_on:
+      - ticket: s42-t04
+        fact: "one DH row is one 4x4 matrix"
+      - ticket: s42-t02
+        fact: "transforms chain by multiplying in order"
+    body: |
+      A six-joint arm has six DH rows, so six matrices A1 to A6. The flange pose is their product, in order:
+
+      ```text
+      T_0_6 = A1 A2 A3 A4 A5 A6
+      ```
+
+      Every prefix of the product is a frame too: A1 A2 A3 is frame 3. Nothing here is new compared with ticket 5, there is just more of it.
+    check:
+      prompt: "What does A1 A2 A3 give you?"
+      choices:
+        - "T_0_3: frame 3 in the base frame"
+        - "The flange pose"
+        - "Joint 3's angle"
+      answer: 0
+      explain: "Each prefix of the chain is a frame: three matrices take you from the base to frame 3."
+
+  - id: table
+    title: "The UR7e's table"
+    builds_on:
+      - step: product
+    body: |
+      Universal Robots publishes the nominal table (standard DH, metres, every θ offset 0):
+
+      ```text
+      joint   a          alpha    d
+      1       0          +90°     0.1625     base height to the shoulder
+      2      -0.425       0       0          upper arm
+      3      -0.3922      0       0          forearm
+      4       0          +90°     0.1333     wrist 1 offset
+      5       0          -90°     0.0997     wrist 2 offset
+      6       0           0       0.0996     wrist 3 to the tool flange
+      ```
+
+      Joint 1 turns the whole arm about the vertical. Joints 2 and 3 have parallel horizontal axes (α = 0 between them). Joints 4, 5 and 6 are the wrist, each axis at 90° to the one before, offset by a few centimetres.
+    check:
+      prompt: "Which row says the shoulder axis sits 0.1625 m above the base?"
+      choices:
+        - "Row 1, its d"
+        - "Row 2, its a"
+        - "Row 4, its d"
+      answer: 0
+      explain: "d is a distance along z(i-1). Row 1 walks 0.1625 m up the base's z axis to the shoulder."
+
+  - id: negative
+    title: "Why a2 and a3 are negative"
+    builds_on:
+      - step: table
+      - ticket: s42-t05
+        fact: "a_i is measured along x_i"
+    body: |
+      a is a signed distance along x_i. UR put x2 and x3 pointing **backwards** along the arm, so the upper arm is a2 = -0.425 along x2: 0.425 m the other way. At home the arm lies stretched out along the base's **-x** axis.
+    check:
+      prompt: "At home (every joint 0), which way does the arm stretch out from the base?"
+      choices:
+        - "Along -x"
+        - "Along +x"
+        - "Straight up, along +z"
+      answer: 0
+      explain: "Negative a along x axes that line up with the base's x: the links run along -x."
+
+  - id: home-x
+    title: "The home x, by hand"
+    builds_on:
+      - step: negative
+    body: |
+      At q = 0 the shoulder and the elbow are straight, so both links walk along -x one after the other:
+
+      ```text
+      x = a2 + a3 = -0.425 + (-0.3922) = -0.8172
+      ```
+
+      The wrist offsets d4, d5 and d6 run along other axes, so they don't change x.
+    check:
+      prompt: "What is the flange's x at home?"
+      choices:
+        - "-0.8172"
+        - "0.8172"
+        - "-0.425"
+        - "-0.9168"
+      answer: 0
+      explain: "x = a2 + a3. Adding d6 (0.0996) would give -0.9168, but d6 runs along y here, not x."
+
+  - id: home-yz
+    title: "The home y and z"
+    builds_on:
+      - step: home-x
+      - ticket: s42-t04
+        fact: "α turns the next z axis about x"
+    body: |
+      Row 1's α = +90° tips z1 over to horizontal, pointing along -y. Rows 4 and 6 walk along z axes that point the same way, so d4 and d6 run along -y. Row 5's axis points down at home, so d5 lowers the flange:
+
+      ```text
+      y = -(d4 + d6) = -0.2329
+      z = d1 - d5    =  0.0628
+      ```
+
+      That is the home pose the tests expect: (-0.8172, -0.2329, 0.0628). A hand check of the table, independent of any code.
+    check:
+      prompt: "Why is the flange's z at home only 0.0628 m, below the 0.1625 m shoulder?"
+      choices:
+        - "d5 runs down at home: z = d1 - d5"
+        - "a2 and a3 are negative"
+        - "d4 and d6 run down"
+      answer: 0
+      explain: "Only d1 (up) and d5 (down) act along z at home. a2 and a3 act along x, d4 and d6 along -y."
+
+  - id: nominal
+    title: "Nominal versus real"
+    builds_on:
+      - step: table
+    body: |
+      These are design values. Each real UR7e leaves the factory with its own calibration: slightly different a, d, α and offsets, stored on the robot. For real millimetre accuracy you read that calibration. Our numbers are the nominal, uncalibrated ones.
+    check:
+      prompt: "You need millimetre accuracy on one particular robot. What do you use?"
+      choices:
+        - "That robot's own calibration values"
+        - "The nominal table, it is exact"
+        - "The nominal table with every value rounded to millimetres"
+      answer: 0
+      explain: "The published table is the design. Each unit's calibration says how that unit really came out."
+
+  - id: two-checks
+    title: "A recalled table needs two checks"
+    builds_on:
+      - step: home-yz
+    body: |
+      Tables get typed by hand, and an AI will happily "recall" one, often mixing models or signs. A flipped sign mirrors the arm, a swapped d4 and d5 tilts the wrist, and both still look like a robot. So check any table twice: the documented home pose by hand (the last two steps), then a few random poses against an independent implementation.
+    check:
+      prompt: "An AI gives you a UR7e table. What do you do before trusting it?"
+      choices:
+        - "Check the home pose by hand, then random poses against independent code"
+        - "Check that the robot looks right in the 3D view"
+        - "Ask the AI if it is sure"
+      answer: 0
+      explain: "A mirrored or tilted arm still looks plausible. Numbers checked two independent ways catch it."

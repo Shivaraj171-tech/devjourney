@@ -1,0 +1,141 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "Column i of the geometric Jacobian, for a revolute joint, is..."
+      choices:
+        - "[z(i-1) × (p_e - p(i-1)); z(i-1)]"
+        - "[z(i) × p_e; z(i)]"
+        - "[p_e - p(i-1); 0]"
+      answer: 0
+      explain: "Axis crossed with the radius for the linear part, the axis itself for the angular part."
+      review: s43-t03
+    - prompt: "You want dy/dx of a function you can only evaluate. The usual numeric check is..."
+      choices:
+        - "a central difference: (f(x + h) - f(x - h)) / 2h"
+        - "f(x) / x"
+        - "f(x + h) - f(x)"
+      answer: 0
+      explain: "Nudge both ways by a small h and divide by 2h."
+      review: s43-t01
+
+steps:
+  - id: six
+    title: "Six columns, six rows"
+    builds_on:
+      - ticket: s43-t03
+        fact: "one Jacobian column per joint"
+    body: |
+      Six joints give six columns. The gripper's motion has six numbers, three of speed and three of spin, so six rows. The UR7e's geometric Jacobian is the 3-DOF recipe applied to the six DH frames of Module 2:
+
+      ```text
+      frames = ur5e_frames(q)      # [T_0_0, ..., T_0_6]
+      column i = [z(i-1) × (p6 - p(i-1)); z(i-1)]
+      ```
+
+      A 6 × 6 matrix, in base-frame axes.
+    check:
+      prompt: "What shape is the UR7e's geometric Jacobian?"
+      choices:
+        - "6 × 6: six joints, six numbers of motion"
+        - "3 × 6: only position"
+        - "6 × 3"
+      answer: 0
+      explain: "One column per joint, and three rows of speed plus three of spin."
+
+  - id: independent
+    title: "Trust it once something independent agrees"
+    builds_on:
+      - step: six
+    body: |
+      The most independent check there is: wiggle each joint a tiny bit and watch the flange. The linear part is easy, because a position moves and you can subtract two positions. The angular part is subtler: you can't subtract two orientations. You have to ask how the rotation MATRIX changes, and turn that change into a spin vector.
+    check:
+      prompt: "Why is the angular part harder to check by wiggling a joint?"
+      choices:
+        - "You can't subtract two orientations; you work through the change of R"
+        - "Angles are too small to measure"
+        - "The angular rows are always zero"
+      answer: 0
+      explain: "Positions subtract; orientations need the rate of change of the rotation matrix."
+
+  - id: rdot
+    title: "How a rotation matrix moves"
+    builds_on:
+      - step: independent
+    body: |
+      If the flange spins with angular velocity w (base frame), every column r of R moves like a point on a spinning body: dr/dt = w × r = [w] r. All three columns at once:
+
+      ```text
+      dR/dt = [w] R        so        [w] = (dR/dt) Rᵀ        (Rᵀ R = I)
+      ```
+
+      [w] is the skew matrix of w; "vee" reads w back out of it: w = (W[2][1], W[0][2], W[1][0]).
+    check:
+      prompt: "From dR/dt and R, how do you get [w] in the base frame?"
+      choices:
+        - "(dR/dt) Rᵀ"
+        - "Rᵀ (dR/dt)"
+        - "dR/dt - R"
+      answer: 0
+      explain: "dR/dt = [w] R, and multiplying by Rᵀ on the right undoes R."
+
+  - id: order
+    title: "The order matters"
+    builds_on:
+      - step: rdot
+    body: |
+      (dR/dt) Rᵀ gives w in the BASE frame. The other product, Rᵀ (dR/dt), is also skew-symmetric, and gives the same spin written in the FLANGE's own axes (w_b = Rᵀ w). Both are "an angular velocity"; only one matches the geometric Jacobian's rows.
+
+      A tipped flange spinning about the base's z axis shows it. Its base-frame spin is (0, 0, 1) whatever the tip:
+
+      ```text
+      vee(Ṙ Rᵀ) = [0.0, 0.0, 1.0]       base frame: a spin about z
+      vee(Rᵀ Ṙ) = [0.0, 1.0, 0.0]       flange frame: its own y axis points up
+      ```
+    check:
+      prompt: "Which product matches the geometric Jacobian's angular rows?"
+      choices:
+        - "Ṙ Rᵀ, the base-frame spin"
+        - "Rᵀ Ṙ, the flange-frame spin"
+        - "Either, they are equal"
+      answer: 0
+      explain: "The geometric Jacobian is in base-frame axes; Rᵀ Ṙ is the same spin in the flange's axes."
+
+  - id: fd
+    title: "The finite-difference column"
+    builds_on:
+      - step: order
+      - step: six
+    body: |
+      Nudge joint i by ±h:
+
+      ```text
+      v_i = (p(q + h e_i) - p(q - h e_i)) / 2h
+      Ṙ_i = (R(q + h e_i) - R(q - h e_i)) / 2h,     w_i = vee(Ṙ_i Rᵀ)
+      ```
+
+      Then compare entry by entry, at several random poses, with a tolerance (1e-6 is generous for h = 1e-6).
+    check:
+      prompt: "How do you compare the two Jacobians?"
+      choices:
+        - "Entry by entry, at several random poses, with a tolerance"
+        - "At the home pose only, exactly"
+        - "Compare their determinants"
+      answer: 0
+      explain: "Random poses avoid coincidences, and a tolerance allows for the finite-difference error."
+
+  - id: checker
+    title: "Check the checker"
+    builds_on:
+      - step: fd
+    body: |
+      When two pieces of code disagree, the newer, smaller one is not automatically right, and neither is the older. Test the checker itself on a case you can solve in your head. A skew-symmetric result is not a correctness check: both Ṙ Rᵀ and Rᵀ Ṙ are skew-symmetric. And compare the whole matrix: a check that only looks at the linear rows would have passed a Jacobian whose angular rows were garbage.
+
+      Ask an AI to "compute angular velocity from rotation matrices" and it may give either product without saying which frame the answer is in. Always ask: in which frame is this w expressed, and does it match what I compare it with?
+    check:
+      prompt: "Your W = Ṙ Rᵀ comes out skew-symmetric. What does that prove?"
+      choices:
+        - "Nothing about the frame: Rᵀ Ṙ is skew-symmetric too"
+        - "That w is in the base frame"
+        - "That the Jacobian is correct"
+      answer: 0
+      explain: "Both products are skew-symmetric, so skewness can't tell the right one from the wrong one."

@@ -1,0 +1,121 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "A chain base → turntable → wrist → gripper is..."
+      choices:
+        - "T_base_turntable T_turntable_wrist T_wrist_gripper"
+        - "T_wrist_gripper T_turntable_wrist T_base_turntable"
+        - "the sum of the three"
+      answer: 0
+      explain: "From the root outwards; touching names cancel."
+      review: s41-t09
+    - prompt: "In [[R1, t1], [0, 1]] [[R2, t2], [0, 1]], the translation is..."
+      choices:
+        - "R1 t2 + t1"
+        - "t1 + t2"
+        - "R2 t1 + t2"
+      answer: 0
+      explain: "The second shift is turned by the first rotation."
+      review: s41-t08
+
+steps:
+  - id: order
+    title: "Bugs between the factors"
+    builds_on:
+      - ticket: s41-t09
+        fact: "chains multiply from the root outwards"
+    body: |
+      A robot's pose is a product of small, simple transforms, one per joint and link. Each factor is easy to get right on its own. The bugs live in the **order**: the order of the factors in the chain, and the order of "turn" and "move" inside each factor. Python multiplies any two 4x4 matrices you give it, so a wrong order never crashes. It just puts the gripper somewhere else.
+    check:
+      prompt: "Where do pose-chain bugs usually hide?"
+      choices:
+        - "In the order: of the factors, and of turn and move inside each"
+        - "Inside a single rotation matrix"
+        - "In the matrix multiply itself"
+      answer: 0
+      explain: "Each factor is simple; the order is what goes wrong."
+
+  - id: reversed
+    title: "A reversed chain"
+    builds_on:
+      - step: order
+    body: |
+      ```text
+      T_base_gripper = T_base_turntable(ψ) · T_turntable_wrist(θ) · T_wrist_gripper(φ)
+      ```
+
+      Reverse it and the touching names no longer match. With the turntable's transform on the far right it acts first, on the gripper's own origin, which sits right on the turning axis: the yaw turns a point that can't move, so yaw no longer swings the arm.
+    check:
+      prompt: "The chain is reversed. What symptom do you see?"
+      choices:
+        - "Yaw no longer swings the arm"
+        - "The arm is twice as long"
+        - "Nothing at any pose"
+      answer: 0
+      explain: "The yaw acts first, on a point that sits on its own axis."
+
+  - id: turn-move
+    title: "Turn-then-move or move-then-turn"
+    builds_on:
+      - step: order
+      - ticket: s41-t08
+        fact: "how two transforms compose"
+    body: |
+      ```text
+      Rot(θ) Trans(d):  turn the frame first, then walk d along the TURNED x axis
+      Trans(d) Rot(θ):  walk d along the old x axis, then turn in place at the end
+      ```
+
+      Rot · Trans has translation R d, while Trans · Rot has translation d. Same rotation, different position. A shoulder tilts the whole arm, so its link is Rot then Trans. A tool that twists at the fingertips is Trans then Rot: the twist doesn't move the fingertips.
+
+      Shoulder pitch 30°, arm 0.5 m: Rot then Trans puts the wrist at (0.433, 0, -0.25), 25 cm below the shoulder. Trans then Rot leaves it at (0.5, 0, 0).
+    check:
+      prompt: "A shoulder that tilts the whole arm is written as..."
+      choices:
+        - "Rot then Trans: the arm walks along the turned axis"
+        - "Trans then Rot: walk, then turn in place"
+        - "Either, they're equal"
+      answer: 0
+      explain: "Only Rot · Trans moves the wrist when the shoulder tilts."
+
+  - id: table
+    title: "The diagnostic table"
+    builds_on:
+      - step: reversed
+      - step: turn-move
+    body: |
+      Pick joint values whose answer you can see:
+
+      ```text
+      all 0          → (UPPER_ARM + TOOL, 0, BASE_HEIGHT)   every bug hides here: turns are identity
+      yaw 90°        → arm swings to +y                       tests the chain order
+      pitch 30°      → whole arm tips down from the shoulder  tests turn-vs-move in the link
+      roll anything  → fingertips don't move                  tests the wrist's turn-vs-move
+      ```
+
+      Each row isolates one factor. The all-zero pose passes with every bug, which is why "it works at home position" means nothing.
+    check:
+      prompt: "Why does \"it works at the home pose\" prove nothing?"
+      choices:
+        - "At all-zero joints every turn is the identity, so every order bug hides"
+        - "The home pose is singular"
+        - "The home pose is never tested"
+      answer: 0
+      explain: "Use one joint at a time at 90° or 30° to expose each factor."
+
+  - id: no-trial
+    title: "Fixed at one pose, broken at the next"
+    builds_on:
+      - step: table
+    body: |
+      Don't "fix" a chain by trial and error on one pose: a wrong order can match at one pose and fail at the next. And watch for code that looks tidier but reads the chain backwards ("gripper first, it's the part we care about").
+
+      When an AI writes or refactors a kinematic chain, run the diagnostic table, and ask it to explain each factor's turn-vs-move order.
+    check:
+      prompt: "You swap factors until one test pose passes. Is the chain fixed?"
+      choices:
+        - "Not necessarily: a wrong order can match at one pose and fail at the next"
+        - "Yes, one pose is enough"
+        - "Yes, if it's the home pose"
+      answer: 0
+      explain: "Run the whole diagnostic table, one joint at a time."

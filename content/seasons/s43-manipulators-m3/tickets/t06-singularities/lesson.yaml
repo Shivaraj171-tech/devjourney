@@ -1,0 +1,146 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "Column i of the Jacobian J describes..."
+      choices:
+        - "the gripper motion joint i makes when it turns alone at 1 rad/s"
+        - "the position of joint i"
+        - "the torque at joint i"
+      answer: 0
+      explain: "v = J q̇: each column is one joint's contribution to the gripper's motion."
+      review: s43-t03
+    - prompt: "The UR7e's home pose (every joint 0) has the arm..."
+      choices:
+        - "stretched out straight along -x"
+        - "folded up vertically"
+        - "bent at 90° at the elbow"
+      answer: 0
+      explain: "At q = 0 shoulder and elbow are straight, so both links lie along -x."
+      review: s42-t06
+
+steps:
+  - id: lose
+    title: "The direction the arm loses"
+    builds_on:
+      - ticket: s43-t03
+        fact: "each column is one joint's motion"
+    body: |
+      At most poses the UR7e can nudge its flange in any of the six directions (three moves, three turns). At a singularity it loses one: some direction needs infinite joint speed, or, put the other way, two joints end up doing the same job.
+
+      Stretch your own arm straight out: you can't push your hand any further out, whatever your shoulder and elbow do. That's the elbow singularity.
+    check:
+      prompt: "At a singularity, what has happened to the arm's motions?"
+      choices:
+        - "One direction is lost: two joints end up doing the same job"
+        - "Every joint is locked"
+        - "The arm can move faster in every direction"
+      answer: 0
+      explain: "Some direction would need infinite joint speed; the rest still work."
+
+  - id: rank
+    title: "Rank and the determinant"
+    builds_on:
+      - step: lose
+    body: |
+      The columns of J are the motions each joint can make. If they span all 6 directions, rank J = 6 and v = J q̇ has a solution for every v. At a singularity the columns become dependent: rank < 6, and det J = 0 for a square J.
+    check:
+      prompt: "The UR7e's 6 × 6 J has rank 5. What does that mean?"
+      choices:
+        - "It's singular: det J = 0, and some gripper velocity is out of reach"
+        - "One joint is broken"
+        - "Nothing, rank 5 is normal"
+      answer: 0
+      explain: "Dependent columns span only 5 directions, so det J = 0."
+
+  - id: elimination
+    title: "Elimination, counting swaps"
+    builds_on:
+      - step: rank
+    body: |
+      Gaussian elimination turns J into an upper-triangular U with row operations. Adding a multiple of one row to another changes nothing; swapping two rows (partial pivoting, to divide by the biggest available entry) flips det's sign:
+
+      ```text
+      det J = (-1)^(number of swaps) × U[0][0] × U[1][1] × ... × U[5][5]
+      rank J = number of pivots that aren't (nearly) zero
+      ```
+
+      The swap matrix [[0, 1], [1, 0]] has det -1: forget the sign flip and you get +1.
+    check:
+      prompt: "Elimination made 3 row swaps and the diagonal of U multiplies to 2. What is det J?"
+      choices:
+        - "-2"
+        - "2"
+        - "6"
+      answer: 0
+      explain: "Each swap flips the sign: (-1)³ × 2 = -2."
+
+  - id: wrong-sign
+    title: "Zero in the right places, wrong sign"
+    builds_on:
+      - step: elimination
+    body: |
+      A determinant with the wrong sign still looks plausible, and it is zero in exactly the right places. So a "singular or not" check passes, while anything that uses the sign (orientation, which way a solution flips) is silently wrong.
+    check:
+      prompt: "Why doesn't a \"singular or not\" test catch a forgotten sign flip?"
+      choices:
+        - "The wrong-sign det is still zero exactly where the right one is"
+        - "Singular tests never call det"
+        - "The sign flip makes det larger"
+      answer: 0
+      explain: "Only something that uses the sign would notice; test the swap matrix, whose det is -1."
+
+  - id: factors
+    title: "The UR7e's three families"
+    builds_on:
+      - step: rank
+    body: |
+      The UR7e's determinant factors (the laptop lab derives it symbolically):
+
+      ```text
+      det J = a2 a3 sin(q3) sin(q5) (a2 cos q2 + a3 cos(q2 + q3) + d5 sin(q2 + q3 + q4))
+                elbow: sin q3 = 0     wrist: sin q5 = 0     shoulder: the bracket = 0
+      ```
+
+      The elbow: forearm in line with the upper arm. The wrist: q5 = 0 or π, so the axes of joints 4 and 6 become parallel, two motors spin the flange about the same line, and one turning direction is gone. The shoulder: the wrist centre right above the base axis, so joint 1 can't move it.
+    check:
+      prompt: "Which joint's angle puts the UR7e in its wrist singularity?"
+      choices:
+        - "q5 = 0 or π"
+        - "q4 = 0"
+        - "q6 = 0"
+      answer: 0
+      explain: "q5 lines up the axes of joints 4 and 6. q4 = 0 is a perfectly harmless pose."
+
+  - id: home
+    title: "Home is singular"
+    builds_on:
+      - step: factors
+      - ticket: s42-t06
+        fact: "the home pose has every joint at 0"
+    body: |
+      At home q3 = 0 and q5 = 0, so two factors of det J vanish at once: the home pose is singular, twice over.
+
+      An AI asked for "the UR7e's singularities" will usually list the three families correctly, then attach them to the wrong joints or forget that the home pose is singular. Check its claims against det J computed numerically at a pose from each family.
+    check:
+      prompt: "Is the UR7e's home pose singular?"
+      choices:
+        - "Yes: sin q3 = 0 and sin q5 = 0 there"
+        - "No, home is chosen to avoid singularities"
+        - "Only if q1 = 0"
+      answer: 0
+      explain: "Arm stretched out (elbow) and q5 = 0 (wrist): two factors of det J are zero."
+
+  - id: near
+    title: "Near is the problem, not at"
+    builds_on:
+      - step: factors
+    body: |
+      Exactly singular poses are rare; nearly singular ones are everywhere on a path that crosses them, and there J⁻¹ is huge: tiny gripper moves need wild joint speeds. Ticket 7 measures "how near".
+    check:
+      prompt: "A path passes close to (not through) a singularity. What happens?"
+      choices:
+        - "J⁻¹ is huge there, so small gripper moves need wild joint speeds"
+        - "Nothing, only exact singularities matter"
+        - "The gripper stops"
+      answer: 0
+      explain: "Near-singular is where the trouble shows; ticket 7 puts a number on how near."

@@ -1,0 +1,138 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "The 2D rotation R(θ) has columns..."
+      choices:
+        - "(cos θ, sin θ) and (-sin θ, cos θ)"
+        - "(cos θ, -sin θ) and (sin θ, cos θ)"
+        - "(1, 0) and (0, 1)"
+      answer: 0
+      explain: "The turned x and turned y axes."
+      review: s41-t01
+    - prompt: "Turning back by θ is the same as..."
+      choices:
+        - "the transpose, R(θ)ᵀ"
+        - "R(θ) with every entry negated"
+        - "R(2θ)"
+      answer: 0
+      explain: "R(-θ) = R(θ)ᵀ."
+      review: s41-t01
+
+steps:
+  - id: planes
+    title: "The flat turn, in three planes"
+    builds_on:
+      - ticket: s41-t01
+        fact: "the 2D rotation"
+    body: |
+      Every 3D turn about a main axis is the flat 2D turn from ticket 1, happening in the plane **perpendicular** to that axis, while the axis itself stays put. Turn about z and x, y swing around in the floor plane. Turn about x and y, z swing in the wall plane. Which way is positive? The **right-hand rule**: thumb along the axis, fingers curl the positive way.
+    check:
+      prompt: "During a turn about z, what stays put?"
+      choices:
+        - "The z axis"
+        - "The x axis"
+        - "Nothing"
+      answer: 0
+      explain: "The turn happens in the x-y plane; its axis doesn't move."
+
+  - id: rz-rx
+    title: "Rz and Rx"
+    builds_on:
+      - step: planes
+    body: |
+      Same recipe as ticket 1: the columns are where x, y, z go.
+
+      ```text
+      Rz(θ) = [[cos θ, -sin θ, 0],      Rx(θ) = [[1,   0,      0  ],
+               [sin θ,  cos θ, 0],               [0, cos θ, -sin θ],
+               [  0,      0,   1]]               [0, sin θ,  cos θ]]
+      ```
+
+      About x, the turning plane is y-z, with y towards z.
+    check:
+      prompt: "A positive quarter turn about x sends y to..."
+      choices:
+        - "z"
+        - "-z"
+        - "x"
+      answer: 0
+      explain: "About x, y turns towards z."
+
+  - id: ry
+    title: "Ry's signs are the odd ones out"
+    builds_on:
+      - step: rz-rx
+    body: |
+      About y, the right-hand rule says the positive turn takes **z towards x** (cyclic order x → y → z → x: about y, the pair is (z, x)). So z → (sin θ, 0, cos θ) and x → (cos θ, 0, -sin θ):
+
+      ```text
+      Ry(θ) = [[ cos θ, 0, sin θ],
+               [   0,   1,   0  ],
+               [-sin θ, 0, cos θ]]
+      ```
+
+      The minus sign sits in the bottom-left, unlike the other two. That's not a typo, it's the cyclic order.
+    check:
+      prompt: "A positive quarter turn about y sends z to..."
+      choices:
+        - "x"
+        - "-x"
+        - "y"
+      answer: 0
+      explain: "Cyclic order: about y, z turns towards x."
+
+  - id: orthonormal
+    title: "What makes R a rotation, part 1"
+    builds_on:
+      - step: planes
+    body: |
+      Its columns c₀, c₁, c₂ are the turned axes, so they must be unit length and perpendicular: cᵢ·cⱼ = 1 if i = j, else 0. Entry (i, j) of RᵀR is exactly cᵢ·cⱼ, so that condition is
+
+      ```text
+      Rᵀ R = I        (orthonormal; so R⁻¹ = Rᵀ)
+      ```
+
+      Taking determinants, det(R)² = 1: det(R) is +1 or -1.
+    check:
+      prompt: "R is orthonormal. What can det(R) be?"
+      choices:
+        - "+1 or -1"
+        - "Only +1"
+        - "Any number"
+      answer: 0
+      explain: "det(Rᵀ) det(R) = det(I) = 1."
+
+  - id: mirror
+    title: "What makes R a rotation, part 2"
+    builds_on:
+      - step: orthonormal
+    body: |
+      det(R) = c₀ · (c₁ × c₂) is the signed volume of the turned unit cube. +1 means x × y still equals z (right-handed). -1 means a mirror, like your left hand in a mirror becoming a right hand. No physical turn can do that. A proper rotation needs both: **RᵀR = I and det(R) = +1**. Mathematicians call the set of these SO(3).
+
+      The mirror that flips z, [[1, 0, 0], [0, 1, 0], [0, 0, -1]], passes the orthonormal test but has det -1. Checking `abs(det) == 1` lets it through: the sign is the whole point.
+    check:
+      prompt: "An is_rotation check tests RᵀR = I and abs(det) == 1. What slips through?"
+      choices:
+        - "Mirrors, with det -1"
+        - "Nothing"
+        - "Rotations by more than 180°"
+      answer: 0
+      explain: "A mirror keeps lengths and angles but has det -1."
+
+  - id: direction
+    title: "Only a direction test catches a wrong Ry"
+    builds_on:
+      - step: ry
+      - step: mirror
+    body: |
+      Copying the sign pattern of Rx or Rz into Ry gives Ry(-θ): still orthonormal with det +1, so `is_rotation` can't catch it. Only a direction test can: rot_y(90°) must send z to x.
+
+      For any rotation an AI writes, check one axis with the right-hand rule and run your `is_rotation` on a mirror: it must say no.
+    check:
+      prompt: "Ry with the signs of Rz copied in: does is_rotation catch it?"
+      choices:
+        - "No: it's Ry(-θ), a valid rotation the wrong way"
+        - "Yes, its det is -1"
+        - "Yes, it isn't orthonormal"
+      answer: 0
+      explain: "Only checking where an axis goes reveals the flipped direction."

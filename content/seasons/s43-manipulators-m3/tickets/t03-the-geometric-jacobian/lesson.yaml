@@ -1,0 +1,102 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "In standard DH, what is the axis of joint i?"
+      choices:
+        - "z(i-1), through frame i-1's origin"
+        - "z(i), through frame i's origin"
+        - "the base's z axis"
+      answer: 0
+      explain: "Frame i-1 holds joint i's axis."
+      review: s42-t05
+    - prompt: "Our 3-DOF arm at home: the wrist is at..."
+      choices:
+        - "(0.7, 0, 0.3)"
+        - "(0, 0, 1.0)"
+        - "(0.4, 0, 0.3)"
+      answer: 0
+      explain: "Shoulder 0.3 up, then 0.4 + 0.3 along x."
+      review: s42-t03
+
+steps:
+  - id: wheel
+    title: "A point on a bicycle wheel"
+    body: |
+      A point on a spinning wheel's rim moves perpendicular to both axle and spoke: v = ω × r. A revolute joint is an axle: when joint i turns alone at 1 rad/s, everything beyond it spins rigidly about its axis. So the gripper's velocity is the axis crossed with the vector from a point on the axis to the gripper, and its angular velocity is the axis itself.
+    check:
+      prompt: "Joint i spins at 1 rad/s. The gripper's angular velocity is..."
+      choices:
+        - "joint i's axis"
+        - "zero"
+        - "the axis times the distance to the gripper"
+      answer: 0
+      explain: "Everything beyond the joint turns rigidly about that axis at 1 rad/s."
+
+  - id: column
+    title: "One column per joint"
+    builds_on:
+      - step: wheel
+      - ticket: s42-t05
+        fact: "joint i turns about z(i-1)"
+    body: |
+      ```text
+      Jv_i = z(i-1) × (p_e - p(i-1))       linear velocity of the gripper point
+      Jw_i = z(i-1)                         angular velocity
+      ```
+
+      J = [Jv; Jw] is 6 × n, all in the base frame. Any point on the axis works for the radius. A prismatic joint gives Jv_i = z(i-1), Jw_i = 0.
+    check:
+      prompt: "With the frames list [T_0_0 = I, T_0_1, ...], joint i's axis is the third column of..."
+      choices:
+        - "frames[i - 1]"
+        - "frames[i]"
+        - "frames[0]"
+      answer: 0
+      explain: "Joint i turns about z(i-1), the z axis of the frame before it."
+
+  - id: at-home
+    title: "The 3-DOF arm at home"
+    builds_on:
+      - step: column
+    body: |
+      At home: frame origins at the base, the shoulder (0, 0, 0.3) and the elbow (0.4, 0, 0.3); wrist at (0.7, 0, 0.3). z0 points up, z1 and z2 along -y. So the base swings the wrist sideways at 0.7 m/s, the shoulder lifts it at 0.7 m/s (radius 0.7), the elbow at 0.3 m/s (radius 0.3).
+    check:
+      prompt: "Turning the base (z0 up) at 1 rad/s at home moves the wrist..."
+      choices:
+        - "along +y at 0.7 m/s"
+        - "up at 0.7 m/s"
+        - "along +x at 0.3 m/s"
+      answer: 0
+      explain: "z0 × (0.7, 0, 0.3) = (0, 0.7, 0): sideways, at the arm's full reach."
+
+  - id: off-by-one
+    title: "z(i-1), not z(i)"
+    builds_on:
+      - step: at-home
+    body: |
+      The off-by-one is THE classic bug: joint i turns about z(i-1), not z(i). On our arm it only shows on joint 1, because z1, z2 and z3 are all parallel: "the next frame's axis" is right by coincidence for joints 2 and 3 and spectacularly wrong for the base. AI code often mixes conventions (z(i) belongs to modified DH): ask which one, then check a column by finite differences at a pose with every joint non-zero.
+    check:
+      prompt: "Code uses z(i) for joint i on our 3-DOF arm. Which column is wrong?"
+      choices:
+        - "Only joint 1's"
+        - "All three"
+        - "Only joint 3's"
+      answer: 0
+      explain: "z1 = z2 = z3 in direction, so only the base column (which needs z0) breaks."
+
+  - id: analytical
+    title: "A different Jacobian with a similar name"
+    builds_on:
+      - step: column
+      - ticket: s41-t04
+        fact: "gimbal lock"
+    body: |
+      Jw gives the angular velocity w, a true vector. A task that stores orientation as ZYX Euler angles wants their rates α̇ instead, with w = B(α) α̇ and det B = -cos θ. Many books call J_A = [[I, 0], [0, B⁻¹]] J the **analytical Jacobian**. It only exists where B can be inverted: at θ = ±90° (gimbal lock) J_A blows up while the arm moves freely, a singularity of the description that det J never sees.
+    check:
+      prompt: "J_A blows up at θ = 90° but det J is fine. What is singular?"
+      choices:
+        - "The Euler-angle description, not the arm"
+        - "The arm"
+        - "Both"
+      answer: 0
+      explain: "det B = -cos θ = 0 there: gimbal lock is a property of the angles, not the robot."

@@ -1,0 +1,111 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "Column i of the Jacobian is..."
+      choices:
+        - "the gripper's velocity with joint i alone at 1 rad/s"
+        - "joint i's angle"
+        - "the gripper's position"
+      answer: 0
+      explain: "dp/dqi, by the chain rule."
+      review: s43-t01
+    - prompt: "d/dq1 of cos(q1 + q2) is..."
+      choices:
+        - "-sin(q1 + q2)"
+        - "0, since it's a q2 term"
+        - "cos(q1 + q2)"
+      answer: 0
+      explain: "q1 appears inside the cosine, so the chain rule gives -sin(q1 + q2)."
+      review: s43-t01
+
+steps:
+  - id: intuition
+    title: "Two circles"
+    builds_on:
+      - ticket: s43-t01
+        fact: "column i is the velocity from joint i alone"
+    body: |
+      The numeric Jacobian is a measurement; the hand-derived one is an explanation. Turn joint 1 alone and the whole arm swings around the shoulder: the gripper moves on a circle of radius |p|, perpendicular to the shoulder-to-gripper line. Turn joint 2 alone and only the forearm swings: a circle of radius l2 around the elbow, perpendicular to the forearm.
+    check:
+      prompt: "Joint 2 alone turns at 1 rad/s. How fast does the gripper move?"
+      choices:
+        - "l2"
+        - "l1 + l2"
+        - "|p|, its distance from the shoulder"
+      answer: 0
+      explain: "Only the forearm swings, so the radius is the forearm's length l2."
+
+  - id: derivative
+    title: "Differentiate the FK"
+    builds_on:
+      - step: intuition
+    body: |
+      With s12 = sin(q1 + q2) and c12 = cos(q1 + q2):
+
+      ```text
+      x = l1 c1 + l2 c12          J = [[ -l1 s1 - l2 s12,   -l2 s12 ],
+      y = l1 s1 + l2 s12               [  l1 c1 + l2 c12,    l2 c12 ]]
+      ```
+
+      Column 2 is l2 (-s12, c12): perpendicular to the forearm. Column 1 is (-y, x): the gripper position turned by 90°.
+    check:
+      prompt: "Why does column 1 collect terms from BOTH links?"
+      choices:
+        - "q1 appears inside every 12 term"
+        - "Joint 1 is stronger"
+        - "It's a convention"
+      answer: 0
+      explain: "Turning joint 1 swings the whole arm, so both links' terms change."
+
+  - id: relative
+    title: "q1 + q2, not q2"
+    builds_on:
+      - step: derivative
+    body: |
+      Relative angles are the classic trap: the forearm's direction is q1 + q2, not q2. A Jacobian written with sin(q2) instead of sin(q1 + q2) agrees with the truth whenever q1 = 0, which is exactly the pose people test first. Test at several poses with every joint non-zero.
+    check:
+      prompt: "A Jacobian uses sin(q2) where sin(q1 + q2) belongs. At which poses does it still look right?"
+      choices:
+        - "Whenever q1 = 0"
+        - "Whenever q2 = 0"
+        - "Never"
+      answer: 0
+      explain: "With q1 = 0, q1 + q2 = q2, so the bug hides."
+
+  - id: determinant
+    title: "The determinant"
+    builds_on:
+      - step: derivative
+    body: |
+      Multiplying out, the l2² terms cancel and so do the cross terms:
+
+      ```text
+      det J = l1 l2 sin(q2)
+      ```
+
+      It doesn't depend on q1 (turning the whole arm doesn't change its shape) and is zero exactly when stretched out (q2 = 0) or folded back (q2 = π): the arm's singularities. There both columns are perpendicular to the same line, so the gripper can't move along the arm.
+    check:
+      prompt: "l1 = 0.5, l2 = 0.4. Where is det J largest?"
+      choices:
+        - "q2 = 90°"
+        - "q2 = 0, stretched out"
+        - "It doesn't depend on q2"
+      answer: 0
+      explain: "det J = 0.2 sin(q2), largest at q2 = ±90°."
+
+  - id: evidence
+    title: "A claim and its evidence"
+    builds_on:
+      - step: determinant
+      - ticket: s43-t01
+        fact: "the numeric Jacobian"
+    body: |
+      An AI's hand-derived Jacobian is a claim; the numeric Jacobian is evidence. Compare them at three random poses, not at home, and check one structural fact you can derive in your head, such as det J = l1 l2 sin(q2). "Analytical Jacobian" is a different matrix in many books (ticket 3), so we say hand-derived.
+    check:
+      prompt: "How do you check an AI's hand-derived Jacobian?"
+      choices:
+        - "Against the numeric Jacobian at three random poses"
+        - "At the home pose"
+        - "By asking it to derive it again"
+      answer: 0
+      explain: "Random poses with every joint moved, against an independent measurement."

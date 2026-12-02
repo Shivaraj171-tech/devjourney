@@ -1,0 +1,109 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "Two planar links: the tip's x is..."
+      choices:
+        - "l1 cos q1 + l2 cos(q1 + q2)"
+        - "l1 cos q1 + l2 cos q2"
+        - "(l1 + l2) cos q1"
+      answer: 0
+      explain: "The forearm points at q1 + q2 because joint 2 is measured from the upper arm."
+      review: s42-t02
+    - prompt: "Forward kinematics takes joint values and gives..."
+      choices:
+        - "where each part of the arm is and which way it faces"
+        - "the joint values for a target pose"
+        - "how fast the joints may turn"
+      answer: 0
+      explain: "FK runs from joints to poses. Going from a pose to joints is inverse kinematics (Module 4)."
+      review: s42-t02
+
+steps:
+  - id: two-facts
+    title: "Speed depends on pose, and is linear"
+    builds_on:
+      - ticket: s42-t02
+        fact: "forward kinematics p(q)"
+    body: |
+      Forward kinematics p(q) says where the gripper is; velocity kinematics asks how fast p changes when the joints turn at speeds q̇. Two facts drive the module. The answer depends on WHERE the arm is: stretched out, the shoulder sweeps the gripper fast; folded in, slowly. And for a given pose it is LINEAR in the joint speeds: twice the speeds, twice the gripper speed. Linear means a matrix: the Jacobian.
+    check:
+      prompt: "Joint speeds double at the same pose. The gripper's speed..."
+      choices:
+        - "doubles"
+        - "quadruples"
+        - "depends on the arm"
+      answer: 0
+      explain: "At a fixed pose, gripper velocity is linear in joint speeds."
+
+  - id: chain-rule
+    title: "Velocity is a derivative"
+    builds_on:
+      - step: two-facts
+    body: |
+      By the chain rule:
+
+      ```text
+      v = dp/dt = (dp/dq1) q̇1 + (dp/dq2) q̇2 + ... = J(q) q̇
+      ```
+
+      Column i of J is dp/dqi: the gripper's velocity when joint i turns alone at 1 rad/s.
+    check:
+      prompt: "What is column 2 of J, physically?"
+      choices:
+        - "The gripper's velocity with only joint 2 turning at 1 rad/s"
+        - "Joint 2's position"
+        - "The force joint 2 can push with"
+      answer: 0
+      explain: "dp/dq2: how the gripper moves per unit turn of joint 2 alone."
+
+  - id: central
+    title: "Without calculus: a central difference"
+    builds_on:
+      - step: chain-rule
+    body: |
+      Move the joints a tiny step h along q̇ and run forward kinematics:
+
+      ```text
+      forward:  v ≈ (p(q + h q̇) - p(q)) / h                error ~ h
+      central:  v ≈ (p(q + h q̇) - p(q - h q̇)) / (2h)       error ~ h²
+      ```
+
+      The central difference steps both ways, so the first error terms cancel. The two probe points are 2h apart, so that's what you divide by.
+    check:
+      prompt: "A central difference divided by h instead of 2h gives..."
+      choices:
+        - "every velocity twice too fast"
+        - "the same answer, less accurately"
+        - "half the velocity"
+      answer: 0
+      explain: "The probes are 2h apart; dividing by h doubles the result."
+
+  - id: numeric-jacobian
+    title: "The numeric Jacobian"
+    builds_on:
+      - step: central
+    body: |
+      The same trick one joint at a time gives each column (direction e_i: 1 for joint i, 0 for the others). It needs 2n forward-kinematics calls, works for ANY arm whose FK you can run, and is the reference every hand-derived Jacobian in this module is tested against. h is a trade-off: too big and the curve's bend spoils the slope, too small and the subtraction loses digits; 1e-6 suits lengths near a metre.
+    check:
+      prompt: "How many FK calls does a central-difference Jacobian of a 6-joint arm take?"
+      choices:
+        - "12"
+        - "6"
+        - "36"
+      answer: 0
+      explain: "Two probes (ahead and behind) per joint: 2n = 12."
+
+  - id: new-list
+    title: "Build a new list for each probe"
+    builds_on:
+      - step: numeric-jacobian
+    body: |
+      Nudging the caller's list in place (`q[i] += h` inside a helper) changes the list the caller still uses: lists are passed by reference. The "behind" probe then silently starts from the wrong place. Build a new list instead: `[a + h * b for a, b in zip(q, qd)]`. Ask any AI finite difference: which difference is it, what does it divide by, does it modify my list, and does it agree with an exact derivative at one hand-checked pose?
+    check:
+      prompt: "Why build `[a + h * b for a, b in zip(q, qd)]` instead of nudging q?"
+      choices:
+        - "A new list leaves the caller's q untouched"
+        - "It's faster than a loop"
+        - "It rounds h away"
+      answer: 0
+      explain: "Each probe gets its own list, so the behind probe starts from the real q."

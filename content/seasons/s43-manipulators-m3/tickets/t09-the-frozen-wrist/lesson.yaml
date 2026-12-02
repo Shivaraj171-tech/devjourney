@@ -1,0 +1,145 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "The radii of the velocity ellipsoid are..."
+      choices:
+        - "the singular values σ of J, the square roots of the eigenvalues"
+        - "the eigenvalues of J Jᵀ themselves"
+        - "the diagonal entries of J"
+      answer: 0
+      explain: "r_k = sqrt(λ_k) = σ_k."
+      review: s43-t07
+    - prompt: "The UR7e's wrist singularity happens when..."
+      choices:
+        - "q5 = 0 or π"
+        - "q4 = 0"
+        - "q1 = π"
+      answer: 0
+      explain: "q5 lines up the axes of joints 4 and 6."
+      review: s43-t06
+
+steps:
+  - id: controller
+    title: "Solving for speeds near a singularity"
+    builds_on:
+      - ticket: s43-t06
+        fact: "near a singularity J⁻¹ is huge"
+    body: |
+      A resolved-rate controller drives the gripper by solving J q̇ = V for the joint speeds, many times a second. That works beautifully until the arm nears a singularity: then J is nearly non-invertible, and small or harmless-looking V's need huge q̇. A good controller watches a number that says "how close to singular", slows down as it rises and stops before the motors saturate.
+    check:
+      prompt: "Why does a resolved-rate controller need a \"how close to singular\" number?"
+      choices:
+        - "Near a singularity small V's need huge joint speeds"
+        - "To know when the gripper is closed"
+        - "To compute the forward kinematics"
+      answer: 0
+      explain: "It slows down as the number rises and stops before the motors saturate."
+
+  - id: kappa
+    title: "σ and κ from Jᵀ J"
+    builds_on:
+      - step: controller
+      - ticket: s43-t07
+        fact: "the radii are the singular values"
+    body: |
+      J's singular values σ1 ≥ ... ≥ σ6 ≥ 0 come from the symmetric 6 × 6 matrix Jᵀ J:
+
+      ```text
+      eigenvalues of Jᵀ J  =  σ1², σ2², ..., σ6²         so     σ_k = sqrt(λ_k)
+      κ = σ_max / σ_min           1 = a perfect ball,   ∞ = singular
+      ```
+
+      A diagonal J that stretches by 3, 2 and 1 has Jᵀ J eigenvalues 9, 4, 1, singular values 3, 2, 1, and κ = 3.
+    check:
+      prompt: "J is diagonal with entries 3, 1 and 2. What is κ?"
+      choices:
+        - "3"
+        - "9"
+        - "6"
+      answer: 0
+      explain: "σ_max / σ_min = 3 / 1. Squared eigenvalues would give 9."
+
+  - id: predicts
+    title: "Why κ predicts trouble"
+    builds_on:
+      - step: kappa
+    body: |
+      Solving J q̇ = V, the worst-case amplification from V to q̇ is 1/σ_min, and relative errors in V can be amplified by up to κ. For the UR7e near the wrist flip, σ_min ≈ 0.33 sin(q5), shrinking with q5, so the speed of joints 4 and 6 grows like 1 / sin(q5).
+    check:
+      prompt: "As q5 heads towards 0, the speeds of joints 4 and 6 grow like..."
+      choices:
+        - "1 / sin(q5)"
+        - "sin(q5)"
+        - "they stay constant"
+      answer: 0
+      explain: "σ_min shrinks like sin(q5), and the amplification is 1/σ_min."
+
+  - id: root
+    title: "The forgotten square root"
+    builds_on:
+      - step: kappa
+    body: |
+      Skip the root and you report λ_max / λ_min = κ². At a healthy κ = 14.3 you'd report 204 and cross a stop threshold of 200 nowhere near the singularity. A squared monitor is too cautious far away and much too jumpy near: thresholds tuned on it mean nothing.
+
+      "Same ordering, faster" was Byte's argument for dropping the root, and the ordering IS preserved: σ² sorts like σ. But a monitor compares against thresholds, and thresholds don't survive squaring. Optimisations that change units are bugs.
+    check:
+      prompt: "Dropping the root keeps the ordering. Why is it still a bug?"
+      choices:
+        - "The monitor compares κ against thresholds, and those don't survive squaring"
+        - "It changes which pose is most singular"
+        - "It is slower"
+      answer: 0
+      explain: "A healthy κ of 14.3 would read as 204, past a stop threshold of 200."
+
+  - id: thresholds
+    title: "Thresholds for our path"
+    builds_on:
+      - step: predicts
+    body: |
+      For our UR7e path, the true κ crosses 50 around q5 = 7.4° (slow down) and 200 around q5 = 1.8° (stop), where joint 4 would need about 8 rad/s for a 0.2 rad/s spin.
+    check:
+      prompt: "On our path, the monitor says stop (κ = 200) at about..."
+      choices:
+        - "q5 = 1.8°"
+        - "q5 = 7.4°"
+        - "q5 = 40°"
+      answer: 0
+      explain: "κ crosses 50 at about 7.4° (slow down) and 200 at about 1.8° (stop)."
+
+  - id: units
+    title: "κ and the length unit"
+    builds_on:
+      - step: thresholds
+      - ticket: s43-t07
+        fact: "κ is scale-free only when J's rows share one unit"
+    body: |
+      The UR7e's J has three linear rows (m/s per rad/s) and three angular rows (rad/s per rad/s). Uniform scaling never changes κ, but changing the length unit scales only the linear rows, and then κ changes: at the q5 = 7.4° pose κ is 50 in metres and about 9,800 in millimetres. Feed the monitor a Jacobian in millimetres and it says "stop" even at a healthy q5 = 40° (κ ≈ 1,900).
+
+      So the 50 and 200 thresholds are only valid in metres and radians. Robust monitors make κ unit-free first: divide the linear rows by a characteristic length L of the arm (or weight the rows), or watch the linear and angular parts separately.
+    check:
+      prompt: "You switch the UR7e's J from metres to millimetres. What happens to κ?"
+      choices:
+        - "It changes: only the linear rows scale"
+        - "Nothing, κ is always scale-free"
+        - "It divides by 1,000"
+      answer: 0
+      explain: "Mixed units: scaling the linear rows alone reshapes the ellipsoid."
+
+  - id: why-kappa
+    title: "Why κ, not w"
+    builds_on:
+      - step: units
+      - ticket: s43-t07
+        fact: "w also shrinks when the arm is scaled down"
+    body: |
+      κ beats manipulability w for "near singular" because it ignores the arm's overall size: w would freeze a small arm everywhere. But it is not scale-free for this J: its thresholds belong to metres and radians.
+
+      AIs (and Stack Overflow answers) often write "the singular values are the eigenvalues of Jᵀ J". When an AI computes a condition number, check one diagonal matrix by hand before trusting any threshold built on it.
+    check:
+      prompt: "Why watch κ rather than w for \"near singular\"?"
+      choices:
+        - "κ ignores the arm's overall size; w would freeze a small arm everywhere"
+        - "w can't be computed for a 6x6 J"
+        - "κ is always smaller"
+      answer: 0
+      explain: "w measures volume, which also shrinks with size; κ measures only lopsidedness."

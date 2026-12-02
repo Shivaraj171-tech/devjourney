@@ -137,6 +137,8 @@ for (const [i, t] of codeTickets.entries()) {
     await page.getByTestId("lesson-toggle").click();
     const lesson = page.locator("#ticket-lesson");
     await expect(page.getByTestId("lesson-toggle")).toContainText("Deep lesson");
+    // A step-by-step lesson (lesson.yaml) shows concept.md's sections under "Read it as one page".
+    if (await page.getByTestId("lesson-one-page").count()) await page.getByTestId("lesson-one-page").click();
     const headings = lessonHeadings(t);
     expect(headings.length).toBeGreaterThanOrEqual(5);
     for (const section of headings) await expect(lesson.getByText(section, { exact: false }).first()).toBeVisible();

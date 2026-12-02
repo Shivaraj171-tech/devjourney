@@ -1,0 +1,137 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "3-DOF IK: how do the joints split the job?"
+      choices:
+        - "The base faces the box, then shoulder and elbow solve a planar two-link problem"
+        - "All three joints are solved together by Newton's method"
+        - "The elbow goes first, then the base"
+      answer: 0
+      explain: "Decomposition: solve the separable joint first, hand a smaller problem to the rest."
+      review: s44-t03
+    - prompt: "A rotation matrix's third column is..."
+      choices:
+        - "the rotated frame's z axis, in the old frame's coordinates"
+        - "the rotated frame's x axis"
+        - "the translation"
+      answer: 0
+      explain: "Columns of R are the new frame's axes."
+      review: s41-t01
+
+steps:
+  - id: cup
+    title: "Hand still, cup turning"
+    builds_on:
+      - ticket: s42-t07
+        fact: "a spherical wrist's axes meet in one point"
+    body: |
+      Hold a cup and keep your wrist still in space: your hand can still tilt and turn the cup in every direction. A spherical wrist is that, engineered: its three axes meet in one point, so turning joints 4, 5 and 6 spins the gripper about the wrist centre without ever moving it.
+
+      Turn that around for IK: wherever the target flange is, the wrist centre must sit a fixed distance behind it, along the gripper's approach direction. Find that point, and the big arm (joints 1-3) has a position problem you already solved; what's left for the wrist is a pure orientation problem.
+    check:
+      prompt: "Why does a spherical wrist split 6-DOF IK in two?"
+      choices:
+        - "Joints 4-6 never move the wrist centre, so joints 1-3 alone must place it"
+        - "The wrist has no joints"
+        - "Joints 1-3 never change orientation"
+      answer: 0
+      explain: "Position for the big arm, orientation for the wrist."
+
+  - id: back-off
+    title: "Back off D6 along z6"
+    builds_on:
+      - step: cup
+      - ticket: s41-t01
+        fact: "R's columns are the new frame's axes"
+    body: |
+      The flange is D6 beyond the wrist centre along the flange's own approach axis z6, the third COLUMN of the target's rotation R:
+
+      ```text
+      p_w = p - D6 · z6          z6 = (R[0][2], R[1][2], R[2][2])
+      ```
+
+      A flange tilted 90° (z6 along +x) at (0.7, 0.2, 0.4), with D6 = 0.1: the wrist centre is (0.6, 0.2, 0.4), 10 cm behind it along x.
+    check:
+      prompt: "For that tilted flange, a solver puts the wrist at (0.7, 0.2, 0.5). What did it assume?"
+      choices:
+        - "That the gripper points straight down, so the wrist is D6 above"
+        - "Nothing, that's correct"
+        - "That D6 is zero"
+      answer: 0
+      explain: "Only a gripper pointing down has its wrist D6 above it. Always use the target's own z axis."
+
+  - id: position
+    title: "Position IK for joints 1-3"
+    builds_on:
+      - step: back-off
+      - ticket: s44-t03
+        fact: "3-DOF IK by decomposition"
+    body: |
+      Exactly ticket 3: q1 = atan2(y_w, x_w), then a planar two-link arm from the shoulder, with links A2 and D4. The forearm runs along z3, which is why its length sits in the d column of the DH table, and why that row has a 90° offset.
+    check:
+      prompt: "Which point do joints 1-3 aim at?"
+      choices:
+        - "The wrist centre p_w"
+        - "The flange p"
+        - "The base"
+      answer: 0
+      explain: "The big arm places the wrist centre; the wrist handles the rest."
+
+  - id: orientation
+    title: "Orientation IK for joints 4-6"
+    builds_on:
+      - step: position
+      - ticket: s41-t04
+        fact: "reading Euler angles back with atan2"
+    body: |
+      Joints 1-3 fix frame 3's orientation R_0_3. The wrist must supply the rest:
+
+      ```text
+      R_3_6 = R_0_3ᵀ R
+      ```
+
+      For this wrist R_3_6 has the structure of ZYZ Euler angles, so q4, q5, q6 come out by atan2 (q5 ≥ 0 here; -q5 with q4 + π and q6 + π is the other wrist solution). R_3_6's third column is (c4 s5, s4 s5, c5), so q4 = atan2(R[1][2], R[0][2]). A textbook with one-based indices and the cosine-like argument first prints that same angle as atan2(r13, r23).
+    check:
+      prompt: "What orientation must the wrist supply?"
+      choices:
+        - "R_3_6 = R_0_3ᵀ R"
+        - "R itself"
+        - "R R_0_3"
+      answer: 0
+      explain: "Undo what joints 1-3 already turned, and the wrist supplies what's left."
+
+  - id: count
+    title: "Up to 8 solutions"
+    builds_on:
+      - step: orientation
+      - ticket: s44-t01
+        fact: "count solutions before solving"
+    body: |
+      Two shoulder choices × two elbows from the position step, × two wrists from the orientation step: up to 8 solutions for one pose, like the UR7e.
+
+      The UR7e's wrist is NOT spherical: its axes are offset by d4, d5, d6. Its closed form exists but is messier; ticket 6 solves it numerically instead.
+    check:
+      prompt: "Does this wrist-centre split work directly on the UR7e?"
+      choices:
+        - "No: its wrist axes are offset by d4, d5, d6, so it isn't spherical"
+        - "Yes, the UR7e has a spherical wrist"
+        - "Yes, but only at home"
+      answer: 0
+      explain: "Offset axes don't meet in one point; ticket 6 solves the UR7e numerically."
+
+  - id: test
+    title: "Test with a tilted target"
+    builds_on:
+      - step: back-off
+    body: |
+      Most picks come from above, gripper pointing down, and then "the wrist is D6 above the flange" happens to be true. Tests that only use pick-from-above poses pass it. Always include a tilted target. Also: the approach axis is the third COLUMN of R (Module 2's bug was reading it from a row).
+
+      When an AI writes decoupled IK, check the wrist-centre line first: does it use the target's own z axis? Then test a pose made by forward kinematics with every wrist joint non-zero: solving it must give back the same pose.
+    check:
+      prompt: "Which test pose would catch a \"wrist is D6 above\" bug?"
+      choices:
+        - "A tilted target, made by FK with every wrist joint non-zero"
+        - "A pick from straight above"
+        - "The home pose"
+      answer: 0
+      explain: "Pick-from-above poses hide the bug; a tilted one exposes it."

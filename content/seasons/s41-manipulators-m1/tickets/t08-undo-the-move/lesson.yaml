@@ -1,0 +1,127 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "For a rotation matrix, R⁻¹ is..."
+      choices:
+        - "Rᵀ"
+        - "-R"
+        - "R itself"
+      answer: 0
+      explain: "Orthonormal: RᵀR = I."
+      review: s41-t03
+    - prompt: "Two turns in a row, A then B, combine as..."
+      choices:
+        - "one matrix product, B A"
+        - "a sum, A + B"
+        - "nothing, they can't be combined"
+      answer: 0
+      explain: "Turns chain by multiplying."
+      review: s41-t02
+
+steps:
+  - id: pose
+    title: "Orientation plus position"
+    body: |
+      A box on the shelf has an orientation R (which way its axes point) and a position t (where its corner sits). A point written in the box's own frame is in the world at: turn it with the box, then shift it by where the box is:
+
+      ```text
+      p_world = R p_box + t
+      ```
+
+      Turn-then-shift isn't a single matrix product (the "+ t" spoils it), which makes chaining many frames messy.
+    check:
+      prompt: "A point given in the box's frame. How do you get it in the world?"
+      choices:
+        - "Turn it by R, then add t"
+        - "Add t, then turn by R"
+        - "Turn it by Rᵀ"
+      answer: 0
+      explain: "p_world = R p_box + t."
+
+  - id: fourth
+    title: "A fourth coordinate, always 1"
+    builds_on:
+      - step: pose
+    body: |
+      Add a fourth coordinate, always 1, to every point. Put R top-left, t in the last column, and [0, 0, 0, 1] at the bottom:
+
+      ```text
+      T = [[R  t],        [p_world; 1] = T [p_box; 1]
+           [0  1]]
+      ```
+
+      The top three rows give R p_box + 1·t. The 1 is what switches the translation on. A direction, like an axis, gets a 0 instead: it turns but doesn't shift. Forgetting the 1 silently drops the translation.
+    check:
+      prompt: "You multiply T by (x, y, z, 0). What happens?"
+      choices:
+        - "It turns but doesn't shift: that's a direction"
+        - "It turns and shifts"
+        - "Nothing changes"
+      answer: 0
+      explain: "The fourth coordinate switches the translation on or off."
+
+  - id: chain
+    title: "Composition is one product"
+    builds_on:
+      - step: fourth
+      - ticket: s41-t02
+        fact: "turns chain by multiplying"
+    body: |
+      Two moves in a row are one product, and the bottom row stays [0, 0, 0, 1]:
+
+      ```text
+      [R1 t1] [R2 t2]   [R1R2   R1 t2 + t1]
+      [0  1 ] [0  1 ] = [ 0          1    ]
+      ```
+    check:
+      prompt: "What's the translation of T1 T2?"
+      choices:
+        - "R1 t2 + t1"
+        - "t1 + t2"
+        - "R2 t1 + t2"
+      answer: 0
+      explain: "t2 is turned by R1 before t1 is added."
+
+  - id: inverse
+    title: "The inverse"
+    builds_on:
+      - step: chain
+      - ticket: s41-t03
+        fact: "R⁻¹ = Rᵀ"
+    body: |
+      Solve p_world = R p_box + t for p_box. Subtract t, then undo the turn with Rᵀ:
+
+      ```text
+      p_box = Rᵀ (p_world - t) = Rᵀ p_world - Rᵀ t
+      T⁻¹ = [[Rᵀ, -Rᵀ t],
+             [0,     1  ]]
+      ```
+
+      Check: T T⁻¹ has rotation R Rᵀ = I and translation R(-Rᵀ t) + t = 0.
+
+      A box turned 90° about z at (0.6, 0.2, 0.3): its handle (0.1, 0, 0) is at (0.6, 0.3, 0.3) in the world, and the inverse's translation is -Rᵀ t = (-0.2, 0.6, -0.3), not (-0.6, -0.2, -0.3).
+    check:
+      prompt: "What is the translation part of T⁻¹?"
+      choices:
+        - "-Rᵀ t"
+        - "-t"
+        - "Rᵀ t"
+      answer: 0
+      explain: "The shift must be undone along the box's turned axes."
+
+  - id: wrong
+    title: "Why the shortcuts fail"
+    builds_on:
+      - step: inverse
+    body: |
+      The full transpose Tᵀ puts tᵀ in the bottom row and zeros in the last column: it's not even a homogeneous transform. It doesn't crash, it just multiplies: look at the bottom row, and anything but [0, 0, 0, 1] isn't a pose. The "almost right" -t only works when R = I.
+
+      Check any inverse with T · T_inv(T) == I on a pose that has BOTH a rotation and a translation. A pure move or a pure turn lets the wrong formulas pass.
+    check:
+      prompt: "An inverse using -t passes your test. What did the test pose lack?"
+      choices:
+        - "A rotation: with R = I, -t and -Rᵀ t agree"
+        - "A translation"
+        - "Nothing, -t is correct"
+      answer: 0
+      explain: "Test with both a turn and a move."

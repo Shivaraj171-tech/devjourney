@@ -1,0 +1,114 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "A general rigid transform in space needs how many numbers?"
+      choices:
+        - "6"
+        - "4"
+        - "16"
+      answer: 0
+      explain: "Three for position and three for orientation. DH gets it down to four by placing frames cleverly."
+      review: s42-t01
+    - prompt: "Moves described in the frame produced by the move before multiply..."
+      choices:
+        - "on the right, in order"
+        - "on the left, in reverse order"
+        - "in any order"
+      answer: 0
+      explain: "Each move happens in the current frame, so it post-multiplies."
+      review: s42-t02
+
+steps:
+  - id: four-moves
+    title: "Six numbers become four"
+    builds_on:
+      - ticket: s42-t01
+        fact: "a rigid transform has 6 numbers"
+    body: |
+      Denavit and Hartenberg noticed that if each link's frame goes in the right place, four numbers are enough. The rules: frame i's z axis lies along joint i+1's axis, and frame i's x axis lies along the **common normal**, the shortest line between z(i-1) and z(i). Then every frame-to-frame step is the same four moves:
+
+      1. **θ**: turn about the old z until the old x lines up with the common normal (a revolute joint's angle).
+      2. **d**: slide along the old z to the common normal (a prismatic joint's variable).
+      3. **a**: walk along the common normal, the new x, to the next joint's axis (the link's length).
+      4. **α**: twist about the new x until the old z lines up with the new axis (the link's twist).
+    check:
+      prompt: "Which two parameters are about the joint, moving along and about z?"
+      choices:
+        - "θ and d"
+        - "a and α"
+        - "θ and α"
+      answer: 0
+      explain: "θ and d act along and about z (the joint). a and α act along and about x (the link)."
+
+  - id: matrix
+    title: "The four moves as one matrix"
+    builds_on:
+      - step: four-moves
+      - ticket: s42-t02
+        fact: "moves in the current frame post-multiply"
+    body: |
+      Each move happens in the frame the move before produced, so they post-multiply:
+
+      ```text
+      T_(i-1)_i = Rz(θ_i) Tz(d_i) Tx(a_i) Rx(α_i)
+
+      [ cθ   -sθ cα    sθ sα   a cθ ]
+      [ sθ    cθ cα   -cθ sα   a sθ ]
+      [ 0       sα       cα      d  ]
+      [ 0       0        0       1  ]
+      ```
+
+      The first column is the new x axis; the last column is the new origin: a along the turned x, d up z.
+    check:
+      prompt: "A row with only d = 0.2 non-zero. Where is the new origin?"
+      choices:
+        - "(0, 0, 0.2): straight up the old z"
+        - "(0.2, 0, 0)"
+        - "It doesn't move"
+      answer: 0
+      explain: "The last column is (a cθ, a sθ, d) = (0, 0, 0.2): a pure slide along z."
+
+  - id: reading-a-row
+    title: "Reading a table row"
+    builds_on:
+      - step: matrix
+    body: |
+      In this module a row is (a, α, d, θ_offset), and joint i's actual angle is θ_i = q_i + θ_offset_i. The column order is a **convention**: other books print θ, d, a, α. Always read the header. Swap d and θ_offset and a 0.2 m pedestal becomes a 0.2 rad turn (about 11°); the arm sits on the floor and nothing crashes.
+    check:
+      prompt: "Joint 3 has θ_offset = 90° and q3 = 10°. What angle goes into its DH matrix?"
+      choices:
+        - "100°"
+        - "10°"
+        - "90°"
+      answer: 0
+      explain: "θ_i = q_i + θ_offset_i = 10° + 90°."
+
+  - id: commute
+    title: "Which moves may swap"
+    builds_on:
+      - step: matrix
+    body: |
+      Rz and Tz commute (both along z), and so do Tx and Rx (both along x), so "Tz(d) Rz(θ) Rx(α) Tx(a)" is the same matrix. But a z-move and an x-move do NOT commute: the pairs must stay in that order. Modified DH (Craig's book) puts Rx(α_(i-1)) Tx(a_(i-1)) **before** Rz(θ_i) Tz(d_i), and its tables are shifted by one row.
+    check:
+      prompt: "Which reordering gives the SAME matrix as Rz(θ) Tz(d) Tx(a) Rx(α)?"
+      choices:
+        - "Tz(d) Rz(θ) Rx(α) Tx(a)"
+        - "Tx(a) Rx(α) Rz(θ) Tz(d)"
+        - "Rx(α) Rz(θ) Tx(a) Tz(d)"
+      answer: 0
+      explain: "Only swaps inside the z pair and inside the x pair are safe. Moving x before z changes the matrix."
+
+  - id: test-rows
+    title: "Test one parameter, then all four"
+    builds_on:
+      - step: commute
+    body: |
+      Ask which convention and which column order an AI's DH code uses. Then test with rows where only one parameter is non-zero (each must give a pure move) and with a row where all four are: only that one catches a wrong move order.
+    check:
+      prompt: "Why test a row with all four parameters non-zero?"
+      choices:
+        - "Wrong move orders only show when moves of both pairs act"
+        - "Single-parameter rows can't be computed"
+        - "It runs faster"
+      answer: 0
+      explain: "With one parameter, any order gives the same pure move. The order shows only when z and x moves combine."

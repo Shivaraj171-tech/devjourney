@@ -1,0 +1,103 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "In one DH row, which parameter is a distance along x?"
+      choices:
+        - "a"
+        - "d"
+        - "α"
+      answer: 0
+      explain: "a walks along the common normal, the new x axis. d is a distance along z."
+      review: s42-t04
+    - prompt: "Where does a turn about the base's z axis by q1 act, in a 3-joint arm?"
+      choices:
+        - "On the whole arm after the base"
+        - "Only on the last link"
+        - "Only on the base itself"
+      answer: 0
+      explain: "Moving joint i turns everything after it about its axis."
+      review: s42-t03
+
+steps:
+  - id: derived
+    title: "Frames first, numbers second"
+    builds_on:
+      - ticket: s42-t04
+        fact: "the four DH parameters"
+    body: |
+      A DH table is not measured, it is **derived**: first decide where every frame goes, by strict rules, and then each number is a distance or angle you read off the drawing. The key shift: **frame i-1 holds joint i's axis** as its z axis. z0 is joint 1's axis, z1 is joint 2's, and row i describes how to get from frame i-1 to frame i.
+    check:
+      prompt: "Joint 2's axis is which frame's z axis?"
+      choices:
+        - "z1"
+        - "z2"
+        - "z0"
+      answer: 0
+      explain: "Frame i-1 holds joint i's axis: joint 2 turns about z1."
+
+  - id: x-axes
+    title: "Placing the axes by the rules"
+    builds_on:
+      - step: derived
+    body: |
+      Put z(i-1) along joint i's axis, pointed so the joint turns positively (right-hand rule). Then x_i lies along the **common normal** of z(i-1) and z_i, pointing from z(i-1) towards z_i. Two special cases cover most arms: if the axes **intersect**, x_i is perpendicular to both (a_i = 0); if they are **parallel**, pick the common normal through the joint centres (often d_i = 0).
+    check:
+      prompt: "z(i-1) and z_i intersect. What is a_i?"
+      choices:
+        - "0"
+        - "The distance between the joint centres"
+        - "90°"
+      answer: 0
+      explain: "a_i is the distance between the axes along the common normal, and intersecting axes are 0 apart."
+
+  - id: read-row
+    title: "Read the four numbers"
+    builds_on:
+      - step: x-axes
+    body: |
+      ```text
+      a_i  distance from z(i-1) to z_i, along x_i         (link length)
+      α_i  angle from z(i-1) to z_i, about x_i            (link twist)
+      d_i  distance from o(i-1) to x_i, along z(i-1)      (joint offset)
+      θ_i  angle from x(i-1) to x_i, about z(i-1)         (joint angle)
+      ```
+
+      Typical twists: α = 0 for parallel axes (shoulder and elbow), ±90° where an axis tips over, 180° where an axis flips (a SCARA's downward slide).
+    check:
+      prompt: "A vertical base axis meets a horizontal shoulder axis. What twist α goes in row 1?"
+      choices:
+        - "±90°"
+        - "0"
+        - "180°"
+      answer: 0
+      explain: "The axis tips over from vertical to horizontal: a quarter turn about x."
+
+  - id: scara
+    title: "A SCARA, frame by frame"
+    builds_on:
+      - step: read-row
+    body: |
+      A SCARA: two vertical hinges (links 0.4 and 0.3 m, 0.5 m up) and a slide that pushes the tool **down**. All axes are vertical, so each a is a horizontal link length. The slide's z must point down, so row 2 twists by α = 180°, and row 3's variable is d, not θ. With q1 = 90°, q2 = -90° and a 0.1 m slide, the tool sits at (0.3, 0.4, 0.4) with its z pointing straight down.
+    check:
+      prompt: "Why does the slide take the tool from 0.5 m down to 0.4 m?"
+      choices:
+        - "Row 2's 180° twist flipped z, so +d moves down"
+        - "d is always measured downwards"
+        - "The slide's d is negative"
+      answer: 0
+      explain: "After the flip, z2 points down, and d = 0.1 along it lowers the tool by 0.1."
+
+  - id: traps
+    title: "Three traps, and the fix"
+    builds_on:
+      - step: scara
+    body: |
+      Three traps: a link length in the **d** column (it is a distance along x, so it belongs in a); a forgotten **twist** (α = 0 where an axis tips over leaves every later axis vertical, and the arm grows straight up); and a sign flip (α is measured about x_i, so flipping x_i flips α). Never accept an AI-written table without its frames: ask for every z and x at q = 0, check them against the rules, then compare FK against a trusted implementation at random poses.
+    check:
+      prompt: "A table's arm grows straight up in 3D although the sketch looked right. Most likely cause?"
+      choices:
+        - "A missing ±90° twist where an axis tips over"
+        - "A link length in the a column"
+        - "Joint angles in degrees"
+      answer: 0
+      explain: "With α = 0 there, every later axis stays vertical, so the arm can only stack upwards."

@@ -1,0 +1,102 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "In a DH row, joint i's angle in the matrix is..."
+      choices:
+        - "θ_i = q_i + offset_i"
+        - "θ_i = q_i"
+        - "θ_i = offset_i"
+      answer: 0
+      explain: "The offset is a constant added to the commanded joint value."
+      review: s42-t04
+    - prompt: "Frame k of the chain is wrong. What about frames after it?"
+      choices:
+        - "They inherit the error"
+        - "They are unaffected"
+        - "They are wrong only if their own rows are wrong"
+      answer: 0
+      explain: "Each frame is the running product up to it, so an error carries on down the chain."
+      review: s42-t02
+
+steps:
+  - id: joint-zero
+    title: "The joint zero"
+    builds_on:
+      - ticket: s42-t04
+        fact: "θ_i = q_i + offset_i"
+    body: |
+      The DH rules put frames where the geometry says; the manufacturer puts q = 0 where it is convenient (often "arm straight out"). The difference is the **θ offset** column. On many arms with a spherical wrist, the elbow's DH frame forces a bent arm at θ3 = 0, so the vendor adds a 90° offset to make q3 = 0 mean straight. Drop it and the robot still moves smoothly, with every pose turned 90° at the elbow.
+    check:
+      prompt: "A 90° elbow offset is deleted. What does the planner see?"
+      choices:
+        - "Every pose turned 90° at the elbow, moving smoothly"
+        - "A crash on the first move"
+        - "No difference at home"
+      answer: 0
+      explain: "It's the same as commanding q3 - 90° on the right robot, at every pose including home."
+
+  - id: tool
+    title: "The tool after the flange"
+    builds_on:
+      - step: joint-zero
+    body: |
+      DH stops at the flange (frame 6), but the fingertips are further out: one more fixed transform on the right.
+
+      ```text
+      T_0_tool(q) = T_0_6(q) T_6_tool,      T_6_tool = Tz(0.12)
+      ```
+
+      Forget it and every pose is off by the tool length, in a direction that changes with the orientation.
+    check:
+      prompt: "Without T_6_tool, how far off is the computed fingertip, and in which direction?"
+      choices:
+        - "The tool length, along the flange's z6, which changes with orientation"
+        - "The tool length, always straight down"
+        - "It depends on q3 only"
+      answer: 0
+      explain: "Tz(0.12) slides along z6, and z6 turns with the wrist."
+
+  - id: first-bad-frame
+    title: "Debug from logs, frame by frame"
+    builds_on:
+      - step: tool
+    body: |
+      Compare each logged frame with the vendor sheet at the home pose, from the base outwards. The **first** frame that disagrees points at the row that is wrong: every frame before it is fine and every frame after inherits the error. In Grabby-6's logs, frame 3 matches the sheet and frame 4 is 0.45 m straight below where it should be.
+    check:
+      prompt: "Frame 3 matches, frame 4 doesn't. Which row do you check first?"
+      choices:
+        - "The row that takes frame 3 to frame 4"
+        - "Row 1, the base"
+        - "The tool transform"
+      answer: 0
+      explain: "Everything up to frame 3 is fine, so the error enters in the next step."
+
+  - id: separate
+    title: "Two bugs can hide each other"
+    builds_on:
+      - step: first-bad-frame
+    body: |
+      Check the flange first, then the tool **relative to the flange** (exactly the tool length along z6). A test of the fingertips alone mixes both. A missing tool offset can't be seen in a frames-only view, so draw the fingertips too.
+    check:
+      prompt: "Why test the flange and the tool offset separately?"
+      choices:
+        - "A fingertip test mixes both errors"
+        - "The tool is always right"
+        - "Flange errors can't be seen in logs"
+      answer: 0
+      explain: "Two errors can partly cancel at the fingertips. Separate checks give each one its own verdict."
+
+  - id: tidied
+    title: "The numbers that get tidied"
+    builds_on:
+      - step: joint-zero
+    body: |
+      Offsets look like noise next to the geometry, differ between robots of the same family (the UR7e's are all zero), and some drivers apply them in software. Never delete one without the vendor's home pose to check against. When an AI "cleans up" kinematics, diff the table cell by cell, run the home-pose self-test and one known pick, and ask why each number changed.
+    check:
+      prompt: "An AI zeroed an offset because \"they're zero on the UR7e\". Is that a reason?"
+      choices:
+        - "No: offsets belong to each robot, check this one's home pose"
+        - "Yes: robots in one family share offsets"
+        - "Yes: zero offsets are always safer"
+      answer: 0
+      explain: "Another robot's table says nothing about this one. The vendor's home pose decides."
