@@ -1,0 +1,132 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "Gimbal lock in Euler angles happens at..."
+      choices:
+        - "pitch ±90°, where yaw and roll turn about the same axis"
+        - "yaw 0°"
+        - "any angle above 180°"
+      answer: 0
+      explain: "Only ψ - φ (or ψ + φ) survives there."
+      review: s41-t04
+    - prompt: "A 2D turn by θ sends a vector across the axis to..."
+      choices:
+        - "cos θ times itself plus sin θ times its 90°-turned copy"
+        - "itself, unchanged"
+        - "θ times itself"
+      answer: 0
+      explain: "v' = a·x' + b·y', with x' and y' the turned axes."
+      review: s41-t01
+
+steps:
+  - id: euler
+    title: "One turn about one axis"
+    builds_on:
+      - ticket: s41-t04
+        fact: "Euler angles have a lock"
+    body: |
+      Euler's rotation theorem: however you turn a rigid box about its centre, the final pose could have been reached by **one** turn about **one** fixed axis. So any orientation is "an axis u and an angle θ": four numbers with one constraint (|u| = 1), three degrees of freedom, like Euler angles, but with no special order and no gimbal lock.
+
+      Grab a pen by the tip and spin it: points on the axis stay put, points off it sweep circles around it.
+    check:
+      prompt: "How many degrees of freedom does axis-angle have?"
+      choices:
+        - "Three: four numbers with the constraint |u| = 1"
+        - "Four"
+        - "Nine"
+      answer: 0
+      explain: "The same three as Euler angles, without the lock."
+
+  - id: split
+    title: "Along the axis and across it"
+    builds_on:
+      - step: euler
+      - ticket: s41-t01
+        fact: "the 2D turn"
+    body: |
+      Split v into a part along the unit axis and a part across it:
+
+      ```text
+      v_par = (u·v) u          v_perp = v - (u·v) u
+      ```
+
+      The parallel part doesn't move. The perpendicular part turns by θ in the plane across u, whose two perpendicular directions of the same length are v_perp and u × v. Exactly like the 2D turn of ticket 1:
+
+      ```text
+      v' = v_par + cos θ · v_perp + sin θ · (u × v)
+      ```
+    check:
+      prompt: "What happens to the part of v along the axis?"
+      choices:
+        - "Nothing: it stays put"
+        - "It turns by θ"
+        - "It shrinks by cos θ"
+      answer: 0
+      explain: "Points on the pen's axis don't move."
+
+  - id: rodrigues
+    title: "Rodrigues' formula"
+    builds_on:
+      - step: split
+    body: |
+      K = skew(u) is the matrix with K v = u × v:
+
+      ```text
+      K = [[  0, -uz,  uy],
+           [ uz,   0, -ux],
+           [-uy,  ux,   0]]
+      ```
+
+      u × (u × v) = -v_perp, so K² v = -v_perp. Substitute and collect:
+
+      ```text
+      R  = I + sin θ · K + (1 - cos θ) · K²        (Rodrigues)
+      ```
+
+      Every step used |u| = 1. Feed it a longer axis and R stretches: normalise the axis first.
+
+      A third of a turn (120°) about (1, 1, 1) cycles the axes x → y → z → x.
+    check:
+      prompt: "Rodrigues' formula is given the axis (0, 0, 2). What goes wrong?"
+      choices:
+        - "R stretches: the derivation assumed |u| = 1"
+        - "Nothing, the length doesn't matter"
+        - "It turns twice as far but stays a rotation"
+      answer: 0
+      explain: "Normalise the axis before building K."
+
+  - id: backwards
+    title: "Backwards: angle and axis from R"
+    builds_on:
+      - step: rodrigues
+    body: |
+      The trace of R is 1 + 2 cos θ. And K is antisymmetric while I and K² are symmetric, so R - Rᵀ = 2 sin θ K:
+
+      ```text
+      θ = acos((trace(R) - 1) / 2)          u = (R21 - R12, R02 - R20, R10 - R01) / (2 sin θ)
+      ```
+    check:
+      prompt: "R has trace 0. What is the angle?"
+      choices:
+        - "120°"
+        - "90°"
+        - "0°"
+      answer: 0
+      explain: "1 + 2 cos θ = 0 gives cos θ = -1/2."
+
+  - id: half-turn
+    title: "The catch at 180°"
+    builds_on:
+      - step: backwards
+    body: |
+      At θ = 180°, sin θ = 0 and R - Rᵀ = 0. Dividing by sin θ gives 0/0, which floating point turns into zeros or noise, not an error. Use the symmetric part instead: (R + Rᵀ)/2 = cos θ I + (1 - cos θ) u uᵀ, so the diagonal gives each uᵢ² and the off-diagonals give uᵢuⱼ (and their signs). The overall sign of u doesn't matter there: 180° about u and about -u are the same turn.
+
+      Test axis-angle code on three cases: a non-unit axis, an angle of 0, and exactly 180°. Rebuild the matrix from what comes back and compare.
+    check:
+      prompt: "At θ = 180°, how do you get the axis?"
+      choices:
+        - "From the symmetric part (R + Rᵀ)/2"
+        - "From R - Rᵀ divided by 2 sin θ, as usual"
+        - "It can't be found"
+      answer: 0
+      explain: "R - Rᵀ is zero there; (R + Rᵀ)/2 still holds u uᵀ."

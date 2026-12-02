@@ -1,0 +1,119 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "A 4x4 transform T = [[R, t], [0, 1]] maps a box-frame point to..."
+      choices:
+        - "R p_box + t, in the world"
+        - "R (p_box + t)"
+        - "Rᵀ (p_box - t)"
+      answer: 0
+      explain: "Turn with the box, then shift by where it sits."
+      review: s41-t08
+    - prompt: "The inverse of [[R, t], [0, 1]] has translation..."
+      choices:
+        - "-Rᵀ t"
+        - "-t"
+        - "t"
+      answer: 0
+      explain: "Subtract t, then undo the turn with Rᵀ."
+      review: s41-t08
+
+steps:
+  - id: frames
+    title: "Where is the box? Depends who's asking"
+    body: |
+      "Where is the box?" has no single answer. To the base, it's 50 cm to the left. To the gripper, it's 30 cm straight ahead. Same box, different **frames of reference**. A robot is a chain of frames (base, shoulder, elbow, wrist, gripper, camera, box), and most robotics bugs are a transform used in the wrong direction.
+    check:
+      prompt: "Most robotics frame bugs are..."
+      choices:
+        - "a transform used in the wrong direction"
+        - "wrong units"
+        - "missing frames"
+      answer: 0
+      explain: "Same box, different frames: the direction of each conversion matters."
+
+  - id: name
+    title: "T_a_b, named at both ends"
+    builds_on:
+      - step: frames
+      - ticket: s41-t08
+        fact: "a 4x4 transform maps box points to world points"
+    body: |
+      Write T_a_b for the pose of frame b expressed in frame a. It converts b-coordinates into a-coordinates:
+
+      ```text
+      p_a = T_a_b p_b
+      ```
+
+      Read it right to left: a point in b goes in, a point in a comes out. The inner names (b next to p_b) **touch**. Other books write our T_a_b as T^a_b: same matrix, same direction.
+    check:
+      prompt: "T_base_gripper takes a point given in which frame?"
+      choices:
+        - "The gripper's frame, and returns it in the base frame"
+        - "The base frame, and returns it in the gripper's"
+        - "Either"
+      answer: 0
+      explain: "The right-hand name is what goes in."
+
+  - id: chain
+    title: "Chaining: touching names cancel"
+    builds_on:
+      - step: name
+    body: |
+      Substitute one transform into the other:
+
+      ```text
+      T_base_gripper = T_base_shoulder T_shoulder_gripper
+      ```
+
+      The inner names cancel like fractions. A chain a → b → c → d is T_a_b T_b_c T_c_d, multiplied left to right, from the root outwards.
+
+      This is post-multiplication: each new transform goes on the **right**. Ticket 2 put the new turn on the left. Both are right: there, every turn was about the fixed **world** axes; here, each transform is expressed in the **previous, moving** frame. Fixed frame: pre-multiply. Moving frame: post-multiply.
+    check:
+      prompt: "Each transform is given in the previous, moving frame. Where does the next one go?"
+      choices:
+        - "On the right: post-multiply"
+        - "On the left: pre-multiply"
+        - "It doesn't matter"
+      answer: 0
+      explain: "Moving frame: post-multiply. Fixed world axes: pre-multiply."
+
+  - id: other-way
+    title: "The other direction"
+    builds_on:
+      - step: chain
+      - ticket: s41-t08
+        fact: "the transform inverse"
+    body: |
+      Swapping the names inverts the transform:
+
+      ```text
+      T_b_a = (T_a_b)⁻¹          p_gripper = (T_base_gripper)⁻¹ p_base
+      ```
+
+      The gripper is 0.5 m in front of the base, turned 90° about z. The box at base (0.5, 0.3, 0) is at (0.3, 0, 0) for the gripper: right in front of the fingers.
+    check:
+      prompt: "You have p_base and T_base_gripper. How do you get p_gripper?"
+      choices:
+        - "(T_base_gripper)⁻¹ p_base"
+        - "T_base_gripper p_base"
+        - "T_base_gripperᵀ p_base"
+      answer: 0
+      explain: "T_gripper_base is the inverse of T_base_gripper."
+
+  - id: sanity
+    title: "A sanity rule"
+    builds_on:
+      - step: other-way
+    body: |
+      In any product, adjacent names must match. T_base_gripper p_base has "gripper" touching "base": the expression is nonsense even though Python happily multiplies it. That is exactly the bug in this ticket.
+
+      In code, `T_apply(T, p)` and `T_apply(T_inv(T), p)` look alike. Only the names tell you which is right, so name every transform T_from_to and every point p_frame. Libraries (ROS tf, for one) also use "the transform from A to B" to mean opposite things in different places.
+    check:
+      prompt: "Which expression is nonsense?"
+      choices:
+        - "T_base_gripper p_base"
+        - "T_base_gripper p_gripper"
+        - "T_gripper_base p_base"
+      answer: 0
+      explain: "\"gripper\" touches \"base\": the names don't match."

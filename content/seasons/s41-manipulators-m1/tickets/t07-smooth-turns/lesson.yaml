@@ -1,0 +1,112 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "Unit quaternions q and -q describe..."
+      choices:
+        - "the same orientation"
+        - "opposite orientations"
+        - "a turn and its inverse"
+      answer: 0
+      explain: "θ + 360° flips both signs but gives the same rotation."
+      review: s41-t06
+    - prompt: "A unit quaternion for a turn θ stores..."
+      choices:
+        - "cos θ/2 and sin θ/2 times the axis"
+        - "cos θ and sin θ times the axis"
+        - "θ and the axis"
+      answer: 0
+      explain: "Half angles, because q appears twice in the sandwich."
+      review: s41-t06
+
+steps:
+  - id: chord
+    title: "A straight line through a sphere"
+    builds_on:
+      - ticket: s41-t06
+        fact: "unit quaternions live on a sphere"
+    body: |
+      Blending positions is easy: go a fraction t of the straight line. Unit quaternions live on a sphere (in 4D, but a circle shows everything). The straight line between two points on a circle cuts **inside** it: midway the blend isn't unit length, so it isn't a rotation. Push it back out (normalise) and you get a valid rotation, but equal steps along the chord become **unequal** arcs: slow at the ends, fast in the middle.
+
+      Slerp walks along the arc itself, at a constant angular speed.
+    check:
+      prompt: "Normalised lerp gives valid rotations. What's wrong with it?"
+      choices:
+        - "Equal time steps give unequal turns: slow at the ends, fast in the middle"
+        - "Its rotations aren't unit length"
+        - "It turns the wrong way"
+      answer: 0
+      explain: "Equal steps along the chord are unequal arcs on the sphere."
+
+  - id: angle
+    title: "The angle from a dot product"
+    builds_on:
+      - step: chord
+    body: |
+      The angle between q0 and q1 on the sphere comes from their dot product, like any two unit vectors:
+
+      ```text
+      cos Ω = q0 · q1        (Ω is HALF the turn angle between the two orientations)
+      ```
+    check:
+      prompt: "Two orientations differ by a 160° turn. What is Ω?"
+      choices:
+        - "80°"
+        - "160°"
+        - "320°"
+      answer: 0
+      explain: "Quaternions hold half angles, so Ω is half the turn."
+
+  - id: formula
+    title: "Walking the arc"
+    builds_on:
+      - step: angle
+    body: |
+      Build a unit vector p in the plane of q0 and q1, perpendicular to q0: p = (q1 - cos Ω q0) / sin Ω. Walking the arc is a 2D turn, q(t) = cos(tΩ) q0 + sin(tΩ) p. Substitute p and simplify:
+
+      ```text
+      q(t) = [sin((1 - t)Ω) q0 + sin(tΩ) q1] / sin Ω
+      ```
+
+      Angle grows linearly in t: constant speed, and |q(t)| = 1 for every t. A quarter of the way through a 160° turn, slerp gives 40°; normalised lerp lags at 34.5° and then rushes to catch up.
+    check:
+      prompt: "Slerp at t = 0.25 of a 160° turn has turned..."
+      choices:
+        - "40°: exactly a quarter"
+        - "34.5°"
+        - "80°"
+      answer: 0
+      explain: "Constant angular speed: a quarter of the time, a quarter of the turn."
+
+  - id: flip
+    title: "Double cover: flip first"
+    builds_on:
+      - step: angle
+      - ticket: s41-t06
+        fact: "q and -q are the same orientation"
+    body: |
+      q and -q are the same orientation, but on the sphere they're opposite points. If q0 · q1 < 0, the arc to q1 is longer than the arc to -q1 and the robot turns the long way (360° - 160° = 200°). So flip first: if the dot is negative, use -q1.
+
+      Forgetting the flip is invisible in most tests (cameras usually send q with w > 0), then one day the robot swings 200°. Test it by feeding the same target as -q1: the answer must not change.
+    check:
+      prompt: "q0 · q1 is negative. What should slerp do?"
+      choices:
+        - "Use -q1, so it takes the short way"
+        - "Nothing special"
+        - "Use -q0 and -q1"
+      answer: 0
+      explain: "Otherwise it turns the long way round, 200° instead of 160°."
+
+  - id: near
+    title: "When q0 ≈ q1"
+    builds_on:
+      - step: formula
+    body: |
+      When q0 ≈ q1, sin Ω ≈ 0 and the formula divides by almost zero. There the sphere is flat and normalised lerp is accurate, so use it above a threshold (dot > 0.9995). That is also why normalised lerp survives code review: it is fine for small steps.
+    check:
+      prompt: "q0 · q1 = 0.99999. Which method?"
+      choices:
+        - "Normalised lerp: the sphere is flat there"
+        - "Slerp, always"
+        - "Neither, return q0"
+      answer: 0
+      explain: "Slerp would divide by nearly zero; lerp is accurate for tiny turns."

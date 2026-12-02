@@ -1,0 +1,118 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "A unit arrow at angle θ from the x axis points to..."
+      choices:
+        - "(cos θ, sin θ)"
+        - "(sin θ, cos θ)"
+        - "(θ, 1)"
+      answer: 0
+      explain: "cos gives the across part, sin the up part."
+      review: s39-t05
+    - prompt: "What does math.cos(90) compute?"
+      choices:
+        - "The cosine of 90 radians, about -0.45"
+        - "The cosine of 90°, which is 0"
+        - "An error"
+      answer: 0
+      explain: "math.cos works in radians: use math.radians(90) for degrees."
+      review: s40-t01
+
+steps:
+  - id: arrows
+    title: "Two arrows stuck to the box"
+    body: |
+      Stick a tiny pair of arrows on the box: x pointing right, y pointing up. Turning the box turns those arrows. The key idea of this whole module: *if you know where the arrows end up, you know the turn*. Any point on the box is "a bit of x plus a bit of y", so once the two arrows are turned, every point follows.
+    check:
+      prompt: "To know a whole turn of the box, what is enough?"
+      choices:
+        - "Where the x and y arrows end up"
+        - "Where one corner ends up"
+        - "The box's size"
+      answer: 0
+      explain: "Every point is a bit of x plus a bit of y, so it follows the two arrows."
+
+  - id: land
+    title: "Where each arrow lands"
+    builds_on:
+      - step: arrows
+      - ticket: s39-t05
+        fact: "cos is the across part, sin the up part"
+    body: |
+      Turn by an angle θ (radians, anticlockwise positive). The x arrow (1, 0) stays length 1 and now makes angle θ with the old x axis:
+
+      ```text
+      x' = (cos θ, sin θ)
+      ```
+
+      The y arrow starts 90° ahead of x and stays 90° ahead, at θ + 90°. Using cos(θ + 90°) = -sin θ and sin(θ + 90°) = cos θ:
+
+      ```text
+      y' = (-sin θ, cos θ)
+      ```
+    check:
+      prompt: "After a turn by θ, where does the y arrow (0, 1) point?"
+      choices:
+        - "(-sin θ, cos θ)"
+        - "(sin θ, cos θ)"
+        - "(cos θ, sin θ)"
+      answer: 0
+      explain: "It sits at θ + 90°, and cos(θ + 90°) = -sin θ."
+
+  - id: matrix
+    title: "The columns are the turned axes"
+    builds_on:
+      - step: land
+    body: |
+      A point v = (a, b) means "a steps along x, b steps along y". After the turn it is a steps along x' and b steps along y':
+
+      ```text
+      v' = a·x' + b·y' = (a cos θ - b sin θ,  a sin θ + b cos θ)
+
+      R(θ) = [[cos θ, -sin θ],
+              [sin θ,  cos θ]]        v' = R(θ) v
+      ```
+
+      The columns are x' and y'. Two checks you can always do in your head: R(0) is the identity, and R(90°) = [[0, -1], [1, 0]] sends (1, 0) to (0, 1).
+    check:
+      prompt: "R(90°) applied to (1, 0) must give..."
+      choices:
+        - "(0, 1)"
+        - "(0, -1)"
+        - "(1, 0)"
+      answer: 0
+      explain: "A quarter turn anticlockwise takes x to y: the first column."
+
+  - id: corner
+    title: "The box corner at (0.3, 0.2)"
+    builds_on:
+      - step: matrix
+    body: |
+      Turn the box 30° anticlockwise. The corner at (0.3, 0.2) goes to (0.16, 0.323): up and left, and still 0.361 m from the centre.
+
+      Lengths don't change, because x' and y' are unit length and perpendicular.
+    check:
+      prompt: "Why is the turned corner still 0.361 m from the centre?"
+      choices:
+        - "A rotation keeps lengths: x' and y' are unit length and perpendicular"
+        - "30° is a small angle"
+        - "It's a rounding coincidence"
+      answer: 0
+      explain: "Turning never stretches; only the direction changes."
+
+  - id: transpose
+    title: "Turning back is the transpose"
+    builds_on:
+      - step: matrix
+    body: |
+      R(-θ) = R(θ)ᵀ, because cos(-θ) = cos θ and sin(-θ) = -sin θ. Keep that one: it is why rotations are so cheap to undo.
+
+      It is also the bug in this ticket. Write the turned axes as **rows** instead of columns and you get Rᵀ = R(-θ): a perfectly valid rotation, the wrong way round. Nothing crashes, lengths are kept, half the tests still pass. When an AI hands you a rotation matrix, feed it (1, 0) and a 90° turn: (0, -1) means it is transposed.
+    check:
+      prompt: "A matrix sends (1, 0) to (0, -1) for a 90° turn. What happened?"
+      choices:
+        - "It's transposed: axes written as rows, so it turns clockwise"
+        - "Nothing, that's correct"
+        - "It used degrees"
+      answer: 0
+      explain: "The transpose is the reverse turn, R(-θ)."

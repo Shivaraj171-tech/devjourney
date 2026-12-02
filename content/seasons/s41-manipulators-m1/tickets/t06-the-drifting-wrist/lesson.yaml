@@ -1,0 +1,141 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "Rodrigues' formula builds R from..."
+      choices:
+        - "a unit axis u and an angle θ"
+        - "three Euler angles"
+        - "a quaternion"
+      answer: 0
+      explain: "R = I + sin θ K + (1 - cos θ) K²."
+      review: s41-t05
+    - prompt: "In 3D, does turn order matter?"
+      choices:
+        - "Yes: turns don't commute"
+        - "No, never"
+        - "Only for turns over 180°"
+      answer: 0
+      explain: "Rx Rz ≠ Rz Rx."
+      review: s41-t02
+
+steps:
+  - id: why
+    title: "Axis-angle you can multiply"
+    builds_on:
+      - ticket: s41-t05
+        fact: "axis-angle"
+    body: |
+      Two axis-angles can't be combined directly, and a matrix uses nine numbers for three degrees of freedom. A unit quaternion packs the axis and the angle into four numbers in a way that **multiplies** like rotations do: combining two turns is one product, 16 multiplications. No gimbal lock, and a drifted one is easy to repair (divide by its length).
+    check:
+      prompt: "What does a quaternion offer that axis-angle doesn't?"
+      choices:
+        - "Two turns combine with one product"
+        - "Fewer numbers than axis-angle"
+        - "It avoids the transpose"
+      answer: 0
+      explain: "Quaternions multiply like rotations; axis-angles don't combine directly."
+
+  - id: half
+    title: "Half the angle, four numbers"
+    builds_on:
+      - step: why
+    body: |
+      A turn of θ about the unit axis u is
+
+      ```text
+      q = (w, x, y, z) = (cos θ/2,  sin θ/2 · ux,  sin θ/2 · uy,  sin θ/2 · uz)
+      ```
+
+      Its length is 1: rotations live on the unit sphere in 4D. q and -q give the same rotation.
+
+      Which slot holds the scalar is a convention. This track and MuJoCo put it first, (w, x, y, z); ROS and SciPy put it last. A formula copied from a scalar-last source reads q[3] where ours reads q[0].
+    check:
+      prompt: "A quarter turn about z, as (w, x, y, z), is..."
+      choices:
+        - "(0.707, 0, 0, 0.707)"
+        - "(0, 0, 0, 1)"
+        - "(1, 0, 0, 0.785)"
+      answer: 0
+      explain: "θ/2 = 45°: cos 45° and sin 45° are both about 0.707."
+
+  - id: product
+    title: "The product"
+    builds_on:
+      - step: half
+      - ticket: s41-t02
+        fact: "turns don't commute"
+    body: |
+      Write q = (w, v) with v the vector part. Hamilton's rule:
+
+      ```text
+      (w1, v1)(w2, v2) = (w1 w2 - v1·v2,   w1 v2 + w2 v1 + v1 × v2)
+      ```
+
+      The cross product makes it non-commutative, exactly like 3D rotations. Like matrices, q1 q2 means "q2 first, then q1".
+    check:
+      prompt: "Why isn't the quaternion product commutative?"
+      choices:
+        - "The cross product v1 × v2 changes sign when you swap them"
+        - "The dot product does"
+        - "It is commutative"
+      answer: 0
+      explain: "Just like the turns it describes."
+
+  - id: sandwich
+    title: "Rotating a vector"
+    builds_on:
+      - step: product
+    body: |
+      Put v in a quaternion with w = 0 and sandwich it, using the conjugate q* = (w, -v), the inverse of a unit q:
+
+      ```text
+      v' = q (0, v) q*
+      ```
+
+      q appears **twice**, and each copy turns v by θ/2. That is the reason for the half angle. (Expand it and you get exactly Rodrigues' formula.) Using the full angle in cos and sin gives a turn of 2θ, and nothing crashes.
+    check:
+      prompt: "You build q with cos θ and sin θ (no halves). What turn do you get?"
+      choices:
+        - "2θ"
+        - "θ"
+        - "θ/2"
+      answer: 0
+      explain: "Each copy of q in the sandwich turns by its angle, so the total doubles."
+
+  - id: drift
+    title: "Integrating a gyro, and the drift"
+    builds_on:
+      - step: sandwich
+    body: |
+      If the wrist spins with angular velocity ω (world axes), dq/dt = ½ (0, ω) q. A first-order step is q ← q + ½ (0, ω) q · dt. That added piece is perpendicular to q in 4D, so each step makes q slightly longer:
+
+      ```text
+      |q_new|² = |q|² (1 + (|ω| dt / 2)²)
+      ```
+
+      With |ω| = 2 rad/s and dt = 0.01 s that's 1.0001 per step: after 1000 steps |q|² ≈ 1.105. And q (0, v) q* scales v by |q|², so the box "grows" 10%.
+    check:
+      prompt: "After 1000 unnormalised gyro steps, |q|² ≈ 1.105. What does the box do?"
+      choices:
+        - "Grows about 10%: the sandwich scales v by |q|²"
+        - "Nothing, only the direction matters"
+        - "Shrinks by 10%"
+      answer: 0
+      explain: "A non-unit q stretches every vector it rotates."
+
+  - id: renormalise
+    title: "Renormalise every step"
+    builds_on:
+      - step: drift
+    body: |
+      Fix: **renormalise** q = q / |q| after every step. Projecting back onto the sphere is cheap and keeps the direction.
+
+      Drift is tiny per step, so short tests pass and only long runs fail. Robots run for hours. Check quaternion code with a long loop: |q| after 10,000 steps must still be 1.
+    check:
+      prompt: "Which test catches the drift bug?"
+      choices:
+        - "A long loop: |q| after 10,000 steps must still be 1"
+        - "One 90° turn"
+        - "A turn of 0°"
+      answer: 0
+      explain: "Each step adds very little, so only a long run shows it."

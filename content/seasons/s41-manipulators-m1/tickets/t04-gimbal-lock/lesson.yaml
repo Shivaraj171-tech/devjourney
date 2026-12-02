@@ -1,0 +1,132 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "Turn by A, then by B, about the fixed world axes. The matrix is..."
+      choices:
+        - "B A"
+        - "A B"
+        - "A + B"
+      answer: 0
+      explain: "The first turn sits on the right, next to v."
+      review: s41-t02
+    - prompt: "Why use atan2(y, x) instead of atan(y / x)?"
+      choices:
+        - "atan2 looks at both signs, so it keeps the quadrant"
+        - "atan2 works in degrees"
+        - "atan is slower"
+      answer: 0
+      explain: "atan2 knows (-1, 1) is at 135° and never divides by zero."
+      review: s39-t05
+
+steps:
+  - id: three
+    title: "Three numbers instead of nine"
+    body: |
+      Euler angles describe an orientation as three turns about main axes, in a fixed order. ZYX (yaw, pitch, roll) is the aircraft and robot convention: point the nose (yaw, about z), tip it up or down (pitch, about y), then roll about the nose itself (roll, about x).
+    check:
+      prompt: "In ZYX Euler angles, pitch is the turn about..."
+      choices:
+        - "y: tipping the nose up or down"
+        - "z: pointing the nose"
+        - "x: rolling about the nose"
+      answer: 0
+      explain: "Yaw about z, pitch about y, roll about x."
+
+  - id: compose
+    title: "Roll, pitch, yaw, multiplied"
+    builds_on:
+      - step: three
+      - ticket: s41-t02
+        fact: "the first turn sits on the right"
+    body: |
+      Turning about the world axes, roll first (x), then pitch (y), then yaw (z):
+
+      ```text
+      R = Rz(ψ) Ry(θ) Rx(φ)          ψ = yaw, θ = pitch, φ = roll
+
+      R = [[cψcθ,  cψsθsφ - sψcφ,  cψsθcφ + sψsφ],
+           [sψcθ,  sψsθsφ + cψcφ,  sψsθcφ - cψsφ],
+           [ -sθ,       cθsφ,           cθcφ     ]]
+      ```
+    check:
+      prompt: "Roll first, then pitch, then yaw, about the world axes. Which product?"
+      choices:
+        - "Rz(ψ) Ry(θ) Rx(φ)"
+        - "Rx(φ) Ry(θ) Rz(ψ)"
+        - "Ry(θ) Rz(ψ) Rx(φ)"
+      answer: 0
+      explain: "The first turn (roll, about x) goes on the right."
+
+  - id: read-back
+    title: "Reading the angles back"
+    builds_on:
+      - step: compose
+      - ticket: s39-t05
+        fact: "atan2 keeps the quadrant"
+    body: |
+      The bottom-left entry is alone: R[2][0] = -sin θ, so θ = asin(-R[2][0]), always in [-90°, 90°]. Two entries in column 0 share cθ: R[1][0] / R[0][0] = sψ / cψ, so ψ = atan2(R[1][0], R[0][0]). In row 2: φ = atan2(R[2][1], R[2][2]). Use atan2, never atan, so the quadrant survives (when cθ > 0 the signs pass through).
+    check:
+      prompt: "Which entry of R gives the pitch θ on its own?"
+      choices:
+        - "R[2][0] = -sin θ"
+        - "R[0][0]"
+        - "R[2][2]"
+      answer: 0
+      explain: "The bottom-left entry holds only θ: θ = asin(-R[2][0])."
+
+  - id: lock
+    title: "The lock"
+    builds_on:
+      - step: read-back
+    body: |
+      At θ = +90°, cθ = 0 and all four entries used for yaw and roll are 0: atan2(0, 0). With sθ = 1, row 0 becomes:
+
+      ```text
+      R[0][1] = cψsφ - sψcφ = -sin(ψ - φ)      R[1][1] = sψsφ + cψcφ = cos(ψ - φ)
+      ```
+
+      Only the **difference** ψ - φ appears: infinitely many (yaw, roll) pairs give the same R. At θ = -90° it is ψ + φ. So we choose a convention, roll = 0, and give yaw the whole turn: ψ = atan2(-R[0][1], R[1][1]).
+
+      Picture a three-ring gimbal: pitch the middle ring 90° and the roll axis lines up with the yaw axis. Two knobs, one motion: you haven't lost a motor, you've lost a **direction**.
+    check:
+      prompt: "At pitch 90°, yaw 40° and roll 0° gives the same matrix as..."
+      choices:
+        - "yaw 0° and roll -40°"
+        - "yaw 0° and roll 40°"
+        - "nothing else, Euler angles are unique"
+      answer: 0
+      explain: "Only ψ - φ survives at θ = +90°: 40 - 0 = 0 - (-40)."
+
+  - id: rounding
+    title: "Rounding errors at the lock"
+    builds_on:
+      - step: lock
+    body: |
+      Floating point never gives exactly 0 at the lock: cos(π/2) is 6e-17, so atan2 of two rounding errors returns a confident, random angle. Test |cos θ| against a small threshold. And clamp before asin: rounding can make -R[2][0] = 1.0000000000000002, a math domain error.
+
+      Near the lock it's bad too: a tiny turn of the box can need a huge jump in yaw and roll. In Module 3 you'll meet this shape of problem again as a **singularity** of the Jacobian.
+    check:
+      prompt: "How should code detect the lock?"
+      choices:
+        - "Test |cos θ| against a small threshold"
+        - "Test cos θ == 0"
+        - "Wait for atan2 to raise an error"
+      answer: 0
+      explain: "cos(π/2) is 6e-17, not 0, and atan2(0, 0) doesn't raise."
+
+  - id: round-trip
+    title: "Round-trip the matrices, not the angles"
+    builds_on:
+      - step: lock
+    body: |
+      Round-trip every conversion: angles → matrix → angles → matrix, and compare the **matrices**, including at pitch ±90°. Comparing the angles would wrongly fail at the lock, where many answers are right.
+
+      This track defaults to ZYX. Many other books make **ZYZ** their main set: R = Rz(φ) Ry(θ) Rz(ψ). It suits a wrist whose first and last joints both spin about the tool axis (Module 4 uses it). Its lock sits at θ = 0 or 180°. Books also call our matrix RPY: roll, pitch and yaw about the fixed x, y and z axes give exactly this R.
+    check:
+      prompt: "Why compare matrices, not angles, in a round-trip test?"
+      choices:
+        - "At the lock many angle sets are right; only the matrix is unique"
+        - "Matrices are faster to compare"
+        - "Angles can't be compared"
+      answer: 0
+      explain: "Different (yaw, roll) pairs give the same R at pitch ±90°."
