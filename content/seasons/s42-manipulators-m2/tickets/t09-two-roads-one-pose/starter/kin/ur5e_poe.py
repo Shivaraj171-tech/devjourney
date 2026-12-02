@@ -1,4 +1,4 @@
-"""The UR5e two ways: its home pose and screw axes read off the DH frames, then PoE.
+"""The UR7e two ways: its home pose and screw axes read off the DH frames, then PoE.
 
 At the home configuration (every joint at 0), joint i turns about the z axis of DH
 frame i-1, through that frame's origin. So the screw axes come straight from the frames.
@@ -21,6 +21,6 @@ def screws_from_dh(table):
 
 
 def ur5e_poe(q):
-    """The UR5e's flange pose by the product of exponentials."""
+    """The UR7e's flange pose by the product of exponentials."""
     M, screws = screws_from_dh(UR5E_DH)
     return fk_poe(M, screws, q)

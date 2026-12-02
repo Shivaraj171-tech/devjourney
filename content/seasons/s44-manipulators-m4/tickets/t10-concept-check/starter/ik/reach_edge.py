@@ -1,4 +1,4 @@
-"""Grabby-6's production IK (a UR5e): full pose, body twist error, damped and clamped.
+"""Grabby-6's production IK (a UR7e): full pose, body twist error, damped and clamped.
 
 Each iteration:
     V_b = log(T_sb^-1 T_sd)                     the error, as a body twist

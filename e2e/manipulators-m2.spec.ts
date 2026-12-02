@@ -2,8 +2,8 @@
 // side floor that opens only once Module 1 is done (season.yaml `requires: s41-t11`: a
 // side floor may require another side floor's ticket, so the modules open in sequence).
 // Every ticket is played: starter fails, solution passes, the 3D arm renders with a frame
-// on every joint (six DH frames on the UR5e), the quiz; the concept check is a read ticket;
-// the UR5e fits a 390px phone.
+// on every joint (six DH frames on the UR7e), the quiz; the concept check is a read ticket;
+// the UR7e fits a 390px phone.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Locator, type Page } from "@playwright/test";
@@ -184,6 +184,14 @@ async function checkTicketSpecifics(page: Page, id: string) {
   if (id === "s42-t06") {
     // The full 6-DOF arm: home → two random poses, a triad on all six DH frames.
     await expect(canvas).toHaveAttribute("data-triads", "7");
+    // Drawn as a solid cobot by default; "Stick figure" switches to the thin lines and back.
+    await expect(canvas).toHaveAttribute("data-look", "robot");
+    const look = view.getByTestId("lab-3d-look");
+    await look.click();
+    await expect(canvas).toHaveAttribute("data-look", "stick");
+    await expect(look).toHaveAttribute("aria-pressed", "true");
+    await look.click();
+    await expect(canvas).toHaveAttribute("data-look", "robot");
     await expect(summary).toContainText("Frame 61 of 61", { timeout: 15_000 });
     await expect(summary).toContainText("flange (frame 6) at (-0.22, 0.05, 0.53)");
     await expect(summary).toContainText("0.000 away");
@@ -232,7 +240,7 @@ test(`plays ${check.id}: the module concept check (a read ticket with practice f
   expect(errors).toEqual([]);
 });
 
-test("390px phone: the 6-DOF UR5e fits, renders all six joint frames, turns with the keyboard, no sideways scrolling", async ({ page }) => {
+test("390px phone: the 6-DOF UR7e fits, renders all six joint frames, turns with the keyboard, no sideways scrolling", async ({ page }) => {
   const errors = trackPageErrors(page);
   await seedSolved(page, [...season1, ...m1.tickets, ...m2.tickets.slice(0, 5)]);
   await page.goto(ticketUrl(ur5e.id));

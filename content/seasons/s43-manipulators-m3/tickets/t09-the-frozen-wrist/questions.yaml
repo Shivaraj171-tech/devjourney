@@ -2,19 +2,19 @@ questions:
   - prompt: "The monitor reported κ = 204.4 at q5 = 28°, where the true σ_max / σ_min is 14.3. What explains it?"
     choices:
       - "It computed λ_max / λ_min of Jᵀ J, which is κ²"
-      - "The UR5e's Jacobian is wrong at that pose"
+      - "The UR7e's Jacobian is wrong at that pose"
       - "κ depends on the joint speeds, which were high"
       - "The threshold should have been 2000"
     answer: 0
     explain: "14.3² = 204.5 ≈ 204.4. The eigenvalues of Jᵀ J are the squared singular values."
-  - prompt: "Near the UR5e's wrist flip, the same 0.2 rad/s spin needs joint 4 to turn at roughly..."
+  - prompt: "Near the UR7e's wrist flip, the same 0.2 rad/s spin needs joint 4 to turn at roughly..."
     choices:
       - "a speed that grows like 1 / sin(q5): 14 rad/s at q5 = 1°"
       - "0.2 rad/s, whatever q5 is"
       - "0 rad/s: joints 4 and 6 lock and stop moving at a wrist singularity"
     answer: 0
     explain: "σ_min shrinks with sin(q5), and q̇ = J⁻¹ V scales with 1/σ_min. The chart under the 3D view shows joints 4 and 6 racing in opposite directions."
-  - prompt: "Someone switches the UR5e code to millimetres. Why does the monitor's stop threshold of 200 stop meaning anything?"
+  - prompt: "Someone switches the UR7e code to millimetres. Why does the monitor's stop threshold of 200 stop meaning anything?"
     choices:
       - "J's linear rows grow 1000x and its angular rows don't, so κ changes"
       - "It doesn't: κ = σ_max / σ_min is the same whatever the units are"

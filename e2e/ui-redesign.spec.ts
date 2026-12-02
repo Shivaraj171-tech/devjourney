@@ -124,7 +124,7 @@ test("newcomers see the side floors as locked floors, with what's inside and wha
   }
   await expect(page.getByTestId("locked-floor-s40")).toContainText("Robotics Lab");
   await expect(page.getByTestId("locked-floor-s40")).toContainText("Opens after Floor 1");
-  await expect(page.getByTestId("locked-floor-manipulators")).toContainText("UR5e");
+  await expect(page.getByTestId("locked-floor-manipulators")).toContainText("UR7e");
   await expect(page.getByTestId("locked-floor-bounty")).toContainText("Bug Bounty");
   // Locked rows are not links.
   await expect(locked.locator("a")).toHaveCount(0);

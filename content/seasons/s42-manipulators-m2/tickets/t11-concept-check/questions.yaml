@@ -37,7 +37,7 @@ questions:
       - "The base frame"
     answer: 0
     explain: "z(i-1) is joint i's axis. It's the classic off-by-one: in ticket 9, taking frame i made PoE disagree everywhere except at home."
-  - prompt: "The UR5e's flange at home is at (-0.817, -0.233, 0.063). What is -0.817 in terms of the table?"
+  - prompt: "The UR7e's flange at home is at (-0.817, -0.233, 0.063). What is -0.817 in terms of the table?"
     choices:
       - "a2 + a3"
       - "d1 + d4 + d6"

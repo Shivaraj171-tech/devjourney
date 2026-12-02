@@ -1,4 +1,4 @@
-"""Full-pose Newton-Raphson for the UR5e, on the BODY TWIST error.
+"""Full-pose Newton-Raphson for the UR7e, on the BODY TWIST error.
 
 The error between where the flange is (T_sb) and where it should be (T_sd) is a pose,
 not a vector. Turn it into one: the body twist that would carry the flange onto the

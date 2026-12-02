@@ -3,7 +3,7 @@ title: "Manipulators · Module 2: Forward kinematics"
 icon: "🦾"
 # A deep side floor: module 2 of 8 of the manipulator track (see README). Its codebase
 # starts from Module 1's final rigid/ package and adds kin/ (joints, chains, DH tables,
-# the UR5e, wrists, the product of exponentials). It opens once Module 1 is done: a side
+# the UR7e, wrists, the product of exponentials). It opens once Module 1 is done: a side
 # floor's `requires` may name another side floor's ticket (modules in sequence). Like
 # every side floor, it never gates anything (the final exam stays on the story).
 chain: false
@@ -15,7 +15,7 @@ intro: >
   Given the joint angles, where exactly is the gripper, and which way does it
   face? That's forward kinematics: one 4x4 transform per joint, multiplied from
   the base outwards. Rosa takes you from a single joint to a two-link arm, a
-  3-DOF arm, Denavit-Hartenberg tables, the Universal Robots UR5e in full 6-DOF
+  3-DOF arm, Denavit-Hartenberg tables, the Universal Robots UR7e in full 6-DOF
   3D, wrist geometry, and the product of exponentials, and you prove that DH and
   PoE agree. Every ticket draws the arm in the 3D view with a frame on each
   joint. Like the other robotics floors, it runs alongside the story, not in

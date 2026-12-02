@@ -1,6 +1,6 @@
-"""Where the UR5e loses a direction: its singularities.
+"""Where the UR7e loses a direction: its singularities.
 
-The UR5e's 6 x 6 geometric Jacobian has a closed-form determinant (labs/manipulators lab 10):
+The UR7e's 6 x 6 geometric Jacobian has a closed-form determinant (labs/manipulators lab 10):
 
     det J = a2 a3 sin(q3) sin(q5) (a2 cos q2 + a3 cos(q2 + q3) + d5 sin(q2 + q3 + q4))
 

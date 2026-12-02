@@ -61,7 +61,7 @@ def test_det_of_the_ur5e_jacobian_matches_the_closed_form():
 
 def test_rank():
     assert rank([[1.0, 2.0], [2.0, 4.0]]) == 1, "two parallel rows: rank 1"
-    assert rank(ur5e_jacobian(RANDOM[0])) == 6, "a generic UR5e pose: rank 6 (it can move its flange every way)"
+    assert rank(ur5e_jacobian(RANDOM[0])) == 6, "a generic UR7e pose: rank 6 (it can move its flange every way)"
     assert rank(ur5e_jacobian(with_joint(BASE, 4, 0.0))) == 5, "q5 = 0 (wrist flip): one direction lost, rank 5"
 
 

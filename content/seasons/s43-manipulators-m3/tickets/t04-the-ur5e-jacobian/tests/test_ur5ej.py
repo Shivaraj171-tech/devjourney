@@ -33,7 +33,7 @@ def test_draw_the_flange_velocity():
         frames.append(F[1:])
         arrows.append([{"start": p, "vec": v, "label": "v"}, {"start": p, "vec": [0.2 * x for x in w], "label": "w x 0.2"}])
     viz.arm3d(frames, local=False, axes=True, arrows=arrows, name="ur5e", scale=0.07, labels=LABELS,
-              title="The UR5e's flange velocity, from J qdot",
+              title="The UR7e's flange velocity, from J qdot",
               caption="The flange's v (m/s, drawn 1 s long) and angular velocity w (x 0.2), from the Jacobian. v follows the trail.")
     assert len(frames) == 31
 
@@ -65,7 +65,7 @@ def test_checker_on_a_known_motion():
 def test_ur5e_jacobian_passes_the_finite_difference_check():
     for q in POSES:
         J, N = ur5e_jacobian(q), numeric_geometric_jacobian(ur5e_fk, q)
-        assert len(J) == 6 and len(J[0]) == 6, f"the UR5e's Jacobian is 6 x 6, got {len(J)} x {len(J[0])}"
+        assert len(J) == 6 and len(J[0]) == 6, f"the UR7e's Jacobian is 6 x 6, got {len(J)} x {len(J[0])}"
         err, r, c = worst(J, N)
         assert err < 1e-6, (
             f"at q = {q}: row {ROWS[r]}, joint {c + 1}: the Jacobian says {J[r][c]:.4f}, finite differences "

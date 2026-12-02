@@ -7,10 +7,19 @@
 // a dashed target pose, points and a trail. Drag (mouse or touch) or the arrow keys
 // turn the view, + / − zoom, 0 resets; the replay bar is the one the 2D arm uses.
 // A text summary under the canvas says where every frame is and where its axes point.
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
-import type { Frames3DItem } from "@/lib/lab/viz";
+// A six-joint arm (the UR lessons) is drawn as a solid cobot (lib/lab/armSolid.ts) by default,
+// with the frames drawn over it; "Stick figure" switches back to the thin lines.
+// Drawing runs on requestAnimationFrame: at most one paint per display frame, playback blends
+// small steps between recorded frames (view3d.ts itemAt), and dragging doesn't re-render React
+// on every pointer event.
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import type { Frames3DItem, Vec3 } from "@/lib/lab/viz";
+import { armSolids, circlePoints, convexHull, isSixAxisScene, type CapStyle, type Cylinder } from "@/lib/lab/armSolid";
 import {
   arrowsAt,
+  cameraBasis,
+  itemAt,
+  smoothSteps,
   defaultCamera,
   ellipsoidsAt,
   floorGrid,
@@ -50,13 +59,124 @@ const C = {
   arrow: "#e879f9", // fuchsia-400
   text: "#e2e8f0",
   leader: "#94a3b8", // slate-400
+  shadow: "rgba(0, 0, 0, 0.38)",
+  outline: "rgba(2, 6, 23, 0.6)",
 };
+
+/** The solid arm's paint: light satin metal with a blue-grey joint cap, a dark tool flange. Our own palette. */
+const METAL = { highlight: "#f8fafc", light: "#e2e8f0", mid: "#b8c2cc", dark: "#5b6672" };
+const BASE_METAL = { highlight: "#e2e8f0", light: "#cbd5e1", mid: "#94a3b8", dark: "#475569" };
+const CAP: Record<CapStyle, string> = { body: "#d4dbe3", cap: "#7fa8cf", flange: "#3f4753" };
+
+/** Paint the solid arm: a soft floor shadow, then each cylinder back to front, shaded from the upper left. */
+function drawSolids(ctx: CanvasRenderingContext2D, solids: Cylinder[], cam: Camera, w: number, h: number) {
+  const { eye } = cameraBasis(cam);
+  type Painted = { c: Cylinder; hull: { x: number; y: number }[]; ends: [{ x: number; y: number }[], { x: number; y: number }[]]; pa: { x: number; y: number }; pb: { x: number; y: number }; depth: number };
+  const painted: Painted[] = [];
+  const shadow = new Path2D();
+  for (const c of solids) {
+    const axis: Vec3 = [c.b[0] - c.a[0], c.b[1] - c.a[1], c.b[2] - c.a[2]];
+    const L = Math.hypot(axis[0], axis[1], axis[2]);
+    if (!(L > 1e-9)) continue;
+    const u: Vec3 = [axis[0] / L, axis[1] / L, axis[2] / L];
+    const ringA = circlePoints(c.a, u, c.r);
+    const ringB = circlePoints(c.b, u, c.r);
+    const pa = project(c.a, cam, w, h);
+    const pb = project(c.b, cam, w, h);
+    const ends = [ringA, ringB].map((ring) => ring.map((p) => project(p, cam, w, h)));
+    if (!pa || !pb || ends.some((e) => e.some((p) => !p))) continue;
+    const flat = ends as { x: number; y: number; depth: number }[][];
+    // The floor shadow: the same cylinder squashed onto z = 0 (light from straight above).
+    const floor = [...ringA, ...ringB].map((p) => project([p[0], p[1], 0], cam, w, h));
+    if (floor.every((p) => p)) {
+      const hull = convexHull(floor as { x: number; y: number }[]);
+      hull.forEach((p, i) => (i === 0 ? shadow.moveTo(p.x, p.y) : shadow.lineTo(p.x, p.y)));
+      shadow.closePath();
+    }
+    painted.push({ c, hull: convexHull([...flat[0], ...flat[1]]), ends: [flat[0], flat[1]], pa, pb, depth: (pa.depth + pb.depth) / 2 });
+  }
+  ctx.fillStyle = C.shadow;
+  ctx.fill(shadow, "nonzero");
+  painted.sort((p, q) => q.depth - p.depth);
+  for (const { c, hull, ends, pa, pb } of painted) {
+    if (hull.length < 3) continue;
+    // Shade across the cylinder: lit on the side facing the upper left of the screen.
+    let dx = pb.x - pa.x;
+    let dy = pb.y - pa.y;
+    const dl = Math.hypot(dx, dy);
+    if (dl < 1e-6) {
+      dx = 1;
+      dy = 0;
+    } else {
+      dx /= dl;
+      dy /= dl;
+    }
+    let nx = -dy;
+    let ny = dx;
+    if (nx + ny > 0) {
+      nx = -nx;
+      ny = -ny;
+    }
+    const cx = (pa.x + pb.x) / 2;
+    const cy = (pa.y + pb.y) / 2;
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (const p of hull) {
+      const t = (p.x - cx) * nx + (p.y - cy) * ny;
+      lo = Math.min(lo, t);
+      hi = Math.max(hi, t);
+    }
+    const m = c.part === "base" ? BASE_METAL : METAL;
+    const g = ctx.createLinearGradient(cx + nx * hi, cy + ny * hi, cx + nx * lo, cy + ny * lo);
+    g.addColorStop(0, m.light);
+    g.addColorStop(0.22, m.highlight);
+    g.addColorStop(0.55, m.mid);
+    g.addColorStop(1, m.dark);
+    ctx.beginPath();
+    hull.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    ctx.closePath();
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = C.outline;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    // The end face that looks at the camera (at most one of the two can).
+    const axis: Vec3 = [c.b[0] - c.a[0], c.b[1] - c.a[1], c.b[2] - c.a[2]];
+    const facing = (end: Vec3, sign: number) => sign * ((eye[0] - end[0]) * axis[0] + (eye[1] - end[1]) * axis[1] + (eye[2] - end[2]) * axis[2]) > 0;
+    const faces: [number, CapStyle][] = [];
+    if (facing(c.b, 1)) faces.push([1, c.capB]);
+    else if (facing(c.a, -1)) faces.push([0, c.capA]);
+    for (const [k, style] of faces) {
+      const ring = ends[k];
+      ctx.beginPath();
+      ring.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.closePath();
+      ctx.fillStyle = CAP[style];
+      ctx.fill();
+      ctx.stroke();
+      if (style === "flange") {
+        // The tool flange's bolt circle, as a lighter inner ring.
+        const ex = ring.reduce((s, p) => s + p.x, 0) / ring.length;
+        const ey = ring.reduce((s, p) => s + p.y, 0) / ring.length;
+        ctx.beginPath();
+        ring.forEach((p, i) => {
+          const x = ex + (p.x - ex) * 0.6;
+          const y = ey + (p.y - ey) * 0.6;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.strokeStyle = "#9ca3af";
+        ctx.stroke();
+      }
+    }
+  }
+}
 
 const roleColor = (role: string): string =>
   role.startsWith("ellipsoid") ? C.ellipsoid : role === "arrow" ? C.arrow : role.endsWith("x") ? C.x : role.endsWith("y") ? C.y : role.endsWith("z") ? C.z : role === "arm" ? C.arm : role === "trail" ? C.trail : role === "line" ? C.line : C.link;
 
-function draw(ctx: CanvasRenderingContext2D, item: Frames3DItem, frame: number, cam: Camera, w: number, h: number) {
-  const { center, radius } = sceneBounds(item);
+function draw(ctx: CanvasRenderingContext2D, item: Frames3DItem, frame: number, cam: Camera, w: number, h: number, radius: number, center: Vec3, solid: boolean) {
   ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, w, h);
   ctx.lineCap = "round";
@@ -75,14 +195,20 @@ function draw(ctx: CanvasRenderingContext2D, item: Frames3DItem, frame: number, 
     ctx.lineTo(pb.x, pb.y);
     ctx.stroke();
   }
+  // The solid arm first (when on and the frame is drawable as one); the frames, trail, target
+  // and labels then go on top, so the robot never hides what the lesson is about.
+  const solids = solid ? armSolids(item.frames[frame] ?? []) : null;
+  if (solids) drawSolids(ctx, solids, cam, w, h);
   // Everything else, back to front; labels last so they are always readable.
-  const shapes = frameShapes(item, frame, triadLength(item, radius));
-  const solid = shapes
+  const shapes = frameShapes(item, frame, triadLength(item, radius)).filter(
+    (s) => !solids || !((s.kind === "segment" && s.role === "arm") || (s.kind === "dot" && s.role === "joint")),
+  );
+  const sorted = shapes
     .filter((s) => s.kind !== "label")
     .map((s) => ({ s, d: shapeDepth(s, cam, w, h) }))
     .filter((x): x is { s: Exclude<Shape, { kind: "label" }>; d: number } => x.d !== null)
     .sort((a, b) => b.d - a.d);
-  for (const { s } of solid) {
+  for (const { s } of sorted) {
     if (s.kind === "arrow") {
       const a = project(s.a, cam, w, h)!;
       const b = project(s.b, cam, w, h)!;
@@ -192,8 +318,12 @@ function draw(ctx: CanvasRenderingContext2D, item: Frames3DItem, frame: number, 
 }
 
 export default function Frames3DView({ item }: { item: Frames3DItem }) {
-  const { frame, last, playing, toggle, scrub } = useReplay(item.frames.length);
-  const { radius } = useMemo(() => sceneBounds(item), [item]);
+  const { center, radius } = useMemo(() => sceneBounds(item), [item]);
+  // Steps small enough to blend during playback (an origin moves at most 15% of the scene).
+  const smooth = useMemo(() => smoothSteps(item, radius * 0.15), [item, radius]);
+  const sixAxis = useMemo(() => item.style === "arm" && item.frames.some(isSixAxisScene), [item]);
+  const [look, setLook] = useState<"robot" | "stick">("robot");
+  const solid = sixAxis && look === "robot";
   const [cam, setCam] = useState<Camera>(() => defaultCamera(item));
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -203,9 +333,47 @@ export default function Frames3DView({ item }: { item: Frames3DItem }) {
   // uses the full width without towering over the checks. The projection keeps its aspect.
   const height = Math.round(Math.min(340, Math.max(220, width * (width < 520 ? 0.78 : 0.5))));
 
-  useEffect(() => {
+  // What the next paint shows. Kept in a ref so playback and dragging can paint without a render.
+  const sceneRef = useRef({ item, cam, width, height, pos: 0, solid, radius, center });
+  const rafRef = useRef(0);
+  const paint = useCallback(() => {
+    rafRef.current = 0;
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    const v = sceneRef.current;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const bw = Math.round(v.width * dpr);
+    const bh = Math.round(v.height * dpr);
+    // Resizing the backing store clears it and costs a reallocation: only when the size changes.
+    if (canvas.width !== bw || canvas.height !== bh) {
+      canvas.width = bw;
+      canvas.height = bh;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const at = itemAt(v.item, v.pos, smooth);
+    draw(ctx, at.item, at.frame, v.cam, v.width, v.height, v.radius, v.center, v.solid);
+  }, [smooth]);
+  /** Paint on the next display frame (many requests in one frame: one paint). */
+  const schedule = useCallback(() => {
+    if (!rafRef.current) rafRef.current = requestAnimationFrame(paint);
+  }, [paint]);
+  useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
+
+  // Playback: paint every display frame at the fractional position, straight from the rAF tick.
+  const onPosition = useCallback(
+    (pos: number) => {
+      sceneRef.current.pos = pos;
+      paint();
+    },
+    [paint],
+  );
+  const { frame, last, playing, toggle, scrub } = useReplay(item.frames.length, onPosition);
+
+  useLayoutEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
+    // Measured before the first paint, so the canvas never flashes at a placeholder width.
     const measure = () => setWidth(Math.max(200, Math.floor(el.clientWidth)));
     measure();
     const ro = new ResizeObserver(measure);
@@ -213,16 +381,15 @@ export default function Frames3DView({ item }: { item: Frames3DItem }) {
     return () => ro.disconnect();
   }, []);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    draw(ctx, item, frame, cam, width, height);
-  }, [item, frame, cam, width, height]);
+  // Anything React knows about changed: paint it (synchronously, so a new run shows at once).
+  useLayoutEffect(() => {
+    const prev = sceneRef.current;
+    // While playing, the rAF tick owns the position (it is ahead of the integer `frame`).
+    const pos = playing && Math.floor(prev.pos) === frame ? prev.pos : frame;
+    // Mid-drag, the ref's camera is newer than React's.
+    sceneRef.current = { item, cam: dragRef.current ? prev.cam : cam, width, height, pos, solid, radius, center };
+    paint();
+  }, [item, frame, cam, width, height, solid, radius, center, playing, paint]);
 
   const summary = frames3dSummary(item, frame);
   const view = viewSummary(cam);
@@ -246,6 +413,8 @@ export default function Frames3DView({ item }: { item: Frames3DItem }) {
       action();
     }
   };
+  // Dragging: turn the camera in the ref and paint on the next display frame; React hears
+  // about the new camera (attributes, the view text) once the drag ends.
   const onPointerDown = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     dragRef.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -256,10 +425,13 @@ export default function Frames3DView({ item }: { item: Frames3DItem }) {
     const dx = e.clientX - d.x;
     const dy = e.clientY - d.y;
     dragRef.current = { ...d, x: e.clientX, y: e.clientY };
-    turn(-dx * 0.01, dy * 0.01);
+    sceneRef.current = { ...sceneRef.current, cam: orbit(sceneRef.current.cam, -dx * 0.01, dy * 0.01) };
+    schedule();
   };
   const endDrag = () => {
+    if (!dragRef.current) return;
     dragRef.current = null;
+    setCam(sceneRef.current.cam);
   };
 
   const deg = (r: number) => String(Math.round((r * 180) / Math.PI));
@@ -278,9 +450,10 @@ export default function Frames3DView({ item }: { item: Frames3DItem }) {
           data-triads={item.axes.slice(0, item.frames[0]?.length ?? 0).filter(Boolean).length}
           data-ellipsoids={ellipsoidsAt(item, frame).length}
           data-arrows={arrowsAt(item, frame).length}
+          data-look={solid ? "robot" : "stick"}
           tabIndex={0}
           role="img"
-          aria-label={`${item.title}. ${summary}. ${view}. Drag or use the arrow keys to turn the view, plus and minus to zoom, 0 to reset.`}
+          aria-label={`${item.title}.${solid ? " Drawn as a solid six-joint robot arm, its frames on top." : ""} ${summary}. ${view}. Drag or use the arrow keys to turn the view, plus and minus to zoom, 0 to reset.`}
           aria-roledescription="3D view"
           onKeyDown={onKeyDown}
           onPointerDown={onPointerDown}
@@ -307,6 +480,17 @@ export default function Frames3DView({ item }: { item: Frames3DItem }) {
         <button type="button" data-testid="lab-3d-reset" onClick={() => setCam(defaultCamera(item))} className={`${btn} text-xs`}>
           Reset view
         </button>
+        {sixAxis && (
+          <button
+            type="button"
+            data-testid="lab-3d-look"
+            aria-pressed={look === "stick"}
+            onClick={() => setLook((l) => (l === "robot" ? "stick" : "robot"))}
+            className={`${btn} text-xs`}
+          >
+            {look === "robot" ? "Stick figure" : "Solid robot"}
+          </button>
+        )}
         <span className="text-[11px] text-slate-400" data-testid="lab-3d-view">
           {view}: drag or use ←↑→↓
         </span>
@@ -322,6 +506,11 @@ export default function Frames3DView({ item }: { item: Frames3DItem }) {
         <li>
           <span className="font-bold text-blue-400">z</span> blue
         </li>
+        {solid && (
+          <li className="flex items-center gap-1">
+            <span aria-hidden className="inline-block h-2.5 w-3.5 rounded-sm border border-slate-500" style={{ background: "linear-gradient(#f8fafc, #94a3b8)" }} /> robot body (built on your frames)
+          </li>
+        )}
         {hasTarget && (
           <li className="flex items-center gap-1">
             <span aria-hidden className="inline-block w-3 border-t-2 border-dashed border-amber-400" /> target

@@ -1,9 +1,10 @@
-"""The Universal Robots UR5e (e-Series): a real 6-DOF arm, by its DH table.
+"""The Universal Robots UR7e (e-Series): a real 6-DOF arm, by its DH table.
 
-Nominal, uncalibrated DH parameters of the UR5e, standard DH. Sources: Universal Robots' own
+Nominal, uncalibrated DH parameters of the UR7e, standard DH. Sources: Universal Robots' own
 ROS 2 description package (github.com/UniversalRobots/Universal_Robots_ROS2_Description, tag
-4.4.1, config/ur5e/default_kinematics.yaml, BSD-3-Clause) and the UR5e_PARAMS table of
-ur_kinematics (github.com/ros-industrial/universal_robot). Both give the same arm: chaining
+4.4.1, config/ur7e/default_kinematics.yaml, BSD-3-Clause: the same numbers as its ur5e file,
+the UR7e shares the UR5e's kinematics) and the UR5e_PARAMS table of ur_kinematics
+(github.com/ros-industrial/universal_robot). Both give the same arm: chaining
 the ROS frames reproduces this table to a millionth of a millimetre.
 A real robot's calibrated parameters differ slightly (each UR stores its own calibration).
 """
@@ -28,5 +29,5 @@ def ur5e_frames(q):
 
 
 def ur5e_fk(q):
-    """T_0_6: the UR5e's tool flange in its base frame."""
+    """T_0_6: the UR7e's tool flange in its base frame."""
     return ur5e_frames(q)[-1]
