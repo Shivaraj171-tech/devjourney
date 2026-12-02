@@ -1,0 +1,79 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "Reading unfamiliar code, where do you start?"
+      choices:
+        - "The function name and docstring: what the code claims to do"
+        - "The last line"
+        - "The imports"
+      answer: 0
+      explain: "Then follow the inputs and find where the value is computed."
+      review: s01-t07
+    - prompt: "A rule says \"3 or more\". Which comparison fits?"
+      choices:
+        - "`>= 3`"
+        - "`> 3`"
+        - "`== 3`"
+      answer: 0
+      explain: "`>` would leave out exactly 3."
+      review: s01-t03
+
+steps:
+  - id: what
+    title: "What a code review is"
+    builds_on:
+      - ticket: s01-t07
+        fact: "a 3-step way to read code"
+    body: |
+      A *code review* is when another developer reads a change before it goes live, looking for bugs the author missed. Code from a person or an AI gets checked the same way. Think of proofreading a friend's recipe before they print 500 copies: check each step against the dish it promises, and imagine actually cooking it.
+    check:
+      prompt: "When does a code review happen?"
+      choices:
+        - "Before the change goes live"
+        - "After customers report a bug"
+        - "Only for code written by people"
+      answer: 0
+      explain: "AI code gets the same review."
+
+  - id: promise
+    title: "Check each line against the promise"
+    builds_on:
+      - step: what
+      - ticket: s01-t03
+        fact: "test the exact limit"
+    body: |
+      1. Read the description and docstrings: what is the code *supposed* to do?
+      2. Check each line against that promise. Plug in a real example and work out the result.
+
+      ```python
+      def free_drink(item_count):
+          """Orders with 3 or more items get a free drink."""
+          return item_count > 3
+
+      print(free_drink(3))  # False, but the docstring promises True
+      ```
+    check:
+      prompt: "What's wrong with `free_drink`?"
+      choices:
+        - "`> 3` leaves out orders of exactly 3 items"
+        - "Nothing"
+        - "It should return a number"
+      answer: 0
+      explain: "Plugging in 3 shows the line breaks the docstring's promise."
+
+  - id: edges
+    title: "Edge cases and side effects"
+    builds_on:
+      - step: promise
+    body: |
+      3. Look for edge cases and side effects: empty lists, exact limits, and data that gets changed by accident.
+
+      Bugs aren't only wrong numbers. A function can return the right-looking answer while quietly changing something it was handed. And only flag real problems: "looks unusual" is not the same as "is wrong".
+    check:
+      prompt: "A line looks unusual but works for every example you try. Do you flag it as a bug?"
+      choices:
+        - "No: looks unusual isn't the same as is wrong"
+        - "Yes, always"
+        - "Yes, if an AI wrote it"
+      answer: 0
+      explain: "Flag real problems you can show with an example."

@@ -1,0 +1,62 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "Most conditional bugs happen..."
+      choices:
+        - "right at the boundary"
+        - "with very large numbers"
+        - "only with floats"
+      answer: 0
+      explain: "Test the exact limit."
+      review: s01-t03
+
+steps:
+  - id: assert
+    title: "A test is one example and an assert"
+    body: |
+      A *test* is a small function that runs your code with one example and checks the answer with `assert`. If the answer is right, nothing happens. If it's wrong, `assert` raises an `AssertionError` and the test fails. Here, any function whose name starts with `test_` is a test.
+
+      ```python
+      def test_double_of_three():
+          assert double(3) == 6, "double(3) should be 6"
+      ```
+    check:
+      prompt: "What does a passing `assert` do?"
+      choices:
+        - "Nothing"
+        - "Prints \"passed\""
+        - "Raises AssertionError"
+      answer: 0
+      explain: "Like a smoke alarm: quiet while everything is fine."
+
+  - id: examples
+    title: "Pick examples where a mistake would show"
+    builds_on:
+      - step: assert
+    body: |
+      If `double` wrongly did `n + 2`, then `double(2)` would still be 4, but `double(3)` catches it. A test you never see fail is like a smoke alarm with no battery.
+    check:
+      prompt: "Which example catches `n + 2` posing as `n * 2`?"
+      choices:
+        - "3"
+        - "2"
+        - "Either"
+      answer: 0
+      explain: "2 + 2 and 2 * 2 are both 4."
+
+  - id: edge
+    title: "X and the value just below it"
+    builds_on:
+      - step: examples
+      - ticket: s01-t03
+        fact: "test the exact limit"
+    body: |
+      Rules break at their edges. For "X or more", test exactly X *and* the value just below it, not only numbers far away from the edge.
+    check:
+      prompt: "Free delivery is for orders of $25 or more. Which pair of tests guards the edge?"
+      choices:
+        - "Exactly $25, and just below $25"
+        - "$5 and $100"
+        - "Only $25"
+      answer: 0
+      explain: "One must get free delivery, the other must not."

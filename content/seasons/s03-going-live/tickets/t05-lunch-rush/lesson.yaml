@@ -1,0 +1,66 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "A `for` loop over a list runs its body..."
+      choices:
+        - "once for each item"
+        - "once"
+        - "until it finds a match"
+      answer: 0
+      explain: "Like a cashier scanning each item in the basket."
+      review: s01-t04
+
+steps:
+  - id: slow
+    title: "Fast with 10, slow with 10,000"
+    builds_on:
+      - ticket: s01-t04
+        fact: "loops go item by item"
+    body: |
+      `x in a_list` checks the items one by one, so it slows down as the list grows. Do that inside a loop over another big list and the work *multiplies*: twice the orders means four times the work.
+    check:
+      prompt: "A check `x in a_list` inside a loop. The lists double in size. The work..."
+      choices:
+        - "roughly quadruples"
+        - "doubles"
+        - "stays the same"
+      answer: 0
+      explain: "Twice the loop times twice the list."
+
+  - id: set
+    title: "A set answers \"is it in there?\""
+    builds_on:
+      - step: slow
+    body: |
+      `x in a_set` is just as quick however big the set is. `set(a_list)` builds one in a single pass. Think of finding a friend at a concert by checking every face, versus calling their name and having them wave back.
+
+      ```python
+      sent_set = set([1001, 1002, 1003])
+      print(1002 in sent_set)       # True
+      print(1004 in sent_set)       # False
+      ```
+
+      Sets have no order and no duplicates, so use them for checking and keep the list when order matters.
+    check:
+      prompt: "When should you keep the list instead of a set?"
+      choices:
+        - "When order matters"
+        - "When you check membership a lot"
+        - "Never"
+      answer: 0
+      explain: "Sets have no order."
+
+  - id: once
+    title: "Once, before the loop"
+    builds_on:
+      - step: set
+    body: |
+      Build the set once, *before* the loop. `x in set(big_list)` inside the loop rebuilds it every time and is just as slow as before.
+    check:
+      prompt: "Where does `sent_set = set(sent)` belong?"
+      choices:
+        - "Before the loop"
+        - "Inside the loop"
+        - "After the loop"
+      answer: 0
+      explain: "Inside, it would be rebuilt on every pass."

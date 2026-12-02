@@ -1,0 +1,65 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "What does `.append()` return?"
+      choices:
+        - "None"
+        - "The new list"
+        - "The new item"
+      answer: 0
+      explain: "It changes the list in place and returns nothing."
+      review: s01-t05
+
+steps:
+  - id: pairs
+    title: "Keys and values"
+    body: |
+      A *dictionary* stores pairs: a **key** and the **value** that goes with it, inside curly braces: `{"lemonade": 299}`. You look up a value by its key with square brackets. It's like a phone's contact list: look up a name (the key) to find the number (the value).
+    check:
+      prompt: "With `stock = {\"apples\": 4}`, what is `stock[\"apples\"]`?"
+      choices:
+        - "4"
+        - "\"apples\""
+        - "1"
+      answer: 0
+      explain: "The key finds its value."
+
+  - id: missing
+    title: "A missing key stops the program"
+    builds_on:
+      - step: pairs
+    body: |
+      ```python
+      stock = {"apples": 4, "pears": 0}
+      print(stock["kiwis"])           # KeyError: 'kiwis'
+      ```
+
+      Square-bracket lookup on a missing key stops the whole program with a `KeyError`. When data can change over time (like a menu), don't assume every key you knew about yesterday is still there.
+    check:
+      prompt: "What happens with `stock[\"kiwis\"]` when there are no kiwis in the dictionary?"
+      choices:
+        - "A KeyError stops the program"
+        - "It gives 0"
+        - "It gives None"
+      answer: 0
+      explain: "Square brackets fail on a missing key."
+
+  - id: in-get
+    title: "in, or .get()"
+    builds_on:
+      - step: missing
+    body: |
+      ```python
+      print("kiwis" in stock)         # False
+      print(stock.get("kiwis", 0))    # 0
+      ```
+
+      `key in my_dict` checks whether a key exists. `.get(key, default)` gives back the default instead of failing. Use `.get()` when a stand-in value makes sense. When a missing item should be *left out*, check with `in` first, because `.get()` still hands you something.
+    check:
+      prompt: "A reorder should skip dishes that left the menu. Which fits?"
+      choices:
+        - "Check `if dish in menu` first"
+        - "Use `menu.get(dish, 0)`"
+        - "Use `menu[dish]`"
+      answer: 0
+      explain: "A left-out item shouldn't get a stand-in value; `in` lets you skip it."
