@@ -8,7 +8,7 @@ The UR7e is a "shoulder, elbow, three-wrist" arm. Joint 1 turns the whole arm ab
 
 **The UR7e table**
 
-Step 1: the table (nominal values from Universal Robots' own UR7e description files, the same numbers as their UR7e files, standard DH, metres):
+Step 1: the table (nominal values from Universal Robots' own UR7e description files, the same numbers as their UR5e files, standard DH, metres):
 
 ```text
 joint   a          alpha    d          (theta offsets all 0)
@@ -62,7 +62,7 @@ print([round(T[i][3], 6) for i in range(3)])
 
 **Typos that still look like a robot**
 
-Datasheet tables are typed by hand into code, and typos produce robots that look plausible: a flipped sign mirrors the arm, a swapped d4/d5 tilts the wrist. Universal Robots' arms (the older CB-series UR3, UR5, UR10 and the e-Series UR3e, UR7e, UR10e, ...) share this structure with different numbers, so check the model: the older UR5's d1 is 0.089159 m, the UR7e's 0.1625 m. And check the convention: some UR documents and libraries use their own frame choices, so a table only matches its own home pose.
+Datasheet tables are typed by hand into code, and typos produce robots that look plausible: a flipped sign mirrors the arm, a swapped d4/d5 tilts the wrist. Universal Robots' arms (the older CB-series UR3, UR5, UR10 and the e-Series UR3e, UR5e, UR7e, UR10e, ...) share this structure with different numbers, so check the model: the older UR5's d1 is 0.089159 m, the UR7e's 0.1625 m. And check the convention: some UR documents and libraries use their own frame choices, so a table only matches its own home pose.
 
 **A recalled table needs two checks**
 
