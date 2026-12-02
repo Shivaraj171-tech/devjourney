@@ -1,0 +1,62 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: Two calls with the same list give two different answers. What should you look for?
+    choices:
+    - A line that changes the input
+    - A missing import
+    - A typo in a docstring
+    answer: 0
+    explain: Something changes between the calls.
+    review: s02-t02
+steps:
+- id: traceback
+  title: A trail of footprints
+  body: 'When Python hits an error it can''t handle, it stops and prints a *traceback*: where the program was and what went wrong. Read it **from the bottom up**: the last line names the error, the lines above show the calls that led there.
+
+    '
+  check:
+    prompt: Where is the error's name in a traceback?
+    choices:
+    - On the last line
+    - On the first line
+    - In the middle
+    answer: 0
+    explain: Bottom up.
+- id: example
+  title: Reading one
+  builds_on:
+  - step: traceback
+  body: "```\nTraceback (most recent call last):\n  File \"split.py\", line 5, in <module>\n    print(per_tray(12, 0))\n  File \"split.py\", line 2, in per_tray\n    return boxes // trays\nZeroDivisionError: integer division or modulo by zero\n```\n\nThe wording after the colon can vary between Python versions; the error *type* before it is what matters.\n"
+  check:
+    prompt: Which line of split.py divided by zero?
+    choices:
+    - Line 2
+    - Line 5
+    - Line 1
+    answer: 0
+    explain: The deepest call is listed last, just above the error.
+- id: late
+  title: A check that runs too late
+  builds_on:
+  - step: example
+  body: 'The line that crashes isn''t always where the mistake is. Ask *why* that value reached that line: maybe a check exists, but it runs too late to help.
+
+    '
+  check:
+    prompt: A guard against [] sits *after* the division. What happens with []?
+    choices:
+    - It crashes before the guard runs
+    - The guard catches it
+    - Python skips the division
+    answer: 0
+    explain: Code runs top to bottom.
+challenge:
+  prompt: 'A traceback ends `File "grabby/tray.py", line 12, in tray_weight` then `TypeError: unsupported operand type(s) for +: ''int'' and ''NoneType''`. What is the most likely cause?'
+  choices:
+  - The weights list has a None in it
+  - tray_weight is missing an import
+  - Line 12 has a typo in a variable name
+  - The list is empty
+  answer: 0
+  explain: Adding None to a number is the TypeError. An empty list would give 0, and a typo would be a NameError.

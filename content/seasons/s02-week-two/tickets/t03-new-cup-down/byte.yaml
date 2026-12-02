@@ -1,0 +1,30 @@
+# Right place, wrong check: a list is never equal to the number 0.
+suggestion:
+  file: grabby/grip.py
+  find: "    average = average_grip(scores)\n    if len(scores) == 0:\n        return \"New cup\""
+  replace: "    if scores == 0:\n        return \"New cup\"\n    average = average_grip(scores)"
+  correct: false
+  why:
+    choices:
+    - Moving the check first stops the crash, which is all the ticket asks for.
+    - '`scores == 0` raises a TypeError, so the screen crashes in a new way.'
+    - A list is never equal to 0, so [] still reaches the division.
+    answer: 2
+  says: The check ran too late, so I moved it to the top. New cups get "New cup" before any maths.
+  explain: 'Moving the check first is the right idea, but `scores == 0` compares a LIST with the NUMBER 0, which is never True, so [] still reaches average_grip and crashes. Check the length: `len(scores) == 0`. Read every character of the line an AI moves, not just where it moved to.'
+prompt:
+  goal: Ask Byte to help fix the cell 4 screen crash.
+  options:
+  - prompt: the screen is broken, fix it
+    response_code: "def must_stop(distance_mm):\n    if distance_mm is None or distance_mm < 0:\n        return True\n    if distance_mm <= STOP_DISTANCE:\n        return True\n    return False\n"
+    verdict: vague
+    feedback: 'With no error to go on, Byte guessed which part of the screen broke and "hardened" must_stop, which was never the problem. Paste the traceback: it says exactly where to look.'
+  - prompt: ZeroDivisionError in average_grip (grip.py line 10), called from grip_label (line 19), for scores=[]. New cups should show 'New cup'. Fix grip_label; tested cups must not change.
+    response_code: "def grip_label(scores):\n    if len(scores) == 0:\n        return \"New cup\"\n    average = average_grip(scores)\n    return f\"Grip {average} ({len(scores)} tests)\"\n"
+    verdict: good
+    feedback: 'The exact error, where it happened, the input that triggers it, and the rule the result must follow. Byte''s answer moves the empty check above the average. Now run the tests and read the four lines: you own them.'
+  - prompt: 'Stop the error from reaching the screen: wrap the grip code in try/except so the screen can never crash again, keep the change as small as possible so it''s safe to deploy right now, and don''t touch anything else.'
+    response_code: "def safe_grip_label(scores):\n    try:\n        return grip_label(scores)\n    except Exception:\n        return \"\"\n"
+    verdict: wrong
+    feedback: 'You asked Byte to hide the error, and it did: no crash, but no "New cup" either, and every future bug in grip_label will now fail silently. Ask for the cause to be fixed, not the error to be hidden.'
+  best: 1

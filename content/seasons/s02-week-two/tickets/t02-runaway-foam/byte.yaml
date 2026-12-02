@@ -1,0 +1,24 @@
+# Prompt card: what you ask decides what you get.
+prompt:
+  goal: Ask Byte to fix `weight_with_foam`, so working out a total never changes the tray's list.
+  options:
+  - prompt: fix the foam bug
+    response_code: "def foam_weight(boxes_g, percent):\n    return round(boxes_g * percent / 100)\n"
+    verdict: vague
+    feedback: Which bug? There are two, so Byte picked one and "fixed" it with round(), which sometimes rounds UP, while the docstring says round down. A vague prompt makes Byte guess, and it guesses with total confidence.
+  - prompt: 'Make weight_with_foam work without mutating anything: give it its own copy of the list with tray = weights, append the foam to that copy instead, and return tray_weight of the copy. Leave foam_weight exactly as it is.'
+    response_code: "def weight_with_foam(weights, percent):\n    tray = weights\n    foam = foam_weight(tray_weight(tray), percent)\n    tray.append(foam)\n    return tray_weight(tray)\n"
+    verdict: wrong
+    feedback: 'Byte did what you said, literally: `tray = weights` isn''t a copy, it''s a second name for the SAME list, so the tray still changes. Telling an AI HOW to do something only helps if your "how" is right; it''s safer to describe the result you need.'
+  - prompt: 'In grabby/foam.py, weight_with_foam appends the foam to weights, so the tray list changes. Return the tray weight plus the foam, and don''t modify weights: the list must be the same after the call.'
+    response_code: "def weight_with_foam(weights, percent):\n    foam = foam_weight(tray_weight(weights), percent)\n    return tray_weight(weights) + foam\n"
+    verdict: good
+    feedback: It names the file and function, says what's wrong, and states the rule the result must follow ("the list must be the same"). Byte's answer is short and does exactly that. The foam maths in foam_weight is still yours to fix, and the tests are still how you check.
+  best: 2
+suggestion:
+  file: grabby/foam.py
+  find: "    return int(boxes_g * percent)\n\n\ndef weight_with_foam(weights, percent):\n    \"\"\"Return the tray's total weight in grams with the foam added.\n\n    weights is the tray: a list of box weights in grams. The screen\n    lists the boxes again afterwards, so the list itself must not change.\n    \"\"\"\n    foam = foam_weight(tray_weight(weights), percent)\n    weights.append(foam)\n    return tray_weight(weights)"
+  replace: "    return boxes_g * percent // 100\n\n\ndef weight_with_foam(weights, percent):\n    \"\"\"Return the tray's total weight in grams with the foam added.\n\n    weights is the tray: a list of box weights in grams. The screen\n    lists the boxes again afterwards, so the list itself must not change.\n    \"\"\"\n    foam = foam_weight(tray_weight(weights), percent)\n    return tray_weight(weights) + foam"
+  correct: true
+  says: That PR was mine, sorry. The foam is now a real percent, and it goes in the total, not in the tray list.
+  explain: Byte is right this time. `boxes_g * percent // 100` takes 15% and rounds down (2000 g of boxes gets 300 g of foam, not 30 kg), and `tray_weight(weights) + foam` works out the total without touching the list. Both bugs from your review are gone, and nothing else changed.

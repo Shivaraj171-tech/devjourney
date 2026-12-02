@@ -1,0 +1,21 @@
+title: Add packing foam to the tray weight
+author: Byte 🤖
+description: 'This PR adds packing foam, as Rosa requested. Boxes are padded with 10%, 15% or 20% of their weight in foam.
+
+  `foam_weight` works out the foam in grams, and `weight_with_foam` returns the tray''s total including the foam.
+
+  All weights are in grams, like the rest of the codebase. I am 99.7% confident this code is correct.
+
+  '
+files:
+- grabby/foam.py
+issues:
+- file: grabby/foam.py
+  line: 17
+  explain: '**Wrong units.** `percent` is a whole number like `15`, but the code multiplies by it as if it were `0.15`. `foam_weight(2000, 15)` returns `30000` grams: **30 kg** of foam around 2 kg of boxes! It needs to divide by 100, like `pick_speed` does with its `// 3`: `boxes_g * percent // 100`.'
+- file: grabby/foam.py
+  line: 27
+  also_lines:
+  - 28
+  explain: '**It changes the caller''s tray.** `weights.append(foam)` adds the foam to the tray list as if it were a box. The docstring says the list must not change, but now the screen shows an extra "box", and calling `weight_with_foam` twice adds the foam twice. Add the foam to the total instead: `return tray_weight(weights) + foam`.'
+merged: true

@@ -1,0 +1,15 @@
+questions:
+- prompt: Why are "while I was in there" changes risky in a pull request?
+  choices:
+  - 'They aren''t: extra cleanup always makes code safer'
+  - Reviewers focus on the main feature, so small changes slip past
+  - Git can only show one changed function per PR, so other changes are hidden from reviewers
+  answer: 1
+  explain: The slow zone was correct. The bug hid in a tidy-up that nobody asked for. Good reviewers read every changed line.
+- prompt: With Byte's change, what does must_stop(200) return?
+  choices:
+  - 'True: 200 mm is on the line, so the arm stops'
+  - False, because 200 < 200 is False
+  - It crashes, because the new SLOW_DISTANCE line comes first
+  answer: 1
+  explain: 200 is not less than 200, so the arm keeps moving. With <= it would stop, as the rule promises.

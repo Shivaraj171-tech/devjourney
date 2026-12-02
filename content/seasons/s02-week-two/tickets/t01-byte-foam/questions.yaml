@@ -1,0 +1,16 @@
+questions:
+- prompt: Byte's PR has `return int(boxes_g * percent)`. Which call shows the bug?
+  choices:
+  - foam_weight(0, 15)
+  - foam_weight(2000, 15)
+  - foam_weight(250000, 0)
+  - foam_weight(0, 0)
+  answer: 1
+  explain: 2000 * 15 is 30000 grams, 30 kg of foam instead of 300 g. Whenever the weight or the percent is 0, the answer is 0 with or without the bug.
+- prompt: Why is weights.append(foam) a problem inside weight_with_foam?
+  choices:
+  - append is slow on long lists, so the tray screen gets slower
+  - 'It changes the caller''s tray: the foam shows up as a box'
+  - append makes a copy of the list, so the foam is lost after the function ends
+  answer: 1
+  explain: The function gets the actual tray list, not a copy, so appending changes the real tray. A function that only works out a total shouldn't change its input.
