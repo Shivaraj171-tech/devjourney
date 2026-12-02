@@ -15,7 +15,7 @@ questions:
       - "Loosen the tolerance until they agree"
     answer: 0
     explain: "Both are code, both can have bugs. A hand-solvable case (a single spin about z) tells you which one lies."
-  - prompt: "Why do the UR5e's Jacobian columns need the six DH frames, and not just the joint angles?"
+  - prompt: "Why do the UR7e's Jacobian columns need the six DH frames, and not just the joint angles?"
     choices:
       - "Each column needs that joint's axis and a point on it, in the base frame"
       - "The angles are in degrees, and the frames are what convert them to radians before the cross products"

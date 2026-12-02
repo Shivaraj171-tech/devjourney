@@ -1,14 +1,14 @@
-**Forward kinematics of a real 6-DOF arm: the UR5e**
+**Forward kinematics of a real 6-DOF arm: the UR7e**
 
 **Six rows, one real robot**
 
 Six revolute joints, six DH rows, six 4x4 matrices multiplied together: nothing new compared with ticket 5, just more of it. What's new is that the table comes from a datasheet, and the numbers can look strange: negative link lengths, offsets along z where you'd expect lengths along x. They're not mistakes, they're the consequence of where the manufacturer chose to put each frame.
 
-The UR5e is a "shoulder, elbow, three-wrist" arm. Joint 1 turns the whole arm about the vertical. Joints 2 and 3 (shoulder, elbow) have parallel horizontal axes, like ticket 3's arm. Joints 4, 5 and 6 are the wrist, each axis at 90° to the one before, but **offset** from each other by a few centimetres rather than meeting in one point (ticket 7 is about why that matters).
+The UR7e is a "shoulder, elbow, three-wrist" arm. Joint 1 turns the whole arm about the vertical. Joints 2 and 3 (shoulder, elbow) have parallel horizontal axes, like ticket 3's arm. Joints 4, 5 and 6 are the wrist, each axis at 90° to the one before, but **offset** from each other by a few centimetres rather than meeting in one point (ticket 7 is about why that matters).
 
-**The UR5e table**
+**The UR7e table**
 
-Step 1: the table (nominal values from Universal Robots' own UR5e description files, standard DH, metres):
+Step 1: the table (nominal values from Universal Robots' own UR7e description files, the same numbers as their UR7e files, standard DH, metres):
 
 ```text
 joint   a          alpha    d          (theta offsets all 0)
@@ -34,11 +34,11 @@ That's the home pose the tests expect: a hand check of the table, independent of
 
 Step 4: the general pose. T_0_6 = A1 A2 A3 A4 A5 A6, each Ai the DH matrix of row i with θi = qi. No closed form needed: the product IS the forward kinematics, and every prefix T_0_k = A1 ... Ak is frame k.
 
-Step 5: nominal versus real. These are design values. Each real UR5e leaves the factory with its own calibration (slightly different a, d, α and offsets), so for real millimetre accuracy you read the robot's calibration file. Our numbers are the nominal, uncalibrated ones.
+Step 5: nominal versus real. These are design values. Each real UR7e leaves the factory with its own calibration (slightly different a, d, α and offsets), so for real millimetre accuracy you read the robot's calibration file. Our numbers are the nominal, uncalibrated ones.
 
 **Home pose from the table**
 
-The UR5e's home pose, chained from the table:
+The UR7e's home pose, chained from the table:
 
 ```python
 import math
@@ -50,10 +50,10 @@ def dh(a, alpha, d, theta):
 def mul(A, B):
     return [[sum(A[i][k] * B[k][j] for k in range(4)) for j in range(4)] for i in range(4)]
 
-UR5e = [(0, math.pi / 2, 0.1625), (-0.425, 0, 0), (-0.3922, 0, 0),
+UR7e = [(0, math.pi / 2, 0.1625), (-0.425, 0, 0), (-0.3922, 0, 0),
         (0, math.pi / 2, 0.1333), (0, -math.pi / 2, 0.0997), (0, 0, 0.0996)]
 T = [[float(i == j) for j in range(4)] for i in range(4)]
-for a, alpha, d in UR5e:
+for a, alpha, d in UR7e:
     T = mul(T, dh(a, alpha, d, 0.0))
 print([round(T[i][3], 6) for i in range(3)])
 # Output:
@@ -62,7 +62,7 @@ print([round(T[i][3], 6) for i in range(3)])
 
 **Typos that still look like a robot**
 
-Datasheet tables are typed by hand into code, and typos produce robots that look plausible: a flipped sign mirrors the arm, a swapped d4/d5 tilts the wrist. Universal Robots' arms (the older CB-series UR3, UR5, UR10 and the e-Series UR3e, UR5e, UR10e, ...) share this structure with different numbers, so check the model: the older UR5's d1 is 0.089159 m, the UR5e's 0.1625 m. And check the convention: some UR documents and libraries use their own frame choices, so a table only matches its own home pose.
+Datasheet tables are typed by hand into code, and typos produce robots that look plausible: a flipped sign mirrors the arm, a swapped d4/d5 tilts the wrist. Universal Robots' arms (the older CB-series UR3, UR5, UR10 and the e-Series UR3e, UR7e, UR10e, ...) share this structure with different numbers, so check the model: the older UR5's d1 is 0.089159 m, the UR7e's 0.1625 m. And check the convention: some UR documents and libraries use their own frame choices, so a table only matches its own home pose.
 
 **A recalled table needs two checks**
 

@@ -7,7 +7,7 @@ predict:
       y = -(d4 + d6)
       z = d1 - a2 - a3 + d5
       print(x, round(y, 3), round(z, 3))
-    question: "The UR5e standing upright, the 'candle' pose. Where is its flange (checked against ur5e_fk)?"
+    question: "The UR7e standing upright, the 'candle' pose. Where is its flange (checked against ur5e_fk)?"
     answer: "0.0 -0.233 1.079"
     choices:
       - "0.0 -0.233 1.079"

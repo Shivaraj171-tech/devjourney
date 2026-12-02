@@ -1,8 +1,8 @@
-**The UR5e's 6x6 Jacobian, checked by finite differences**
+**The UR7e's 6x6 Jacobian, checked by finite differences**
 
 **Six columns, six rows**
 
-Six joints, six columns; six numbers of gripper motion (three of speed, three of spin), six rows. The UR5e's geometric Jacobian is the 3-DOF recipe applied to the six DH frames of Module 2. But a Jacobian is only trustworthy once something independent agrees with it, and the most independent thing there is: wiggle each joint a tiny bit and watch the flange. The linear part is easy (a position moves). The angular part is subtler: you can't subtract two orientations. You have to ask how the rotation MATRIX changes, and turn that change into a spin vector.
+Six joints, six columns; six numbers of gripper motion (three of speed, three of spin), six rows. The UR7e's geometric Jacobian is the 3-DOF recipe applied to the six DH frames of Module 2. But a Jacobian is only trustworthy once something independent agrees with it, and the most independent thing there is: wiggle each joint a tiny bit and watch the flange. The linear part is easy (a position moves). The angular part is subtler: you can't subtract two orientations. You have to ask how the rotation MATRIX changes, and turn that change into a spin vector.
 
 **Columns from frames, checked by differences**
 

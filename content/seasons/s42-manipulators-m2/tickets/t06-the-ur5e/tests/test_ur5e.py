@@ -6,7 +6,7 @@ from kin.ur5e import UR5E_DH, ur5e_fk, ur5e_frames
 from rigid.rotations import is_rotation
 from rigid.transform import rotation_of, translation_of
 
-# The UR5e's home pose (all joints at 0): the flange position in the base frame, read off
+# The UR7e's home pose (all joints at 0): the flange position in the base frame, read off
 # Universal Robots' DH table (x = a2 + a3, y = -(d4 + d6), z = d1 - d5; nominal parameters).
 HOME = (-0.8172, -0.2329, 0.0628)
 
@@ -42,19 +42,19 @@ def test_draw_the_ur5e():
     frames.append(ur5e_frames(poses[-1])[1:])
     goal = REFERENCE[1][1]
     viz.arm3d(frames, local=False, axes=True, labels=LABELS, target=goal, name="ur5e", scale=0.08,
-              title="The UR5e: six joints, six frames", points=[HOME + ("documented home",)],
+              title="The UR7e: six joints, six frames", points=[HOME + ("documented home",)],
               caption="YOUR table, from home (pink dot) to two random poses. Right: the flange starts on the dot and ends on the target.")
     assert len(frames[0]) == 6, "six joints: six DH frames after the base"
 
 
 def test_six_rows():
-    assert len(UR5E_DH) == 6 and all(len(row) == 4 for row in UR5E_DH), "the UR5e table has 6 rows of (a, alpha, d, theta_offset)"
+    assert len(UR5E_DH) == 6 and all(len(row) == 4 for row in UR5E_DH), "the UR7e table has 6 rows of (a, alpha, d, theta_offset)"
 
 
 def test_home_pose_matches_the_datasheet():
     got = translation_of(ur5e_fk([0.0] * 6))
     assert off(got, HOME) < 1e-6, (
-        f"at home (every joint 0) the UR5e's flange is at {fmt(HOME)} (Universal Robots' DH table), got {fmt(got)}. "
+        f"at home (every joint 0) the UR7e's flange is at {fmt(HOME)} (Universal Robots' DH table), got {fmt(got)}. "
         "The x coordinate has the wrong sign: compare the table with the datasheet number by number, signs included")
 
 

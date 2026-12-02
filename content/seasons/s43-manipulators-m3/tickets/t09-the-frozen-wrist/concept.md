@@ -18,13 +18,13 @@ Step 2: the condition number:
 κ = σ_max / σ_min           1 = a perfect ball,   ∞ = singular
 ```
 
-Step 3: why it predicts trouble. Solving J q̇ = V, the worst-case amplification from V to q̇ is 1/σ_min, and relative errors in V can be amplified by up to κ. For the UR5e near the wrist flip, σ_min ≈ 0.33 sin(q5), shrinking with q5, so the speed of joints 4 and 6 grows like 1 / sin(q5).
+Step 3: why it predicts trouble. Solving J q̇ = V, the worst-case amplification from V to q̇ is 1/σ_min, and relative errors in V can be amplified by up to κ. For the UR7e near the wrist flip, σ_min ≈ 0.33 sin(q5), shrinking with q5, so the speed of joints 4 and 6 grows like 1 / sin(q5).
 
 Step 4: the forgotten square root. If you skip the root you report λ_max / λ_min = κ²: at a healthy κ = 14.3 you'd report 204 and cross a stop threshold of 200 nowhere near the singularity. A squared monitor is too cautious far away and much too jumpy near: thresholds tuned on it mean nothing.
 
-Step 5: thresholds. For our UR5e path, the true κ crosses 50 around q5 = 7.4° (slow down) and 200 around q5 = 1.8° (stop), where joint 4 would need about 8 rad/s for a 0.2 rad/s spin.
+Step 5: thresholds. For our UR7e path, the true κ crosses 50 around q5 = 7.4° (slow down) and 200 around q5 = 1.8° (stop), where joint 4 would need about 8 rad/s for a 0.2 rad/s spin.
 
-Step 6: units. The UR5e's J has three linear rows (m/s per rad/s) and three angular rows (rad/s per rad/s). Uniform scaling never changes κ, but changing the length unit scales only the linear rows, and then κ changes: at the q5 = 7.4° pose κ is 50 with lengths in metres and about 9,800 in millimetres. So for this mixed-unit 6x6 J, κ is NOT scale-free, and the 50 and 200 thresholds are only valid in metres and radians. Robust monitors make κ unit-free first: divide the linear rows by a characteristic length L of the arm (or weight the rows), or watch the linear and angular parts separately.
+Step 6: units. The UR7e's J has three linear rows (m/s per rad/s) and three angular rows (rad/s per rad/s). Uniform scaling never changes κ, but changing the length unit scales only the linear rows, and then κ changes: at the q5 = 7.4° pose κ is 50 with lengths in metres and about 9,800 in millimetres. So for this mixed-unit 6x6 J, κ is NOT scale-free, and the 50 and 200 thresholds are only valid in metres and radians. Robust monitors make κ unit-free first: divide the linear rows by a characteristic length L of the arm (or weight the rows), or watch the linear and angular parts separately.
 
 **A diagonal Jacobian**
 

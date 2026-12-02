@@ -48,7 +48,7 @@ With the DH twists of Grabby-6 the frame that holds the forearm points along x2 
 
 **The numbers that get tidied**
 
-Offsets are the most "tidied" numbers in a DH table: they look like noise next to the geometry, they differ between robots of the same family (the UR5e's are all zero), and some drivers apply them in software instead of the table. Never delete one without the vendor's home pose to check against. And a missing tool offset can't be seen in a frames-only view: draw the fingertips too.
+Offsets are the most "tidied" numbers in a DH table: they look like noise next to the geometry, they differ between robots of the same family (the UR7e's are all zero), and some drivers apply them in software instead of the table. Never delete one without the vendor's home pose to check against. And a missing tool offset can't be seen in a frames-only view: draw the fingertips too.
 
 **Diff the table cell by cell**
 

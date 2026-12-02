@@ -3,7 +3,7 @@ title: "Manipulators · Module 3: Velocity kinematics"
 icon: "🦾"
 # A deep side floor: module 3 of 8 of the manipulator track (see README). Its codebase
 # starts from Module 2's final kin/ + rigid/ packages and adds vel/ (numeric and hand-derived
-# Jacobians, the UR5e's 6x6 Jacobian, space and body Jacobians, singularities,
+# Jacobians, the UR7e's 6x6 Jacobian, space and body Jacobians, singularities,
 # manipulability ellipsoids, statics). It opens once Module 2 is done.
 chain: false
 requires: s42-t11
@@ -14,7 +14,7 @@ intro: >
   is. This module asks how FAST it moves when the joints turn, and in which
   directions it can't move at all. Rosa takes you from differentiating a two-link
   arm numerically to the Jacobian by hand, the geometric Jacobian of any arm, the
-  UR5e's full 6x6 Jacobian checked by finite differences, space and body
+  UR7e's full 6x6 Jacobian checked by finite differences, space and body
   Jacobians, singularities, the manipulability ellipsoid (it goes flat in 3D) and
   the forces the same matrix sends back to the motors. The final exam doesn't
   depend on this floor.

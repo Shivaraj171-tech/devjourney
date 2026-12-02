@@ -23,7 +23,7 @@ def test_draw_the_pose_converging():
     for a, b in zip(path, path[1:] + path[-1:]):
         frames += [ur5e_frames([x + (y - x) * k / STEPS for x, y in zip(a, b)])[1:] for k in range(STEPS)]
     viz.arm3d(frames, local=False, axes=True, name="pose", target=T_box, scale=0.07, labels=LABELS,
-              title="Full-pose Newton on the UR5e",
+              title="Full-pose Newton on the UR7e",
               caption=f"YOUR newton_pose: {len(path) - 1} steps until the flange's frame sits on the dashed target frame, position AND orientation.")
     xs = list(range(len(errors)))
     viz.chart("Body twist error", xs, [e[0] for e in errors], label="|w| (rad)", x_label="iteration", y_label="error", log=True)

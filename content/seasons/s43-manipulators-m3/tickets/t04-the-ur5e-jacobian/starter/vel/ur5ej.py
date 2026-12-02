@@ -1,4 +1,4 @@
-"""The UR5e's 6 x 6 geometric Jacobian, and an independent check by finite differences.
+"""The UR7e's 6 x 6 geometric Jacobian, and an independent check by finite differences.
 
 ur5e_jacobian(q) = geometric_jacobian(ur5e_frames(q)): rows vx, vy, vz, wx, wy, wz of the
 tool flange, in the base frame.
@@ -17,7 +17,7 @@ from vel.numeric import step
 
 
 def ur5e_jacobian(q):
-    """The UR5e's geometric Jacobian [Jv; Jw] (6 rows of 6) at q."""
+    """The UR7e's geometric Jacobian [Jv; Jw] (6 rows of 6) at q."""
     return geometric_jacobian(ur5e_frames(q))
 
 

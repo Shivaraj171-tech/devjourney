@@ -78,4 +78,4 @@ def test_home_wrist_centre():
 def test_the_ur5e_wrist_is_not_spherical():
     frames = ur5e_frames([0.3, -1.0, 1.2, 0.4, 0.8, -0.5])
     gap = dist(translation_of(frames[4]), translation_of(frames[5]))
-    assert gap > 0.05, "the UR5e's wrist axes don't meet in one point (d5 = 0.0997 m sits between them)"
+    assert gap > 0.05, "the UR7e's wrist axes don't meet in one point (d5 = 0.0997 m sits between them)"

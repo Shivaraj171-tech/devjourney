@@ -405,7 +405,7 @@ export type LabelBox = { x: number; y: number; w: number; h: number; align: "lef
 export type PlacedLabel = { x: number; y: number; shown: boolean; leader?: { x: number; y: number } };
 
 /**
- * Keep canvas labels readable (audit flaw 17, QA O7): at the UR5e flange, the x/y/z letters of
+ * Keep canvas labels readable (audit flaw 17, QA O7): at the UR7e flange, the x/y/z letters of
  * frames 4-6 and the frame names piled up, and a name at the top edge was cut off.
  * - Labels are placed in priority order (names before axis letters), then left to right.
  * - Each label stays inside the canvas (with `pad` px to spare), with a `gap` px margin from the

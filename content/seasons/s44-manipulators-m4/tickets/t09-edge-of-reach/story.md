@@ -5,7 +5,7 @@ INC-410 P1. Packing line STOPPED by the safety system.
 Tote 9, far edge of Grabby-6's workspace.
 Box #413: picked OK. Box #414: IK never converged, elbow flipping back and forth.
 Iteration 19: joint 3 commanded to turn 4 radians in one step. Later steps: more than 9.
-Last change: `ik/reach_edge.py`, the production UR5e solver, "simplified" by Byte this afternoon for "fewest iterations".
+Last change: `ik/reach_edge.py`, the production UR7e solver, "simplified" by Byte this afternoon for "fewest iterations".
 Logs: in the Logs panel.
 
 **From:** Maya (Tech Lead)
