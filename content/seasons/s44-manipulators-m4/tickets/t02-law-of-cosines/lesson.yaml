@@ -1,0 +1,132 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "A target strictly inside a two-link arm's ring has how many IK solutions?"
+      choices:
+        - "Two: elbow up and elbow down"
+        - "One"
+        - "Infinitely many"
+      answer: 0
+      explain: "The triangle can be folded either way."
+      review: s44-t01
+    - prompt: "Why use atan2(y, x) instead of atan(y / x)?"
+      choices:
+        - "atan2 keeps the quadrant"
+        - "atan2 is faster"
+        - "atan only works in degrees"
+      answer: 0
+      explain: "atan2 uses both signs and returns the true angle."
+      review: s41-t04
+
+steps:
+  - id: triangle
+    title: "Three sides of a triangle"
+    builds_on:
+      - ticket: s44-t01
+        fact: "inside the ring, two ways to fold"
+    body: |
+      Shoulder, elbow and gripper form a triangle whose three sides you know: the two links and the distance to the target. Three sides pin down a triangle's angles (the law of cosines), so they pin down the elbow's bend. Then the shoulder has to point the whole folded arm at the target. The only choice left is which way to fold.
+    check:
+      prompt: "What do the three known sides pin down first?"
+      choices:
+        - "The elbow's bend"
+        - "The base's rotation"
+        - "The gripper's orientation"
+      answer: 0
+      explain: "Three sides fix the triangle's angles, including the one at the elbow."
+
+  - id: elbow
+    title: "Law of cosines for the elbow"
+    builds_on:
+      - step: triangle
+      - ticket: s42-t02
+        fact: "two-link forward kinematics"
+    body: |
+      Forward kinematics says the gripper's squared distance from the shoulder is
+
+      ```text
+      r² = x² + z² = l1² + l2² + 2 l1 l2 cos(q2)
+      c2 = cos(q2) = (r² - l1² - l2²) / (2 l1 l2)
+      ```
+
+      |c2| > 1 means no triangle: out of reach (ticket 1's ring, in another form).
+    check:
+      prompt: "You compute c2 = 1.3. What does that mean?"
+      choices:
+        - "No triangle: the target is out of reach"
+        - "The elbow bends 1.3 rad"
+        - "Elbow up"
+      answer: 0
+      explain: "A cosine can't exceed 1 in size."
+
+  - id: sign
+    title: "The sign is the elbow choice"
+    builds_on:
+      - step: elbow
+    body: |
+      cos(q2) = c2 has two answers, ±acos(c2). Write s2 = ±sqrt(1 - c2²) and q2 = atan2(s2, c2): the sign of s2 IS the elbow choice. With x forward and z up, a negative q2 folds the forearm clockwise and lifts the elbow above the shoulder-target line: elbow up.
+
+      This arm works in the vertical x-z plane, with q1 measured from x towards z. Many textbook figures draw it in the x-y plane, with y in the role of our z. Here elbow up means q2 ≤ 0. Some books attach the name to the other sign, so compare the sign of q2 and ignore the label.
+    check:
+      prompt: "In this track, elbow up means..."
+      choices:
+        - "q2 ≤ 0"
+        - "q2 ≥ 0"
+        - "q1 ≥ 0"
+      answer: 0
+      explain: "A negative q2 lifts the elbow above the shoulder-target line."
+
+  - id: shoulder
+    title: "The shoulder"
+    builds_on:
+      - step: sign
+    body: |
+      The target is at angle atan2(z, x) from the shoulder. The folded arm, seen from the shoulder, points at an extra angle β where the bent forearm adds (l2 c2, l2 s2) to the upper arm's (l1, 0):
+
+      ```text
+      β = atan2(l2 s2, l1 + l2 c2)          q1 = atan2(z, x) - β
+      ```
+
+      Use the SAME s2, with its sign, in β: elbow up and elbow down need different shoulder angles. For the box at (0.6, 0.2) with l1 = 0.5, l2 = 0.4: up gives (1.006, -1.596), down gives (-0.363, 1.596). Same bend, opposite signs; the shoulder angles differ by 1.37 rad.
+    check:
+      prompt: "You use |s2| in β but a negative s2 for q2. What happens?"
+      choices:
+        - "The elbow-down shoulder angle goes with the elbow-up bend: the arm lands elsewhere"
+        - "Nothing, β doesn't depend on the sign"
+        - "Both elbows still work"
+      answer: 0
+      explain: "Elbow up and down need different shoulder angles, so s2's sign must reach β."
+
+  - id: atan2
+    title: "Why atan2, and which argument first"
+    builds_on:
+      - step: shoulder
+      - ticket: s41-t04
+        fact: "atan2 keeps the quadrant"
+    body: |
+      atan(y/x) loses the quadrant (and divides by zero straight up); atan2(y, x) uses both signs and returns the true angle in (-π, π]. Other textbooks and courses sometimes write the arguments the other way round, atan2(x, y), cosine-like first. Python's `math.atan2` always takes the sine-like term first, so swap them when you copy such a formula.
+    check:
+      prompt: "A book writes q = atan2(cos-like, sin-like). In Python you write..."
+      choices:
+        - "math.atan2(sin-like, cos-like)"
+        - "math.atan2(cos-like, sin-like)"
+        - "math.atan(sin-like / cos-like)"
+      answer: 0
+      explain: "Python's atan2 takes the sine-like term first."
+
+  - id: edge
+    title: "Rounding at full reach"
+    builds_on:
+      - step: elbow
+    body: |
+      On full reach, c2 = 1 exactly in theory, but floating point can compute 1.0000000000000002. A strict |c2| > 1 test then calls a reachable box unreachable, and sqrt(1 - c2²) raises a math domain error. Accept a tiny tolerance and clamp c2 into [-1, 1].
+
+      AI-written two-link IK is often copied from a source with y up, angles from a different axis, or "elbow up" meaning the opposite sign. Check every solution by forward kinematics, for BOTH elbows, and for a target exactly at full reach.
+    check:
+      prompt: "At full reach, c2 comes out as 1.0000000000000002. What should the solver do?"
+      choices:
+        - "Accept it within a tolerance and clamp c2 to 1"
+        - "Report the target unreachable"
+        - "Take sqrt(1 - c2²) anyway"
+      answer: 0
+      explain: "The target is reachable; rounding pushed c2 a hair over 1."

@@ -1,0 +1,123 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "In a two-link arm, the forearm points at which angle?"
+      choices:
+        - "q1 + q2: its own joint angle on top of the upper arm's"
+        - "q2 alone"
+        - "q1 alone"
+      answer: 0
+      explain: "Angles add up along the chain."
+      review: s42-t02
+    - prompt: "Forward kinematics maps one set of joint angles to..."
+      choices:
+        - "exactly one gripper pose"
+        - "two gripper poses"
+        - "any number of poses"
+      answer: 0
+      explain: "Multiply the chain out: one input, one output."
+      review: s42-t03
+
+steps:
+  - id: reverse
+    title: "Reverse a function, lose the function"
+    builds_on:
+      - ticket: s42-t03
+        fact: "FK gives one pose per set of angles"
+    body: |
+      Inverse kinematics asks the reverse question, and a reverse of a function doesn't have to be a function. Touch your nose: you can do it with your elbow out to the side or tucked in. Reach for something across the room: no way at all. Reach for the floor right at your feet with straight legs: exactly one way, stretched to the limit.
+
+      A robot program must handle every flavour: zero solutions (skip the box, or get as close as possible), one (on the edge: fragile), several (choose), infinitely many (the arm has a free choice to make).
+    check:
+      prompt: "How many IK solutions can a target have?"
+      choices:
+        - "Zero, one, several or infinitely many"
+        - "Always exactly one"
+        - "Always two"
+      answer: 0
+      explain: "The reverse of a function needn't be a function, so every count is possible."
+
+  - id: grid
+    title: "Brute force on a grid"
+    builds_on:
+      - step: reverse
+    body: |
+      Sample the joint space on a grid, run forward kinematics on every point, keep those that land near the target. That's IK at its dumbest: 72 × 72 = 5184 FK calls for a two-joint arm, and the answers come out as clusters, one cluster per solution.
+    check:
+      prompt: "In the grid search, what does one cluster of near hits stand for?"
+      choices:
+        - "One IK solution"
+        - "One joint"
+        - "A rounding error"
+      answer: 0
+      explain: "Grid points near the same solution all land near the target, so they cluster."
+
+  - id: ring
+    title: "The reachable ring"
+    builds_on:
+      - step: grid
+    body: |
+      The shoulder-to-gripper distance r is the third side of a triangle with sides l1 and l2, so the triangle inequality bounds it:
+
+      ```text
+      |l1 - l2|  <=  r  <=  l1 + l2
+      ```
+
+      The gripper lives in a ring (in 3D, with a turning base, a thick spherical shell). Our arm has l1 = 0.5, l2 = 0.4, so the ring is 0.1 ≤ r ≤ 0.9.
+    check:
+      prompt: "With l1 = 0.5 and l2 = 0.4, is a target 0.05 from the shoulder reachable?"
+      choices:
+        - "No: it's inside the inner radius 0.1"
+        - "Yes, it is within arm's length"
+        - "Yes, in infinitely many ways"
+      answer: 0
+      explain: "Too close is out of reach too when the links differ in length."
+
+  - id: count
+    title: "Counting solutions"
+    builds_on:
+      - step: ring
+    body: |
+      Strictly inside the ring, the triangle can be folded two ways: the elbow on one side of the shoulder-gripper line or the other (elbow up, elbow down). On the outer edge the triangle is flat (stretched out): one solution. On the inner edge it's flat the other way (folded back): one solution. Outside: none. And if l1 = l2, the target r = 0 (the shoulder itself) is reached by folding back at ANY q1: infinitely many.
+
+      For our arm: (0.6, 0.2) has 2, (0.9, 0) has 1, (0.1, 0) has 1, (0.05, 0) and (1.2, 0.3) have 0.
+    check:
+      prompt: "How many solutions does a target exactly at full reach (r = l1 + l2) have?"
+      choices:
+        - "One: the arm stretched out"
+        - "Two: elbow up and down"
+        - "None"
+      answer: 0
+      explain: "The triangle is flat, so there's only one way to fold it."
+
+  - id: edges
+    title: "Knife-edges need a tolerance"
+    builds_on:
+      - step: count
+    body: |
+      The edges are knife-edges: in floating point, a target computed to be exactly at full reach can land a hair outside. So every IK solver needs a tolerance there, and every boundary case its own test.
+
+      Ask an AI "how many IK solutions does a 2-link arm have?" and it'll say "two". Ask it for the edge cases: inner radius, outer radius, l1 = l2 at the origin. If it can't list them, its code won't handle them.
+    check:
+      prompt: "Why does an IK solver need a tolerance at full reach?"
+      choices:
+        - "Floating point can put an exactly-reachable target a hair outside"
+        - "Robots are never accurate"
+        - "To make the solver faster"
+      answer: 0
+      explain: "Without one, a reachable box is called unreachable."
+
+  - id: six
+    title: "Why counting matters for six joints"
+    builds_on:
+      - step: count
+    body: |
+      A 6-DOF arm like the UR7e has up to 8 solutions for a full pose (2 shoulders × 2 elbows × 2 wrists), and a 7-joint arm has infinitely many. Counting first tells you what the solver should return.
+    check:
+      prompt: "Up to how many IK solutions does the UR7e have for a full pose?"
+      choices:
+        - "8: 2 shoulders × 2 elbows × 2 wrists"
+        - "2"
+        - "Infinitely many"
+      answer: 0
+      explain: "Three independent two-way choices. A 7-joint arm would have infinitely many."

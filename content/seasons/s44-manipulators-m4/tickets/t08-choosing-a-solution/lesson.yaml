@@ -1,0 +1,122 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "A 3-DOF arm can have how many IK solutions for one box?"
+      choices:
+        - "Up to four: two base choices × two elbows"
+        - "Exactly one"
+        - "Up to eight"
+      answer: 0
+      explain: "Front and back, elbow up and down."
+      review: s44-t03
+    - prompt: "Newton IK started near the elbow-down solution usually returns..."
+      choices:
+        - "elbow down: the starting guess chooses"
+        - "every solution at once"
+        - "the solution with the smallest q1"
+      answer: 0
+      explain: "Newton follows the nearby solution, so something must choose which one you want."
+      review: s44-t05
+
+steps:
+  - id: options
+    title: "Options, and the one the robot takes"
+    builds_on:
+      - ticket: s44-t03
+        fact: "up to four solutions"
+    body: |
+      IK gives you options; the robot can only take one. The choice is not cosmetic: pick the wrong one and the arm swings through half the workspace to reach a box right under its gripper, sweeping everything in between.
+
+      Two rules cover most real systems. Hard constraints first: a solution outside a joint's range is not a solution (cables, hard stops, the arm's own body). Then preference: of the allowed ones, the one reachable with the least joint motion, because small motions are fast, predictable and unlikely to hit anything.
+    check:
+      prompt: "In which order do the two rules apply?"
+      choices:
+        - "Joint limits first, then the smallest move"
+        - "Smallest move first, then limits"
+        - "Only the smallest move"
+      answer: 0
+      explain: "A solution outside a joint's range is not a solution at all."
+
+  - id: limits
+    title: "Joint limits, both ends"
+    builds_on:
+      - step: options
+    body: |
+      Each joint has a range [low_i, high_i]. A candidate q is allowed only if every joint is inside its range:
+
+      ```text
+      allowed(q) = all(low_i <= q_i <= high_i)      BOTH ends, EVERY joint
+      ```
+
+      If nothing is allowed, say so (return None) rather than guess.
+    check:
+      prompt: "A limits check only tests q_i >= low_i. Which candidate slips through?"
+      choices:
+        - "One with a joint above its upper limit"
+        - "One with a joint below its lower limit"
+        - "None"
+      answer: 0
+      explain: "Both ends, every joint, or the end you forgot lets bad poses in."
+
+  - id: distance
+    title: "Distance in joint space"
+    builds_on:
+      - step: limits
+    body: |
+      Joint motions in opposite directions don't cancel: moving joint 1 by +1 rad and joint 2 by -1 rad is two radians of motion, not zero. Use a norm:
+
+      ```text
+      d(q, q_now) = sqrt(Σ (q_i - now_i)²)         (or Σ w_i (q_i - now_i)² with weights)
+      ```
+
+      Weights let you prefer moving the light wrist joints over the heavy base. The infinity norm max |q_i - now_i| estimates the move's duration when all joints move at the same top speed.
+    check:
+      prompt: "Why not rank candidates by the plain sum Σ (q_i - now_i)?"
+      choices:
+        - "Negative and positive moves cancel, so a huge move can look smallest"
+        - "It is too slow"
+        - "It ignores the base joint"
+      answer: 0
+      explain: "A norm uses squares or absolute values, so every move counts."
+
+  - id: example
+    title: "Four solutions, one shoulder limit"
+    builds_on:
+      - step: distance
+    body: |
+      Four solutions for a box, the arm just above it (elbow down), and the shoulder limited to [-0.5, 2.0]:
+
+      ```text
+      candidate     allowed   distance   signed sum
+      front up      yes       2.81       -1.51
+      front down    yes       0.23        0.13
+      back up       no        4.95       -8.55
+      back down     no        3.86       -0.63
+      ```
+
+      The real distance picks "front down". The signed sum would rank "back up" first (the "smallest" number is the biggest move), and an upper-limit-blind check would allow "back down".
+    check:
+      prompt: "Which candidate does the correct rule pick?"
+      choices:
+        - "front down: allowed, 0.23 rad away"
+        - "back up: smallest signed sum"
+        - "back down: smallest move among the back solutions"
+      answer: 0
+      explain: "Filter by limits, then minimise a real distance."
+
+  - id: wrap
+    title: "Wrapping, only where it's real"
+    builds_on:
+      - step: distance
+    body: |
+      For a joint that can turn freely (no hard stop), q and q + 2π are the same pose: compare wrapped differences. For a joint WITH limits, don't wrap: going from 170° to -170° really is 340° of travel through the stops.
+
+      When an AI writes "pick the closest IK solution", look at the distance: is it a norm, and does it wrap joints that shouldn't be wrapped? Then test with a candidate whose differences have mixed signs.
+    check:
+      prompt: "A joint with hard stops goes from 170° to -170°. How far does it travel?"
+      choices:
+        - "340°: it can't wrap through the stops"
+        - "20°"
+        - "0°"
+      answer: 0
+      explain: "Only a freely turning joint can take the 20° shortcut."

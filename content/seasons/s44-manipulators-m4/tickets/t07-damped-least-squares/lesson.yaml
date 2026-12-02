@@ -1,0 +1,137 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "Plain Newton's step solves..."
+      choices:
+        - "J dq = e exactly"
+        - "dq = e"
+        - "J dq = 0"
+      answer: 0
+      explain: "Linearise, then solve the linear problem exactly."
+      review: s44-t05
+    - prompt: "Along a direction with singular value σ, the arm moves..."
+      choices:
+        - "σ times as far as the joint step: tiny σ means barely at all"
+        - "always 1 unit"
+        - "1/σ times as far"
+      answer: 0
+      explain: "σ is the ellipsoid's radius in that direction."
+      review: s43-t07
+
+steps:
+  - id: flat
+    title: "Newton at a flat ellipsoid"
+    builds_on:
+      - ticket: s43-t07
+        fact: "the ellipsoid goes flat near a singularity"
+      - ticket: s44-t05
+        fact: "Newton solves J dq = e"
+    body: |
+      Near a singularity the arm can barely move in one direction (the ellipsoid is flat there). Plain Newton doesn't care: if the error points that way, it demands whatever joint step it takes, and 1/σ for a tiny σ is enormous.
+
+      Damped least squares changes the question from "which step makes J dq exactly e?" to "which step gets J dq close to e without being huge?". In directions the arm moves easily, it behaves like Newton; in the nearly-impossible direction, it gives up a little accuracy for a lot of sanity.
+    check:
+      prompt: "What does damped least squares trade?"
+      choices:
+        - "A little accuracy in the hard direction for much smaller steps"
+        - "Speed in the easy directions for accuracy everywhere"
+        - "Nothing, it is exact Newton"
+      answer: 0
+      explain: "It refuses the impossible direction and stays close to Newton elsewhere."
+
+  - id: cost
+    title: "Miss plus step size, weighted by λ"
+    builds_on:
+      - step: flat
+    body: |
+      Penalise both the miss and the step size, weighted by λ (the damping, in the same units as J's singular values):
+
+      ```text
+      minimise  |J dq - e|² + λ² |dq|²
+      ```
+
+      Set the gradient to zero: Jᵀ (J dq - e) + λ² dq = 0, so (JᵀJ + λ² I) dq = Jᵀ e. An equivalent, smaller system (size of e, not of dq):
+
+      ```text
+      dq = Jᵀ (J Jᵀ + λ² I)⁻¹ e
+      ```
+
+      J Jᵀ + λ² I is always invertible for λ > 0, even exactly at a singularity.
+    check:
+      prompt: "Why can DLS run even exactly at a singularity?"
+      choices:
+        - "J Jᵀ + λ² I is invertible for any λ > 0"
+        - "J itself is always invertible"
+        - "It skips the singular joints"
+      answer: 0
+      explain: "Adding λ² to the diagonal lifts every eigenvalue above zero."
+
+  - id: multiplier
+    title: "What it does to each direction"
+    builds_on:
+      - step: cost
+    body: |
+      Plain Newton scales each component of e by 1/σ; DLS by
+
+      ```text
+      σ / (σ² + λ²)       ≈ 1/σ when σ >> λ  (Newton)      ≈ σ/λ² → 0 when σ << λ  (a tiny step)
+      ```
+
+      The biggest possible step multiplier is 1/(2λ), at σ = λ: the explosion is capped.
+
+      Example: σ = 1 and σ = 0.01, error 1 along both, λ = 0.1. Newton asks for steps 1 and 100; DLS for 0.99 and 0.99.
+    check:
+      prompt: "With λ = 0.1, what's the largest step multiplier DLS can ever use?"
+      choices:
+        - "5, which is 1/(2λ)"
+        - "10, which is 1/λ"
+        - "Unlimited"
+      answer: 0
+      explain: "σ / (σ² + λ²) peaks at σ = λ, where it equals 1/(2λ)."
+
+  - id: choose
+    title: "Choosing λ"
+    builds_on:
+      - step: multiplier
+    body: |
+      Too small: little protection. Too large: slow convergence everywhere (every step is shortened). Values like 0.01-0.1 for an arm of about a metre are common; adaptive schemes (Levenberg-Marquardt) shrink λ when steps work and grow it when they don't.
+    check:
+      prompt: "λ is set far too large. What do you see?"
+      choices:
+        - "Slow convergence everywhere, because every step is shortened"
+        - "Explosions near singularities"
+        - "Faster convergence"
+      answer: 0
+      explain: "Big damping shortens even the easy steps."
+
+  - id: out-of-reach
+    title: "Out of reach"
+    builds_on:
+      - step: cost
+    body: |
+      No exact solution exists. DLS converges to a pose that balances the remaining error against the damping: stretched out, pointing at the box, a little short of the best possible miss. Plain Newton keeps trying to do the impossible and oscillates.
+    check:
+      prompt: "The box is out of reach. What does DLS do?"
+      choices:
+        - "Settles stretched out, pointing at the box, a little short"
+        - "Oscillates forever"
+        - "Raises an error"
+      answer: 0
+      explain: "It balances the miss against the damping; plain Newton is the one that oscillates."
+
+  - id: placement
+    title: "λ squared, in the right place"
+    builds_on:
+      - step: cost
+    body: |
+      The damping goes in Jᵀ (J Jᵀ + λ² I)⁻¹, with λ SQUARED on the diagonal of J Jᵀ. Adding λ to J itself, (J + λ I)⁻¹ e, is a different (and for most J meaningless) matrix: it shifts the singular values, changes the direction of the step, and doesn't even work for a non-square J.
+
+      AI code often writes "damped" pseudo-inverses with the λ in the wrong spot or unsquared. Check it on a diagonal J by hand: the damped multiplier must be σ / (σ² + λ²).
+    check:
+      prompt: "A \"damped\" solver computes (J + λ I)⁻¹ e. What's wrong?"
+      choices:
+        - "λ belongs squared on the diagonal of J Jᵀ, not added to J"
+        - "Nothing, that is DLS"
+        - "λ should be subtracted"
+      answer: 0
+      explain: "Adding λ to J shifts the singular values and changes the step's direction."

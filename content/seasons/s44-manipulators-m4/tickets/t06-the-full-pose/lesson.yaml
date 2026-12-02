@@ -1,0 +1,120 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+    - prompt: "Newton-Raphson IK repeats which step?"
+      choices:
+        - "Solve J(q) dq = e, then q ← q + dq"
+        - "q ← q - e"
+        - "Invert forward kinematics exactly"
+      answer: 0
+      explain: "Linearise, solve, repeat until the error is small."
+      review: s44-t05
+    - prompt: "The body Jacobian J_b gives the flange's twist in..."
+      choices:
+        - "the flange's own frame"
+        - "the base frame"
+        - "joint 1's frame"
+      answer: 0
+      explain: "J_b = Ad(T⁻¹) J_s: the same columns in the gripper's frame."
+      review: s43-t05
+
+steps:
+  - id: motion
+    title: "Correcting a pose needs a motion"
+    builds_on:
+      - ticket: s44-t05
+        fact: "Newton on a position error"
+    body: |
+      To correct a position you subtract: "3 cm left". To correct a pose you need a MOTION: "turn this much about this axis, while sliding like this". Ask: which constant twist, held for one second, would carry the flange from where it is onto the target? That twist is the error, and it's a 6-vector Newton can use.
+    check:
+      prompt: "Why can't a full-pose error just be \"target minus current\"?"
+      choices:
+        - "Orientations don't subtract; the error must be a motion, a twist"
+        - "Positions can't be subtracted"
+        - "Newton only works in 2D"
+      answer: 0
+      explain: "Subtracting positions isn't a twist; a pose error needs turn and slide together."
+
+  - id: relative
+    title: "The relative pose"
+    builds_on:
+      - step: motion
+    body: |
+      From the flange's frame, the target is at T_bd = T_sb⁻¹ T_sd. If T_bd = I we're done. The twist that reaches T_bd in unit time is its matrix logarithm (Module 2's exponential, run backwards):
+
+      ```text
+      V_b = log(T_sb⁻¹ T_sd) = (w θ, v θ),    e^([V_b]) = T_bd
+      ```
+    check:
+      prompt: "T_bd = T_sb⁻¹ T_sd equals the identity. What does that mean?"
+      choices:
+        - "The flange is on the target: done"
+        - "The arm is singular"
+        - "The error is maximal"
+      answer: 0
+      explain: "No relative motion left to make."
+
+  - id: log
+    title: "The logarithm, piece by piece"
+    builds_on:
+      - step: relative
+      - ticket: s41-t05
+        fact: "axis-angle"
+      - ticket: s42-t08
+        fact: "the exponential and G(θ)"
+    body: |
+      The rotation part is Module 1's axis-angle: R = Rot(w, θ). The translation part is NOT simply p, because the exponential mixes the spin into the slide: p = G(θ) v with G(θ) = I θ + (1 - cos θ)[w] + (θ - sin θ)[w]². So
+
+      ```text
+      v = G⁻¹(θ) p,    G⁻¹(θ) = I/θ - [w]/2 + (1/θ - cot(θ/2)/2) [w]²
+      ```
+
+      (For θ ≈ 0, no turn: v θ = p.) A screw about z through (0.3, 0, 0), turned 0.8 rad, has p = (0.091, -0.215, 0) but v θ = (0, -0.24, 0).
+    check:
+      prompt: "In the log of a pose, is the translation part v θ equal to p?"
+      choices:
+        - "Only when there's no turn: otherwise v = G⁻¹(θ) p"
+        - "Always"
+        - "Never, even with no turn"
+      answer: 0
+      explain: "The exponential mixes the spin into the slide, so you undo it with G⁻¹."
+
+  - id: step
+    title: "The Newton step with twists"
+    builds_on:
+      - step: log
+      - ticket: s43-t05
+        fact: "the body Jacobian"
+    body: |
+      Exactly ticket 5 with twists:
+
+      ```text
+      J_b(q) dq = V_b      q ← q + dq      until |w θ| and |v θ| < tol
+      ```
+
+      Twist ordering and frames must match: (w, v) for both V_b and J_b, both in the BODY frame. Mixing a space-frame error (T_sd T_sb⁻¹) with a body Jacobian converges slowly or not at all.
+    check:
+      prompt: "The error is computed as T_sd T_sb⁻¹ but the step uses J_b. What happens?"
+      choices:
+        - "It converges slowly or not at all: space error, body Jacobian"
+        - "It converges twice as fast"
+        - "Nothing, the frames don't matter"
+      answer: 0
+      explain: "Body with body, space with space."
+
+  - id: converges
+    title: "Converges isn't correct"
+    builds_on:
+      - step: step
+    body: |
+      Near the solution T_bd is close to I, θ is tiny, and θ G⁻¹ ≈ I - [w θ]/2: using p instead of θ G⁻¹ p makes an error of second order. Newton still reaches the same pose (zero is zero either way). But the twist error is also used to measure "how far", to damp and clamp steps, and to interpolate motions, and for those a wrong log gives wrong numbers far from the target.
+
+      Test the log by itself: log(exp(S θ)) = S θ. And near θ = π, axis-angle needs Module 1's careful branch.
+    check:
+      prompt: "A log that uses p instead of G⁻¹ p still lets Newton converge. Why test it anyway?"
+      choices:
+        - "The twist error also measures distance, damps steps and interpolates, far from the target"
+        - "It doesn't matter if Newton converges"
+        - "It makes Newton slower"
+      answer: 0
+      explain: "Zero is zero either way, but every other use of the twist gets wrong numbers."
