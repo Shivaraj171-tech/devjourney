@@ -110,3 +110,13 @@ steps:
         - "Neither, return q0"
       answer: 0
       explain: "Slerp would divide by nearly zero; lerp is accurate for tiny turns."
+
+challenge:
+  prompt: 'q0 = (1, 0, 0, 0) and q1 = -(cos 80°, 0, 0, sin 80°) (a 160° turn, sign-flipped). Slerp without the sign flip: how far does the robot turn?'
+  choices:
+  - '200°: the long way round'
+  - 160°
+  - 80°
+  - 0°
+  answer: 0
+  explain: 'q0 · q1 < 0, so the arc to q1 is the long one: 360° - 160°. Flip q1 first.'

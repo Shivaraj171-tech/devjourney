@@ -120,3 +120,13 @@ steps:
         - "0°"
       answer: 0
       explain: "Only a freely turning joint can take the 20° shortcut."
+
+challenge:
+  prompt: Shoulder limit [-0.5, 2.0], free base. Candidate q1 = 3.0 vs now 3.0; q2 = 2.1 vs now 1.9. Is it allowed, and how far is it?
+  choices:
+  - 'Not allowed: q2 = 2.1 breaks the upper limit'
+  - Allowed, 0.2 rad away
+  - Allowed, 0 rad away
+  - 'Not allowed: q1 is over π'
+  answer: 0
+  explain: Check both ends of every joint before measuring distance.

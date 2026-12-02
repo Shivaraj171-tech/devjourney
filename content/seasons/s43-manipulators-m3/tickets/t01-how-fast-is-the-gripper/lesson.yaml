@@ -107,3 +107,13 @@ steps:
         - "It rounds h away"
       answer: 0
       explain: "Each probe gets its own list, so the behind probe starts from the real q."
+
+challenge:
+  prompt: A numeric velocity divides a central difference by h instead of 2h, and nudges the caller's q list in place. What do you see?
+  choices:
+  - Speeds twice too fast, and later probes start from a moved q
+  - Only twice too fast
+  - Only a moved q
+  - Correct speeds
+  answer: 0
+  explain: 'Two slips: the probes are 2h apart, and q[i] += h changes the list the caller still uses.'

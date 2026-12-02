@@ -110,3 +110,13 @@ steps:
         - "Only the base turned"
       answer: 0
       explain: "Only a pose with several joints moved separates the right order from the wrong one."
+
+challenge:
+  prompt: The 3-DOF arm at q = (90°, 0, 0) with d1, a2, a3. Where is the tip?
+  choices:
+  - '(0, a2 + a3, d1): the base turned the whole arm to +y'
+  - (a2 + a3, 0, d1)
+  - (0, 0, d1 + a2 + a3)
+  - (a2 + a3, 0, 0)
+  answer: 0
+  explain: r = a2 + a3 and h = 0, so p = (r cos 90°, r sin 90°, d1). A reversed product would turn only the last bit of the arm.

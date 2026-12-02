@@ -135,3 +135,13 @@ steps:
         - "λ should be subtracted"
       answer: 0
       explain: "Adding λ to J shifts the singular values and changes the step's direction."
+
+challenge:
+  prompt: λ = 0.1. σ values 2, 0.1 and 0.001. Which σ gets the biggest DLS step multiplier?
+  choices:
+  - 'σ = 0.1: 5.0, the cap 1/(2λ)'
+  - 'σ = 2: about 0.5'
+  - 'σ = 0.001: about 0.1'
+  - All equal
+  answer: 0
+  explain: 'σ / (σ² + λ²) is 0.4988, 5.0 and 0.09999: it peaks at σ = λ.'

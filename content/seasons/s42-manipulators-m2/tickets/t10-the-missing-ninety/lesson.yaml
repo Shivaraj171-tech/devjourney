@@ -100,3 +100,13 @@ steps:
         - "Yes: zero offsets are always safer"
       answer: 0
       explain: "Another robot's table says nothing about this one. The vendor's home pose decides."
+
+challenge:
+  prompt: 'Logs: the flange matches the vendor sheet at home, and the fingertips are 0.12 m off along z6. Which bug is it?'
+  choices:
+  - The tool transform Tz(0.12) is missing
+  - A missing 90° θ offset
+  - A wrong a2
+  - Nothing
+  answer: 0
+  explain: Flange first, then the tool relative to it. A missing offset would already move the flange from frame 4 on.

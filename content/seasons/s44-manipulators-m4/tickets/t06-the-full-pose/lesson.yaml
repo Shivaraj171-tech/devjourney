@@ -118,3 +118,13 @@ steps:
         - "It makes Newton slower"
       answer: 0
       explain: "Zero is zero either way, but every other use of the twist gets wrong numbers."
+
+challenge:
+  prompt: A full-pose Newton uses V = (T_sd T_sb⁻¹ as a twist) with J_b, and a log that returns p instead of G⁻¹ p. Which problem stops it converging?
+  choices:
+  - The space-frame error with a body Jacobian
+  - The log
+  - Both equally
+  - Neither
+  answer: 0
+  explain: Mixed frames converge slowly or not at all. The p-for-G⁻¹p slip still reaches the same pose, but its distances are wrong.

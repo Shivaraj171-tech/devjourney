@@ -143,3 +143,13 @@ steps:
         - "κ is always smaller"
       answer: 0
       explain: "w measures volume, which also shrinks with size; κ measures only lopsidedness."
+
+challenge:
+  prompt: A monitor reports λ_max / λ_min from Jᵀ J, with J in millimetres. At a healthy pose it says "stop". How many problems?
+  choices:
+  - 'Two: κ is squared, and the mixed-unit J makes κ depend on the length unit'
+  - 'One: the square'
+  - 'One: the units'
+  - None
+  answer: 0
+  explain: Both inflate κ. Thresholds of 50 and 200 only hold for the true κ in metres and radians.

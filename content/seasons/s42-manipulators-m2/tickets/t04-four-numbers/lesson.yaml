@@ -112,3 +112,13 @@ steps:
         - "It runs faster"
       answer: 0
       explain: "With one parameter, any order gives the same pure move. The order shows only when z and x moves combine."
+
+challenge:
+  prompt: A DH row (a, α, d, θ_offset) = (0.3, 0, 0.2, 0) is read as if it were (θ, d, a, α). What happens?
+  choices:
+  - '0.3 becomes a 0.3 rad turn and 0.2 becomes the link length: wrong, but it still runs'
+  - An error
+  - Nothing, the order doesn't matter
+  - Only the sign of a flips
+  answer: 0
+  explain: Column order is a convention. Always read the header; a swapped order bends and stretches the arm without crashing.

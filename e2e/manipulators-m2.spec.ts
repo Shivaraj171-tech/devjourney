@@ -310,10 +310,18 @@ test("s42-t06's step-by-step lesson: warm-up with links back, one check per step
   for (let i = 1; i < 7; i++) await page.getByTestId(`step-check-${i}`).locator("button[data-correct=true]").click();
   await expect(page.getByTestId("lesson-finished")).toBeVisible();
   await expect(page.getByTestId("lesson-progress")).toContainText("All 7 steps checked");
+  // Then one harder, optional challenge; a miss says to look back over the steps.
+  const challenge = page.getByTestId("lesson-challenge-check");
+  await expect(page.getByTestId("lesson-challenge")).toContainText("One harder one");
+  await challenge.locator("button[data-correct=false]").first().click();
+  await expect(challenge).toContainText("Look back over the steps");
+  await challenge.locator("button[data-correct=true]").click();
+  await expect(challenge).toHaveAttribute("data-solved", "true");
   await page.reload();
   if (!(await page.getByTestId("stepped-lesson").count())) await page.getByTestId("lesson-toggle").click();
   await expect(page.getByTestId("lesson-progress")).toContainText("All 7 steps checked");
   await expect(page.getByTestId("step-check-0-your-note")).toContainText("frame 3");
+  await expect(page.getByTestId("lesson-challenge-check")).toHaveAttribute("data-solved", "true");
   // The one-page version is still there.
   await page.getByTestId("lesson-one-page").click();
   await expect(page.getByTestId("stepped-lesson")).toHaveAttribute("data-mode", "page");

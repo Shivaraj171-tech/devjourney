@@ -130,3 +130,13 @@ steps:
         - "It can't be found"
       answer: 0
       explain: "R - Rᵀ is zero there; (R + Rᵀ)/2 still holds u uᵀ."
+
+challenge:
+  prompt: R has trace -1. What can you say, and how do you find the axis?
+  choices:
+  - 'A 180° turn: read u from (R + Rᵀ)/2, not from R - Rᵀ'
+  - 'A 90° turn: use R - Rᵀ'
+  - No turn at all
+  - 'A 120° turn: use R - Rᵀ'
+  answer: 0
+  explain: 1 + 2 cos θ = -1 gives cos θ = -1, θ = 180°. There sin θ = 0 and R - Rᵀ is zero.

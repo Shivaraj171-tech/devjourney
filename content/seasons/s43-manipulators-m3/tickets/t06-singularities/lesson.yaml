@@ -144,3 +144,13 @@ steps:
         - "The gripper stops"
       answer: 0
       explain: "Near-singular is where the trouble shows; ticket 7 puts a number on how near."
+
+challenge:
+  prompt: Your det J is zero at the right poses but has the opposite sign everywhere else. Also, your singularity test checks q4 = 0. How many bugs?
+  choices:
+  - 'Two: a missed sign flip in elimination, and the wrong joint (q5 lines up 4 and 6)'
+  - One
+  - None
+  - Three
+  answer: 0
+  explain: A wrong-sign det passes "singular or not". And q4 = 0 is harmless; the wrist flip is q5 = 0 or π.

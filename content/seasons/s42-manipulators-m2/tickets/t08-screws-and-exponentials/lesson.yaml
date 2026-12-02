@@ -104,3 +104,13 @@ steps:
         - "It makes the test faster"
       answer: 0
       explain: "With q at the origin, v = -ω × q = 0, so the translation part is zero whatever G is."
+
+challenge:
+  prompt: A screw axis about z through the point q = (0.3, 0, 0). Which v, and where does the point (0.3, 0, 0) go after any turn?
+  choices:
+  - v = (0, -0.3, 0); the point stays put
+  - v = (0, 0.3, 0); it moves round an arc
+  - v = (0, 0, 0); it stays put
+  - v = (0.3, 0, 0); it slides along x
+  answer: 0
+  explain: v = -ω × q = -(0, 0, 1) × (0.3, 0, 0) = (0, -0.3, 0). A point on the axis must not move.

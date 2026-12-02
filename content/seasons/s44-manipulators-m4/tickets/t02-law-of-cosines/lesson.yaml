@@ -130,3 +130,13 @@ steps:
         - "Take sqrt(1 - c2²) anyway"
       answer: 0
       explain: "The target is reachable; rounding pushed c2 a hair over 1."
+
+challenge:
+  prompt: Box at (0.6, 0.2), l1 = 0.5, l2 = 0.4. Code uses s2 < 0 for q2 but |s2| inside β. Where does the arm land?
+  choices:
+  - 'Not on the box: elbow-up bend with the elbow-down shoulder angle'
+  - On the box, elbow up
+  - On the box, elbow down
+  - It raises an error
+  answer: 0
+  explain: q1 = -0.363 belongs to the elbow-down bend +1.596. Paired with -1.596, the tip misses.

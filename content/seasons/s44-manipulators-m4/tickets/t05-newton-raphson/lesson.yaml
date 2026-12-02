@@ -109,3 +109,13 @@ steps:
         - "Both at once"
       answer: 0
       explain: "Newton follows the nearby solution; the starting guess chooses."
+
+challenge:
+  prompt: Newton IK computes e = p(q) - p* and adds dq = J⁻¹ e. Its errors go 4e-01, 7e-01, 1.2. What's wrong?
+  choices:
+  - 'The sign of e: every step goes away from the target'
+  - Too few iterations
+  - The target is out of reach
+  - The tolerance
+  answer: 0
+  explain: If the very first step makes it bigger, suspect the sign before anything clever.

@@ -116,3 +116,13 @@ steps:
         - "It used degrees"
       answer: 0
       explain: "The transpose is the reverse turn, R(-θ)."
+
+challenge:
+  prompt: 'A 2D rotation matrix is written with the turned axes as ROWS: [[cos θ, sin θ], [-sin θ, cos θ]]. For θ = 90°, where does it send (0, 1)?'
+  choices:
+  - '(1, 0): it turns clockwise, the reverse of the intended turn'
+  - (-1, 0)
+  - (0, 1)
+  - (0, -1)
+  answer: 0
+  explain: Rows instead of columns gives Rᵀ = R(-θ). A correct R(90°) sends y to -x, i.e. (-1, 0).

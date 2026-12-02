@@ -128,3 +128,13 @@ steps:
         - "a torque only at the wrist"
       answer: 0
       explain: "The direction the arm can't move in is the one it resists for free."
+
+challenge:
+  prompt: A 3-DOF arm holds 2 kg straight out (a2 = 0.4, a3 = 0.3, g = 9.81). Code uses F = (0, 0, -m g) and τ = Jᵀ F. What do the torques look like?
+  choices:
+  - 'Right size, wrong sign: -13.734 and -5.886'
+  - 13.734 and 5.886
+  - 0 and 5.886
+  - All zero
+  answer: 0
+  explain: Jᵀ is right, but F must be what the gripper exerts, up. Gravity's direction flips every torque.

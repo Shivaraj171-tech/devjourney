@@ -125,3 +125,13 @@ steps:
         - "Nothing, -t is correct"
       answer: 0
       explain: "Test with both a turn and a move."
+
+challenge:
+  prompt: 'T has R = 90° about z and t = (0.6, 0.2, 0.3). An inverse built as [[Rᵀ, -t], [0, 1]]: where does it send the world point (0.6, 0.3, 0.3)?'
+  choices:
+  - 'Not to the handle (0.1, 0, 0): -t only works when R = I'
+  - To (0.1, 0, 0)
+  - To (0, 0, 0)
+  - It can't multiply
+  answer: 0
+  explain: The right translation is -Rᵀ t = (-0.2, 0.6, -0.3). With -t the shift is undone along the wrong axes.
