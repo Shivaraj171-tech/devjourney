@@ -1,0 +1,14 @@
+# Wrong: Byte starts a new list every time, and throws away the moves that were passed in.
+suggestion:
+  file: grabby/plan.py
+  find: '    moves.append("reach " + box)'
+  replace: "    moves = []\n    moves.append(\"reach \" + box)"
+  correct: false
+  says: Reset the list at the top of the function, so no plan can leak into the next.
+  why:
+    choices:
+    - 'Accept: a fresh list on every call stops plans leaking into each other'
+    - 'Reject: it drops the moves passed in, so open gripper never runs'
+    - 'Reject: Python does not allow giving moves a new value inside the function'
+    answer: 1
+  explain: '`moves = []` fixes the leak and the caller''s list, but it also throws away `["open gripper"]`. Copy what was passed in with `list(moves)` instead of discarding it.'

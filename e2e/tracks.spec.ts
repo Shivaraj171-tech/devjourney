@@ -19,6 +19,16 @@ const bridge = (() => {
     return null;
   }
 })();
+/** Robot Python Basics: open from the start too, and listed before the bridge on the robotics track. */
+const basics = (() => {
+  try {
+    return sideFloor("s38-robot-python-basics");
+  } catch {
+    return null;
+  }
+})();
+/** The first robotics floor for a beginner: Robot Python Basics, else the bridge. */
+const startFloor = basics ?? bridge;
 const AXE = createRequire(__filename).resolve("axe-core/axe.min.js");
 
 /** A save with these tickets merged, onboarded, and (optionally) a track. */
@@ -169,10 +179,12 @@ test("robotics track: robotics floors first, the story below; the slip leads int
   await expect(robotics.getByTestId("side-floor-s40")).toHaveAttribute("data-state", "locked");
   await expect(robotics.getByTestId("side-floor-s40")).toContainText(/Opens after Floor 1/);
   // With the bridge, robotics starts there; without it, at the story ticket that opens the lab.
-  await expect(page.getByTestId("continue")).toHaveAttribute("href", new RegExp(`/ticket/${bridge ? bridge.tickets[0].id : season1[3].id}/?$`));
+  await expect(page.getByTestId("continue")).toHaveAttribute("href", new RegExp(`/ticket/${bridge ? startFloor!.tickets[0].id : season1[3].id}/?$`));
   if (bridge) {
-    await expect(robotics.locator('[data-testid^="side-floor-"]').first()).toHaveAttribute("data-testid", "side-floor-s39");
-    await expect(page.getByTestId("next-slip")).toContainText("Python for Robotics");
+    await expect(robotics.locator('[data-testid^="side-floor-"]').first()).toHaveAttribute("data-testid", basics ? "side-floor-s38" : "side-floor-s39");
+    await expect(page.getByTestId("next-slip")).toContainText(basics ? "Robot Python Basics" : "Python for Robotics");
+    // Then the bridge, before the Robotics Lab.
+    await expect(robotics.locator('[data-testid^="side-floor-"]').nth(basics ? 1 : 0)).toHaveAttribute("data-testid", "side-floor-s39");
   }
   // The labs moved up: the side floors section keeps the Bug Bounty only.
   await expect(page.getByTestId("side-floors").locator('[data-testid^="side-floor-"]')).toHaveCount(0);
@@ -194,8 +206,9 @@ test("mix track: Open now lists every ticket you can start, one row each, and th
   // The story's next ticket, each open side floor's first ticket, and every open bounty.
   const s1 = new Set(season1.map((t) => t.id));
   const openBounties = bounties.filter((b) => !b.requires || s1.has(b.requires));
-  // Season 1 done: the bridge moves to the end of the robotics floors.
-  const expected = [season2[0].id, lab.tickets[0].id, m1.tickets[0].id, ...(bridge ? [bridge.tickets[0].id] : []), ...openBounties.map((b) => b.id)];
+  // Season 1 done: the starting floors (Robot Python Basics, then the bridge) move to the end of the robotics floors.
+  const starts = bridge ? [...(basics ? [basics.tickets[0].id] : []), bridge.tickets[0].id] : [];
+  const expected = [season2[0].id, lab.tickets[0].id, m1.tickets[0].id, ...starts, ...openBounties.map((b) => b.id)];
   const rows = list.locator('a[data-testid^="open-now-"]');
   await expect(rows).toHaveCount(expected.length);
   expect(await rows.evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")!.replace("open-now-", "")))).toEqual(expected);
@@ -256,10 +269,12 @@ test.describe("phone", () => {
     test.skip(!bridge, "no Python bridge on this build");
     await seed(page, season1.slice(0, 2), { track: "python" });
     await expect(page.getByTestId("side-floor-s39")).toHaveCount(0);
+    await expect(page.getByTestId("side-floor-s38")).toHaveCount(0);
     await expect(page.getByTestId("bridge-inline")).toHaveAttribute("href", new RegExp(`/ticket/${bridge!.tickets[0].id}/?$`));
     await expect(page.getByTestId("side-floors")).toContainText("is open now, 0 of 6 merged.");
+    if (basics) await expect(page.getByTestId("start-inline-s38")).toHaveAttribute("href", new RegExp(`/ticket/${basics.tickets[0].id}/?$`));
     await seed(page, season1.slice(0, 2), { track: "robotics" });
-    await expect(page.getByTestId("robotics-floors").locator('[data-testid^="side-floor-"]').first()).toHaveAttribute("data-testid", "side-floor-s39");
+    await expect(page.getByTestId("robotics-floors").locator('[data-testid^="side-floor-"]').first()).toHaveAttribute("data-testid", basics ? "side-floor-s38" : "side-floor-s39");
   });
 });
 

@@ -1,0 +1,22 @@
+questions:
+- prompt: '`d = {"elbow": 25}`. What does `d.get("wrist", 10)` give?'
+  choices:
+  - '25'
+  - '10'
+  - KeyError
+  answer: 1
+  explain: The key is missing, so .get hands back the default.
+- prompt: '`d = {"elbow": 25}`. What does `d.get("wrist")` give?'
+  choices:
+  - None
+  - '0'
+  - KeyError
+  answer: 0
+  explain: Without a default, .get hands back None for a missing key.
+- prompt: 'What does `"base" in {"base": 30}` check?'
+  choices:
+  - Whether 30 equals "base"
+  - Whether "base" is one of the keys
+  - Whether any value is above 0
+  answer: 1
+  explain: For a dictionary, in checks the keys.

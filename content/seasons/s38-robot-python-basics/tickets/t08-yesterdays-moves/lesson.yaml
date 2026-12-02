@@ -1,0 +1,80 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: Which line tests whether `slot` holds no value?
+    choices:
+    - 'if slot is None:'
+    - 'if slot == "None":'
+    - 'if slot == 0:'
+    answer: 0
+    explain: is None checks for the value None.
+    review: s38-t07
+steps:
+- id: alias
+  title: Two names, one list
+  body: 'Assigning a list to a new name does not copy it.
+
+
+    ```python
+
+    a = ["reach"]
+
+    b = a
+
+    b.append("lift")
+
+    print(a)          # [''reach'', ''lift'']
+
+    ```
+
+
+    `list(a)` makes a separate copy.
+
+    '
+  check:
+    prompt: After `b = a` and `b.append(...)`, has `a` changed?
+    choices:
+    - Yes, they are one list
+    - No, b is a copy
+    - Only if a was empty
+    answer: 0
+    explain: Two names, one list.
+- id: default
+  title: A default list is made once
+  builds_on:
+  - step: alias
+  body: "```python\ndef add(move, moves=[]):\n    moves.append(move)\n    return moves\n\nprint(add(\"reach\"))   # ['reach']\nprint(add(\"lift\"))    # ['reach', 'lift']\n```\n\nThe default is created once, when Python reads the `def` line, so every call shares it.\n"
+  check:
+    prompt: What does a third call, `add("drop")`, give?
+    choices:
+    - '[''reach'', ''lift'', ''drop'']'
+    - '[''drop'']'
+    - '[''lift'', ''drop'']'
+    answer: 0
+    explain: The shared list keeps growing.
+- id: fix
+  title: None, then a fresh list
+  builds_on:
+  - step: default
+  - ticket: s38-t07
+    fact: checking for None with is None
+  body: 'Use `None` as the default. Inside, make a new list when nothing was passed in, or a copy with `list(...)` when something was. Then the caller''s list never changes.
+
+    '
+  check:
+    prompt: Why copy the list that was passed in?
+    choices:
+    - So the caller's list stays as it was
+    - Because append does not work on it
+    - To make the function faster
+    answer: 0
+    explain: The docstring promises to leave it alone.
+challenge:
+  prompt: '`def log(msg, lines=[]): lines.append(msg); return len(lines)`. What do `log("a")`, `log("b")`, `log("c", [])` give, in order?'
+  choices:
+  - 1, 2, 1
+  - 1, 1, 1
+  - 1, 2, 3
+  - 3, 3, 1
+  answer: 0
+  explain: The first two calls share the default list, so it grows to 2. The third passes its own new list, so it starts at 1.

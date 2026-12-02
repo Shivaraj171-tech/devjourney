@@ -1,0 +1,14 @@
+# Right: Byte's change keeps the old total and adds each box.
+suggestion:
+  file: grabby/tray.py
+  find: '        total = w'
+  replace: '        total += w'
+  correct: true
+  says: The loop overwrote the total each time. += adds to it instead.
+  why:
+    choices:
+    - 'Reject: += only works on strings, so the weights would be glued together as text'
+    - 'Reject: the bug is in overloaded, which compares with the wrong sign'
+    - 'Accept: total += w is short for total = total + w, so every box is added'
+    answer: 2
+  explain: '`total += w` means `total = total + w`. The running total keeps every box, and `overloaded` was right all along once the total is.'

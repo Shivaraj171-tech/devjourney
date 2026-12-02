@@ -1,0 +1,14 @@
+# Wrong: Byte stops the KeyError, and hands back None for every joint it does not know.
+suggestion:
+  file: grabby/speeds.py
+  find: '    return MAX_SPEED[joint]'
+  replace: '    return MAX_SPEED.get(joint)'
+  correct: false
+  says: 'No more KeyError: .get never crashes on a missing joint.'
+  why:
+    choices:
+    - 'Reject: without a default, .get hands back None, and the rule says 10'
+    - 'Accept: the crash is gone, so the wrist can move'
+    - 'Accept: None means zero speed, which is the safest speed there is'
+    answer: 0
+  explain: '`.get(joint)` gives `None` for the wrist. The crash moves further down, to whatever code tries to use `None` as a speed. Give `.get` the default: `MAX_SPEED.get(joint, SAFE_SPEED)`.'

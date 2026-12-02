@@ -1,0 +1,25 @@
+id: s38
+title: "Robot Python Basics"
+# A side floor for people who start on the robotics track: the first Python ideas
+# (strings, numbers, if, loops, lists, dicts, None, shared lists) taught on Grabby,
+# the packing arm, instead of the food-ordering story. Its own small codebase
+# (the grabby/ package), never gating anything. Python for Robotics (s39) comes next.
+chain: false
+opens: start
+short_title: "Robot Python Basics"
+intro: >
+  Rosa here, from the robotics bench. Before Grabby's arm maths, you need the
+  everyday Python its code is made of. Text on its screen. Sensor numbers in the
+  right units. A safety stop that decides yes or no. Loops over the boxes on its
+  tray. Lists, dictionaries and the value None. This floor is eight short tickets
+  on `grabby`, the package that runs the packing table, one idea per ticket. No
+  Python needed before you start. Python for Robotics picks up where it ends.
+tickets:
+  - t01-screen-says-braces
+  - t02-four-metres-away
+  - t03-stop-at-the-line
+  - t04-tray-weighs-one-box
+  - t05-which-joints-are-hot
+  - t06-no-speed-for-the-wrist
+  - t07-no-box-no-message
+  - t08-yesterdays-moves

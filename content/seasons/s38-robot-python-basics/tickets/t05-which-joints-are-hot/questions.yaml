@@ -1,0 +1,22 @@
+questions:
+- prompt: '`hot = []` then `hot.append(4)` then `hot.append(2)`. What is `hot`?'
+  choices:
+  - '[4, 2]'
+  - '[2, 4]'
+  - '[6]'
+  answer: 0
+  explain: append adds to the end, in the order it is called.
+- prompt: Which numbers does `range(len([10, 20, 30]))` give?
+  choices:
+  - 10, 20, 30
+  - 0, 1, 2
+  - 1, 2, 3
+  answer: 1
+  explain: len is 3, and range(3) counts 0, 1, 2.
+- prompt: Which input best tells joint numbers apart from temperatures?
+  choices:
+  - '[70, 70, 70]'
+  - '[20, 99]'
+  - '[]'
+  answer: 1
+  explain: The hot joint is number 1 and its reading is 99, so a mix-up shows straight away.

@@ -1,0 +1,10 @@
+id: s38-t05
+title: "Which joints are too hot?"
+type: feature
+level: intern
+track: robotics
+concepts: [loops, lists]
+new_concept: lists
+estimated_minutes: 15
+tests_visible: true
+files_editable: [grabby/joints.py]

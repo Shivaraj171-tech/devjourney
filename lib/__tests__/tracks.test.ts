@@ -31,6 +31,10 @@ const floors = [{ id: "s39" }, { id: "s40" }, { id: "s41" }, { id: "s42" }];
 test("robotics: the Python bridge comes first until Season 1 is done, then it moves to the end", () => {
   assert.deepEqual(roboticsOrder(floors, false).map((f) => f.id), ["s39", "s40", "s41", "s42"]);
   assert.deepEqual(roboticsOrder(floors, true).map((f) => f.id), ["s40", "s41", "s42", "s39"]);
+  // Several starting floors (Robot Python Basics, then the bridge): all of them first, in that order.
+  const more = [{ id: "s38" }, ...floors];
+  assert.deepEqual(roboticsOrder(more, false, ["s38", "s39"]).map((f) => f.id), ["s38", "s39", "s40", "s41", "s42"]);
+  assert.deepEqual(roboticsOrder(more, true, ["s38", "s39"]).map((f) => f.id), ["s40", "s41", "s42", "s38", "s39"]);
   // No bridge on this build: the floors as they are.
   assert.deepEqual(roboticsOrder(floors.slice(1), false).map((f) => f.id), ["s40", "s41", "s42"]);
 });

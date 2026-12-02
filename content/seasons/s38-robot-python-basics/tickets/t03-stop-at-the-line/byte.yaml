@@ -1,0 +1,14 @@
+# Wrong: Byte flips the comparison, so Grabby stops for far things and keeps going for close ones.
+suggestion:
+  file: grabby/safety.py
+  find: '    if distance_mm < STOP_DISTANCE:'
+  replace: '    if distance_mm > STOP_DISTANCE:'
+  correct: false
+  says: The stop triggered late, so the comparison was the wrong way round. Flipped it.
+  why:
+    choices:
+    - 'Reject: with > Grabby stops for things far away and drives into things close by'
+    - 'Accept: the stop was late, and turning the sign around makes it trigger earlier'
+    - 'Accept: > and < mean the same thing once the numbers are whole'
+    answer: 0
+  explain: 'Flipping `<` to `>` turns the rule inside out: 500 mm would stop and 150 mm would not. The real fix keeps the direction and includes the edge: `<=`.'

@@ -1,0 +1,22 @@
+questions:
+- prompt: What does `200 < 200` give?
+  choices:
+  - 'True'
+  - 'False'
+  - An error
+  answer: 1
+  explain: 200 is not less than itself.
+- prompt: The rule is '50 °C or hotter is too hot'. Which condition matches it?
+  choices:
+  - temp > 50
+  - temp >= 50
+  - temp == 50
+  answer: 1
+  explain: '''Or hotter'' includes 50 itself, so it needs >=.'
+- prompt: Which test value would have caught this bug fastest?
+  choices:
+  - '100'
+  - '200'
+  - '1000'
+  answer: 1
+  explain: The edge value is the only one where < and <= disagree.

@@ -303,6 +303,6 @@ function FloorPlate({ open, children }: { open: boolean; children: ReactNode }) 
 
 /** A side floor's mark: Grabby's gripper for the Robotics Lab (s40), the jointed arm for the manipulator modules. */
 export function sideFloorIcon(seasonId: string): IconName {
-  if (seasonId === "s39") return "book"; // Python for Robotics: the lessons before the lab
+  if (seasonId === "s38" || seasonId === "s39") return "book"; // Robot Python Basics, Python for Robotics: the lessons before the lab
   return seasonId === "s40" ? "gripper" : "arm";
 }

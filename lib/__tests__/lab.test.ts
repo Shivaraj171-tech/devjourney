@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   bridgeFloor,
+  bridgeSummary,
+  startFloors,
   finalSeasonIndex,
   floorGateText,
   isBountyBoard,
@@ -243,6 +245,18 @@ test("the bridge: an opens-at-start floor that opens another side floor; none be
   // Open from the start but opening nothing: not a bridge.
   const lone: OrderSeason[] = [OPEN_START[0], OPEN_START[1], { id: "s40", chain: false, requires: "s01-t10", tickets: [{ id: "s40-t01" }] }];
   assert.equal(bridgeFloor(lone), null);
+});
+
+test("the starting floors: every opens-at-start floor, in content order, only when there is a bridge", () => {
+  const basics: OrderSeason = { id: "s38", chain: false, opensAtStart: true, tickets: [{ id: "s38-t01" }, { id: "s38-t02" }, { id: "s38-t03" }] };
+  const withBasics = [OPEN_START[0], basics, ...OPEN_START.slice(1)];
+  assert.deepEqual(startFloors(withBasics).map((s) => s.id), ["s38", "s39"]);
+  // The bridge is still the floor that opens the lab, and the count covers both floors.
+  assert.deepEqual(bridgeSummary(withBasics), { id: "s39", lead: ["s38", "s39"], tickets: 5 });
+  assert.deepEqual(bridgeSummary(OPEN_START), { id: "s39", lead: ["s39"], tickets: 2 });
+  // No bridge: no starting floors, even if a floor opens at the start.
+  assert.deepEqual(startFloors([OPEN_START[0], basics]), []);
+  assert.equal(bridgeSummary([OPEN_START[0], basics]), null);
 });
 
 // ---------- viz parsing ----------

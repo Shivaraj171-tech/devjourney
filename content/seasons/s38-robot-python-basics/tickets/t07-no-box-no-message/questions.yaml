@@ -1,0 +1,22 @@
+questions:
+- prompt: A function ends without reaching any `return`. What does the caller get?
+  choices:
+  - '0'
+  - None
+  - An empty string
+  answer: 1
+  explain: Python hands back None when a function returns nothing.
+- prompt: What does `"slot " + None` do?
+  choices:
+  - Gives "slot None"
+  - Gives "slot "
+  - Raises TypeError
+  answer: 2
+  explain: Only strings can be joined to strings with +.
+- prompt: Which line correctly tests for a missing slot?
+  choices:
+  - 'if slot is None:'
+  - 'if slot == "None":'
+  - 'if slot == 0:'
+  answer: 0
+  explain: '`is None` checks for the value None. "None" in quotes is just text.'

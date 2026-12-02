@@ -1,0 +1,14 @@
+# Wrong: Byte drops the braces and glues a number onto a string, which Python refuses.
+suggestion:
+  file: grabby/status.py
+  find: '    return "{ROBOT_NAME} ready, battery {battery}%"'
+  replace: '    return ROBOT_NAME + " ready, battery " + battery + "%"'
+  correct: false
+  says: Braces are fiddly. I joined the pieces with + instead, so the name and the number go straight in.
+  why:
+    choices:
+    - 'Accept: + joins strings, so this builds the same line without any braces'
+    - 'Reject: battery is a number, and adding a number to a string raises TypeError'
+    - 'Accept: f-strings are newer Python, so + works on more robots'
+    answer: 1
+  explain: '`+` only joins strings to strings. `battery` is the number 87, so `" ready, battery " + 87` raises `TypeError`. Adding one `f` before the quote is the whole fix.'

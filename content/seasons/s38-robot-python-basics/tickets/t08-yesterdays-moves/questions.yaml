@@ -1,0 +1,22 @@
+questions:
+- prompt: '`a = [1]`, `b = a`, `b.append(2)`. What is `a`?'
+  choices:
+  - '[1]'
+  - '[1, 2]'
+  - '[2]'
+  answer: 1
+  explain: a and b are two names for one list.
+- prompt: When is the default list in `def f(x=[]):` created?
+  choices:
+  - Every time f is called
+  - Once, when Python reads the def line
+  - Only when x is passed in
+  answer: 1
+  explain: So every call that leaves x out shares it.
+- prompt: '`a = [1]`, `b = list(a)`, `b.append(2)`. What is `a`?'
+  choices:
+  - '[1]'
+  - '[1, 2]'
+  - '[]'
+  answer: 0
+  explain: list(a) is a copy, so a is untouched.

@@ -1,0 +1,10 @@
+id: s38-t02
+title: "The box is 4 metres away?"
+type: bug
+level: intern
+track: robotics
+concepts: [variables, numbers]
+new_concept: numbers
+estimated_minutes: 10
+tests_visible: true
+files_editable: [grabby/sensors.py]

@@ -5,7 +5,7 @@ import type { Season } from "@/lib/content/types";
 import type { BountyCard } from "@/lib/game/bounty";
 import { BASE_XP } from "@/lib/game/rules";
 import { profileContent } from "@/lib/content/profileContent";
-import { bridgeFloor, floorGateText, floorOpeners, sideFloorGates } from "@/lib/content/order";
+import { bridgeSummary, floorGateText, floorOpeners, sideFloorGates } from "@/lib/content/order";
 
 // Only send what the office map needs to the browser (no code, no tests).
 function summary(s: Season): SeasonSummary {
@@ -66,7 +66,7 @@ export default function Home() {
   );
   return (
     <>
-      <HQ seasons={seasons} sideFloors={sideFloors} bridge={bridgeFloor(all) ? { id: bridgeFloor(all)!.id, tickets: bridgeFloor(all)!.tickets.length } : null} bounties={bounties} warmups={loadWarmups()} hasSkillsCheck={loadSkillsCheck() !== null} profileContent={profileContent()} />
+      <HQ seasons={seasons} sideFloors={sideFloors} bridge={bridgeSummary(all)} bounties={bounties} warmups={loadWarmups()} hasSkillsCheck={loadSkillsCheck() !== null} profileContent={profileContent()} />
       <PythonPrefetch />
     </>
   );

@@ -1,0 +1,71 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: A sensor reads 600 mm. How many metres is that?
+    choices:
+    - '0.6'
+    - '6'
+    - '60'
+    answer: 0
+    explain: Divide by 1000.
+    review: s38-t02
+steps:
+- id: if
+  title: A decision in code
+  body: "An `if` runs its indented lines only when its condition is `True`.\n\n```python\ndistance = 150\nif distance < 200:\n    print(\"stop\")      # runs: 150 is less than 200\n```\n"
+  check:
+    prompt: When do the indented lines under an `if` run?
+    choices:
+    - Only when its condition is True
+    - Always
+    - Only when it is False
+    answer: 0
+    explain: True means run.
+- id: operators
+  title: The comparison operators
+  builds_on:
+  - step: if
+  body: '`<` less than, `<=` less than or equal to, `>` greater than, `>=` greater than or equal to, `==` equal to, `!=` not equal to.
+
+
+    ```python
+
+    print(200 < 200)     # False
+
+    print(200 <= 200)    # True
+
+    ```
+
+    '
+  check:
+    prompt: What does `200 <= 200` give?
+    choices:
+    - 'True'
+    - 'False'
+    - An error
+    answer: 0
+    explain: Equal counts for <=.
+- id: edge
+  title: The edge of a rule
+  builds_on:
+  - step: operators
+  body: '"200 mm or closer" includes 200 itself, which is `<=`. Writing `<` leaves out exactly one value, the edge. Test the edge, one value just inside it and one just outside.
+
+    '
+  check:
+    prompt: Which three values test the 200 mm rule best?
+    choices:
+    - 199, 200 and 201
+    - 0, 100 and 1000
+    - 150, 500 and 900
+    answer: 0
+    explain: Just inside, on the edge, just outside.
+challenge:
+  prompt: Grabby's motor must cool down when it is 70 °C or hotter. Someone wrote `if temp > 70:`. Which temperature does it get wrong?
+  choices:
+  - '70'
+  - '71'
+  - '69'
+  - None, it is right
+  answer: 0
+  explain: '''70 or hotter'' includes 70, but 70 > 70 is False. Only the edge is wrong, so `>=` is the fix.'

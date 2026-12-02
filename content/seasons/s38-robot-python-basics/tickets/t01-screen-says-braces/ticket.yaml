@@ -1,0 +1,10 @@
+id: s38-t01
+title: "Grabby's screen shows {battery}"
+type: bug
+level: intern
+track: robotics
+concepts: [variables, strings]
+new_concept: strings
+estimated_minutes: 10
+tests_visible: true
+files_editable: [grabby/status.py]

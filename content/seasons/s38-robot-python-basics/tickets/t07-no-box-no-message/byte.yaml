@@ -1,0 +1,14 @@
+# Wrong: Byte hides the crash with str(), and the screen says slot None.
+suggestion:
+  file: grabby/shelf.py
+  find: '    return "Picking " + label + " from slot " + slot'
+  replace: '    return "Picking " + label + " from slot " + str(slot)'
+  correct: false
+  says: str() turns anything into text, so the + works every time. No more TypeError.
+  why:
+    choices:
+    - 'Accept: the TypeError is gone, so the screen shows a message for any label'
+    - 'Accept: str(None) gives an empty string, so the slot is just left out'
+    - 'Reject: the screen would say Picking springs from slot None, a box that does not exist'
+    answer: 2
+  explain: '`str(None)` is the text `"None"`. Grabby would announce it is picking springs from slot None. The missing case needs its own message, chosen with `if slot is None`.'
