@@ -1,18 +1,19 @@
 "use client";
-// First-visit intro: how a day at Orbit Orders works, in four steps, and where to
+// First-visit intro: meet Grabby, how a ticket works in four steps, and where to
 // start (the learning track, lib/game/tracks.ts), in the same one step.
 // A proper modal dialog: focus starts on the CTA, Tab stays inside, and Esc
 // closes it without choosing a track (the home then offers a quiet "Choose a track").
 import { useEffect, useRef, useState } from "react";
 import { actions } from "@/lib/progress/store";
 import { DEFAULT_TRACK, type Track } from "@/lib/game/tracks";
+import GrabbyBench from "./GrabbyBench";
 import TrackChoice from "./TrackChoice";
 
 const STEPS = [
-  { title: "Read the ticket", text: "A teammate explains what's broken and why it matters to customers." },
-  { title: "Learn the idea", text: "Each ticket brings one new idea, explained in a 2-minute lesson: one new idea at a time, built on what you already know." },
-  { title: "Fix the code & run the checks", text: "Edit the real app's code right in your browser. Run the checks as often as you like: no lives, no penalties." },
-  { title: "Merge, earn XP, level up", text: "When every check is green, your change is accepted into the app (developers call this \"merging a pull request\", or PR). Stuck? Each hint costs 20 XP of the ticket's reward (at most 60%). A quick quiz earns bonus XP." },
+  { title: "Read the ticket", text: "Rosa, Grabby's engineer, tells you what the arm got wrong and why it matters on the packing floor." },
+  { title: "Learn the idea", text: "A 2-minute lesson with a quick question at each step. One new idea per ticket, built on the last one." },
+  { title: "Fix the code and run it", text: "Edit Grabby's real code in your browser and run the checks as often as you like. No lives, nothing to lose." },
+  { title: "Watch Grabby work", text: "All green and Grabby packs the box, a new part of its screen switches on, and you earn XP toward your next rank." },
 ];
 
 // Radios that aren't the group's Tab stop (tabindex -1) are not Tab stops here either.
@@ -69,13 +70,14 @@ export default function Onboarding({ bridgeTickets = 0 }: { bridgeTickets?: numb
       data-testid="onboarding"
     >
       <div className="w-full max-w-lg rounded-lg border border-rule bg-panel p-6 shadow-2xl">
-        <p className="text-sm font-semibold text-slate-300">Day 1 at Orbit Orders</p>
-        <h2 id="onboarding-title" className="mt-1 text-2xl font-bold text-white">You&apos;re hired.</h2>
+        <p className="text-sm font-semibold text-slate-300">Day 1 on the packing bench</p>
+        <h2 id="onboarding-title" className="mt-1 text-2xl font-bold text-white">You&apos;re hired. Meet Grabby.</h2>
         <p className="mt-2 text-slate-300">
-          You just joined a small food-delivery startup as a junior developer. Your teammate Byte is an AI that writes code
-          fast but not always right. You&apos;ll learn to code by working on the real app, one short ticket at a time, and
-          learn to check, debug and fix what the AI writes.
+          Grabby is the robot arm that packs every parcel at Orbit Orders, and its code has bugs. Some of it came from Byte,
+          an AI teammate that writes fast but not always right. You&apos;ll learn Python by fixing that code, one 10-minute
+          ticket at a time, and watch Grabby get better with every fix. No experience needed.
         </p>
+        <GrabbyBench state="idle" demo className="mt-4" />
         <ol className="mt-5 space-y-3">
           {STEPS.map((s, i) => (
             <li key={s.title} className="flex gap-3">

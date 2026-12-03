@@ -17,6 +17,7 @@ import Icon from "./icons/Icon";
 import NameTag from "./icons/NameTag";
 import type { IconName } from "@/lib/icons";
 import TodayCard from "./TodayCard";
+import GrabbyBench from "./GrabbyBench";
 import NextTicketSlip from "./NextTicketSlip";
 import { useIsClient } from "@/lib/useIsClient";
 import AppPreview, { featuresShippedText } from "./AppPreview";
@@ -487,12 +488,13 @@ function Pitch({ current, where }: { current: TicketSummary | undefined; where?:
     <section aria-labelledby="pitch-title" className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] md:gap-12">
       <div className="min-w-0">
         <h1 id="pitch-title" className="font-display text-[1.75rem] leading-[1.1] font-bold text-ink sm:text-[2.6rem]">
-          Learn to code with an AI teammate, and learn to catch its mistakes.
+          Learn Python by teaching a robot arm to do its job.
         </h1>
         <p className="mt-3 max-w-prose text-base text-slate-200 sm:mt-4 sm:text-lg">
-          Byte, the office AI at Orbit Orders, writes code fast but not always right. You&apos;ll learn Python by reading, running and fixing the
-          real code of one growing food-delivery app, so you can decide what ships.
+          Grabby packs every parcel at Orbit Orders, and its code needs you. Fix one small bug at a time, with Byte, an AI teammate that writes
+          fast but not always right, and watch the arm get better with every fix.
         </p>
+        <GrabbyBench state="idle" demo className="mt-4 sm:mt-5" />
         <ol className="mt-4 grid max-w-xl sm:mt-6 grid-cols-2 gap-x-6 gap-y-2 text-[15px] text-slate-200 sm:grid-cols-4" aria-label="How a ticket works">
           {["Read the ticket", "Learn the idea", "Fix and run", "Merge it"].map((s, i) => (
             <li key={s} className="flex items-baseline gap-2">

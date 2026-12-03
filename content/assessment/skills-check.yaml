@@ -13,11 +13,11 @@ items:
     kind: predict
     prompt: "What does this print?"
     code: |
-      prices = [300, 450, 250]
+      weights = [300, 450, 250]
       total = 0
-      for p in prices:
-          if p > 300:
-              total += p
+      for w in weights:
+          if w > 300:
+              total += w
       print(total)
     choices: ["450", "750", "1000", "0"]
     answer: 0
@@ -29,65 +29,65 @@ items:
     code: |
       def label(n):
           if n == 1:
-              return "1 item"
-          print(f"{n} items")
+              return "1 box"
+          print(f"{n} boxes")
 
       text = label(3)
       print(text)
-    choices: ["3 items\nNone", "3 items", "None", "3 items\n3 items"]
+    choices: ["3 boxes\nNone", "3 boxes", "None", "3 boxes\n3 boxes"]
     answer: 0
     explain: >
-      label(3) prints "3 items" but never reaches a return, so it returns None,
+      label(3) prints "3 boxes" but never reaches a return, so it returns None,
       and print(text) prints None.
 
   - id: predict-shared-list
     kind: predict
     prompt: "What does this print?"
     code: |
-      cart = ["pizza"]
-      saved = cart
-      saved.append("salad")
-      print(len(cart), len(saved))
+      tray = ["bolts"]
+      saved = tray
+      saved.append("nuts")
+      print(len(tray), len(saved))
     choices: ["1 2", "2 2", "2 1", "1 1"]
     answer: 1
-    explain: "saved = cart doesn't copy the list: both names point at the same list, so both have 2 items."
+    explain: "saved = tray doesn't copy the list: both names point at the same list, so both have 2 items."
 
   # ---------- which input catches the bug? ----------
   - id: catch-free-delivery
     kind: catch_input
     prompt: "Byte wrote this function; the docstring is the spec. Which test input catches its bug?"
     code: |
-      def delivery_fee(subtotal_cents):
-          """Free delivery from $25.00 (2500 cents) up. Otherwise 399."""
-          if subtotal_cents > 2500:
-              return 0
-          return 399
+      def grippers_needed(weight_g):
+          """Boxes from 2500 g up need both grippers (2). Lighter boxes need 1."""
+          if weight_g > 2500:
+              return 2
+          return 1
     reference: |
-      def delivery_fee(subtotal_cents):
-          if subtotal_cents >= 2500:
-              return 0
-          return 399
-    call: "delivery_fee({input})"
+      def grippers_needed(weight_g):
+          if weight_g >= 2500:
+              return 2
+          return 1
+    call: "grippers_needed({input})"
     choices: ["1000", "2500", "4000", "2499"]
     answer: 1
-    explain: "Exactly 2500 should be free, but > makes it pay 399. Every other input gives the right fee."
+    explain: "Exactly 2500 g needs both grippers, but > gives it only 1. Every other input gives the right answer."
 
   - id: catch-empty-ratings
     kind: catch_input
     prompt: "Byte wrote this function; the docstring is the spec. Which test input catches its bug?"
     code: |
-      def average_rating(ratings):
-          """Average of the ratings, or 0 when there are none yet."""
-          return sum(ratings) / len(ratings)
+      def average_force(readings):
+          """Average of the grip force readings, or 0 when there are none yet."""
+          return sum(readings) / len(readings)
     reference: |
-      def average_rating(ratings):
-          if not ratings:
+      def average_force(readings):
+          if not readings:
               return 0
-          return sum(ratings) / len(ratings)
-    call: "average_rating({input})"
+          return sum(readings) / len(readings)
+    call: "average_force({input})"
     choices: ["[4, 5]", "[]", "[3]", "[5, 5, 5]"]
     answer: 1
-    explain: "With no ratings, len(ratings) is 0 and Byte's code crashes with ZeroDivisionError instead of returning 0."
+    explain: "With no readings, len(readings) is 0 and Byte's code crashes with ZeroDivisionError instead of returning 0."
 
   - id: catch-leading-spaces
     kind: catch_input
@@ -111,75 +111,75 @@ items:
     kind: spot_line
     prompt: "Byte wrote this. Which line has the bug?"
     code: |
-      def count_late(orders):
-          """How many orders took MORE than 45 minutes."""
-          late = 0
-          for minutes in orders:
-              if minutes > 45:
-                  late = 1
-          return late
-    choices: ["late = 0", "for minutes in orders:", "if minutes > 45:", "late = 1"]
+      def count_slow(picks):
+          """How many picks took MORE than 45 seconds."""
+          slow = 0
+          for seconds in picks:
+              if seconds > 45:
+                  slow = 1
+          return slow
+    choices: ["slow = 0", "for seconds in picks:", "if seconds > 45:", "slow = 1"]
     answer: 3
-    fix: "late += 1"
+    fix: "slow += 1"
     check: |
-      assert count_late([50, 60, 10]) == 2
-    explain: "late = 1 sets the count to 1 every time instead of adding one. It should be late += 1."
+      assert count_slow([50, 60, 10]) == 2
+    explain: "slow = 1 sets the count to 1 every time instead of adding one. It should be slow += 1."
 
   - id: spot-tip-percent
     kind: spot_line
     prompt: "Byte wrote this. Which line has the bug?"
     code: |
-      def total_with_tip(subtotal, tip_percent):
-          """Subtotal plus a tip. tip_percent is a percentage, e.g. 10 means 10%."""
-          tip = subtotal * tip_percent
-          return subtotal + tip
-    choices: ["def total_with_tip(subtotal, tip_percent):", "tip = subtotal * tip_percent", "return subtotal + tip"]
+      def weight_with_foam(boxes_g, foam_percent):
+          """Box weight plus packing foam. foam_percent is a percentage, e.g. 10 means 10%."""
+          foam = boxes_g * foam_percent
+          return boxes_g + foam
+    choices: ["def weight_with_foam(boxes_g, foam_percent):", "foam = boxes_g * foam_percent", "return boxes_g + foam"]
     answer: 1
-    fix: "tip = subtotal * tip_percent / 100"
+    fix: "foam = boxes_g * foam_percent / 100"
     check: |
-      assert total_with_tip(2000, 10) == 2200
-    explain: "10 means 10%, so the tip is subtotal * tip_percent / 100. Byte multiplies by 10: a 1000% tip."
+      assert weight_with_foam(2000, 10) == 2200
+    explain: "10 means 10%, so the foam is boxes_g * foam_percent / 100. Byte multiplies by 10: 1000% foam."
 
   - id: spot-cheapest
     kind: spot_line
     prompt: "Byte wrote this. Which line has the bug?"
     code: |
-      def cheapest(prices):
-          """The lowest price in a non-empty list."""
-          best = prices[0]
-          for p in prices:
-              if p > best:
-                  best = p
+      def lightest(weights):
+          """The lowest weight in a non-empty list."""
+          best = weights[0]
+          for w in weights:
+              if w > best:
+                  best = w
           return best
-    choices: ["best = prices[0]", "for p in prices:", "if p > best:", "return best"]
+    choices: ["best = weights[0]", "for w in weights:", "if w > best:", "return best"]
     answer: 2
-    fix: "if p < best:"
+    fix: "if w < best:"
     check: |
-      assert cheapest([5, 2, 9]) == 2
-    explain: "p > best keeps the HIGHEST price. To find the cheapest it must be p < best."
+      assert lightest([5, 2, 9]) == 2
+    explain: "w > best keeps the HEAVIEST weight. To find the lightest it must be w < best."
 
   # ---------- pick the right one of Byte's 3 answers ----------
   - id: pick-opening-hours
     kind: pick_answer
     prompt: >
-      Spec: is_open(hour) is True from 11:00 up to (but not including) 22:00.
-      You asked Byte three times and got three answers. Which one is right?
+      Spec: on_shift(hour) is True when Grabby works: from 11:00 up to (but not
+      including) 22:00. You asked Byte three times and got three answers. Which one is right?
     choices:
-      - "def is_open(hour):\n    return hour >= 11 and hour < 22"
-      - "def is_open(hour):\n    return hour > 11 and hour <= 22"
-      - "def is_open(hour):\n    return hour >= 11 or hour < 22"
+      - "def on_shift(hour):\n    return hour >= 11 and hour < 22"
+      - "def on_shift(hour):\n    return hour > 11 and hour <= 22"
+      - "def on_shift(hour):\n    return hour >= 11 or hour < 22"
     answer: 0
     check: |
-      assert is_open(11) and is_open(21)
-      assert not is_open(10) and not is_open(22)
+      assert on_shift(11) and on_shift(21)
+      assert not on_shift(10) and not on_shift(22)
     explain: >
-      11 is open and 22 is closed: hour >= 11 and hour < 22. The second answer gets
+      11 is on shift and 22 is off: hour >= 11 and hour < 22. The second answer gets
       both edges wrong, and the third uses `or`, which is True for every hour.
 
   - id: pick-unique-ids
     kind: pick_answer
     prompt: >
-      Spec: unique_ids(ids) returns the order ids without repeats, keeping the order
+      Spec: unique_ids(ids) returns the packing job ids without repeats, keeping the order
       each id was first seen. Which of Byte's three answers is right?
     choices:
       - "def unique_ids(ids):\n    return list(set(ids))"
@@ -196,16 +196,16 @@ items:
   - id: pick-menu-price
     kind: pick_answer
     prompt: >
-      Spec: price_of(menu, item) returns the item's price from the menu dict, or None
-      if the item isn't on the menu. Which of Byte's three answers is right?
+      Spec: slot_of(shelf, part) returns the part's slot from the shelf dict, or None
+      if the part isn't on the shelf. Which of Byte's three answers is right?
     choices:
-      - "def price_of(menu, item):\n    return menu[item]"
-      - "def price_of(menu, item):\n    return menu.get(item)"
-      - "def price_of(menu, item):\n    return menu.get_or_none(item)"
+      - "def slot_of(shelf, part):\n    return shelf[part]"
+      - "def slot_of(shelf, part):\n    return shelf.get(part)"
+      - "def slot_of(shelf, part):\n    return shelf.get_or_none(part)"
     answer: 1
     check: |
-      assert price_of({"pizza": 1200}, "pizza") == 1200
-      assert price_of({"pizza": 1200}, "sushi") is None
+      assert slot_of({"bolts": "A1"}, "bolts") == "A1"
+      assert slot_of({"bolts": "A1"}, "nuts") is None
     explain: >
-      menu[item] crashes with KeyError for a missing item, and dicts have no
-      get_or_none method (Byte made it up). dict.get(item) returns None when it's missing.
+      shelf[part] crashes with KeyError for a missing part, and dicts have no
+      get_or_none method (Byte made it up). dict.get(part) returns None when it's missing.

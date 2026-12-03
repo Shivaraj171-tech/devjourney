@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { TicketType } from "@/lib/content/types";
 import { QUIZ_XP_PER_CORRECT, type TicketXp } from "@/lib/game/rules";
+import GrabbyBench from "./GrabbyBench";
 import MergeJuice from "./MergeJuice";
 
 type Props = {
@@ -34,7 +35,7 @@ const VARIANT_TEXT: Partial<Record<TicketType, Wording>> = {
 export default function SolvedModal({ xp, isRead, variant, ticket, hasQuiz, nextTicket, reveal, onQuiz, onClose }: Props) {
   const text: Wording = (variant && VARIANT_TEXT[variant]) ?? (isRead
     ? { title: "Ticket closed", stamp: "CLOSED", blurb: "You read code you didn't write, and explained what it does." }
-    : { title: "PR merged", stamp: "MERGED", blurb: "All checks green. It goes out with the next release." });
+    : { title: "PR merged", stamp: "MERGED", blurb: "All checks green. Grabby runs your fix from the next shift." });
   // The time on the stamp: when the merge happened (the modal opens right then).
   const [time] = useState(() => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false }));
 
@@ -86,6 +87,8 @@ export default function SolvedModal({ xp, isRead, variant, ticket, hasQuiz, next
         <h2 id="solved-title" className="font-display text-2xl font-bold text-ink">{text.title}</h2>
         <p className="mt-1 text-slate-200">{text.blurb}</p>
         {reveal}
+        {/* The arm acts it out: the box goes on the tray (a still pose with reduced motion). */}
+        {!isRead && <GrabbyBench state="pass" className="mt-4" />}
 
         {/* The spike: its point shows above the slip, the slip is pushed down onto it. */}
         <div className="relative mt-5 pt-7">

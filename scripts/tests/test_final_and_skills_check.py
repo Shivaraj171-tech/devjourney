@@ -190,8 +190,8 @@ class SkillsCheckTests(unittest.TestCase):
 
     def test_spot_line_code_that_already_passes_is_flagged(self):
         item = next(i for i in self.data["items"] if i["id"] == "spot-count-late")
-        item["code"] = item["code"].replace("late = 1", "late += 1")
-        item["choices"][3] = "late += 1"
+        item["code"] = item["code"].replace("slow = 1", "slow += 1")
+        item["choices"][3] = "slow += 1"
         errors = self.check(self.data)
         self.assertTrue(any("already passes the check" in e for e in errors), errors)
 

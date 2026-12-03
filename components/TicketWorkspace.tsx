@@ -47,6 +47,7 @@ import type { RunResult, TestResult, TraceResult } from "@/lib/runner/types";
 import { codeRunActions } from "@/lib/progress/store";
 import AdaptiveHelpCard from "./AdaptiveHelp";
 import ByteTrustNudge from "./ByteTrustNudge";
+import GrabbyBench, { type BenchState } from "./GrabbyBench";
 
 type Props = {
   ticket: Ticket;
@@ -415,6 +416,9 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
           ? "All checks passed."
           : `${passCount(result)} of ${checks.length} checks passing.`;
 
+  // Grabby acts out the last run (components/GrabbyBench.tsx).
+  const benchState: BenchState = running ? "running" : !result ? "idle" : !result.error && result.passed ? "pass" : "fail";
+
   // ----- the results pane's content (desktop pane, or the phone's Checks step) -----
   const checksContent = (
     <>
@@ -425,6 +429,9 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
         </div>
       )}
       {pythonState === "loading" && !result && <PythonLoading view={loading} />}
+      {checks.length > 0 && (
+        <GrabbyBench state={benchState} total={checks.length} runKey={passHistory.length} className="mb-3" />
+      )}
       <AdaptiveHelpCard ticket={ticket} tp={tp} result={result} onStepThrough={pythonState === "ready" ? stepThrough : undefined} onShowBrief={() => setStep("brief")} />
       <TestResults result={result} running={running} total={checks.length} onStepThrough={pythonState === "ready" ? stepThrough : undefined} tracing={tracing} />
       {/* Robotics Lab: what the run drew (`from lab import viz`), under the checks. A new run replays it. */}

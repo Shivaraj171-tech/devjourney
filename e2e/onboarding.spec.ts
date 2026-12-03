@@ -8,6 +8,7 @@ test("first-visit onboarding can be dismissed and stays dismissed", async ({ pag
   const onboarding = page.getByTestId("onboarding");
   await expect(onboarding).toBeVisible();
   await expect(onboarding).toContainText("You're hired.");
+  await expect(onboarding.getByTestId("grabby-bench")).toHaveAttribute("data-state", "demo");
 
   await onboarding.getByRole("button", { name: /Let's go/ }).click();
   await expect(onboarding).toHaveCount(0);
@@ -39,13 +40,17 @@ test("'Done when' checklist ticks from the latest run and failures are explained
   await expect(checklist.locator('[data-check="pending"]')).toHaveCount(0);
   await expect(checklist.locator('[data-check="fail"]').first()).toBeVisible();
   await expect(page.getByTestId("explanation").first()).toBeVisible();
+  // Grabby acts out the run: a red run is a fumble.
+  await expect(page.getByTestId("results-scroll").getByTestId("grabby-bench")).toHaveAttribute("data-state", "fail");
 
   // Solution: every check is ticked.
   const file = t01.filesEditable[0];
   await setEditorFile(page, t01.id, file, solutionFile(t01, file));
   await runTests(page);
   await expect(page.getByTestId("run-summary")).toContainText("All checks passed");
+  await expect(page.getByTestId("solved-modal").getByTestId("grabby-caption")).toHaveText("Box packed.");
   await page.getByTestId("solved-modal").getByRole("button", { name: "Stay here" }).click();
+  await expect(page.getByTestId("results-scroll").getByTestId("grabby-bench")).toHaveAttribute("data-state", "pass");
   await expect(checklist.locator('[data-check="pass"]')).toHaveCount(count);
   await expect(checklist.locator('[data-check="fail"]')).toHaveCount(0);
 
