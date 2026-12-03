@@ -1,0 +1,11 @@
+2026-11-19 12:31:07 INFO  battery.api     POST /battery/run arm=a-1042 wh=500 job=j-7731
+2026-11-19 12:31:07 INFO  battery.ledger  charge_left(a-1042) = 620 -> can_run(500) = True
+2026-11-19 12:31:07 INFO  battery.ledger  run ok arm=a-1042 charge_left=120
+2026-11-19 12:58:40 ERROR arm.a-1042      motor brownout during lift (job j-7731), gripper stopped
+2026-11-19 23:59:00 INFO  nightly.audit   arm=a-1042 entries: charge +620 (dock-7102), drain -300, job -500 (j-7731)
+2026-11-19 23:59:00 WARN  nightly.audit   arm=a-1042 sum of all ledger entries = -180 (NEGATIVE)
+2026-11-19 23:59:00 INFO  nightly.audit   arm=a-2290 entries: charge +900 (dock-6610), drain -900, job -400 (j-7790)
+2026-11-19 23:59:00 WARN  nightly.audit   arm=a-2290 sum of all ledger entries = -400 (NEGATIVE)
+2026-11-19 23:59:00 INFO  nightly.audit   arm=a-3001 entries: charge +250 (dock-7001), job -100 (j-7044)
+2026-11-19 23:59:00 INFO  nightly.audit   arm=a-3001 sum of all ledger entries = 150 (ok)
+2026-11-19 23:59:01 WARN  nightly.audit   37 arms with a negative charge. Every one of them has a "drain" entry.
