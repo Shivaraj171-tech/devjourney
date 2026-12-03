@@ -299,3 +299,85 @@ h1, h2, h3 {
 .ticket-page .monaco-editor :focus-visible {
   outline: none;
 }
+
+/* Grabby on the bench (components/GrabbyBench.tsx): the arm acts out the last run.
+   Shoulder pivot (120, 88), elbow pivot (120, 50), in the drawing's own units.
+   -60deg / -69deg reaches the box on the left; +60deg / +69deg reaches the tray. */
+.gb-shoulder { transform-origin: 120px 88px; }
+.gb-elbow { transform-origin: 120px 50px; }
+.gb-box-carry { transform-box: fill-box; transform-origin: center; }
+
+.gb-pass .gb-shoulder { animation: gb-pass-shoulder 2.6s ease-in-out both; }
+.gb-pass .gb-elbow { animation: gb-pass-elbow 2.6s ease-in-out both; }
+.gb-pass .gb-box-carry { animation: gb-pass-carry 2.6s ease-in-out both; }
+.gb-pass .gb-box-pick { animation: gb-pass-pick 2.6s step-end both; }
+.gb-pass .gb-box-tray { animation: gb-pass-tray 2.6s step-end both; }
+.gb-pass .gb-led { animation: gb-led-pop 0.5s ease-out 2.3s both; }
+
+@keyframes gb-pass-shoulder {
+  0% { transform: none; }
+  25%, 35% { transform: rotate(-60deg); }
+  55% { transform: rotate(-5deg); }
+  78%, 86% { transform: rotate(60deg); }
+  100% { transform: none; }
+}
+@keyframes gb-pass-elbow {
+  0% { transform: none; }
+  25%, 35% { transform: rotate(-69deg); }
+  55% { transform: rotate(-20deg); }
+  78%, 86% { transform: rotate(69deg); }
+  100% { transform: none; }
+}
+@keyframes gb-pass-carry {
+  0%, 31% { opacity: 0; transform: rotate(129deg); }
+  32% { opacity: 1; transform: rotate(129deg); }
+  55% { opacity: 1; transform: rotate(25deg); }
+  78%, 82% { opacity: 1; transform: rotate(-129deg); }
+  83%, 100% { opacity: 0; transform: rotate(-129deg); }
+}
+@keyframes gb-pass-pick { 0% { opacity: 1; } 32%, 100% { opacity: 0; } }
+@keyframes gb-pass-tray { 0% { opacity: 0; } 83%, 100% { opacity: 1; } }
+@keyframes gb-led-pop { 0% { transform: scale(1); } 50% { transform: scale(1.8); } 100% { transform: scale(1); } }
+.gb-led { transform-box: fill-box; transform-origin: center; }
+
+/* Some checks red: reach, miss, wobble, come back empty. */
+.gb-fail .gb-shoulder { animation: gb-fail-shoulder 1.8s ease-in-out both; }
+.gb-fail .gb-elbow { animation: gb-fail-elbow 1.8s ease-in-out both; }
+.gb-fail .gb-box-pick { transform-box: fill-box; transform-origin: bottom center; animation: gb-fail-box 1.8s ease-in-out both; }
+@keyframes gb-fail-shoulder {
+  0% { transform: none; }
+  35% { transform: rotate(-56deg); }
+  45% { transform: rotate(-50deg); }
+  52% { transform: rotate(-56deg); }
+  60% { transform: rotate(-50deg); }
+  100% { transform: none; }
+}
+@keyframes gb-fail-elbow {
+  0% { transform: none; }
+  35% { transform: rotate(-62deg); }
+  60% { transform: rotate(-55deg); }
+  100% { transform: none; }
+}
+@keyframes gb-fail-box {
+  0%, 38% { transform: none; }
+  44% { transform: rotate(-8deg); }
+  50% { transform: rotate(6deg); }
+  56%, 100% { transform: none; }
+}
+
+/* Running: a small "thinking" sway and a blinking light, until the result is in. */
+.gb-running .gb-shoulder { animation: gb-think 1.2s ease-in-out infinite alternate; }
+.gb-running .gb-led { animation: gb-blink 0.6s steps(2, jump-none) infinite; }
+@keyframes gb-think { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes gb-blink { from { opacity: 1; } to { opacity: 0.25; } }
+
+/* Home page: the packing loop, with a rest between boxes. */
+.gb-demo .gb-shoulder { animation: gb-pass-shoulder 2.6s ease-in-out 0.6s infinite; }
+.gb-demo .gb-elbow { animation: gb-pass-elbow 2.6s ease-in-out 0.6s infinite; }
+.gb-demo .gb-box-carry { animation: gb-pass-carry 2.6s ease-in-out 0.6s infinite; }
+.gb-demo .gb-box-pick { animation: gb-pass-pick 2.6s step-end 0.6s infinite; }
+.gb-demo .gb-box-tray { animation: gb-pass-tray 2.6s step-end 0.6s infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gb * { animation: none !important; }
+}

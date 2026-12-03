@@ -54,7 +54,7 @@ test("first visit: the pitch, Floor 1 open, and no empty sections", async ({ pag
   await page.goto("/");
   await dismissOnboarding(page);
 
-  await expect(page.getByRole("heading", { level: 1, name: /catch its mistakes/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /teaching a robot arm/ })).toBeVisible();
   await expect(page.getByTestId("today-card")).toHaveCount(0);
   // Nothing to show yet: no zero stats, no 0/0 score table, no locked warm-up.
   await expect(page.getByTestId("hitl-score")).toHaveCount(0);
@@ -101,7 +101,7 @@ test("returning player: a Today card replaces the pitch, and the current floor i
   await expect(page.getByTestId("continue")).toHaveAttribute("href", new RegExp(`/ticket/${season2[0].id}/?$`));
   await expect(page.getByTestId("today-warmup")).toContainText(/ready|done/i);
   await expect(page.getByTestId("today-rank")).toContainText(/XP to|max rank/);
-  await expect(page.getByRole("heading", { name: /catch its mistakes/ })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /teaching a robot arm/ })).toHaveCount(0);
 
   // Floor 1 is finished: collapsed, with the review link still at hand. Floor 2 is open.
   await expect(page.getByTestId("floor-1")).toHaveAttribute("data-expanded", "false");
