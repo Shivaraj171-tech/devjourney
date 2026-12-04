@@ -315,8 +315,8 @@ function loadReview(dir: string): Review {
 
 type WalkthroughYaml = {
   problem: string;
-  figure?: unknown;
-  steps: { id: string; title: string; body: string; ask: string; answer: WalkAnswer; hint: string; mistakes?: WalkMistake[]; explain: string }[];
+  figures?: unknown[];
+  steps: { id: string; title: string; body: string; ask: string; answer: WalkAnswer; hint: string; mistakes?: WalkMistake[]; explain: string; figures?: unknown[] }[];
   solution: string;
   verify: string;
 };
@@ -326,8 +326,8 @@ function loadWalkthrough(dir: string): Walkthrough {
   const meta = readYaml<WalkthroughYaml>(join(dir, "walkthrough.yaml"));
   return {
     problem: meta.problem,
-    ...(meta.figure ? { figure: meta.figure } : {}),
-    steps: meta.steps.map((s) => ({ id: s.id, title: s.title, body: s.body, ask: s.ask, answer: s.answer, hint: s.hint, mistakes: s.mistakes ?? [], explain: s.explain })),
+    figures: meta.figures ?? [],
+    steps: meta.steps.map((s) => ({ id: s.id, title: s.title, body: s.body, ask: s.ask, answer: s.answer, hint: s.hint, mistakes: s.mistakes ?? [], explain: s.explain, figures: s.figures ?? [] })),
     solution: meta.solution,
     verify: meta.verify,
   };

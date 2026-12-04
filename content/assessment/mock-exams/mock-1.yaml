@@ -448,7 +448,7 @@ questions:
       choices:
       - 'Explicit Euler: it is the most accurate.'
       - 'RK4 for every step: they never use Euler.'
-      - 'Semi-implicit Euler: same cost as explicit Euler, but it doesn''t pump energy into the system.'
+      - 'Semi-implicit Euler: same cost as explicit Euler, but with a small step it doesn''t keep adding energy.'
       answer: 2
   solution: |-
     ```text

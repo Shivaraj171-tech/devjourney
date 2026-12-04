@@ -311,6 +311,9 @@ test("an exploded loss (null) is kept as a gap; a point without x is dropped", (
   assert.match(chartSummary(chart), /train rises from 1 to 2 \(1 values not finite/);
   const flat = parseViz([{ kind: "chart", title: "Turn", series: [{ label: "turn", xs: [0, 1], ys: [12, 12] }] }])[0] as ChartItem;
   assert.equal(chartSummary(flat), "Turn: turn stays at 12.");
+  const speed = parseViz([{ kind: "chart", title: "Speed", caption: "Rest to rest.", hline: 25, hline_label: "limit", series: [{ label: "v", xs: [0, 1, 2], ys: [0, 30, 0] }] }])[0] as ChartItem;
+  assert.equal(chartSummary(speed), "Speed: v starts and ends at 0, peaking at 30; limit line at 25.");
+  assert.equal(speed.caption, "Rest to rest.");
   const dead = parseViz([{ kind: "chart", title: "Loss", series: [{ label: "train", xs: [0, 1], ys: [null, null] }] }])[0] as ChartItem;
   assert.match(chartSummary(dead), /no finite values/);
 });

@@ -6,16 +6,20 @@
 // gets its own note ("that's the transpose"), and after two tries "Show me" reveals the answer
 // (the step then doesn't count as right first time). At the end: the full worked answer laid
 // out for an examiner, and the Python that checks every number.
+// Pictures (walkthrough.yaml `figures`, drawn by the Lab viewer): the problem's set-up is shown
+// with the problem; a step's pictures open once the step is done, so they explain the number
+// just found and never give it away. Every number in them comes from the generator that also
+// writes `verify`.
 // Progress lives in this browser (localStorage), like the stepped lessons; closing the ticket
 // goes through the normal progress store (onComplete).
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { WalkStep, Walkthrough as Walk } from "@/lib/content/types";
-import { parseViz, type Frames3DItem } from "@/lib/lab/viz";
+import { parseViz } from "@/lib/lab/viz";
 import Link from "next/link";
 import { answerText, cellCount, checkStep, type StepVerdict } from "@/lib/game/walkthrough";
 import { EMPTY_WALK, readWalkSaved, withSlip, writeWalkSaved, type WalkSaved } from "@/lib/game/walkthroughSaved";
 import AnswerInput from "./AnswerInput";
-import Frames3DView from "./Frames3DView";
+import LabViewer from "./LabViewer";
 import Markdown from "./Markdown";
 import Icon from "@/components/icons/Icon";
 
@@ -40,7 +44,8 @@ export default function Walkthrough({ ticketId, walk, solved, onComplete }: Prop
     return () => cancelAnimationFrame(id);
   }, [ticketId, solved, walk.steps]);
 
-  const figure = useMemo(() => (walk.figure ? (parseViz([walk.figure]).find((v) => v.kind === "frames3d") as Frames3DItem | undefined) : undefined), [walk.figure]);
+  const figures = useMemo(() => parseViz(walk.figures), [walk.figures]);
+  const lastDone = [...walk.steps].reverse().find((s) => saved.done.includes(s.id))?.id;
   const doneCount = walk.steps.filter((s) => saved.done.includes(s.id)).length;
   const current = walk.steps.find((s) => !saved.done.includes(s.id));
   const finished = loaded && !current;
@@ -76,13 +81,17 @@ export default function Walkthrough({ ticketId, walk, solved, onComplete }: Prop
           </h3>
           <Markdown text={walk.problem} />
         </section>
-        {figure && (
-          <details className="rounded-lg border border-rule" data-testid="walk-figure">
-            <summary className="cursor-pointer px-4 py-2.5 font-semibold text-ink">See the frames in 3D</summary>
-            <div className="p-2">
-              <Frames3DView item={figure} />
-            </div>
-          </details>
+        {figures.length > 0 && (
+          <LabViewer
+            items={figures}
+            layout="narrow"
+            testId="walk-figures"
+            heading={
+              <>
+                Picture it<span className="font-normal text-slate-300">: drag to turn a 3D view, press play to replay</span>
+              </>
+            }
+          />
         )}
         <p className="text-sm text-slate-300">
           Work each step out on paper first, then type the result. Numbers can be decimals or exact forms like <code>sqrt(3)/2</code> or <code>pi/4</code>.
@@ -91,7 +100,9 @@ export default function Walkthrough({ ticketId, walk, solved, onComplete }: Prop
         <ol className="space-y-3">
           {walk.steps.map((step, i) => {
             const isDone = saved.done.includes(step.id);
-            if (isDone) return <DoneStep key={step.id} n={i + 1} step={step} shown={saved.shown.includes(step.id)} firstTry={saved.firstTry.includes(step.id)} />;
+            if (isDone)
+              // Keyed on `latest`, so a step folds its picture away once the next one is done.
+              return <DoneStep key={`${step.id}-${step.id === lastDone}`} n={i + 1} step={step} shown={saved.shown.includes(step.id)} firstTry={saved.firstTry.includes(step.id)} latest={step.id === lastDone} />;
             if (step !== current || !loaded) return null;
             return (
               <ActiveStep
@@ -145,7 +156,10 @@ export default function Walkthrough({ ticketId, walk, solved, onComplete }: Prop
   );
 }
 
-function DoneStep({ n, step, shown, firstTry }: { n: number; step: WalkStep; shown: boolean; firstTry: boolean }) {
+function DoneStep({ n, step, shown, firstTry, latest }: { n: number; step: WalkStep; shown: boolean; firstTry: boolean; latest: boolean }) {
+  const figures = useMemo(() => parseViz(step.figures), [step.figures]);
+  // The step just finished shows its picture; earlier ones fold it away (one click to reopen).
+  const [open, setOpen] = useState(latest);
   return (
     <li className="rounded-lg border border-rule px-4 py-3" data-testid={`walk-step-${step.id}`} data-state="done">
       <p className="font-semibold text-ink">
@@ -156,6 +170,12 @@ function DoneStep({ n, step, shown, firstTry }: { n: number; step: WalkStep; sho
       <div className="mt-1.5 text-sm">
         <Markdown text={step.explain} />
       </div>
+      {figures.length > 0 && (
+        <details className="mt-2" open={open} onToggle={(e) => setOpen(e.currentTarget.open)} data-testid={`walk-step-figures-${step.id}`}>
+          <summary className="cursor-pointer text-sm font-semibold text-ink">See what this step means</summary>
+          <div className="mt-2">{open && <LabViewer items={figures} layout="narrow" testId={`walk-step-viewer-${step.id}`} heading="What you just worked out" />}</div>
+        </details>
+      )}
     </li>
   );
 }

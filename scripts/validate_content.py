@@ -1059,7 +1059,8 @@ def check_walkthrough(ticket_dir):
     """walkthrough.yaml: an exam problem solved in checked steps (components/Walkthrough.tsx).
 
         problem: |                     # the problem as on the paper (Markdown)
-        figure: {kind: frames3d, ...}  # optional 3D sketch (lib/lab/viz.ts)
+        figures:                       # optional pictures shown with the problem (lib/lab/viz.ts):
+          - {kind: frames3d, ...}      #   arm, chart, frames3d, grid or points, as `from lab import viz` draws
         steps:
           - id: rot01                  # unique, [a-z0-9_]
             title: "..."
@@ -1074,11 +1075,13 @@ def check_walkthrough(ticket_dir):
               - answer: [[...]]
                 say: "That's the transpose..."
             explain: "..."             # once right
+            figures: [...]             # optional: pictures shown once the step is done
         solution: |                    # the full worked answer (Markdown)
         verify: |                      # Python (stdlib only) that sets `answers = {step id: value}`
 
     Every number answer is verified: `verify` runs and must give each step's answer (within
     `tol`, or the same choice index). No mistake may itself be within `tol` of the answer.
+    Figures are checked against the Lab viewer's limits, so nothing is silently dropped.
     """
     try:
         data = yaml.safe_load((ticket_dir / "walkthrough.yaml").read_text(encoding="utf-8"))
@@ -1090,6 +1093,9 @@ def check_walkthrough(ticket_dir):
     for field in ("problem", "solution", "verify"):
         if not isinstance(data.get(field), str) or not data[field].strip():
             errors.append(f"walkthrough.yaml: '{field}' must be non-empty text")
+    if "figure" in data:
+        errors.append("walkthrough.yaml: 'figure' is now 'figures' (a list)")
+    errors += _check_figures("walkthrough.yaml figures", data.get("figures"))
     steps = data.get("steps")
     if not isinstance(steps, list) or len(steps) < 3:
         return errors + ["walkthrough.yaml: 'steps' must list at least 3 steps"]
@@ -1107,6 +1113,7 @@ def check_walkthrough(ticket_dir):
             if not isinstance(step.get(field), str) or not step[field].strip():
                 errors.append(f"{where} ({sid}): '{field}' must be non-empty text")
         errors += _check_walk_answer(f"{where} ({sid})", step.get("answer"), step.get("mistakes"))
+        errors += _check_figures(f"{where} ({sid}) figures", step.get("figures"))
     if errors or not isinstance(data.get("verify"), str):
         return errors
 
@@ -1121,6 +1128,67 @@ def check_walkthrough(ticket_dir):
     if not isinstance(computed, dict):
         return ["walkthrough.yaml: verify must set answers = {step id: value}"]
     return _compare_verified("walkthrough.yaml", [(st["id"], st["answer"]) for st in steps], computed)
+
+
+# The Lab viewer's limits (lib/lab/viz.ts VIZ_LIMITS): over them, the browser drops or cuts.
+FIG_LIMITS = {"items": 12, "frames": 400, "points": 600, "series": 6, "links": 6, "text": 120, "transforms": 12, "lines": 24, "arrows": 8}
+FIG_KINDS = {"arm", "chart", "frames3d", "grid", "points"}
+
+
+def _finite(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and abs(v) != float("inf")
+
+
+def _check_figures(where, figs):
+    """Walkthrough pictures: raw viz items in the Lab viewer's format, within its limits."""
+    if figs is None:
+        return []
+    if not isinstance(figs, list) or len(figs) > FIG_LIMITS["items"]:
+        return [f"{where}: must be a list of at most {FIG_LIMITS['items']} items"]
+    errors = []
+    for i, f in enumerate(figs):
+        w = f"{where}[{i}]"
+        if not isinstance(f, dict) or f.get("kind") not in FIG_KINDS:
+            errors.append(f"{w}: needs a kind in {sorted(FIG_KINDS)}")
+            continue
+        if not isinstance(f.get("title"), str) or not f["title"].strip():
+            errors.append(f"{w}: needs a title")
+        for key in ("title", "caption", "x_label", "y_label"):
+            if isinstance(f.get(key), str) and len(f[key]) > FIG_LIMITS["text"]:
+                errors.append(f"{w}: '{key}' is over {FIG_LIMITS['text']} characters (the viewer would cut it)")
+        k = f["kind"]
+        if k == "chart":
+            series = f.get("series")
+            if not isinstance(series, list) or not 1 <= len(series) <= FIG_LIMITS["series"]:
+                errors.append(f"{w}: a chart needs 1 to {FIG_LIMITS['series']} series")
+                continue
+            for s in series:
+                xs, ys = s.get("xs") if isinstance(s, dict) else None, s.get("ys") if isinstance(s, dict) else None
+                if not (isinstance(xs, list) and isinstance(ys, list) and 2 <= len(xs) == len(ys) <= FIG_LIMITS["points"] and all(map(_finite, xs + ys))):
+                    errors.append(f"{w}: each series needs equal xs and ys lists of 2 to {FIG_LIMITS['points']} numbers")
+        elif k == "arm":
+            lengths, frames = f.get("lengths"), f.get("frames")
+            n = len(lengths) if isinstance(lengths, list) else 0
+            if not (1 <= n <= FIG_LIMITS["links"] and all(map(_finite, lengths))):
+                errors.append(f"{w}: an arm needs 1 to {FIG_LIMITS['links']} link lengths")
+            elif not (isinstance(frames, list) and 1 <= len(frames) <= FIG_LIMITS["frames"] and all(isinstance(p, list) and len(p) == n and all(map(_finite, p)) for p in frames)):
+                errors.append(f"{w}: an arm needs 1 to {FIG_LIMITS['frames']} frames of {n} joint angles")
+        elif k == "frames3d":
+            frames = f.get("frames")
+            if not (isinstance(frames, list) and 1 <= len(frames) <= FIG_LIMITS["frames"]):
+                errors.append(f"{w}: frames3d needs 1 to {FIG_LIMITS['frames']} scenes")
+                continue
+            for scene in frames:
+                if not (isinstance(scene, list) and 1 <= len(scene) <= FIG_LIMITS["transforms"] and all(isinstance(m, list) and len(m) == 12 and all(map(_finite, m)) for m in scene)):
+                    errors.append(f"{w}: each scene needs 1 to {FIG_LIMITS['transforms']} transforms of 12 numbers")
+                    break
+            if isinstance(f.get("lines"), list) and len(f["lines"]) > FIG_LIMITS["lines"]:
+                errors.append(f"{w}: at most {FIG_LIMITS['lines']} lines")
+            for arrows in f.get("arrows") or []:
+                if isinstance(arrows, list) and len(arrows) > FIG_LIMITS["arrows"]:
+                    errors.append(f"{w}: at most {FIG_LIMITS['arrows']} arrows per scene")
+                    break
+    return errors
 
 
 def _check_walk_answer(where, ans, mistakes):
@@ -2273,7 +2341,7 @@ SLOP_SKIP_KEYS = {
     "target", "tickets", "season", "seed", "pieces", "blocks", "distractors", "snippet", "program", "source",
     "response_code", "check", "fix", "watch", "rows", "requires", "requires_any", "opens", "icon", "chain", "final", "lesson", "best",
     "correct", "partial", "author", "short_title", "bug_kind", "stdin", "func", "values", "columns",
-    "verify", "figure", "tol", "unit", "labels", "practice", "marks", "minutes",
+    "verify", "figure", "figures", "tol", "unit", "labels", "practice", "marks", "minutes",
 }
 EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿⭐⭕⌚-⏿]")
 SLOP_WORD = re.compile(r"[A-Za-z][A-Za-z'’]*")

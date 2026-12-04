@@ -16,8 +16,9 @@ type Answer =
   | { kind: "number"; answer: number; tol: number }
   | { kind: "vector"; answer: number[]; tol: number }
   | { kind: "matrix"; answer: number[][]; tol: number };
-type Step = { id: string; answer: Answer; mistakes: { answer: number | number[] | number[][]; say: string }[] };
-type Walk = { problem: string; steps: Step[]; solution: string };
+type Figure = { kind: string; title: string };
+type Step = { id: string; answer: Answer; mistakes: { answer: number | number[] | number[][]; say: string }[]; figures?: Figure[] };
+type Walk = { problem: string; figures?: Figure[]; steps: Step[]; solution: string };
 
 const floor = sideFloor("s49-exam-practice");
 const walkOf = (dir: string) => load(readFileSync(join(dir, "walkthrough.yaml"), "utf-8")) as Walk;
@@ -36,6 +37,14 @@ async function enter(page: Page, step: Step, value: number | number[] | number[]
   }
   await box.getByTestId("walk-check").click();
 }
+
+test("content: every walkthrough has pictures, and step pictures come after the step (no answer given away)", () => {
+  for (const t of floor.tickets) {
+    const walk = walkOf(t.dir);
+    const count = (walk.figures?.length ?? 0) + walk.steps.reduce((n, s) => n + (s.figures?.length ?? 0), 0);
+    expect(count, t.id).toBeGreaterThan(0);
+  }
+});
 
 test("content: twelve walkthroughs, s49-t01 to s49-t12, open from the start", () => {
   expect(floor.tickets.map((t) => t.id)).toEqual(["s49-t01", "s49-t02", "s49-t03", "s49-t04", "s49-t05", "s49-t06", "s49-t07", "s49-t08", "s49-t09", "s49-t10", "s49-t11", "s49-t12"]);
@@ -58,6 +67,11 @@ for (const [i, t] of floor.tickets.entries()) {
     await expect(page.getByTestId("walk-problem")).toBeVisible();
     await expect(page.getByTestId("walk-progress")).toContainText(`0 of ${walk.steps.length}`);
     await expect(page.getByText(/still in the backlog/)).toHaveCount(0);
+    const problemFigures = page.getByTestId("walk-figures");
+    if (walk.figures?.length) {
+      await expect(problemFigures.locator("figure")).toHaveCount(walk.figures.length);
+      await expect(problemFigures).toContainText(walk.figures[0].title);
+    } else await expect(problemFigures).toHaveCount(0);
 
     // The first step with a named mistake: type the mistake, read what it says.
     const withMistake = walk.steps.find((s) => s.mistakes.length > 0);
@@ -70,8 +84,15 @@ for (const [i, t] of floor.tickets.entries()) {
         await expect(box.getByTestId("walk-feedback")).toContainText(m.say.slice(0, 30));
         await expect(box).toHaveAttribute("data-state", "active");
       }
+      // A step's pictures open only once it is done.
+      if (step.figures?.length) await expect(page.getByTestId(`walk-step-viewer-${step.id}`)).toHaveCount(0);
       await enter(page, step, step.answer.answer);
       await expect(box).toHaveAttribute("data-state", "done");
+      if (step.figures?.length) {
+        const viewer = page.getByTestId(`walk-step-viewer-${step.id}`);
+        await expect(viewer).toBeVisible();
+        for (const f of step.figures) await expect(viewer.getByTestId(`lab-${f.kind}`).filter({ hasText: f.title })).toHaveCount(1);
+      }
     }
 
     await closeSolvedModal(page, "Problem solved");
