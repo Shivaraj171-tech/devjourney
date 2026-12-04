@@ -1,0 +1,431 @@
+id: manipulators
+title: 'Robot manipulators: exam flashcards'
+intro: The facts and formulas behind the twelve exam walkthroughs. Say the answer out loud, then flip. Cards you know come back later; cards you miss come back tomorrow.
+cards:
+- id: frames-columns
+  ticket: s49-t01
+  front: What are the three columns of the rotation matrix R₀₁?
+  back: The axes x1, y1 and z1 of frame 1, each written in frame 0's coordinates. So "x1 points along -y0" gives the first column (0, -1, 0) straight away.
+- id: frames-origin
+  ticket: s49-t01
+  front: What is the last column of the homogeneous transform T₀₁?
+  back: 'The origin of frame 1, written in frame 0, with a 1 underneath: (o₁, 1).'
+- id: frames-inverse
+  ticket: s49-t01
+  front: T = [R p; 0 1]. What is T⁻¹, without inverting a 4×4?
+  back: |-
+    ```text
+    T⁻¹ = [ Rᵀ   -Rᵀ p ]
+          [ 0      1   ]
+    ```
+
+    Transpose the rotation, and rotate the origin back with a minus sign.
+  checked: true
+- id: frames-chain
+  ticket: s49-t01
+  front: You know T₀₂ (box) and T₀₃ (camera). How do you get T₃₂, the box seen from the camera?
+  back: 'T₃₂ = T₀₃⁻¹ T₀₂. Read the subscripts like a chain: 3→0, then 0→2.'
+  checked: true
+- id: frames-rotz
+  ticket: s49-t01
+  front: Write Rot(z, θ).
+  back: |-
+    ```text
+    [ cos θ  -sin θ  0 ]
+    [ sin θ   cos θ  0 ]
+    [   0       0    1 ]
+    ```
+  checked: true
+- id: frames-checks
+  ticket: s49-t01
+  front: Two quick checks for any rotation matrix you have just written?
+  back: 'Columns are unit length and at right angles (RᵀR = I), and det R = +1. A determinant of -1 means a left-handed frame: one sign is wrong.'
+  checked: true
+- id: moving-own
+  ticket: s49-t02
+  front: A frame turns about its OWN current axis. Pre- or post-multiply?
+  back: 'Post-multiply: R'' = R · Rot(axis, θ). The new turn happens in the frame''s own coordinates, so it goes on the right.'
+  checked: true
+- id: moving-fixed
+  ticket: s49-t02
+  front: A frame turns about a FIXED base axis. Pre- or post-multiply?
+  back: 'Pre-multiply: R'' = Rot(axis, θ) · R. A turn written in the base frame goes on the left.'
+  checked: true
+- id: moving-origin
+  ticket: s49-t02
+  front: A camera turns in place about its own axis. What happens to the last column of T₀₃?
+  back: Nothing. Turning in place changes only the rotation part; the origin stays where it is.
+- id: moving-down
+  ticket: s49-t02
+  front: The camera looks down (z3 = -z0). Seen from above, which way does a +90° turn about z3 go?
+  back: Clockwise. Counterclockwise about z3 is clockwise about z0, because the two axes point opposite ways.
+  checked: true
+- id: moved-turn
+  ticket: s49-t03
+  front: A box turns about the vertical through its own centre. What is its new rotation?
+  back: R₀₂' = Rot(z0, θ) · R₀₂. The vertical is the fixed z0 direction, so the turn goes on the left. Its origin doesn't move.
+- id: moved-point
+  ticket: s49-t03
+  front: A point p is given in frame 1. Where is it in frame 0?
+  back: p⁰ = R₀₁ p¹ + o₁. Rotate it into frame 0's directions first, then add frame 1's origin.
+  checked: true
+- id: moved-meaning
+  ticket: s49-t03
+  front: 'Moving an object vs describing it in another frame: what''s the difference?'
+  back: Moving it changes the object's pose (a new T₀₂). Re-describing it keeps the object still and only changes which frame you write it in. The algebra is a matrix product either way; the meaning is not.
+- id: euler-b
+  ticket: s49-t04
+  front: ZYZ Euler angles, R = Rz(φ) Ry(θ) Rz(ψ). What is B in ω = B [φ̇ θ̇ ψ̇]ᵀ (ω in the reference frame)?
+  back: |-
+    ```text
+    B = [ 0  -sin φ   cos φ sin θ ]
+        [ 0   cos φ   sin φ sin θ ]
+        [ 1     0       cos θ     ]
+    ```
+
+    Column 1 is z0, column 2 the turned y axis, column 3 the body's z axis.
+  checked: true
+- id: euler-why
+  ticket: s49-t04
+  front: Why are the Euler-angle rates not the components of ω?
+  back: Each rate spins about a different axis (z0, then the turned y, then the body z). Those axes move with the angles and aren't perpendicular, so you need B to combine them.
+- id: euler-singular
+  ticket: s49-t04
+  front: Where can't the ZYZ B matrix be inverted?
+  back: 'Where sin θ = 0 (θ = 0 or 180°): det B = -sin θ. The ψ̇ axis then lines up with z0, so two rates spin about the same axis.'
+  checked: true
+- id: euler-skew
+  ticket: s49-t04
+  front: How do you get ω from a rotation matrix and its rate?
+  back: S(ω) = Ṙ Rᵀ, where S(ω) is the skew-symmetric matrix of ω. Read ω off as (S₃₂, S₁₃, S₂₁).
+  checked: true
+- id: dh-order
+  ticket: s49-t05
+  front: Write the DH link transform Aᵢ (standard convention, as in Spong).
+  back: Aᵢ = Rot(z, θᵢ) · Trans(z, dᵢ) · Trans(x, aᵢ) · Rot(x, αᵢ).
+- id: dh-variable
+  ticket: s49-t05
+  front: Which DH parameter is the joint variable for a revolute joint, and for a prismatic one?
+  back: 'Revolute: θᵢ. Prismatic: dᵢ. The other three stay constant.'
+- id: dh-z
+  ticket: s49-t05
+  front: Where does the axis z_{i-1} point?
+  back: 'Along the axis of joint i: the axis it turns about, or the direction it slides.'
+- id: dh-x
+  ticket: s49-t05
+  front: How is the axis xᵢ chosen?
+  back: Along the common normal from z_{i-1} to zᵢ, perpendicular to both. If the two z axes cross, xᵢ is perpendicular to the plane they span.
+- id: dh-a-alpha
+  ticket: s49-t05
+  front: What do aᵢ and αᵢ measure?
+  back: 'aᵢ: the distance between z_{i-1} and zᵢ, measured along xᵢ. αᵢ: the angle from z_{i-1} to zᵢ, measured about xᵢ.'
+- id: dh-planar
+  ticket: s49-t05
+  front: Planar R-P-R arm (turn q1, slide q2, turn q3, last link a3). Tool position?
+  back: |-
+    ```text
+    x = q2 cos q1 + a3 cos(q1 + q3)
+    y = q2 sin q1 + a3 sin(q1 + q3)
+    ```
+  checked: true
+- id: cubic-count
+  ticket: s49-t06
+  front: Why a cubic for a rest-to-rest move?
+  back: Four conditions (position and speed at both ends) need four coefficients, and a cubic has exactly four.
+- id: cubic-coeffs
+  ticket: s49-t06
+  front: 'Rest-to-rest cubic from q0 by Δ in time tf: the coefficients?'
+  back: a0 = q0, a1 = 0, a2 = 3Δ / tf², a3 = -2Δ / tf³.
+  checked: true
+- id: cubic-peak
+  ticket: s49-t06
+  front: Peak speed of a rest-to-rest cubic, and when?
+  back: 1.5 Δ / tf, at half time.
+  checked: true
+- id: cubic-weak
+  ticket: s49-t06
+  front: The cubic's weak spot?
+  back: 'Its acceleration jumps from 0 to 6Δ / tf² at the start (and back at the end): an infinite jerk that shakes the payload.'
+  checked: true
+- id: quintic-count
+  ticket: s49-t07
+  front: Why a quintic?
+  back: Six conditions (position, speed and acceleration at both ends) need six coefficients, a0 to a5.
+- id: quintic-form
+  ticket: s49-t07
+  front: Rest-to-rest quintic with zero end accelerations, s = t / tf?
+  back: q = q0 + Δ (10 s³ - 15 s⁴ + 6 s⁵).
+  checked: true
+- id: quintic-peak
+  ticket: s49-t07
+  front: Peak speed of that quintic?
+  back: '1.875 Δ / tf, at half time: higher than the cubic''s 1.5 Δ / tf.'
+  checked: true
+- id: quintic-acc
+  ticket: s49-t07
+  front: 'Peak acceleration: cubic or quintic, which is higher?'
+  back: 'The cubic''s: 6Δ / tf², as a jump at the ends. The quintic''s peak is 10/√3 Δ / tf² ≈ 5.77 Δ / tf², and it starts and ends at 0.'
+  checked: true
+- id: lspb-shape
+  ticket: s49-t08
+  front: What does the speed graph of a linear segment with parabolic blends look like?
+  back: 'A trapezoid: ramp up, flat at the cruise speed V, ramp down.'
+- id: lspb-tb
+  ticket: s49-t08
+  front: Blend time tb for cruise speed V (from rest to rest)?
+  back: tb = (q0 - qf + V tf) / V. The blend acceleration is then V / tb.
+  checked: true
+- id: lspb-range
+  ticket: s49-t08
+  front: Which cruise speeds V are possible?
+  back: Δ / tf < V ≤ 2Δ / tf. Slower can't cover the distance in time; faster leaves no room for both ramps.
+  checked: true
+- id: lspb-top
+  ticket: s49-t08
+  front: What happens at V = 2Δ / tf?
+  back: 'tb = tf / 2: no cruise at all. Full acceleration for half the time, then full braking (a triangular, bang-bang profile).'
+  checked: true
+- id: arrive-area
+  ticket: s49-t09
+  front: How do you get distance from a speed-time graph?
+  back: 'The area under it: Δq = ∫ q̇ dt. Split the trapezoid into triangles and rectangles.'
+- id: arrive-relation
+  ticket: s49-t09
+  front: 'Ticket 9''s profile: ramp from rest for tb, cruise at V, then ease to vf over the last tb. Which relation fixes V?'
+  back: V (tf - tb) + vf tb / 2 = qf - q0.
+  checked: true
+- id: arrive-unknowns
+  ticket: s49-t09
+  front: One relation, two unknowns (V and tb). What do you do?
+  back: Choose one (often tb, or the maximum acceleration) and solve for the other. Say in your answer which one you chose.
+- id: pot-att
+  ticket: s49-t10
+  front: Attractive force of a parabolic well on origin oᵢ?
+  back: F_att,i = -ζᵢ (oᵢ(q) - oᵢ(q_f)). It grows with the distance to the goal.
+- id: pot-rep
+  ticket: s49-t10
+  front: Repulsive force from an obstacle with influence radius ρ0?
+  back: F_rep,i = ηᵢ (1/ρ - 1/ρ0) (1/ρ²) ∇ρ when ρ ≤ ρ0, and 0 beyond ρ0. ∇ρ points away from the obstacle.
+- id: pot-tau
+  ticket: s49-t10
+  front: How do workspace forces on the origins become joint torques?
+  back: τ = Σ J_oᵢᵀ Fᵢ, one origin Jacobian per point (the principle of virtual work).
+- id: pot-local
+  ticket: s49-t10
+  front: The main weakness of gradient descent on a potential field?
+  back: 'Local minima: the forces can cancel before the goal and the arm stops there. A common fix is a short random walk to escape.'
+- id: pot-origins
+  ticket: s49-t10
+  front: Why aren't the frame origins alone enough?
+  back: 'A link can come close to (or pass) the obstacle while both its end points stay clear. Add floating repulsive points: the closest point of each link to the obstacle.'
+- id: christoffel-def
+  ticket: s49-t11
+  front: Christoffel symbols c_ijk from the inertia matrix?
+  back: c_ijk = ½ (∂m_kj/∂q_i + ∂m_ki/∂q_j - ∂m_ij/∂q_k).
+  checked: true
+- id: christoffel-entry
+  ticket: s49-t11
+  front: The (k, j) entry of C(q, q̇)?
+  back: C_kj = Σᵢ c_ijk q̇ᵢ.
+- id: christoffel-c
+  ticket: s49-t11
+  front: Planar RR with M11 = p1 + 2p3 cos q2, M12 = p2 + p3 cos q2, M22 = p2. C = ?
+  back: |-
+    With h = -p3 sin q2:
+    ```text
+    C = [  h q̇2   h (q̇1 + q̇2) ]
+        [ -h q̇1        0       ]
+    ```
+  checked: true
+- id: christoffel-skew
+  ticket: s49-t11
+  front: What property does N = Ṁ - 2C have?
+  back: It is skew-symmetric (with C built from Christoffel symbols), so q̇ᵀ N q̇ = 0 for every q̇.
+  checked: true
+- id: christoffel-why
+  ticket: s49-t11
+  front: Why does the skew property matter?
+  back: 'd/dt(kinetic energy) = q̇ᵀ(τ - g): the arm can''t create energy by itself (it is passive). Passivity-based and impedance controllers rely on this to stay stable when a person pushes the arm.'
+- id: dyn-forward
+  ticket: s49-t12
+  front: 'Forward dynamics: q̈ = ?'
+  back: q̈ = M(q)⁻¹ (τ - C(q, q̇) q̇ - g(q)).
+- id: dyn-rest
+  ticket: s49-t12
+  front: At rest with the power off (τ = 0, q̇ = 0)?
+  back: q̈ = -M⁻¹ g. The velocity terms vanish because q̇ = 0.
+  checked: true
+- id: dyn-drop
+  ticket: s49-t12
+  front: A quick estimate of how far the tip drops in a short time t?
+  back: ½ |ÿ| t², using the initial tip acceleration. It holds only while the arm has barely moved (a few tens of milliseconds here).
+- id: dyn-euler
+  ticket: s49-t12
+  front: 'Explicit vs semi-implicit Euler: what differs?'
+  back: 'Explicit: both q and q̇ update from the old values. Semi-implicit: update q̇ first, then move q with the NEW q̇. Same cost per step.'
+- id: dyn-engines
+  ticket: s49-t12
+  front: Why do physics engines like semi-implicit Euler?
+  back: With a small enough step its energy error stays bounded instead of growing, so long runs stay stable. With too big a step it can still blow up.
+verify: |
+  import math, random
+
+  random.seed(1)
+  def mat(a, b):
+      return [[sum(a[i][k] * b[k][j] for k in range(len(b))) for j in range(len(b[0]))] for i in range(len(a))]
+  def T(a):
+      return [list(r) for r in zip(*a)]
+  def close(a, b, tol=1e-9):
+      if isinstance(a, (int, float)):
+          return abs(a - b) < tol
+      return all(close(x, y, tol) for x, y in zip(a, b))
+  def Rz(t):
+      c, s = math.cos(t), math.sin(t)
+      return [[c, -s, 0], [s, c, 0], [0, 0, 1]]
+  def Ry(t):
+      c, s = math.cos(t), math.sin(t)
+      return [[c, 0, s], [0, 1, 0], [-s, 0, c]]
+  def Rx(t):
+      c, s = math.cos(t), math.sin(t)
+      return [[1, 0, 0], [0, c, -s], [0, s, c]]
+  def hom(R, p):
+      return [R[0] + [p[0]], R[1] + [p[1]], R[2] + [p[2]], [0, 0, 0, 1]]
+  def det3(m):
+      return (m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
+              + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]))
+  checked = []
+
+  # frames-inverse: T^-1 = [R^T, -R^T p; 0 1]
+  R = mat(mat(Rz(0.7), Ry(-0.4)), Rx(1.1)); p = [0.3, -1.2, 0.8]
+  Tm = hom(R, p)
+  Rt = T(R); mp = [-sum(Rt[i][k] * p[k] for k in range(3)) for i in range(3)]
+  assert close(mat(hom(Rt, mp), Tm), [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]])
+  checked.append("frames-inverse")
+
+  # frames-chain: T32 = T03^-1 T02 takes frame-2 coordinates to frame-3 coordinates
+  def inv(Tm):
+      R = [r[:3] for r in Tm[:3]]; p = [r[3] for r in Tm[:3]]
+      Rt = T(R)
+      return hom(Rt, [-sum(Rt[i][k] * p[k] for k in range(3)) for i in range(3)])
+  T03 = hom(mat(Rz(0.2), Rx(math.pi)), [1.4, 0, 2.4]); T02 = hom(Rz(math.pi / 2), [1.4, 0, 1.0])
+  T32 = mat(inv(T03), T02)
+  x2 = [0.1, -0.2, 0.05, 1]
+  lhs = mat(T03, mat(T32, [[v] for v in x2])); rhs = mat(T02, [[v] for v in x2])
+  assert close(lhs, rhs)
+  checked.append("frames-chain")
+
+  # frames-rotz and frames-checks
+  for t in (0.3, 2.0):
+      Rm = Rz(t)
+      assert close(mat(T(Rm), Rm), [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) and close(det3(Rm), 1)
+  checked += ["frames-rotz", "frames-checks"]
+
+  # moving-own / moving-fixed: R Rot(z3, t) turns about the frame's own z; Rot(z0, t) R about the base z.
+  R03 = mat(Rx(math.pi), Rz(0.0))
+  own = mat(R03, Rz(0.5)); fixed = mat(Rz(0.5), R03)
+  z3 = [R03[i][2] for i in range(3)]
+  # Turning about the own z keeps the own z column; turning about z0 keeps z0 fixed.
+  assert close([own[i][2] for i in range(3)], z3)
+  assert close(mat(Rz(0.5), [[0], [0], [1]]), [[0], [0], [1]])
+  checked += ["moving-own", "moving-fixed"]
+
+  # moving-down: with z3 = -z0, a +90 turn about z3 equals a -90 turn about z0.
+  assert close(mat(R03, Rz(math.pi / 2)), mat(Rz(-math.pi / 2), R03))
+  checked.append("moving-down")
+
+  # moved-point: p0 = R01 p1 + o1
+  R01 = [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]; o1 = [0.8, 0.6, 0.9]; p1 = [0.3, 0.9, 0.1]
+  p0 = [sum(R01[i][k] * p1[k] for k in range(3)) + o1[i] for i in range(3)]
+  assert close(p0, [1.7, 0.3, 1.0])
+  checked.append("moved-point")
+
+  # euler-b: omega = B [phid, thd, psid] for R = Rz(phi) Ry(th) Rz(psi), checked by S(omega) = Rdot R^T
+  def Rzyz(a):
+      return mat(mat(Rz(a[0]), Ry(a[1])), Rz(a[2]))
+  for _ in range(3):
+      a = [random.uniform(-2, 2) for _ in range(3)]; ad = [random.uniform(-1, 1) for _ in range(3)]
+      ph, th = a[0], a[1]
+      B = [[0, -math.sin(ph), math.cos(ph) * math.sin(th)], [0, math.cos(ph), math.sin(ph) * math.sin(th)], [1, 0, math.cos(th)]]
+      w = [sum(B[i][k] * ad[k] for k in range(3)) for i in range(3)]
+      h = 1e-6
+      Rp = Rzyz([a[i] + h * ad[i] for i in range(3)]); Rm = Rzyz([a[i] - h * ad[i] for i in range(3)])
+      Rd = [[(Rp[i][j] - Rm[i][j]) / (2 * h) for j in range(3)] for i in range(3)]
+      S = mat(Rd, T(Rzyz(a)))
+      assert close([S[2][1], S[0][2], S[1][0]], w, 1e-6)
+      assert close(det3(B), -math.sin(th))
+  checked += ["euler-b", "euler-singular", "euler-skew"]
+
+  # dh-planar: x = q2 cos q1 + a3 cos(q1 + q3) (same as ticket 5's DH product)
+  def dh(theta, d, a, alpha):
+      ct, st, ca, sa = math.cos(theta), math.sin(theta), math.cos(alpha), math.sin(alpha)
+      return [[ct, -st * ca, st * sa, a * ct], [st, ct * ca, -ct * sa, a * st], [0, sa, ca, d], [0, 0, 0, 1]]
+  q1, q2, q3, a3 = 0.4, 0.7, -0.9, 0.3
+  T3 = mat(mat(dh(q1 + math.pi / 2, 0, 0, math.pi / 2), dh(0, q2, 0, -math.pi / 2)), dh(q3 - math.pi / 2, 0, a3, 0))
+  assert close([T3[0][3], T3[1][3]], [q2 * math.cos(q1) + a3 * math.cos(q1 + q3), q2 * math.sin(q1) + a3 * math.sin(q1 + q3)])
+  checked.append("dh-planar")
+
+  # cubic: a2 = 3D/tf^2, a3 = -2D/tf^3; peak speed 1.5 D/tf; end acceleration 6 D/tf^2
+  D, tf = 60.0, 3.0
+  a2, a3c = 3 * D / tf ** 2, -2 * D / tf ** 3
+  q = lambda t: a2 * t ** 2 + a3c * t ** 3
+  v = lambda t: 2 * a2 * t + 3 * a3c * t ** 2
+  assert close(q(tf), D) and close(v(tf), 0) and close(v(tf / 2), 1.5 * D / tf)
+  assert close(max(v(tf * k / 1000) for k in range(1001)), 1.5 * D / tf)
+  assert close(2 * a2, 6 * D / tf ** 2)
+  checked += ["cubic-coeffs", "cubic-peak", "cubic-weak"]
+
+  # quintic: D (10 s^3 - 15 s^4 + 6 s^5); peak speed 1.875 D/tf; peak acceleration 10/sqrt(3) D/tf^2
+  qq = lambda s: D * (10 * s ** 3 - 15 * s ** 4 + 6 * s ** 5)
+  assert close(qq(0.0), 0) and close(qq(1.0), D)
+  vq = lambda t: D / tf * (30 * (t / tf) ** 2 - 60 * (t / tf) ** 3 + 30 * (t / tf) ** 4)
+  aq = lambda t: D / tf ** 2 * (60 * (t / tf) - 180 * (t / tf) ** 2 + 120 * (t / tf) ** 3)
+  assert close([vq(0), vq(tf), aq(0), aq(tf)], [0, 0, 0, 0])
+  assert close(max(vq(tf * k / 2000) for k in range(2001)), 1.875 * D / tf, 1e-6)
+  assert close(max(aq(tf * k / 20000) for k in range(20001)), 10 / math.sqrt(3) * D / tf ** 2, 1e-3)
+  assert 10 / math.sqrt(3) < 6
+  checked += ["quintic-form", "quintic-peak", "quintic-acc"]
+
+  # lspb: tb = (q0 - qf + V tf) / V, Delta/tf < V <= 2 Delta/tf
+  q0, qf, tf, V = 0.0, 60.0, 4.0, 20.0
+  tb = (q0 - qf + V * tf) / V
+  area = V * tb / 2 + V * (tf - 2 * tb) + V * tb / 2
+  assert close(area, qf - q0) and close(tb, 1.0)
+  assert close((q0 - qf + 2 * (qf - q0) / tf * tf) / (2 * (qf - q0) / tf), tf / 2)   # top of the range: tb = tf/2
+  assert (q0 - qf + (qf - q0) / tf * tf) == 0                                         # bottom: tb = 0
+  checked += ["lspb-tb", "lspb-range", "lspb-top"]
+
+  # arrive-moving: V (tf - tb) + vf tb / 2 = qf - q0 (ticket 9's profile)
+  q0, qf, tf, vf, tb = 0.0, 4.0, 3.0, 1.0, 1.0
+  V = (qf - q0 - vf * tb / 2) / (tf - tb)
+  area = V * tb / 2 + V * (tf - 2 * tb) + tb * (V + vf) / 2
+  assert close(area, qf - q0) and close(V, 1.75)
+  checked.append("arrive-relation")
+
+  # christoffel: C for the planar RR arm, and N = Mdot - 2C skew
+  p1, p2, p3 = 0.9, 0.2, 0.2
+  for _ in range(3):
+      qv = [random.uniform(-2, 2) for _ in range(2)]; qd = [random.uniform(-2, 2) for _ in range(2)]
+      hh = -p3 * math.sin(qv[1])
+      C = [[hh * qd[1], hh * (qd[0] + qd[1])], [-hh * qd[0], 0]]
+      Md = [[-2 * p3 * math.sin(qv[1]) * qd[1], -p3 * math.sin(qv[1]) * qd[1]], [-p3 * math.sin(qv[1]) * qd[1], 0]]
+      N = [[Md[i][j] - 2 * C[i][j] for j in range(2)] for i in range(2)]
+      assert close(N[0][0], 0) and close(N[1][1], 0) and close(N[0][1], -N[1][0])
+      # and the same C from the symbol definition
+      def m(q):
+          return [[p1 + 2 * p3 * math.cos(q[1]), p2 + p3 * math.cos(q[1])], [p2 + p3 * math.cos(q[1]), p2]]
+      def dm(i, a, b):
+          e = 1e-6; qp = list(qv); qm = list(qv); qp[i] += e; qm[i] -= e
+          return (m(qp)[a][b] - m(qm)[a][b]) / (2 * e)
+      for k in range(2):
+          for j in range(2):
+              s = sum(0.5 * (dm(i, k, j) + dm(j, k, i) - dm(k, i, j)) * qd[i] for i in range(2))
+              assert close(s, C[k][j], 1e-6)
+  checked += ["christoffel-def", "christoffel-c", "christoffel-skew"]
+
+  # dynamics: at rest with tau = 0, qdd = -M^-1 g (ticket 12's arm)
+  g = 9.81
+  M = [[1.005, 0.23], [0.23, 0.08]]; G = [1.8 * g, 0.3 * g]
+  det = M[0][0] * M[1][1] - M[0][1] * M[1][0]
+  qdd = [-(M[1][1] * G[0] - M[0][1] * G[1]) / det, -(-M[1][0] * G[0] + M[0][0] * G[1]) / det]
+  assert close(qdd, [-26.7545, 40.1318], 1e-3)
+  checked.append("dyn-rest")

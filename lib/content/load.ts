@@ -20,6 +20,9 @@ import type {
   WalkMistake,
   Walkthrough,
   MockExam,
+  FlashDeck,
+  PodcastLine,
+  PodcastShow,
   Warmup,
 } from "./types";
 import { conceptLabel } from "./concepts";
@@ -454,6 +457,48 @@ export function loadMockExams(): MockExam[] {
         solution: q.solution,
       }));
       return { id: m.id, title: m.title, minutes: m.minutes, intro: m.intro, questions, total: questions.reduce((n, q) => n + q.parts.reduce((k, p) => k + p.marks, 0), 0), verify: m.verify };
+    });
+}
+
+type DeckYaml = { id: string; title: string; intro: string; cards: { id: string; ticket: string; front: string; back: string }[] };
+
+function ticketTitles(): Map<string, string> {
+  return new Map(loadSeasons().flatMap((s) => s.tickets.map((t) => [t.id, t.title] as const)));
+}
+
+/** Flashcard decks (content/assessment/flashcards/*.yaml; format in scripts/validate_content.py). */
+export function loadFlashDecks(): FlashDeck[] {
+  const dir = join(process.cwd(), "content", "assessment", "flashcards");
+  if (!existsSync(dir)) return [];
+  const titles = ticketTitles();
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".yaml"))
+    .sort()
+    .map((f) => {
+      const d = readYaml<DeckYaml>(join(dir, f));
+      return { id: d.id, title: d.title, intro: d.intro, cards: d.cards.map((c) => ({ id: c.id, ticket: c.ticket, ticketTitle: titles.get(c.ticket) ?? c.ticket, front: c.front, back: c.back })) };
+    });
+}
+
+type ShowYaml = { id: string; title: string; intro: string; voices: string[]; episodes: { id: string; ticket: string; title: string; lines: PodcastLine[] }[] };
+
+/** Listen-along episodes (content/assessment/podcasts/*.yaml). */
+export function loadPodcasts(): PodcastShow[] {
+  const dir = join(process.cwd(), "content", "assessment", "podcasts");
+  if (!existsSync(dir)) return [];
+  const titles = ticketTitles();
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".yaml"))
+    .sort()
+    .map((f) => {
+      const d = readYaml<ShowYaml>(join(dir, f));
+      return {
+        id: d.id,
+        title: d.title,
+        intro: d.intro,
+        voices: d.voices,
+        episodes: d.episodes.map((e) => ({ id: e.id, ticket: e.ticket, ticketTitle: titles.get(e.ticket) ?? e.ticket, title: e.title, lines: e.lines.map((l) => ({ who: l.who, say: l.say })) })),
+      };
     });
 }
 

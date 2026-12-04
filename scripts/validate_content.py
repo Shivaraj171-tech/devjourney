@@ -1242,6 +1242,147 @@ def _compare_verified(label, items, computed):
     return errors
 
 
+def check_flashcards(path, ticket_ids):
+    """A flashcard deck (content/assessment/flashcards/*.yaml, components/Flashcards.tsx).
+
+        id: manipulators               # the file's stem
+        title: "..."
+        intro: "..."
+        cards:
+          - id: frames-inverse         # unique, [a-z0-9-]
+            ticket: s49-t01            # the walkthrough it comes from (must exist)
+            front: "..."               # the question (plain text)
+            back: "..."                # the answer (Markdown)
+            checked: true              # optional: a formula or number that `verify` tests
+        verify: |                      # Python (stdlib only); must set `checked` = [card ids]
+
+    Every card marked `checked` must be in verify's `checked` list (and the other way round),
+    so a formula card is never on trust.
+    """
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        return [f"not valid YAML: {exc}"]
+    if not isinstance(data, dict):
+        return ["must be a mapping"]
+    errors = []
+    if data.get("id") != path.stem:
+        errors.append(f"id must be the file name ({path.stem!r})")
+    for field in ("title", "intro"):
+        if not isinstance(data.get(field), str) or not data[field].strip():
+            errors.append(f"'{field}' must be non-empty text")
+    cards = data.get("cards")
+    if not isinstance(cards, list) or len(cards) < 5:
+        return errors + ["'cards' must list at least 5 cards"]
+    seen, marked = set(), set()
+    for i, c in enumerate(cards):
+        where = f"card {i + 1}"
+        if not isinstance(c, dict):
+            errors.append(f"{where}: must be a mapping")
+            continue
+        cid = c.get("id")
+        if not isinstance(cid, str) or not re.fullmatch(r"[a-z0-9-]+", cid) or cid in seen:
+            errors.append(f"{where}: 'id' must be a unique [a-z0-9-] name, got {cid!r}")
+        seen.add(cid)
+        if c.get("ticket") not in ticket_ids:
+            errors.append(f"{where} ({cid}): ticket {c.get('ticket')!r} is not a known ticket")
+        for field in ("front", "back"):
+            if not isinstance(c.get(field), str) or not c[field].strip():
+                errors.append(f"{where} ({cid}): '{field}' must be non-empty text")
+        if isinstance(c.get("front"), str) and len(c["front"]) > 200:
+            errors.append(f"{where} ({cid}): 'front' is over 200 characters (a card asks one short thing)")
+        if c.get("checked") is True:
+            marked.add(cid)
+    if errors:
+        return errors
+    if marked or data.get("verify"):
+        if not isinstance(data.get("verify"), str):
+            return ["cards are marked 'checked' but there is no 'verify'"]
+        scope = {}
+        try:
+            exec(compile(data["verify"], str(path) + ":verify", "exec"), scope)
+        except Exception as exc:  # noqa: BLE001
+            return [f"verify failed: {type(exc).__name__}: {exc}"]
+        done = set(scope.get("checked") or [])
+        if marked - done:
+            errors.append(f"cards marked checked that verify doesn't check: {sorted(marked - done)}")
+        if done - marked:
+            errors.append(f"verify checks cards not marked checked (or unknown): {sorted(done - marked)}")
+    return errors
+
+
+# What the browser's speech engine reads well: letters, digits and plain punctuation.
+SPEAKABLE = re.compile(r"[A-Za-z0-9 ,.'?!:;\-]+")
+
+
+def check_podcast(path, ticket_ids):
+    """Listen-along episodes (content/assessment/podcasts/*.yaml, components/Podcast.tsx).
+
+        id: manipulators
+        title: "..."
+        intro: "..."
+        voices: [Maya, Dev]            # the hosts; each line names one
+        episodes:
+          - id: frames                 # unique, [a-z0-9-]
+            ticket: s49-t01            # one episode per walkthrough at most (must exist)
+            title: "..."
+            lines:
+              - {who: Maya, say: "..."}  # plain words only ("theta dot", not symbols): it is read aloud
+
+    The browser reads `say` aloud, so it may hold only letters, digits and plain punctuation.
+    """
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        return [f"not valid YAML: {exc}"]
+    if not isinstance(data, dict):
+        return ["must be a mapping"]
+    errors = []
+    if data.get("id") != path.stem:
+        errors.append(f"id must be the file name ({path.stem!r})")
+    for field in ("title", "intro"):
+        if not isinstance(data.get(field), str) or not data[field].strip():
+            errors.append(f"'{field}' must be non-empty text")
+    voices = data.get("voices")
+    if not (isinstance(voices, list) and 1 <= len(voices) <= 3 and all(isinstance(v, str) and v for v in voices)):
+        return errors + ["'voices' must list 1 to 3 host names"]
+    eps = data.get("episodes")
+    if not isinstance(eps, list) or not eps:
+        return errors + ["'episodes' must be a non-empty list"]
+    seen, tickets = set(), set()
+    for i, e in enumerate(eps):
+        where = f"episode {i + 1}"
+        if not isinstance(e, dict):
+            errors.append(f"{where}: must be a mapping")
+            continue
+        eid = e.get("id")
+        if not isinstance(eid, str) or not re.fullmatch(r"[a-z0-9-]+", eid) or eid in seen:
+            errors.append(f"{where}: 'id' must be a unique [a-z0-9-] name, got {eid!r}")
+        seen.add(eid)
+        if e.get("ticket") not in ticket_ids:
+            errors.append(f"{where} ({eid}): ticket {e.get('ticket')!r} is not a known ticket")
+        elif e["ticket"] in tickets:
+            errors.append(f"{where} ({eid}): a second episode for {e['ticket']}")
+        tickets.add(e.get("ticket"))
+        if not isinstance(e.get("title"), str) or not e["title"].strip():
+            errors.append(f"{where} ({eid}): 'title' must be non-empty text")
+        lines = e.get("lines")
+        if not isinstance(lines, list) or len(lines) < 6:
+            errors.append(f"{where} ({eid}): 'lines' must list at least 6 lines")
+            continue
+        for k, ln in enumerate(lines):
+            if not isinstance(ln, dict) or ln.get("who") not in voices:
+                errors.append(f"{where} ({eid}) line {k + 1}: 'who' must be one of {voices}")
+                continue
+            say = ln.get("say")
+            if not isinstance(say, str) or not say.strip():
+                errors.append(f"{where} ({eid}) line {k + 1}: 'say' must be non-empty text")
+            elif not SPEAKABLE.fullmatch(say):
+                bad = sorted(set(re.sub(r"[A-Za-z0-9 ,.'?!:;\-]", "", say)))
+                errors.append(f"{where} ({eid}) line {k + 1}: can't be read aloud cleanly: {''.join(bad)!r} (spell it out)")
+    return errors
+
+
 def check_mock(path, ticket_ids):
     """A mock exam paper (content/assessment/mock-exams/*.yaml, components/MockExam.tsx).
 
@@ -2413,7 +2554,7 @@ def slop_sources(content_dir, chat_file=None):
             if path.name == "story.md":  # the header lines are a form, not voice
                 text = SLOP_STORY_HEADER.sub("", text)
             out.append((label, slop_prose_md(text)))
-        elif path.name in SLOP_YAML_FILES or rel.parts[0] == "warmups" or path.name == "skills-check.yaml" or rel.parts[:2] == ("assessment", "mock-exams"):
+        elif path.name in SLOP_YAML_FILES or rel.parts[0] == "warmups" or path.name == "skills-check.yaml" or rel.parts[:2] in (("assessment", "mock-exams"), ("assessment", "flashcards"), ("assessment", "podcasts")):
             if path.suffix not in (".yaml", ".yml"):
                 continue
             try:
@@ -2565,6 +2706,10 @@ def validate_content(content_dir):
         report["warmups"] = validate_warmups(warmups_dir, all_ticket_ids(seasons_root))
     for mock in sorted((Path(content_dir) / "assessment" / "mock-exams").glob("*.yaml")):
         report[f"assessment/mock-exams/{mock.stem}"] = check_mock(mock, ids)
+    for deck in sorted((Path(content_dir) / "assessment" / "flashcards").glob("*.yaml")):
+        report[f"assessment/flashcards/{deck.stem}"] = check_flashcards(deck, ids)
+    for show in sorted((Path(content_dir) / "assessment" / "podcasts").glob("*.yaml")):
+        report[f"assessment/podcasts/{show.stem}"] = check_podcast(show, ids)
     skills_check = Path(content_dir) / "assessment" / "skills-check.yaml"
     if skills_check.is_file():
         report["assessment/skills-check"] = check_skills_check(skills_check)

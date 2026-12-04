@@ -143,6 +143,26 @@ export default function ExamRoom({ topics, mocks }: Props) {
         )}
       </section>
 
+      <section aria-labelledby="study-title" className="grid gap-3 sm:grid-cols-2" data-testid="study-tools">
+        <h2 id="study-title" className="sr-only">
+          Study tools
+        </h2>
+        <Link href="/exam-room/cards/" className="rounded-xl border border-rule bg-panel p-4 hover:border-signal" data-testid="cards-link">
+          <span className="font-display text-lg font-bold text-ink">
+            <Icon name="note" className="mr-1.5" />
+            Flashcards
+          </span>
+          <span className="mt-1 block text-sm text-slate-300">The formulas and facts behind every topic, spaced so the ones you miss come back.</span>
+        </Link>
+        <Link href="/exam-room/listen/" className="rounded-xl border border-rule bg-panel p-4 hover:border-signal" data-testid="listen-link">
+          <span className="font-display text-lg font-bold text-ink">
+            <Icon name="speech" className="mr-1.5" />
+            Listen
+          </span>
+          <span className="mt-1 block text-sm text-slate-300">Twelve short episodes, one per topic, read aloud by your browser. With the transcript.</span>
+        </Link>
+      </section>
+
       {paper && (
         <section aria-labelledby="mock-title" className="rounded-xl border border-rule bg-panel p-4 sm:p-5" data-testid="mock-card">
           <h2 id="mock-title" className="font-display text-xl font-bold text-ink">

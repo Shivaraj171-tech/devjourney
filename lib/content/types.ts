@@ -374,3 +374,13 @@ export type Walkthrough = {
   /** Python that recomputes every answer (the validator runs it): shown at the end as a check. */
   verify: string;
 };
+
+/** One flashcard (content/assessment/flashcards/*.yaml): a question, and the answer on the back (Markdown). */
+export type FlashCard = { id: string; ticket: string; ticketTitle: string; front: string; back: string };
+export type FlashDeck = { id: string; title: string; intro: string; cards: FlashCard[] };
+
+/** One line of a listen-along episode, spoken by one of the show's voices. */
+export type PodcastLine = { who: string; say: string };
+export type PodcastEpisode = { id: string; ticket: string; ticketTitle: string; title: string; lines: PodcastLine[] };
+/** Listen-along episodes (content/assessment/podcasts/*.yaml), read aloud by the browser. */
+export type PodcastShow = { id: string; title: string; intro: string; voices: string[]; episodes: PodcastEpisode[] };
