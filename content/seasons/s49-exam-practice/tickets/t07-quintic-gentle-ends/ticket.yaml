@@ -1,0 +1,10 @@
+id: s49-t07
+title: "A quintic with gentle ends"
+type: read
+level: mid
+track: robotics
+concepts: [exam-cubic-trajectory, exam-quintic-trajectory]
+new_concept: exam-quintic-trajectory
+estimated_minutes: 20
+tests_visible: false
+files_editable: []

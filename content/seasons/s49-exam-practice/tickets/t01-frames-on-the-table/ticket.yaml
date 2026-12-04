@@ -1,0 +1,10 @@
+id: s49-t01
+title: "Frames on the packing table"
+type: read
+level: mid
+track: robotics
+concepts: [homogeneous-transforms, frame-chains, exam-frame-transforms]
+new_concept: exam-frame-transforms
+estimated_minutes: 25
+tests_visible: false
+files_editable: []

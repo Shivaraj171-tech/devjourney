@@ -1,0 +1,267 @@
+problem: |-
+  A planar 2R arm (**l1 = l2 = 1 m**) starts at **qs = (π/2, -π/2)** and must reach **qf = (0, 0)**. A point obstacle sits at **b = (1.6, 1.0) m** with radius of influence **ρ0 = 1 m**. Use parabolic-well attractive potentials and repulsive potentials acting on the DH frame origins o1 (elbow) and o2 (tip), with ζ1 = ζ2 = η1 = η2 = 1.
+
+  ```text
+  F_att,i = -ζi (oi(q) - oi(qf))
+  F_rep,i = ηi (1/ρ - 1/ρ0) (1/ρ²) ∇ρ,   ∇ρ = (oi - b) / ‖oi - b‖,   only when ρ ≤ ρ0
+  τ = Σ J_oiᵀ (F_att,i + F_rep,i)
+  ```
+
+  **(a)** Find o1, o2 at qs and qf, and the attractive forces at qs.
+
+  **(b)** Find the repulsive forces at qs.
+
+  **(c)** Write the origin Jacobians and evaluate J_o2 at qs.
+
+  **(d)** Compute the joint torque τ.
+
+  **(e)** Take one gradient step q1 = qs + α τ/‖τ‖ with α = 0.1 rad. Is treating only the origins enough for this obstacle?
+steps:
+- id: start
+  title: Where the origins are at the start
+  body: |-
+    Forward kinematics of a 2R arm:
+
+    ```text
+    o1 = (l1 cos q1, l1 sin q1)
+    o2 = o1 + (l2 cos(q1 + q2), l2 sin(q1 + q2))
+    ```
+
+    At qs = (π/2, -π/2) the upper arm points straight up and the forearm points along +x.
+  ask: Type o1 (row 1) and o2 (row 2) at qs, as (x, y).
+  answer:
+    kind: matrix
+    answer:
+    - [0, 1]
+    - [1, 1]
+    tol: 0.01
+  hint: q1 + q2 = 0 at the start, so the forearm is horizontal.
+  mistakes:
+  - answer:
+    - [0, 1]
+    - [0, 0]
+    say: For o2 use the ABSOLUTE angle of link 2, q1 + q2 = 0, not q2 alone.
+  explain: o1 = (0, 1), o2 = (1, 1).
+- id: goal
+  title: Where they should end up
+  body: At qf = (0, 0) the arm lies flat along +x.
+  ask: Type o1 and o2 at qf.
+  answer:
+    kind: matrix
+    answer:
+    - [1, 0]
+    - [2, 0]
+    tol: 0.01
+  hint: Both links along the x axis.
+  mistakes: []
+  explain: o1(qf) = (1, 0), o2(qf) = (2, 0).
+- id: att
+  title: Attractive forces
+  body: 'F_att,i = -ζ (oi(qs) - oi(qf)): each origin is pulled straight toward its own goal position, harder the further away it is.'
+  ask: Type F_att,1 (row 1) and F_att,2 (row 2).
+  answer:
+    kind: matrix
+    answer:
+    - [1, -1]
+    - [1, -1]
+    tol: 0.01
+  hint: 'o1: -( (0, 1) - (1, 0) ).'
+  mistakes:
+  - answer:
+    - [-1, 1]
+    - [-1, 1]
+    say: 'That pushes the origins AWAY from their goals. Mind the minus sign: F = -ζ (o - o_goal).'
+  explain: F_att,1 = (1, -1) and F_att,2 = -((1, 1) - (2, 0)) = (1, -1).
+- id: rho
+  title: Is either origin near the obstacle?
+  body: ρi = ‖oi - b‖ with b = (1.6, 1.0). A repulsive force acts only if ρi ≤ ρ0 = 1.
+  ask: Type ρ1 and ρ2 (m).
+  answer:
+    kind: vector
+    answer: [1.6, 0.6]
+    tol: 0.01
+    labels:
+    - ρ1
+    - ρ2
+  hint: o1 = (0, 1) is 1.6 m left of b. o2 = (1, 1) is 0.6 m left of b.
+  mistakes: []
+  explain: ρ1 = 1.6 m > ρ0, so no force on the elbow. ρ2 = 0.6 m < ρ0, so the tip is pushed.
+- id: rep
+  title: The repulsive force on the tip
+  body: |-
+    ∇ρ = (o2 - b)/ρ2 = (-0.6, 0)/0.6 = (-1, 0): it points from the obstacle to the tip.
+
+    F_rep,2 = η (1/ρ - 1/ρ0)(1/ρ²) ∇ρ.
+  ask: Type F_rep,2.
+  answer:
+    kind: vector
+    answer: [-1.8519, 0]
+    tol: 0.01
+    labels:
+    - x
+    - y
+  hint: (1/0.6 - 1) / 0.36 = 0.667 / 0.36.
+  mistakes:
+  - answer: [1.8519, 0]
+    say: That pulls the tip INTO the obstacle. ∇ρ points from b to the tip, (-1, 0) here.
+  - answer: [-0.6667, 0]
+    say: 'You left out the 1/ρ² factor: 0.667 / 0.36.'
+  explain: F_rep,2 = (0.667 / 0.36)(-1, 0) = (-1.852, 0). F_rep,1 = (0, 0).
+- id: jac
+  title: The tip's Jacobian
+  body: |-
+    Differentiate o2 with respect to q1 and q2 (s12 = sin(q1 + q2), c12 = cos(q1 + q2)):
+
+    ```text
+    J_o2 = [ -l1 s1 - l2 s12   -l2 s12 ]        J_o1 = [ -l1 s1   0 ]
+           [  l1 c1 + l2 c12    l2 c12 ]               [  l1 c1   0 ]
+    ```
+
+    J_o1 has a zero second column: joint 2 can't move the elbow.
+  ask: Type J_o2 at qs.
+  answer:
+    kind: matrix
+    answer:
+    - [-1, 0]
+    - [1, 1]
+    tol: 0.01
+  hint: 'At qs: s1 = 1, c1 = 0, s12 = 0, c12 = 1.'
+  mistakes:
+  - answer:
+    - [-1, 1]
+    - [0, 1]
+    say: 'Check the 2nd column: it is (-l2 s12, l2 c12) = (0, 1) at qs, and the first column is (-1, 1).'
+  explain: J_o2(qs) = [[-1, 0], [1, 1]]. J_o1(qs) = [[-1, 0], [0, 0]].
+- id: tau
+  title: Add up the torques
+  body: |-
+    τ = J_o1ᵀ F_att,1 + J_o2ᵀ (F_att,2 + F_rep,2).
+
+    F_att,2 + F_rep,2 = (1 - 1.852, -1) = (-0.852, -1).
+  ask: Type τ.
+  answer:
+    kind: vector
+    answer: [-1.1481, -1]
+    tol: 0.01
+    labels:
+    - τ1
+    - τ2
+  hint: J_o1ᵀ (1, -1) = (-1, 0). J_o2ᵀ (-0.852, -1) = (0.852 - 1, -1).
+  mistakes:
+  - answer: [-0.1481, -1.8519]
+    say: 'Use the TRANSPOSE: τ = Jᵀ F, so each torque is a COLUMN of J dotted with F.'
+  explain: τ = (-1, 0) + (-0.148, -1) = (-1.148, -1).
+- id: step
+  title: One gradient step
+  body: q1 = qs + α τ/‖τ‖ with α = 0.1 rad. The joints move 0.1 rad in total, in the direction of τ.
+  ask: Type q1 (rad).
+  answer:
+    kind: vector
+    answer: [1.4954, -1.6365]
+    tol: 0.005
+    labels:
+    - q1,1
+    - q1,2
+  hint: ‖τ‖ = sqrt(1.148² + 1²) ≈ 1.523.
+  mistakes: []
+  explain: τ/‖τ‖ = (-0.754, -0.657), so q1 = (1.5708 - 0.0754, -1.5708 - 0.0657) = (1.495, -1.637) rad.
+- id: origins_only
+  title: Is two points enough?
+  body: Only o1 and o2 feel the obstacle. Think about the forearm on the way from vertical to flat.
+  ask: Is treating only the frame origins adequate here?
+  answer:
+    kind: choice
+    choices:
+    - 'Yes: if both origins stay outside ρ0, the whole arm does.'
+    - 'No: a link can sweep through the obstacle while both its end points stay clear. Add floating repulsive points on each link (the closest point of the link to b).'
+    - Yes, because the obstacle is a point.
+    answer: 1
+  hint: Picture the forearm from (0, 1) to (1, 1) swinging down.
+  mistakes: []
+  explain: 'Origins alone don''t protect the links between them. The usual fix is a floating repulsive control point: the point on each link closest to the obstacle, with its own Jacobian.'
+solution: |-
+  **(a)** o1(qs) = (0, 1), o2(qs) = (1, 1); o1(qf) = (1, 0), o2(qf) = (2, 0). F_att,1 = -(o1(qs) - o1(qf)) = (1, -1), F_att,2 = (1, -1).
+
+  **(b)** ρ1 = 1.6 m > ρ0, so F_rep,1 = 0. ρ2 = 0.6 m, ∇ρ = (-1, 0):
+
+  ```text
+  F_rep,2 = (1/0.6 - 1)(1/0.36)(-1, 0) = (-1.852, 0)
+  ```
+
+  **(c)**
+
+  ```text
+  J_o1 = [ -s1  0 ]      J_o2 = [ -s1 - s12   -s12 ]      J_o2(qs) = [ -1  0 ]
+         [  c1  0 ]             [  c1 + c12    c12 ]                 [  1  1 ]
+  ```
+
+  **(d)** τ = J_o1ᵀ F_att,1 + J_o2ᵀ (F_att,2 + F_rep,2) = (-1, 0) + (-0.148, -1) = (-1.148, -1).
+
+  **(e)** ‖τ‖ = 1.523, q1 = qs + 0.1 τ/‖τ‖ = (1.495, -1.637) rad. Origins alone are not adequate: the forearm can pass through the obstacle while o1 and o2 stay outside ρ0. Use floating repulsive control points (the point on each link closest to the obstacle).
+verify: |
+  import math
+  # Artificial potential field on a planar 2R arm (l1 = l2 = 1), forces on the DH origins
+  # o1 (elbow) and o2 (tip). Parabolic-well attraction, repulsion inside rho0.
+  l1 = l2 = 1.0
+  qs = [math.pi / 2, -math.pi / 2]
+  qf = [0.0, 0.0]
+  b = [1.6, 1.0]
+  rho0, zeta, eta, alpha = 1.0, 1.0, 1.0, 0.1
+
+  def origins(q):
+      o1 = [l1 * math.cos(q[0]), l1 * math.sin(q[0])]
+      o2 = [o1[0] + l2 * math.cos(q[0] + q[1]), o1[1] + l2 * math.sin(q[0] + q[1])]
+      return o1, o2
+
+  def jacobians(q):
+      s1, c1 = math.sin(q[0]), math.cos(q[0])
+      s12, c12 = math.sin(q[0] + q[1]), math.cos(q[0] + q[1])
+      J1 = [[-l1 * s1, 0.0], [l1 * c1, 0.0]]
+      J2 = [[-l1 * s1 - l2 * s12, -l2 * s12], [l1 * c1 + l2 * c12, l2 * c12]]
+      return J1, J2
+
+  def f_att(o, of):
+      return [-zeta * (o[0] - of[0]), -zeta * (o[1] - of[1])]
+
+  def f_rep(o):
+      d = [o[0] - b[0], o[1] - b[1]]
+      rho = math.hypot(*d)
+      if rho > rho0:
+          return [0.0, 0.0], rho
+      k = eta * (1 / rho - 1 / rho0) / rho ** 2
+      return [k * d[0] / rho, k * d[1] / rho], rho
+
+  def jt_f(J, F):
+      return [J[0][0] * F[0] + J[1][0] * F[1], J[0][1] * F[0] + J[1][1] * F[1]]
+
+  o1s, o2s = origins(qs)
+  o1f, o2f = origins(qf)
+  Fa1, Fa2 = f_att(o1s, o1f), f_att(o2s, o2f)
+  Fr1, rho1 = f_rep(o1s)
+  Fr2, rho2 = f_rep(o2s)
+  J1, J2 = jacobians(qs)
+  t1 = jt_f(J1, [Fa1[0] + Fr1[0], Fa1[1] + Fr1[1]])
+  t2 = jt_f(J2, [Fa2[0] + Fr2[0], Fa2[1] + Fr2[1]])
+  tau = [t1[0] + t2[0], t1[1] + t2[1]]
+  n = math.hypot(*tau)
+  q1 = [qs[0] + alpha * tau[0] / n, qs[1] + alpha * tau[1] / n]
+
+  # The Jacobian is right: compare with a finite difference of o2.
+  h = 1e-6
+  for j in range(2):
+      qp = list(qs); qp[j] += h
+      qm = list(qs); qm[j] -= h
+      d = [(origins(qp)[1][i] - origins(qm)[1][i]) / (2 * h) for i in range(2)]
+      assert all(abs(d[i] - J2[i][j]) < 1e-6 for i in range(2))
+
+  answers = {
+      "start": [o1s, o2s],
+      "goal": [o1f, o2f],
+      "att": [Fa1, Fa2],
+      "rho": [rho1, rho2],
+      "rep": Fr2,
+      "jac": J2,
+      "tau": tau,
+      "step": q1,
+      "origins_only": 1,
+  }

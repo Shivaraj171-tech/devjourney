@@ -1,0 +1,250 @@
+problem: |-
+  A planar RR arm moves in a vertical plane. Link 1 is a uniform rod (3 kg, 0.5 m), link 2 a uniform rod (1.5 kg, 0.4 m). It is held at rest, fully stretched out horizontally (θ1 = θ2 = 0). Its dynamic model (g = 9.81 m/s²) is
+
+  ```text
+  M11 = 0.705 + 0.3 cos θ2      M12 = M21 = 0.08 + 0.15 cos θ2      M22 = 0.08     (kg·m²)
+  G1 = 1.5 g cos θ1 + 0.3 g cos(θ1 + θ2)          G2 = 0.3 g cos(θ1 + θ2)          (N·m)
+  ```
+
+  Motor power is suddenly lost (τ = 0). The fail-safe brakes engage only after a short delay.
+
+  **(a)** Using forward dynamics, find θ̈1 and θ̈2 immediately after the power loss.
+
+  **(b)** Find the initial vertical acceleration of the tip. Estimate how far the tip drops if the brakes engage after 20 ms. What is the longest brake delay that keeps the drop below 5 mm?
+
+  **(c)** Simulate two time steps of Δt = 10 ms using (i) explicit Euler and (ii) semi-implicit Euler. Which scheme do physics engines such as PyBullet and MuJoCo use, and why?
+steps:
+- id: m0
+  title: The inertia matrix at the start
+  body: Put θ2 = 0 (cos 0 = 1) into M.
+  ask: Type M at θ = (0, 0).
+  answer:
+    kind: matrix
+    answer:
+    - [1.005, 0.23]
+    - [0.23, 0.08]
+    tol: 0.005
+  hint: 0.705 + 0.3 and 0.08 + 0.15.
+  mistakes: []
+  explain: M = [[1.005, 0.23], [0.23, 0.08]] kg·m².
+- id: g0
+  title: Gravity torques
+  body: Put θ1 = θ2 = 0 into G. A stretched-out arm has the largest gravity torque it can have.
+  ask: Type G at θ = (0, 0) (N·m).
+  answer:
+    kind: vector
+    answer: [17.658, 2.943]
+    tol: 0.01
+    labels:
+    - G1
+    - G2
+  hint: G1 = 1.8 g, G2 = 0.3 g.
+  mistakes:
+  - answer: [1.8, 0.3]
+    say: Multiply by g = 9.81.
+  explain: G = (17.658, 2.943) N·m.
+- id: acc
+  title: Forward dynamics
+  body: |-
+    M θ̈ + C(θ, θ̇) θ̇ + G = τ. At this instant θ̇ = 0, so the C term vanishes, and τ = 0:
+
+    ```text
+    θ̈ = -M⁻¹ G,      M⁻¹ = 1/det [  M22  -M12 ]      det = M11 M22 - M12²
+                                    [ -M12   M11 ]
+    ```
+  ask: Type θ̈ (rad/s²).
+  answer:
+    kind: vector
+    answer: [-26.7545, 40.1318]
+    tol: 0.05
+    labels:
+    - θ̈1
+    - θ̈2
+  hint: det = 1.005 × 0.08 - 0.23² = 0.0275.
+  mistakes:
+  - answer: [26.7545, -40.1316]
+    say: 'Right size, wrong sign: θ̈ = -M⁻¹ G. With power gone, gravity makes link 1 fall (θ̈1 < 0).'
+  explain: 'θ̈ = -(1/0.0275)(0.08 × 17.658 - 0.23 × 2.943, -0.23 × 17.658 + 1.005 × 2.943) = (-26.75, 40.13) rad/s². Link 1 falls, and link 2 rotates up relative to it: the elbow buckles as the shoulder drops.'
+- id: ydd
+  title: The tip's vertical acceleration
+  body: Tip height y = l1 sin θ1 + l2 sin(θ1 + θ2). At rest, ÿ = l1 cos θ1 θ̈1 + l2 cos(θ1 + θ2)(θ̈1 + θ̈2) (the velocity-squared terms are zero).
+  ask: Type ÿ (m/s²).
+  answer:
+    kind: number
+    answer: -8.0264
+    tol: 0.02
+    unit: m/s²
+  hint: 0.5 × (-26.75) + 0.4 × (-26.75 + 40.13).
+  mistakes:
+  - answer: -9.81
+    say: 'The tip isn''t in free fall: it''s attached to the arm. Use ÿ = J θ̈.'
+  explain: ÿ = -13.38 + 5.35 = -8.03 m/s². The tip starts falling a little slower than free fall.
+- id: drop
+  title: How far in 20 ms?
+  body: Over a short time the acceleration hardly changes, so the drop is about ½ |ÿ| t².
+  ask: Type the drop after 20 ms (mm).
+  answer:
+    kind: number
+    answer: 1.6053
+    tol: 0.02
+    unit: mm
+  hint: ½ × 8.03 × 0.02², then × 1000 for mm.
+  mistakes:
+  - answer: 3.2108
+    say: That's |ÿ| t² without the ½.
+  explain: ½ × 8.03 × 0.0004 = 0.0016 m ≈ 1.6 mm.
+- id: tmax
+  title: The longest safe delay
+  body: Solve ½ |ÿ| t² = 5 mm for t.
+  ask: Type the longest brake delay (ms).
+  answer:
+    kind: number
+    answer: 35.2972
+    tol: 0.2
+    unit: ms
+  hint: t = sqrt(2 × 0.005 / 8.03).
+  mistakes: []
+  explain: t = sqrt(0.01 / 8.03) ≈ 0.0353 s ≈ 35 ms. This uses the starting acceleration throughout, which is fine for a few centimetres of motion.
+- id: explicit
+  title: Explicit Euler, two steps
+  body: |-
+    Explicit Euler updates the position with the OLD velocity:
+
+    ```text
+    θ(k+1) = θ(k) + Δt θ̇(k)          θ̇(k+1) = θ̇(k) + Δt θ̈(k)
+    ```
+
+    Step 1 starts from θ̇ = 0, so the position doesn't change; step 2 uses θ̇(1) = Δt θ̈(0). (θ̈ at step 2 is unchanged, because θ hasn't moved and C = 0 at θ2 = 0.)
+  ask: Type θ after two steps (rad).
+  answer:
+    kind: vector
+    answer: [-0.0027, 0.004]
+    tol: 0.0002
+    labels:
+    - θ1
+    - θ2
+  hint: θ(2) = Δt² θ̈(0) = 0.0001 × θ̈(0).
+  mistakes: []
+  explain: θ(2) = 0.0001 × (-26.75, 40.13) = (-0.00268, 0.00401) rad.
+- id: semi
+  title: Semi-implicit Euler, two steps
+  body: |-
+    Semi-implicit (symplectic) Euler updates the velocity first and moves with the NEW velocity:
+
+    ```text
+    θ̇(k+1) = θ̇(k) + Δt θ̈(k)          θ(k+1) = θ(k) + Δt θ̇(k+1)
+    ```
+
+    Step 1: θ̇(1) = Δt θ̈(0), θ(1) = Δt² θ̈(0). Step 2 recomputes θ̈ at θ(1), which has barely moved.
+  ask: Type θ after two steps (rad).
+  answer:
+    kind: vector
+    answer: [-0.008, 0.012]
+    tol: 0.0002
+    labels:
+    - θ1
+    - θ2
+  hint: About θ(1) + Δt (θ̇(1) + Δt θ̈) ≈ 3 Δt² θ̈(0).
+  mistakes: []
+  explain: 'θ(2) ≈ (-0.00803, 0.01204) rad. The exact answer is about ½ θ̈ (0.02)² = 2 Δt² θ̈: explicit Euler lags behind (1×) and semi-implicit runs ahead (3×) after two steps. Both errors shrink with Δt.'
+- id: engines
+  title: What simulators use
+  body: Over many steps, explicit Euler adds energy to an undamped pendulum every swing; semi-implicit Euler keeps the energy bounded.
+  ask: Which scheme do physics engines such as PyBullet and MuJoCo use by default, and why?
+  answer:
+    kind: choice
+    choices:
+    - Explicit Euler, because it is the most accurate.
+    - 'Semi-implicit (symplectic) Euler: it costs the same as explicit Euler but doesn''t pump energy into the system, so long simulations stay stable.'
+    - 'Neither: they solve the equations exactly.'
+    answer: 1
+  hint: Which of the two keeps a swinging pendulum from swinging higher and higher?
+  mistakes: []
+  explain: 'Both engines step velocity before position by default. It''s one evaluation of the dynamics per step, like explicit Euler, but it is far more stable. Check the docs of the version you use: both offer other integrators.'
+solution: |-
+  **(a)** At θ = 0, θ̇ = 0, τ = 0, the dynamics reduce to M θ̈ = -G:
+
+  ```text
+  M = [ 1.005  0.23 ]      G = [ 17.658 ]      det M = 0.0275
+      [ 0.23   0.08 ]          [  2.943 ]
+  θ̈ = -M⁻¹ G = (-26.75, 40.13) rad/s²
+  ```
+
+  **(b)** ÿ = l1 θ̈1 + l2 (θ̈1 + θ̈2) = 0.5(-26.75) + 0.4(13.38) = -8.03 m/s². Drop in 20 ms ≈ ½ × 8.03 × 0.02² ≈ 1.6 mm. For a drop under 5 mm: t < sqrt(2 × 0.005 / 8.03) ≈ 35 ms.
+
+  **(c)** Δt = 10 ms:
+
+  ```text
+  explicit Euler:        θ(2) = Δt² θ̈(0)      ≈ (-0.00268, 0.00401) rad
+  semi-implicit Euler:   θ(2)                  ≈ (-0.00803, 0.01204) rad
+  (exact ≈ ½ θ̈ t²  ≈ (-0.00535, 0.00803) rad)
+  ```
+
+  Engines such as PyBullet and MuJoCo default to semi-implicit (symplectic) Euler: one dynamics evaluation per step, like explicit Euler, but it doesn't add energy, so long simulations stay stable.
+verify: |
+  import math
+  # Planar RR arm in a vertical plane, uniform rods: link 1 3 kg, 0.5 m; link 2 1.5 kg, 0.4 m.
+  g = 9.81
+  m1, l1, m2, l2 = 3.0, 0.5, 1.5, 0.4
+  lc1, lc2 = l1 / 2, l2 / 2
+  I1, I2 = m1 * l1 ** 2 / 12, m2 * l2 ** 2 / 12
+
+  def M(th):
+      c2 = math.cos(th[1])
+      m11 = m1 * lc1 ** 2 + I1 + m2 * (l1 ** 2 + lc2 ** 2 + 2 * l1 * lc2 * c2) + I2
+      m12 = m2 * (lc2 ** 2 + l1 * lc2 * c2) + I2
+      m22 = m2 * lc2 ** 2 + I2
+      return [[m11, m12], [m12, m22]]
+
+  def Cqd(th, thd):
+      h = -m2 * l1 * lc2 * math.sin(th[1])
+      return [h * thd[1] * thd[0] + h * (thd[0] + thd[1]) * thd[1], -h * thd[0] * thd[0]]
+
+  def G(th):
+      c1, c12 = math.cos(th[0]), math.cos(th[0] + th[1])
+      return [(m1 * lc1 + m2 * l1) * g * c1 + m2 * lc2 * g * c12, m2 * lc2 * g * c12]
+
+  def solve2(A, b):
+      det = A[0][0] * A[1][1] - A[0][1] * A[1][0]
+      return [(A[1][1] * b[0] - A[0][1] * b[1]) / det, (-A[1][0] * b[0] + A[0][0] * b[1]) / det]
+
+  def accel(th, thd, tau=(0.0, 0.0)):
+      c, gg = Cqd(th, thd), G(th)
+      return solve2(M(th), [tau[0] - c[0] - gg[0], tau[1] - c[1] - gg[1]])
+
+  th0, thd0 = [0.0, 0.0], [0.0, 0.0]
+  M0, G0 = M(th0), G(th0)
+  a0 = accel(th0, thd0)
+
+  # Tip height y = l1 sin th1 + l2 sin(th1 + th2). At rest: y_ddot = J_y th_ddot.
+  y_dd = l1 * math.cos(th0[0]) * a0[0] + l2 * math.cos(th0[0] + th0[1]) * (a0[0] + a0[1])
+  drop_20 = 0.5 * abs(y_dd) * 0.020 ** 2 * 1000           # mm
+  t_max = math.sqrt(2 * 0.005 / abs(y_dd)) * 1000           # ms
+
+  dt = 0.010
+  # (i) explicit Euler: positions use the OLD velocity.
+  th, thd = list(th0), list(thd0)
+  for _ in range(2):
+      a = accel(th, thd)
+      th = [th[i] + dt * thd[i] for i in range(2)]
+      thd = [thd[i] + dt * a[i] for i in range(2)]
+  explicit = th
+  # (ii) semi-implicit (symplectic) Euler: velocity first, then position with the NEW velocity.
+  th, thd = list(th0), list(thd0)
+  for _ in range(2):
+      a = accel(th, thd)
+      thd = [thd[i] + dt * a[i] for i in range(2)]
+      th = [th[i] + dt * thd[i] for i in range(2)]
+  semi = th
+
+  answers = {
+      "m0": M0,
+      "g0": G0,
+      "acc": a0,
+      "ydd": y_dd,
+      "drop": drop_20,
+      "tmax": t_max,
+      "explicit": explicit,
+      "semi": semi,
+      "engines": 1,
+  }

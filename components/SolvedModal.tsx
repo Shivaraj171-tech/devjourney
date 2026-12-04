@@ -19,6 +19,8 @@ type Props = {
   ticket?: { number: number; title: string };
   hasQuiz: boolean;
   nextTicket: { id: string; title: string } | null;
+  /** An exam walkthrough: "Problem solved" wording. */
+  walkthrough?: boolean;
   /** Optional extra under the blurb (e.g. a Bug Bounty's "This was a ___ bug" reveal). */
   reveal?: ReactNode;
   onQuiz: () => void;
@@ -32,8 +34,10 @@ const VARIANT_TEXT: Partial<Record<TicketType, Wording>> = {
   incident: { title: "Incident resolved", stamp: "RESOLVED", blurb: "Production is back up. Leo can answer the support queue again." },
 };
 
-export default function SolvedModal({ xp, isRead, variant, ticket, hasQuiz, nextTicket, reveal, onQuiz, onClose }: Props) {
-  const text: Wording = (variant && VARIANT_TEXT[variant]) ?? (isRead
+export default function SolvedModal({ xp, isRead, variant, walkthrough = false, ticket, hasQuiz, nextTicket, reveal, onQuiz, onClose }: Props) {
+  const text: Wording = walkthrough
+    ? { title: "Problem solved", stamp: "SOLVED", blurb: "Every step checked. Try writing the whole answer once more on paper, without looking." }
+    : (variant && VARIANT_TEXT[variant]) ?? (isRead
     ? { title: "Ticket closed", stamp: "CLOSED", blurb: "You read code you didn't write, and explained what it does." }
     : { title: "PR merged", stamp: "MERGED", blurb: "All checks green. Grabby runs your fix from the next shift." });
   // The time on the stamp: when the merge happened (the modal opens right then).

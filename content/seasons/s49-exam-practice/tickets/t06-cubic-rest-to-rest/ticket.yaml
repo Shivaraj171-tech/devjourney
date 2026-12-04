@@ -1,0 +1,10 @@
+id: s49-t06
+title: "A cubic from rest to rest"
+type: read
+level: mid
+track: robotics
+concepts: [exam-cubic-trajectory]
+new_concept: exam-cubic-trajectory
+estimated_minutes: 20
+tests_visible: false
+files_editable: []

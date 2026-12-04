@@ -16,6 +16,9 @@ import type {
   SkillsCheckItem,
   TaskFormatsContent,
   Ticket,
+  WalkAnswer,
+  WalkMistake,
+  Walkthrough,
   Warmup,
 } from "./types";
 import { conceptLabel } from "./concepts";
@@ -113,6 +116,7 @@ function loadTicket(seasonId: string, dir: string, slug: string, number: number,
     tests: readTree(join(dir, "tests")),
     ...(meta.packages?.length ? { packages: meta.packages } : {}),
     ...(meta.type === "review" ? { review: loadReview(dir) } : {}),
+    ...(existsSync(join(dir, "walkthrough.yaml")) ? { walkthrough: loadWalkthrough(dir) } : {}),
     ...(meta.type === "incident"
       ? { incident: { logs: readText(join(dir, "logs.txt")), timeLimitMinutes: meta.time_limit_minutes ?? 15 } }
       : {}),
@@ -305,6 +309,26 @@ function loadReview(dir: string): Review {
     files: meta.files.map((path) => ({ path, text: pr[path] ?? "" })),
     issues: meta.issues.map((i) => ({ file: i.file, line: i.line, alsoLines: i.also_lines ?? [], explain: i.explain })),
     merged: meta.merged ?? false,
+  };
+}
+
+type WalkthroughYaml = {
+  problem: string;
+  figure?: unknown;
+  steps: { id: string; title: string; body: string; ask: string; answer: WalkAnswer; hint: string; mistakes?: WalkMistake[]; explain: string }[];
+  solution: string;
+  verify: string;
+};
+
+/** walkthrough.yaml: an exam-style problem in checked steps (format in scripts/validate_content.py). */
+function loadWalkthrough(dir: string): Walkthrough {
+  const meta = readYaml<WalkthroughYaml>(join(dir, "walkthrough.yaml"));
+  return {
+    problem: meta.problem,
+    ...(meta.figure ? { figure: meta.figure } : {}),
+    steps: meta.steps.map((s) => ({ id: s.id, title: s.title, body: s.body, ask: s.ask, answer: s.answer, hint: s.hint, mistakes: s.mistakes ?? [], explain: s.explain })),
+    solution: meta.solution,
+    verify: meta.verify,
   };
 }
 

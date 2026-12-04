@@ -1,0 +1,180 @@
+problem: |-
+  Same setup as ticket 1: base frame 0, the table, the 0.2 m cube with frame 2 at its centre, and the camera (frame 3) 1.5 m above the tabletop, looking straight down, with
+
+  ```text
+        [ 1  0  0  1.4 ]         [ 0 -1  0  1.4 ]
+  T₀₃ = [ 0 -1  0  0   ]   T₀₂ = [ 1  0  0  0   ]
+        [ 0  0 -1  2.4 ]         [ 0  0  1  1.0 ]
+        [ 0  0  0  1   ]         [ 0  0  0  1   ]
+  ```
+
+  After calibration the camera is **rotated 90° counterclockwise about its own z3 axis**. Its position doesn't change. Recompute T₀₃ and the transform T₃₂ from the cube to the camera.
+steps:
+- id: which_side
+  title: Which side does the new rotation go on?
+  body: |-
+    There are two ways to apply an extra rotation Rz(90°):
+
+    • about the camera's **own** (current) z3 axis: multiply on the right, T₀₃ Rz
+
+    • about the **base's** fixed z0 axis: multiply on the left, Rz T₀₃
+
+    The problem says "about z3".
+  ask: The new camera transform is...
+  answer:
+    kind: choice
+    choices:
+    - 'T₀₃ · Rot(z, 90°): post-multiply, because z3 is the camera''s own axis'
+    - 'Rot(z, 90°) · T₀₃: pre-multiply, because rotations always go on the left'
+    - T₀₃ + Rot(z, 90°)
+    answer: 0
+  hint: 'Current (body) axis: right. Fixed (base) axis: left.'
+  mistakes: []
+  explain: 'About the frame''s own axis, so post-multiply: T₀₃'' = T₀₃ Rot(z, 90°).'
+- id: rz90
+  title: Write Rot(z, 90°)
+  body: Rot(z, θ) = [[cos θ, -sin θ, 0], [sin θ, cos θ, 0], [0, 0, 1]]. Put θ = 90°.
+  ask: Type Rot(z, 90°) (3x3).
+  answer:
+    kind: matrix
+    answer:
+    - [0, -1, 0]
+    - [1, 0, 0]
+    - [0, 0, 1]
+    tol: 0.01
+  hint: cos 90° = 0 and sin 90° = 1. The -sin goes in row 1, column 2.
+  mistakes:
+  - answer:
+    - [0, 1, 0]
+    - [-1, 0, 0]
+    - [0, 0, 1]
+    say: 'That''s Rot(z, -90°): the minus sign belongs in row 1, column 2.'
+  explain: 'Rot(z, 90°) = [[0, -1, 0], [1, 0, 0], [0, 0, 1]]: x goes to y, y goes to -x.'
+- id: r03new
+  title: The camera's new rotation
+  body: 'R₀₃'' = R₀₃ Rot(z, 90°). Multiply it out. Sanity check: z3 must still point down (the camera only spun around its viewing axis).'
+  ask: Type R₀₃' (3x3).
+  answer:
+    kind: matrix
+    answer:
+    - [0, -1, 0]
+    - [-1, 0, 0]
+    - [0, 0, -1]
+    tol: 0.01
+  hint: 'Post-multiplying by Rot(z, 90°) mixes the COLUMNS of R₀₃: new x3 = old y3, new y3 = -old x3.'
+  mistakes:
+  - answer:
+    - [0, 1, 0]
+    - [1, 0, 0]
+    - [0, 0, -1]
+    say: That's Rot(z, 90°) R₀₃ (about the base's z0). About the camera's own axis it's R₀₃ Rot(z, 90°).
+  explain: |-
+    ```text
+           [ 0 -1  0 ]
+    R₀₃' = [-1  0  0 ]
+           [ 0  0 -1 ]
+    ```
+    New x3 = old y3 = -y0, new y3 = -old x3 = -x0, and z3 still points down.
+- id: origin
+  title: Does the camera's origin move?
+  body: A rotation about an axis through the frame's own origin leaves that origin where it is.
+  ask: The last column of T₀₃' is...
+  answer:
+    kind: choice
+    choices:
+    - Rot(z, 90°) applied to (1.4, 0, 2.4)
+    - 'unchanged: (1.4, 0, 2.4)'
+    - (0, 0, 0)
+    answer: 1
+  hint: Post-multiplying by a pure rotation [[Rz, 0], [0, 1]] keeps the last column of T₀₃.
+  mistakes: []
+  explain: T₀₃ [[Rz, 0], [0, 1]] = [[R₀₃ Rz, o3], [0, 1]], so o3 = (1.4, 0, 2.4) stays.
+- id: r32new
+  title: The cube seen by the turned camera
+  body: R₃₂' = R₀₃'ᵀ R₀₂.
+  ask: Type R₃₂' (3x3).
+  answer:
+    kind: matrix
+    answer:
+    - [-1, 0, 0]
+    - [0, 1, 0]
+    - [0, 0, -1]
+    tol: 0.01
+  hint: Transpose R₀₃' first, then multiply by R₀₂ on the right.
+  mistakes: []
+  explain: |-
+    ```text
+           [-1  0  0 ]
+    R₃₂' = [ 0  1  0 ]
+           [ 0  0 -1 ]
+    ```
+    Check: it equals Rot(z, 90°)ᵀ R₃₂ from ticket 1. Turning the camera by +90° turns everything it sees by -90°.
+- id: o32new
+  title: Where the cube is now, in camera axes
+  body: 'Same formula: R₀₃''ᵀ (o2 - o3).'
+  ask: Type the cube's centre in the new frame 3 (metres).
+  answer:
+    kind: vector
+    answer: [0, 0, 1.4]
+    tol: 0.01
+    labels:
+    - x3
+    - y3
+    - z3
+  hint: The camera spun about the line that passes through the cube, so the cube is still straight ahead.
+  mistakes: []
+  explain: 'Still (0, 0, 1.4): the camera turned about the very axis that points at the cube.'
+solution: |-
+  The rotation is about the camera's own z3 axis, so it post-multiplies:
+
+  ```text
+  T₀₃' = T₀₃ Rz(90°)
+
+         [ 0 -1  0  1.4 ]
+  T₀₃' = [-1  0  0  0   ]
+         [ 0  0 -1  2.4 ]
+         [ 0  0  0  1   ]
+  ```
+
+  T₀₁ and T₀₂ don't change (nothing else moved). The cube seen by the camera:
+
+  ```text
+                          [-1  0  0  0   ]
+  T₃₂' = (T₀₃')⁻¹ T₀₂  =  [ 0  1  0  0   ]
+                          [ 0  0 -1  1.4 ]
+                          [ 0  0  0  1   ]
+  ```
+
+  Equivalently T₃₂' = Rz(90°)⁻¹ T₃₂: the camera turned +90°, so the scene turns -90° in its eyes.
+verify: |
+  import math
+
+  def matmul(A, B):
+      return [[sum(A[i][k] * B[k][j] for k in range(len(B))) for j in range(len(B[0]))] for i in range(len(A))]
+
+  def transpose(A):
+      return [list(r) for r in zip(*A)]
+
+  def rot_z(deg):
+      c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+      return [[c, -s, 0], [s, c, 0], [0, 0, 1]]
+
+  R02 = [[0, -1, 0], [1, 0, 0], [0, 0, 1]]
+  o2 = [1.4, 0.0, 1.0]
+  R03 = [[1, 0, 0], [0, -1, 0], [0, 0, -1]]
+  o3 = [1.4, 0.0, 2.4]
+
+  # The camera turns 90 degrees counterclockwise about its OWN z3 axis: post-multiply.
+  R03_new = matmul(R03, rot_z(90))
+  # Its origin doesn't move (it spins in place).
+  R32_new = matmul(transpose(R03_new), R02)
+  o32_new = [sum(transpose(R03_new)[i][k] * (o2[k] - o3[k]) for k in range(3)) for i in range(3)]
+
+  answers = {
+      "which_side": 0,
+      "rz90": rot_z(90),
+      "r03new": R03_new,
+      "origin": 1,
+      "r32new": R32_new,
+      "o32new": o32_new,
+  }

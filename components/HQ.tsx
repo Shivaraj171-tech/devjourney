@@ -108,6 +108,7 @@ const SIDE_PREVIEW: Record<string, string> = {
   s43: "Module 3: Jacobians, singularities and how fast the gripper can move.",
   s44: "Module 4: inverse kinematics, from the law of cosines to Newton-Raphson on the UR7e.",
   s39: "The Python the robot floors use, in six short tickets. Open from day one.",
+  s49: "Twelve exam-style manipulator problems done by hand, one checked step at a time. Open from day one.",
 };
 
 export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], profileContent, sideFloors = [], bridge = null }: Props) {

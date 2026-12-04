@@ -1,0 +1,10 @@
+id: s49-t09
+title: "Arrive moving"
+type: read
+level: mid
+track: robotics
+concepts: [exam-lspb, exam-blend-moving-end]
+new_concept: exam-blend-moving-end
+estimated_minutes: 25
+tests_visible: false
+files_editable: []

@@ -1,0 +1,10 @@
+id: s49-t03
+title: "The box is turned and moved"
+type: read
+level: mid
+track: robotics
+concepts: [homogeneous-transforms, frame-chains, exam-moved-objects]
+new_concept: exam-moved-objects
+estimated_minutes: 20
+tests_visible: false
+files_editable: []

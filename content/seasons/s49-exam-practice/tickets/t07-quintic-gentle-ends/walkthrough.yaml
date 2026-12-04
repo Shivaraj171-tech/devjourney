@@ -1,0 +1,175 @@
+problem: |-
+  The same kind of move, done gently: Grabby's wrist joint turns from **q0 = 0°** to **qf = 90°** in **tf = 2 s**. Speed **and acceleration** must be zero at both ends.
+
+  **(a)** Choose the lowest-order polynomial that meets all the conditions and find its coefficients.
+
+  **(b)** Find the angle halfway through and the largest joint speed.
+
+  **(c)** Compare the top speed with that of a cubic over the same move, and say why the quintic is still preferred.
+steps:
+- id: count
+  title: Count the conditions
+  body: |-
+    Angle, speed and acceleration, fixed at both ends:
+
+    ```text
+    q(0) = 0    q̇(0) = 0    q̈(0) = 0
+    q(2) = 90   q̇(2) = 0    q̈(2) = 0
+    ```
+  ask: Which polynomial do you need?
+  answer:
+    kind: choice
+    choices:
+    - 'A cubic: four coefficients'
+    - 'A quintic: six coefficients, a0 to a5'
+    - 'A quartic: five coefficients'
+    answer: 1
+  hint: Six conditions, so six unknowns.
+  mistakes: []
+  explain: 'Six conditions need six coefficients: q(t) = a0 + a1 t + a2 t² + a3 t³ + a4 t⁴ + a5 t⁵.'
+- id: low
+  title: Read off a0, a1, a2
+  body: 'At t = 0: q(0) = a0, q̇(0) = a1, q̈(0) = 2 a2.'
+  ask: Type a0, a1, a2.
+  answer:
+    kind: vector
+    answer: [0, 0, 0]
+    tol: 0.01
+    labels:
+    - a0
+    - a1
+    - a2
+  hint: All three start conditions are zero here.
+  mistakes: []
+  explain: a0 = a1 = a2 = 0. Only a3, a4, a5 are left, from the three conditions at t = 2 s.
+- id: high
+  title: Three equations, three unknowns
+  body: |-
+    At t = tf (with Δ = 90°):
+
+    ```text
+     a3 tf³ +    a4 tf⁴ +    a5 tf⁵ = Δ
+    3a3 tf² +  4 a4 tf³ +  5 a5 tf⁴ = 0
+    6a3 tf  + 12 a4 tf² + 20 a5 tf³ = 0
+    ```
+
+    The solution is a3 = 10Δ / tf³, a4 = -15Δ / tf⁴, a5 = 6Δ / tf⁵. (The pattern 10, -15, 6 is worth learning.)
+  ask: Type a3, a4, a5 for Δ = 90°, tf = 2 s.
+  answer:
+    kind: vector
+    answer: [112.5, -84.375, 16.875]
+    tol: 0.01
+    labels:
+    - a3
+    - a4
+    - a5
+  hint: tf³ = 8, tf⁴ = 16, tf⁵ = 32.
+  mistakes:
+  - answer: [112.5, 84.375, 16.875]
+    say: 'a4 is negative: -15Δ / tf⁴.'
+  - answer: [10, -15, 6]
+    say: Those are the multipliers. Multiply by Δ and divide by tf³, tf⁴, tf⁵.
+  explain: a3 = 900/8 = 112.5, a4 = -1350/16 = -84.375, a5 = 540/32 = 16.875.
+- id: mid
+  title: Halfway
+  body: q(1) = a3 + a4 + a5 (every power of 1 is 1).
+  ask: Type q(1) (°).
+  answer:
+    kind: number
+    answer: 45
+    tol: 0.05
+    unit: °
+  hint: 112.5 - 84.375 + 16.875.
+  mistakes: []
+  explain: 'q(1) = 45°, the midpoint again: the quintic is symmetric too.'
+- id: vmax
+  title: The top speed
+  body: q̇(t) = 3a3 t² + 4a4 t³ + 5a5 t⁴ peaks halfway, at t = 1 s.
+  ask: Type the largest joint speed (°/s).
+  answer:
+    kind: number
+    answer: 84.375
+    tol: 0.05
+    unit: °/s
+  hint: 3 × 112.5 + 4 × (-84.375) + 5 × 16.875.
+  mistakes:
+  - answer: 45
+    say: That's the average speed Δ / tf. The peak is higher.
+  - answer: 67.5
+    say: That's the cubic's peak, 1.5 Δ / tf. Work it out from the quintic's coefficients.
+  explain: q̇max = 337.5 - 337.5 + 84.375 = 84.375 °/s, which is 15Δ / (8 tf) = 1.875 Δ / tf.
+- id: compare
+  title: Is faster worse?
+  body: The cubic would peak at 1.5 Δ / tf = 67.5 °/s. The quintic peaks higher, at 84.4 °/s.
+  ask: Why use the quintic anyway?
+  answer:
+    kind: choice
+    choices:
+    - Its acceleration starts and ends at zero, so there is no jump in acceleration (no infinite jerk) and the arm doesn't shake the payload.
+    - It reaches the goal sooner.
+    - It uses less energy in every case.
+    answer: 0
+  hint: What did the cubic get wrong at its ends?
+  mistakes: []
+  explain: Both take 2 s. The quintic pays for smooth starts and stops with a higher peak speed. Check that peak against the motor's limit.
+solution: |-
+  **(a)** Six conditions (angle, speed, acceleration at both ends), so a quintic q(t) = Σ aᵢ tⁱ, i = 0..5.
+
+  ```text
+  a0 = q0 = 0,   a1 = q̇(0) = 0,   a2 = q̈(0)/2 = 0
+  a3 = 10Δ/tf³ = 112.5     a4 = -15Δ/tf⁴ = -84.375     a5 = 6Δ/tf⁵ = 16.875
+
+  q(t) = 112.5 t³ - 84.375 t⁴ + 16.875 t⁵   (degrees, 0 ≤ t ≤ 2 s)
+  ```
+
+  **(b)** q(1) = 45°. The speed peaks at t = 1 s: q̇(1) = 84.375 °/s = 1.875 Δ / tf.
+
+  **(c)** A cubic over the same move peaks at 1.5 Δ / tf = 67.5 °/s, lower, but its acceleration jumps to ±6Δ/tf² at the ends. The quintic's acceleration is zero at both ends and continuous throughout, so the jerk stays finite and the move doesn't excite vibration. The cost is a 25% higher peak speed, which must stay within the joint's speed limit.
+verify: |
+  # Quintic joint trajectory: rest to rest AND zero acceleration at both ends.
+  q0, qf, tf = 0.0, 90.0, 2.0
+  d = qf - q0
+
+  # Solve the 3x3 system for a3, a4, a5 (a0 = q0, a1 = a2 = 0) by Gaussian elimination.
+  A = [[tf ** 3, tf ** 4, tf ** 5],
+       [3 * tf ** 2, 4 * tf ** 3, 5 * tf ** 4],
+       [6 * tf, 12 * tf ** 2, 20 * tf ** 3]]
+  b = [d, 0.0, 0.0]
+  n = 3
+  M = [row[:] + [b[i]] for i, row in enumerate(A)]
+  for c in range(n):
+      p = max(range(c, n), key=lambda r: abs(M[r][c]))
+      M[c], M[p] = M[p], M[c]
+      for r in range(n):
+          if r != c:
+              f = M[r][c] / M[c][c]
+              M[r] = [x - f * y for x, y in zip(M[r], M[c])]
+  a3, a4, a5 = (M[i][n] / M[i][i] for i in range(n))
+
+  # The closed forms agree.
+  assert abs(a3 - 10 * d / tf ** 3) < 1e-9
+  assert abs(a4 + 15 * d / tf ** 4) < 1e-9
+  assert abs(a5 - 6 * d / tf ** 5) < 1e-9
+
+  def q(t):
+      return q0 + a3 * t ** 3 + a4 * t ** 4 + a5 * t ** 5
+
+  def qd(t):
+      return 3 * a3 * t ** 2 + 4 * a4 * t ** 3 + 5 * a5 * t ** 4
+
+  def qdd(t):
+      return 6 * a3 * t + 12 * a4 * t ** 2 + 20 * a5 * t ** 3
+
+  assert abs(q(tf) - qf) < 1e-9 and abs(qd(tf)) < 1e-9 and abs(qdd(tf)) < 1e-9
+  assert abs(qdd(tf / 2)) < 1e-9          # the speed peaks halfway
+
+  cubic_peak = 1.5 * d / tf
+  answers = {
+      "count": 1,
+      "low": [q0, 0.0, 0.0],
+      "high": [a3, a4, a5],
+      "mid": q(tf / 2),
+      "vmax": qd(tf / 2),
+      "compare": 0,
+  }
+  assert qd(tf / 2) > cubic_peak

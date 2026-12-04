@@ -1,0 +1,185 @@
+problem: |-
+  A planar arm has three joints, all moving in the plane of the page: joint 1 is **revolute** (angle q1, at the base), joint 2 is **prismatic** (the arm slides out by q2 along its own length), joint 3 is **revolute** (angle q3) and carries a last link of length a3 = 0.3 m to the tool. z0 points out of the page.
+
+  **(a)** Assign DH frames and write the DH table (convention Aᵢ = Rot(z, θᵢ) Trans(z, dᵢ) Trans(x, aᵢ) Rot(x, αᵢ)).
+
+  **(b)** Use it to find the tool position at q1 = 30°, q2 = 0.5 m, q3 = 45°, and give the forward kinematics in closed form.
+
+  *The DH table is not unique: different (valid) frame choices give different tables but the same tool position. Below we make one standard choice and say why at each step.*
+steps:
+- id: z1
+  title: Where does z1 point?
+  body: |-
+    DH rule 1: **zᵢ₋₁ is the axis of joint i**. For a revolute joint that's the axis it turns about. For a prismatic joint it's the direction it slides.
+
+    z0 is the axis of joint 1 (out of the page). z1 is the axis of joint 2, the slider.
+  ask: z1 points...
+  answer:
+    kind: choice
+    choices:
+    - out of the page, like z0
+    - along the arm, in the direction the slider extends
+    - straight down the page
+    answer: 1
+  hint: Joint 2 slides. Its axis is the sliding direction, which lies IN the plane.
+  mistakes: []
+  explain: 'z1 lies in the plane, along the arm: z1 = (cos q1, sin q1, 0). That''s why this arm needs twists (α ≠ 0) even though it is planar.'
+- id: alpha1
+  title: The twist α1
+  body: α1 is the angle from z0 to z1, measured about x1. z0 is out of the page and z1 lies in the page, so they are perpendicular. With x1 = z0 × z1 (the standard choice), turning z0 about x1 by +90° gives z1.
+  ask: α1 in degrees?
+  answer:
+    kind: number
+    answer: 90
+    tol: 0.5
+    unit: °
+  hint: 'Perpendicular axes: ±90°. Use the right-hand rule about x1 = z0 × z1.'
+  mistakes:
+  - answer: 0
+    say: 'z0 and z1 aren''t parallel here: one is out of the page, one is in it.'
+  explain: α1 = +90°.
+- id: theta1
+  title: The offset in θ1
+  body: 'θ1 is the angle from x0 to x1 about z0. x1 = z0 × z1 = (-sin q1, cos q1, 0): that is the arm direction turned by +90°. So θ1 isn''t just q1: it carries a constant offset. Write θ1 = q1 + offset.'
+  ask: The offset, in degrees?
+  answer:
+    kind: number
+    answer: 90
+    tol: 0.5
+    unit: °
+  hint: x1 is perpendicular to the arm, 90° counterclockwise from it.
+  mistakes:
+  - answer: -90
+    say: 'Check the direction: z0 × z1 = (-sin q1, cos q1, 0), which is +90° from (cos q1, sin q1, 0).'
+  explain: θ1 = q1 + 90°, with d1 = 0 and a1 = 0 (z0 and z1 meet at the base).
+- id: row2
+  title: 'Row 2: the prismatic joint'
+  body: For a prismatic joint the **variable is d**, and θ is a constant. z2 is the axis of joint 3, out of the page again, and it meets z1 at the end of the slider, so a2 = 0. Keeping x2 parallel to x1 makes θ2 = 0, and turning z1 to z2 about x2 is -90°.
+  ask: Which is row 2 of the table?
+  answer:
+    kind: choice
+    choices:
+    - θ2 = 0, d2 = q2, a2 = 0, α2 = -90°
+    - θ2 = q2, d2 = 0, a2 = 0, α2 = -90°
+    - θ2 = 0, d2 = 0, a2 = q2, α2 = 0
+    - θ2 = 90°, d2 = q2, a2 = 0, α2 = 90°
+    answer: 0
+  hint: A slider changes a length, and DH lengths along z are d. θ is an angle.
+  mistakes: []
+  explain: 'Row 2: θ2 = 0, d2 = q2 (the variable), a2 = 0, α2 = -90°.'
+- id: theta3
+  title: Row 3 and its offset
+  body: Joint 3 turns about z2 (out of the page). The last link of length a3 lies along x3, so a3 = 0.3, d3 = 0, α3 = 0. x2 points perpendicular to the arm, but when q3 = 0 the last link should continue straight along the arm. So θ3 = q3 + offset.
+  ask: The offset in θ3, in degrees?
+  answer:
+    kind: number
+    answer: -90
+    tol: 0.5
+    unit: °
+  hint: x2 is the arm direction turned +90°. Which turn brings it back along the arm?
+  mistakes:
+  - answer: 90
+    say: That turns x3 the wrong way, folding the arm back. x2 is +90° from the arm, so undo it with -90°.
+  explain: θ3 = q3 - 90°.
+- id: tip
+  title: The tool position at the given angles
+  body: |-
+    The DH table is:
+
+    ```text
+     i |  θᵢ          dᵢ   aᵢ    αᵢ
+     1 |  q1 + 90°    0    0     +90°
+     2 |  0           q2   0     -90°
+     3 |  q3 - 90°    0    0.3   0
+    ```
+
+    T₀₃ = A1 A2 A3, and the tool position is its last column. You can multiply the three matrices, or reason geometrically: the slider puts the wrist q2 out along the arm, then the last link adds a3 at angle q1 + q3.
+  ask: Type the tool position (x, y) at q1 = 30°, q2 = 0.5 m, q3 = 45° (metres).
+  answer:
+    kind: vector
+    answer: [0.5107, 0.5398]
+    tol: 0.01
+    labels:
+    - x
+    - y
+  hint: x = 0.5 cos 30° + 0.3 cos 75°, y = 0.5 sin 30° + 0.3 sin 75°.
+  mistakes:
+  - answer: [0.64514474, 0.46213203999999997]
+    say: 'You used q3 = 45° on its own for the last link. Its direction is q1 + q3 = 75°: the angles add.'
+  explain: x = 0.433 + 0.078 = 0.511 m, y = 0.250 + 0.290 = 0.540 m.
+- id: closed_form
+  title: The forward kinematics in closed form
+  body: Multiplying A1 A2 A3 symbolically and reading the last column gives the tool position for any q.
+  ask: Which is the forward kinematics?
+  answer:
+    kind: choice
+    choices:
+    - x = q2 cos q3 + a3 cos q1,  y = q2 sin q3 + a3 sin q1
+    - x = q2 cos q1 + a3 cos q3,  y = q2 sin q1 + a3 sin q3
+    - x = q2 cos q1 + a3 cos(q1 + q3),  y = q2 sin q1 + a3 sin(q1 + q3)
+    answer: 2
+  hint: Joint 3's angle is measured from the arm, which is already at q1.
+  mistakes: []
+  explain: x = q2 cos q1 + a3 cos(q1 + q3), y = q2 sin q1 + a3 sin(q1 + q3), and the tool's heading is q1 + q3.
+solution: |-
+  **Frames.** z0 out of the page (joint 1). z1 along the arm (joint 2 slides). z2 out of the page at the end of the slider (joint 3). x1 = z0 × z1, x2 ∥ x1, x3 along the last link.
+
+  **DH table** (Aᵢ = Rot(z, θᵢ) Trans(z, dᵢ) Trans(x, aᵢ) Rot(x, αᵢ)):
+
+  ```text
+   i |  θᵢ          dᵢ   aᵢ    αᵢ
+   1 |  q1 + 90°    0    0     +90°
+   2 |  0           q2   0     -90°
+   3 |  q3 - 90°    0    a3    0
+  ```
+
+  **Forward kinematics.** T₀₃ = A1 A2 A3 gives
+
+  ```text
+  x = q2 cos q1 + a3 cos(q1 + q3)
+  y = q2 sin q1 + a3 sin(q1 + q3)
+  φ = q1 + q3            (tool heading)
+  ```
+
+  At q1 = 30°, q2 = 0.5 m, q3 = 45°, a3 = 0.3 m: (x, y) ≈ (0.511, 0.540) m.
+verify: |
+  import math
+
+  def dh(theta, d, a, alpha):
+      """One DH link transform: Rot(z, theta) Trans(z, d) Trans(x, a) Rot(x, alpha)."""
+      ct, st, ca, sa = math.cos(theta), math.sin(theta), math.cos(alpha), math.sin(alpha)
+      return [[ct, -st * ca, st * sa, a * ct],
+              [st, ct * ca, -ct * sa, a * st],
+              [0, sa, ca, d],
+              [0, 0, 0, 1]]
+
+  def matmul(A, B):
+      return [[sum(A[i][k] * B[k][j] for k in range(4)) for j in range(4)] for i in range(4)]
+
+  deg = math.radians
+  # Planar R-P-R arm: joint 1 turns (q1), joint 2 slides along the arm (q2), joint 3 turns (q3),
+  # then a link of length a3 to the tool.
+  q1, q2, q3, a3 = deg(30), 0.5, deg(45), 0.3
+
+  #        theta           d    a    alpha
+  A1 = dh(q1 + deg(90),    0,   0,   deg(90))
+  A2 = dh(0,               q2,  0,   deg(-90))
+  A3 = dh(q3 - deg(90),    0,   a3,  0)
+  T03 = matmul(matmul(A1, A2), A3)
+  tip = [T03[0][3], T03[1][3]]
+
+  # The same tip, from plane geometry: slide out q2 along the arm, then a3 at angle q1 + q3.
+  geo = [q2 * math.cos(q1) + a3 * math.cos(q1 + q3), q2 * math.sin(q1) + a3 * math.sin(q1 + q3)]
+  assert all(abs(a - b) < 1e-9 for a, b in zip(tip, geo))
+  # z3 is out of the plane, like z0 (a planar arm's last axis is parallel to the first).
+  assert abs(T03[2][2] - 1) < 1e-9
+
+  answers = {
+      "z1": 1,
+      "alpha1": 90,
+      "theta1": 90,
+      "row2": 0,
+      "theta3": -90,
+      "tip": tip,
+      "closed_form": 2,
+  }
