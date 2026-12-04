@@ -19,6 +19,7 @@ import type {
   WalkAnswer,
   WalkMistake,
   Walkthrough,
+  MockExam,
   Warmup,
 } from "./types";
 import { conceptLabel } from "./concepts";
@@ -424,6 +425,38 @@ type SkillsCheckYaml = {
  * content/assessment/skills-check.yaml (format in scripts/validate_content.py).
  * Only what the browser needs: the validator's reference code, fix and asserts stay here.
  */
+type MockYaml = {
+  id: string;
+  title: string;
+  minutes: number;
+  intro: string;
+  questions: { id: string; title: string; practice: string; problem: string; parts: { id: string; ask: string; marks: number; answer: WalkAnswer; mistakes?: WalkMistake[] }[]; solution: string }[];
+  verify: string;
+};
+
+/** The mock exam papers (content/assessment/mock-exams/*.yaml), in file-name order. */
+export function loadMockExams(): MockExam[] {
+  const dir = join(process.cwd(), "content", "assessment", "mock-exams");
+  if (!existsSync(dir)) return [];
+  const titles = new Map(loadSeasons().flatMap((s) => s.tickets.map((t) => [t.id, t.title] as const)));
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".yaml"))
+    .sort()
+    .map((f) => {
+      const m = readYaml<MockYaml>(join(dir, f));
+      const questions = m.questions.map((q) => ({
+        id: q.id,
+        title: q.title,
+        practice: q.practice,
+        practiceTitle: titles.get(q.practice) ?? q.practice,
+        problem: q.problem,
+        parts: q.parts.map((p) => ({ id: p.id, ask: p.ask, marks: p.marks, answer: p.answer, mistakes: p.mistakes ?? [] })),
+        solution: q.solution,
+      }));
+      return { id: m.id, title: m.title, minutes: m.minutes, intro: m.intro, questions, total: questions.reduce((n, q) => n + q.parts.reduce((k, p) => k + p.marks, 0), 0), verify: m.verify };
+    });
+}
+
 export function loadSkillsCheck(): SkillsCheck | null {
   const path = join(process.cwd(), "content", "assessment", "skills-check.yaml");
   if (!existsSync(path)) return null;

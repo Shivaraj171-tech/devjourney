@@ -1106,31 +1106,7 @@ def check_walkthrough(ticket_dir):
         for field in ("title", "body", "ask", "hint", "explain"):
             if not isinstance(step.get(field), str) or not step[field].strip():
                 errors.append(f"{where} ({sid}): '{field}' must be non-empty text")
-        ans = step.get("answer")
-        if not isinstance(ans, dict) or ans.get("kind") not in WALK_KINDS:
-            errors.append(f"{where} ({sid}): 'answer' needs a kind in {sorted(WALK_KINDS)}")
-            continue
-        if ans["kind"] == "choice":
-            choices = ans.get("choices")
-            if not (isinstance(choices, list) and len(choices) >= 2 and all(isinstance(c, str) for c in choices)):
-                errors.append(f"{where} ({sid}): a choice needs 2 or more text choices")
-            elif not (isinstance(ans.get("answer"), int) and 0 <= ans["answer"] < len(choices)):
-                errors.append(f"{where} ({sid}): answer must be an index into choices")
-            continue
-        flat = _walk_flat(ans.get("answer"))
-        tol = ans.get("tol")
-        if flat is None or _walk_shape(ans) is None:
-            errors.append(f"{where} ({sid}): answer does not fit kind {ans['kind']}")
-            continue
-        if not isinstance(tol, (int, float)) or isinstance(tol, bool) or tol <= 0:
-            errors.append(f"{where} ({sid}): 'tol' must be a positive number")
-            continue
-        for m in step.get("mistakes") or []:
-            mflat = _walk_flat(m.get("answer")) if isinstance(m, dict) else None
-            if mflat is None or len(mflat) != len(flat) or not isinstance(m.get("say"), str):
-                errors.append(f"{where} ({sid}): each mistake needs an answer of the same shape and a 'say' note")
-            elif all(abs(x - y) <= tol for x, y in zip(mflat, flat)):
-                errors.append(f"{where} ({sid}): a mistake is within tol of the right answer")
+        errors += _check_walk_answer(f"{where} ({sid})", step.get("answer"), step.get("mistakes"))
     if errors or not isinstance(data.get("verify"), str):
         return errors
 
@@ -1144,26 +1120,158 @@ def check_walkthrough(ticket_dir):
     computed = scope.get("answers")
     if not isinstance(computed, dict):
         return ["walkthrough.yaml: verify must set answers = {step id: value}"]
-    for step in steps:
-        sid, ans = step["id"], step["answer"]
-        if sid not in computed:
-            errors.append(f"walkthrough.yaml: verify gives no answer for step {sid}")
+    return _compare_verified("walkthrough.yaml", [(st["id"], st["answer"]) for st in steps], computed)
+
+
+def _check_walk_answer(where, ans, mistakes):
+    """One answer box of a walkthrough step or a mock-paper part: its kind, shape, tol and mistakes."""
+    if not isinstance(ans, dict) or ans.get("kind") not in WALK_KINDS:
+        return [f"{where}: 'answer' needs a kind in {sorted(WALK_KINDS)}"]
+    if ans["kind"] == "choice":
+        choices = ans.get("choices")
+        if not (isinstance(choices, list) and len(choices) >= 2 and all(isinstance(c, str) for c in choices)):
+            return [f"{where}: a choice needs 2 or more text choices"]
+        if not (isinstance(ans.get("answer"), int) and 0 <= ans["answer"] < len(choices)):
+            return [f"{where}: answer must be an index into choices"]
+        return []
+    flat = _walk_flat(ans.get("answer"))
+    tol = ans.get("tol")
+    if flat is None or _walk_shape(ans) is None:
+        return [f"{where}: answer does not fit kind {ans['kind']}"]
+    if not isinstance(tol, (int, float)) or isinstance(tol, bool) or tol <= 0:
+        return [f"{where}: 'tol' must be a positive number"]
+    errors = []
+    for m in mistakes or []:
+        mflat = _walk_flat(m.get("answer")) if isinstance(m, dict) else None
+        if mflat is None or len(mflat) != len(flat) or not isinstance(m.get("say"), str):
+            errors.append(f"{where}: each mistake needs an answer of the same shape and a 'say' note")
+        elif all(abs(x - y) <= tol for x, y in zip(mflat, flat)):
+            errors.append(f"{where}: a mistake is within tol of the right answer")
+    return errors
+
+
+def _compare_verified(label, items, computed):
+    """Every (key, answer) must come out of verify's `answers`: same choice, or within tol/2."""
+    errors = []
+    for key, ans in items:
+        if key not in computed:
+            errors.append(f"{label}: verify gives no answer for {key}")
             continue
-        got = computed[sid]
+        got = computed[key]
         if ans["kind"] == "choice":
             if got != ans["answer"]:
-                errors.append(f"walkthrough.yaml step {sid}: verify picks choice {got!r}, the YAML says {ans['answer']}")
+                errors.append(f"{label} {key}: verify picks choice {got!r}, the YAML says {ans['answer']}")
             continue
         gflat = _walk_flat(got)
         want = _walk_flat(ans["answer"])
         if gflat is None or len(gflat) != len(want):
-            errors.append(f"walkthrough.yaml step {sid}: verify gives {got!r}, which doesn't fit the answer's shape")
+            errors.append(f"{label} {key}: verify gives {got!r}, which doesn't fit the answer's shape")
         elif any(abs(x - y) > ans["tol"] / 2 for x, y in zip(gflat, want)):
-            errors.append(f"walkthrough.yaml step {sid}: the YAML answer {ans['answer']!r} doesn't match verify's {got!r}")
-    extra = set(computed) - {s["id"] for s in steps}
+            errors.append(f"{label} {key}: the YAML answer {ans['answer']!r} doesn't match verify's {got!r}")
+    extra = set(computed) - {k for k, _ in items}
     if extra:
-        errors.append(f"walkthrough.yaml: verify answers unknown steps {sorted(extra)}")
+        errors.append(f"{label}: verify answers unknown keys {sorted(extra)}")
     return errors
+
+
+def check_mock(path, ticket_ids):
+    """A mock exam paper (content/assessment/mock-exams/*.yaml, components/MockExam.tsx).
+
+        id: mock-1                     # unique, [a-z0-9-]
+        title: "..."
+        minutes: 90                    # the countdown
+        intro: |
+        questions:
+          - id: q1                     # unique, [a-z0-9_]
+            title: "..."
+            practice: s49-t01          # the walkthrough to revisit (a real ticket id)
+            problem: |
+            parts:
+              - id: a                  # unique within the question
+                ask: "..."
+                marks: 2
+                answer: {kind: ..., ...}   # as in walkthrough.yaml
+                mistakes: [...]            # optional, as in walkthrough.yaml
+            solution: |
+        verify: |                      # Python that sets answers = {"q1.a": value, ...}
+
+    Every answer is verified like a walkthrough's; the marks add up to `total` (default 40).
+    """
+    label = path.name
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        return [f"{label} is not valid YAML: {exc}"]
+    if not isinstance(data, dict):
+        return [f"{label} must be a mapping"]
+    errors = []
+    if not (isinstance(data.get("id"), str) and re.fullmatch(r"[a-z0-9-]+", data["id"]) and data["id"] == path.stem):
+        errors.append(f"{label}: 'id' must be [a-z0-9-] and match the file name")
+    for field in ("title", "intro", "verify"):
+        if not isinstance(data.get(field), str) or not data[field].strip():
+            errors.append(f"{label}: '{field}' must be non-empty text")
+    minutes = data.get("minutes")
+    if not (isinstance(minutes, int) and not isinstance(minutes, bool) and 10 <= minutes <= 240):
+        errors.append(f"{label}: 'minutes' must be a whole number from 10 to 240")
+    questions = data.get("questions")
+    if not isinstance(questions, list) or len(questions) < 2:
+        return errors + [f"{label}: 'questions' must list at least 2 questions"]
+    items, total, qseen = [], 0, set()
+    for qi, q in enumerate(questions):
+        where = f"{label} question {qi + 1}"
+        if not isinstance(q, dict):
+            errors.append(f"{where}: must be a mapping")
+            continue
+        qid = q.get("id")
+        if not isinstance(qid, str) or not re.fullmatch(r"[a-z0-9_]+", qid) or qid in qseen:
+            errors.append(f"{where}: 'id' must be a unique [a-z0-9_] name, got {qid!r}")
+            continue
+        qseen.add(qid)
+        for field in ("title", "problem", "solution"):
+            if not isinstance(q.get(field), str) or not q[field].strip():
+                errors.append(f"{where} ({qid}): '{field}' must be non-empty text")
+        if q.get("practice") not in ticket_ids:
+            errors.append(f"{where} ({qid}): 'practice' must name a ticket, got {q.get('practice')!r}")
+        parts = q.get("parts")
+        if not isinstance(parts, list) or not parts:
+            errors.append(f"{where} ({qid}): 'parts' must list at least one part")
+            continue
+        pseen = set()
+        for pi, part in enumerate(parts):
+            pwhere = f"{where} ({qid}) part {pi + 1}"
+            if not isinstance(part, dict):
+                errors.append(f"{pwhere}: must be a mapping")
+                continue
+            pid = part.get("id")
+            if not isinstance(pid, str) or not re.fullmatch(r"[a-z0-9_]+", pid) or pid in pseen:
+                errors.append(f"{pwhere}: 'id' must be a unique [a-z0-9_] name, got {pid!r}")
+                continue
+            pseen.add(pid)
+            if not isinstance(part.get("ask"), str) or not part["ask"].strip():
+                errors.append(f"{pwhere}: 'ask' must be non-empty text")
+            marks = part.get("marks")
+            if not (isinstance(marks, int) and not isinstance(marks, bool) and marks >= 1):
+                errors.append(f"{pwhere}: 'marks' must be a whole number, 1 or more")
+            else:
+                total += marks
+            part_errors = _check_walk_answer(pwhere, part.get("answer"), part.get("mistakes"))
+            errors += part_errors
+            if not part_errors:
+                items.append((f"{qid}.{pid}", part["answer"]))
+    want_total = data.get("total", 40)
+    if total != want_total:
+        errors.append(f"{label}: the marks add up to {total}, not {want_total}")
+    if errors:
+        return errors
+    scope = {}
+    try:
+        exec(compile(data["verify"], f"{label}:verify", "exec"), scope)
+    except Exception as exc:  # noqa: BLE001
+        return [f"{label}: verify failed: {type(exc).__name__}: {exc}"]
+    computed = scope.get("answers")
+    if not isinstance(computed, dict):
+        return [f"{label}: verify must set answers = {{'q1.a': value, ...}}"]
+    return _compare_verified(label, items, computed)
 
 
 def check_review(ticket_dir):
@@ -2165,7 +2273,7 @@ SLOP_SKIP_KEYS = {
     "target", "tickets", "season", "seed", "pieces", "blocks", "distractors", "snippet", "program", "source",
     "response_code", "check", "fix", "watch", "rows", "requires", "requires_any", "opens", "icon", "chain", "final", "lesson", "best",
     "correct", "partial", "author", "short_title", "bug_kind", "stdin", "func", "values", "columns",
-    "verify", "figure", "tol", "unit", "labels",
+    "verify", "figure", "tol", "unit", "labels", "practice", "marks", "minutes",
 }
 EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿⭐⭕⌚-⏿]")
 SLOP_WORD = re.compile(r"[A-Za-z][A-Za-z'’]*")
@@ -2237,7 +2345,7 @@ def slop_sources(content_dir, chat_file=None):
             if path.name == "story.md":  # the header lines are a form, not voice
                 text = SLOP_STORY_HEADER.sub("", text)
             out.append((label, slop_prose_md(text)))
-        elif path.name in SLOP_YAML_FILES or rel.parts[0] == "warmups" or path.name == "skills-check.yaml":
+        elif path.name in SLOP_YAML_FILES or rel.parts[0] == "warmups" or path.name == "skills-check.yaml" or rel.parts[:2] == ("assessment", "mock-exams"):
             if path.suffix not in (".yaml", ".yml"):
                 continue
             try:
@@ -2387,6 +2495,8 @@ def validate_content(content_dir):
     warmups_dir = Path(content_dir) / "warmups"
     if warmups_dir.is_dir():
         report["warmups"] = validate_warmups(warmups_dir, all_ticket_ids(seasons_root))
+    for mock in sorted((Path(content_dir) / "assessment" / "mock-exams").glob("*.yaml")):
+        report[f"assessment/mock-exams/{mock.stem}"] = check_mock(mock, ids)
     skills_check = Path(content_dir) / "assessment" / "skills-check.yaml"
     if skills_check.is_file():
         report["assessment/skills-check"] = check_skills_check(skills_check)

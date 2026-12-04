@@ -11,33 +11,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { WalkStep, Walkthrough as Walk } from "@/lib/content/types";
 import { parseViz, type Frames3DItem } from "@/lib/lab/viz";
+import Link from "next/link";
 import { answerText, cellCount, checkStep, type StepVerdict } from "@/lib/game/walkthrough";
+import { EMPTY_WALK, readWalkSaved, withSlip, writeWalkSaved, type WalkSaved } from "@/lib/game/walkthroughSaved";
+import AnswerInput from "./AnswerInput";
 import Frames3DView from "./Frames3DView";
 import Markdown from "./Markdown";
 import Icon from "@/components/icons/Icon";
-
-type Saved = { done: string[]; firstTry: string[]; shown: string[] };
-const EMPTY: Saved = { done: [], firstTry: [], shown: [] };
-const keyFor = (id: string) => `devjourney.walkthrough.${id}`;
-
-function readSaved(id: string): Saved {
-  try {
-    const raw = window.localStorage.getItem(keyFor(id));
-    if (!raw) return EMPTY;
-    const v = JSON.parse(raw) as Partial<Saved>;
-    const list = (x: unknown) => (Array.isArray(x) ? x.filter((d): d is string => typeof d === "string") : []);
-    return { done: list(v.done), firstTry: list(v.firstTry), shown: list(v.shown) };
-  } catch {
-    return EMPTY;
-  }
-}
-function writeSaved(id: string, s: Saved) {
-  try {
-    window.localStorage.setItem(keyFor(id), JSON.stringify(s));
-  } catch {
-    /* private mode: the walkthrough still works, it just won't remember */
-  }
-}
 
 type Props = {
   ticketId: string;
@@ -48,10 +28,10 @@ type Props = {
 };
 
 export default function Walkthrough({ ticketId, walk, solved, onComplete }: Props) {
-  const [saved, setSaved] = useState<Saved>(EMPTY);
+  const [saved, setSaved] = useState<WalkSaved>(EMPTY_WALK);
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
-    const s = readSaved(ticketId);
+    const s = readWalkSaved(ticketId);
     // A solved ticket whose local notes were cleared shows every step done.
     const id = requestAnimationFrame(() => {
       setSaved(solved && s.done.length < walk.steps.length ? { ...s, done: walk.steps.map((x) => x.id) } : s);
@@ -67,13 +47,14 @@ export default function Walkthrough({ ticketId, walk, solved, onComplete }: Prop
 
   const completedRef = useRef(false);
   function finishStep(step: WalkStep, firstTry: boolean, shown: boolean) {
-    const next: Saved = {
+    const next: WalkSaved = {
+      ...saved,
       done: [...saved.done, step.id],
       firstTry: firstTry ? [...saved.firstTry, step.id] : saved.firstTry,
       shown: shown ? [...saved.shown, step.id] : saved.shown,
     };
     setSaved(next);
-    writeSaved(ticketId, next);
+    writeWalkSaved(ticketId, next);
     if (next.done.length >= walk.steps.length && !solved && !completedRef.current) {
       completedRef.current = true;
       onComplete(next.firstTry.length);
@@ -112,7 +93,21 @@ export default function Walkthrough({ ticketId, walk, solved, onComplete }: Prop
             const isDone = saved.done.includes(step.id);
             if (isDone) return <DoneStep key={step.id} n={i + 1} step={step} shown={saved.shown.includes(step.id)} firstTry={saved.firstTry.includes(step.id)} />;
             if (step !== current || !loaded) return null;
-            return <ActiveStep key={step.id} n={i + 1} total={walk.steps.length} step={step} onDone={(firstTry, shown) => finishStep(step, firstTry, shown)} />;
+            return (
+              <ActiveStep
+                key={step.id}
+                n={i + 1}
+                total={walk.steps.length}
+                step={step}
+                onDone={(firstTry, shown) => finishStep(step, firstTry, shown)}
+                onSlip={(note) => {
+                  // Wrong checks feed the exam room's weak-topics report.
+                  const next = withSlip(saved, step.id, note);
+                  setSaved(next);
+                  writeWalkSaved(ticketId, next);
+                }}
+              />
+            );
           })}
         </ol>
 
@@ -130,6 +125,13 @@ export default function Walkthrough({ ticketId, walk, solved, onComplete }: Prop
                 <Markdown text={walk.solution} />
               </div>
             </div>
+            <p className="text-sm text-slate-300">
+              Ready to try it against the clock?{" "}
+              <Link href="/exam-room/" className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4" data-testid="walk-exam-room">
+                Open the exam room
+              </Link>{" "}
+              for a timed mock paper and a list of your weak spots.
+            </p>
             <details className="rounded-lg border border-rule">
               <summary className="cursor-pointer px-4 py-2.5 font-semibold text-ink">Check every number in Python</summary>
               <div className="px-4 pb-4">
@@ -158,7 +160,7 @@ function DoneStep({ n, step, shown, firstTry }: { n: number; step: WalkStep; sho
   );
 }
 
-function ActiveStep({ n, total, step, onDone }: { n: number; total: number; step: WalkStep; onDone: (firstTry: boolean, shown: boolean) => void }) {
+function ActiveStep({ n, total, step, onDone, onSlip }: { n: number; total: number; step: WalkStep; onDone: (firstTry: boolean, shown: boolean) => void; onSlip: (note: string) => void }) {
   const a = step.answer;
   const [typed, setTyped] = useState<string[]>(() => Array(cellCount(a)).fill(""));
   const [picked, setPicked] = useState<number | null>(null);
@@ -178,32 +180,13 @@ function ActiveStep({ n, total, step, onDone }: { n: number; total: number; step
       onDone(tries === 0, false);
       return;
     }
-    if (v.reason === "wrong") setTries((t) => t + 1);
+    if (v.reason === "wrong") {
+      setTries((t) => t + 1);
+      onSlip(v.mistake ?? "");
+    }
   }
 
   const bad = verdict && !verdict.ok ? new Set(verdict.cells) : new Set<number>();
-  const input = (k: number, label: string) => (
-    <input
-      key={k}
-      ref={k === 0 ? (el) => void (firstBox.current = el) : undefined}
-      value={typed[k]}
-      onChange={(e) => {
-        const next = [...typed];
-        next[k] = e.target.value;
-        setTyped(next);
-      }}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") check();
-      }}
-      aria-label={label}
-      aria-invalid={bad.has(k) || undefined}
-      autoComplete="off"
-      spellCheck={false}
-      inputMode="text"
-      data-testid={`walk-cell-${k}`}
-      className={`w-full min-w-0 rounded-md border bg-page px-2 py-1.5 text-center font-mono text-sm text-ink ${bad.has(k) ? "border-fail" : "border-rule focus:border-signal"}`}
-    />
-  );
 
   return (
     <li className="rounded-lg border-2 border-signal/70 px-4 py-3" data-testid={`walk-step-${step.id}`} data-state="active">
@@ -219,48 +202,17 @@ function ActiveStep({ n, total, step, onDone }: { n: number; total: number; step
       </p>
 
       <div className="mt-2" role="group" aria-labelledby={`ask-${step.id}`}>
-        {a.kind === "choice" && (
-          <div className="space-y-1.5">
-            {a.choices.map((c, k) => (
-              <button
-                key={k}
-                ref={k === 0 ? (el) => void (firstBox.current = el) : undefined}
-                type="button"
-                aria-pressed={picked === k}
-                onClick={() => setPicked(k)}
-                data-testid={`walk-choice-${k}`}
-                className={`block w-full rounded-md border px-3 py-2 text-left text-sm ${picked === k ? "border-signal bg-signal/15 text-ink" : "border-rule hover:border-slate-400"}`}
-              >
-                {c}
-              </button>
-            ))}
-          </div>
-        )}
-        {a.kind === "number" && (
-          <div className="flex max-w-xs items-center gap-2">
-            {input(0, step.ask)}
-            {a.unit && <span className="text-sm text-slate-300">{a.unit}</span>}
-          </div>
-        )}
-        {a.kind === "vector" && (
-          <div className="grid max-w-md gap-2" style={{ gridTemplateColumns: `repeat(${a.answer.length}, minmax(0, 1fr))` }}>
-            {a.answer.map((_, k) => (
-              <label key={k} className="text-center text-xs text-slate-300">
-                {a.labels?.[k] ?? `component ${k + 1}`}
-                <div className="mt-1">{input(k, a.labels?.[k] ?? `component ${k + 1}`)}</div>
-              </label>
-            ))}
-          </div>
-        )}
-        {a.kind === "matrix" && (
-          <div
-            className="inline-grid gap-1.5 border-x-2 border-slate-400 px-2 py-1"
-            style={{ gridTemplateColumns: `repeat(${a.answer[0].length}, minmax(3.5rem, 5rem))` }}
-            data-testid="walk-matrix"
-          >
-            {a.answer.flatMap((row, r) => row.map((_, c) => input(r * row.length + c, `row ${r + 1}, column ${c + 1}`)))}
-          </div>
-        )}
+        <AnswerInput
+          answer={a}
+          typed={typed}
+          picked={picked}
+          onTyped={setTyped}
+          onPick={setPicked}
+          onEnter={check}
+          bad={bad}
+          label={step.ask}
+          firstRef={firstBox}
+        />
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">

@@ -344,6 +344,23 @@ export type WalkStep = {
   explain: string;
 };
 
+/** One answer box of a mock paper (content/assessment/mock-exams/*.yaml), worth `marks`. */
+export type MockPart = { id: string; ask: string; marks: number; answer: WalkAnswer; mistakes: WalkMistake[] };
+
+export type MockQuestion = {
+  id: string;
+  title: string;
+  /** The walkthrough ticket to revisit when marks are dropped here. */
+  practice: string;
+  practiceTitle: string;
+  problem: string;
+  parts: MockPart[];
+  solution: string;
+};
+
+/** A timed mock exam paper (components/MockExam.tsx). Every answer is checked by `verify`. */
+export type MockExam = { id: string; title: string; minutes: number; intro: string; questions: MockQuestion[]; total: number; verify: string };
+
 export type Walkthrough = {
   /** The problem as it would appear on the paper (Markdown). */
   problem: string;

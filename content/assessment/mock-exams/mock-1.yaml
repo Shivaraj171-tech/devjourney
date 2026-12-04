@@ -1,0 +1,614 @@
+id: mock-1
+title: 'Mock paper 1: Robot manipulators'
+minutes: 90
+intro: Seven questions, 40 marks, the same mix of topics as a typical end-semester paper. Work on paper, then type only the results asked for. Numbers can be decimals or forms like sqrt(3)/2. There are no hints during the paper. When you submit (or the clock runs out) you get your marks, the worked answer for every question, and the walkthrough to revisit for each mark you dropped. The real paper gives 3 hours for full derivations; here you type only key results, so the clock is 90 minutes.
+questions:
+- id: q1
+  title: Frames on a conveyor
+  practice: s49-t01
+  problem: |-
+    Grabby's base frame **0**: x0 forward, y0 left, z0 up.
+
+    • Frame **1** is fixed to the corner of a conveyor at (1.0, 0.5, 0.8) m in frame 0, with x1 along -y0, y1 along +x0, z1 up.
+
+    • A box sits on the conveyor at (0.4, 0.2, 0.1) m in frame 1. Its frame **2** is turned 90° counterclockwise about z1 relative to frame 1.
+
+    • A camera frame **3** is at (1.2, 0.1, 2.0) m in frame 0, with x3 along +x0, y3 along -y0, z3 pointing down.
+  parts:
+  - id: a
+    ask: T₀₁ (top three rows, 3×4).
+    marks: 2
+    answer:
+      kind: matrix
+      answer:
+      - [0, 1, 0, 1]
+      - [-1, 0, 0, 0.5]
+      - [0, 0, 1, 0.8]
+      tol: 0.01
+    mistakes:
+    - answer:
+      - [0, -1, 0, 1.0]
+      - [1, 0, 0, 0.5]
+      - [0, 0, 1, 0.8]
+      say: 'That rotation is the transpose: the axes of frame 1 go down the COLUMNS.'
+  - id: b
+    ask: T₀₂ = T₀₁ T₁₂ (top three rows).
+    marks: 2
+    answer:
+      kind: matrix
+      answer:
+      - [1, 0, 0, 1.2]
+      - [0, 1, 0, 0.1]
+      - [0, 0, 1, 0.9]
+      tol: 0.01
+    mistakes:
+    - answer:
+      - [1, 0, 0, 1.4]
+      - [0, 1, 0, 0.7]
+      - [0, 0, 1, 0.9]
+      say: 'The box''s position is given in frame 1: rotate it by R₀₁ before adding o₁.'
+  - id: c
+    ask: T₃₂ = T₀₃⁻¹ T₀₂ (top three rows).
+    marks: 2
+    answer:
+      kind: matrix
+      answer:
+      - [1, 0, 0, 0]
+      - [0, -1, 0, 0]
+      - [0, 0, -1, 1.1]
+      tol: 0.01
+  - id: d
+    ask: The camera turns 90° counterclockwise about its own z3. The new T₃₂ (top three rows).
+    marks: 2
+    answer:
+      kind: matrix
+      answer:
+      - [0, -1, 0, 0]
+      - [-1, 0, 0, 0]
+      - [0, 0, -1, 1.1]
+      tol: 0.01
+    mistakes:
+    - answer:
+      - [0, 1, 0, 0]
+      - [1, 0, 0, 0]
+      - [0, 0, -1, 1.1]
+      say: That's Rz(90°) T₃₂. Turning the camera about its own axis post-multiplies T₀₃, so the new T₃₂ = Rz(90°)ᵀ T₃₂.
+  solution: |-
+    ```text
+    T₀₁ = [ 0  1  0  1.0 ]     T₁₂ = [ 0 -1  0  0.4 ]     T₀₂ = T₀₁ T₁₂ = [ 1  0  0  1.2 ]
+          [-1  0  0  0.5 ]           [ 1  0  0  0.2 ]                     [ 0  1  0  0.1 ]
+          [ 0  0  1  0.8 ]           [ 0  0  1  0.1 ]                     [ 0  0  1  0.9 ]
+
+    T₀₃ = [ 1  0  0  1.2 ]     T₃₂ = T₀₃⁻¹ T₀₂ = [ 1  0  0  0   ]
+          [ 0 -1  0  0.1 ]                       [ 0 -1  0  0   ]
+          [ 0  0 -1  2.0 ]                       [ 0  0 -1  1.1 ]
+    ```
+
+    (d) T₀₃' = T₀₃ Rz(90°), so T₃'₂ = Rz(90°)ᵀ T₃₂ = [[0, -1, 0, 0], [-1, 0, 0, 0], [0, 0, -1, 1.1]].
+- id: q2
+  title: Euler rates
+  practice: s49-t04
+  problem: A body's orientation is R = Rz(φ) Ry(θ) Rz(ψ). At an instant φ = 60°, θ = 30°, ψ = 45°, with φ̇ = 0.3, θ̇ = 0.1, ψ̇ = 0.2 rad/s.
+  parts:
+  - id: a
+    ask: The axis that ψ̇ spins about, in the reference frame.
+    marks: 2
+    answer:
+      kind: vector
+      answer: [0.25, 0.433, 0.866]
+      tol: 0.01
+      labels:
+      - x
+      - y
+      - z
+    mistakes:
+    - answer: [0, 0, 1]
+      say: 'That''s z0. ψ turns about z AFTER the φ and θ turns: the 3rd column of Rz(φ) Ry(θ).'
+  - id: b
+    ask: ω in the reference frame (rad/s).
+    marks: 2
+    answer:
+      kind: vector
+      answer: [-0.0366, 0.1366, 0.4732]
+      tol: 0.01
+      labels:
+      - ωx
+      - ωy
+      - ωz
+    mistakes:
+    - answer: [0.3, 0.1, 0.2]
+      say: Those are the Euler rates, not the components of ω.
+  - id: c
+    ask: '|ω| (rad/s).'
+    marks: 1
+    answer:
+      kind: number
+      answer: 0.4939
+      tol: 0.005
+      unit: rad/s
+    mistakes:
+    - answer: 0.3742
+      say: That's the length of the RATE vector. The three axes aren't perpendicular.
+  - id: d
+    ask: Where can B(φ, θ) not be inverted?
+    marks: 1
+    answer:
+      kind: choice
+      choices:
+      - Where φ = 90°
+      - Where θ = 0 or 180°
+      - Where ψ = 0
+      - Nowhere
+      answer: 1
+  solution: |-
+    ```text
+    ω = φ̇ (0, 0, 1) + θ̇ (-sin φ, cos φ, 0) + ψ̇ (cos φ sin θ, sin φ sin θ, cos θ)
+      = 0.3 (0, 0, 1) + 0.1 (-0.866, 0.5, 0) + 0.2 (0.25, 0.433, 0.866)
+      = (-0.037, 0.137, 0.473) rad/s,     |ω| ≈ 0.494 rad/s
+    ```
+
+    det B = -sin θ, so B is singular at θ = 0 or 180° (gimbal lock).
+- id: q3
+  title: DH with a sliding last joint
+  practice: s49-t05
+  problem: |-
+    A planar arm in the x0y0 plane: joint 1 is revolute about z0 with link length a1 = 0.5 m. Joint 2 is revolute (about an axis parallel to z0) at the end of link 1, and carries joint 3, a prismatic joint that slides along the second link's direction by d3. Use the standard DH convention with z2 along the sliding direction:
+
+    ```text
+    link   θ           d     a     α
+    1      θ1          0     a1    0
+    2      θ2 + ?      0     0     ?
+    3      0           d3    0     0
+    ```
+  parts:
+  - id: a
+    ask: The twist α2 (degrees) that turns z1 (out of the plane) into the sliding direction.
+    marks: 1
+    answer:
+      kind: number
+      answer: 90
+      tol: 0.5
+      unit: °
+    mistakes:
+    - answer: -90
+      say: 'Check the direction: with θ2 + 90° and α2 = -90°, z2 points backwards along the slide.'
+  - id: b
+    ask: The offset added to θ2 (degrees).
+    marks: 1
+    answer:
+      kind: number
+      answer: 90
+      tol: 0.5
+      unit: °
+    mistakes:
+    - answer: 0
+      say: Without an offset, x2 lies along the link and z2 comes out perpendicular to the slide.
+  - id: c
+    ask: The tip (x, y) at θ1 = 30°, θ2 = 45°, d3 = 0.4 m.
+    marks: 2
+    answer:
+      kind: vector
+      answer: [0.5365, 0.6364]
+      tol: 0.005
+      labels:
+      - x (m)
+      - y (m)
+    mistakes:
+    - answer: [0.7158, 0.5328]
+      say: 'The slide points along θ1 + θ2 = 75°, not θ2 = 45° alone: add d3 (cos 75°, sin 75°).'
+  solution: |-
+    ```text
+    link   θ             d     a     α
+    1      θ1            0     0.5   0
+    2      θ2 + 90°      0     0     90°
+    3      0             d3    0     0
+    ```
+
+    z2 = Rz(θ1 + θ2 + 90°) Rx(90°) z = (cos(θ1 + θ2), sin(θ1 + θ2), 0): the sliding direction. The tip is o1 + d3 z2:
+
+    x = 0.5 cos 30° + 0.4 cos 75° = 0.537 m,   y = 0.5 sin 30° + 0.4 sin 75° = 0.636 m.
+- id: q4
+  title: Potential field
+  practice: s49-t10
+  problem: |-
+    A planar 2R arm (l1 = l2 = 1 m) starts at qs = (0, π/3) and must reach qf = (π/2, -π/3). A point obstacle is at b = (1.2, 1.4) m with ρ0 = 1 m. Parabolic-well attraction and repulsion act on the DH origins o1, o2, with ζ = η = 1:
+
+    ```text
+    F_att,i = -(oi(q) - oi(qf))      F_rep,i = (1/ρ - 1/ρ0)(1/ρ²) ∇ρ  (ρ ≤ ρ0)      τ = Σ J_oiᵀ F_i
+    ```
+  parts:
+  - id: a
+    ask: F_att,2 at qs.
+    marks: 1
+    answer:
+      kind: vector
+      answer: [-0.634, 0.634]
+      tol: 0.01
+      labels:
+      - x
+      - y
+  - id: b
+    ask: F_rep,2 at qs.
+    marks: 1
+    answer:
+      kind: vector
+      answer: [0.8261, -1.4705]
+      tol: 0.02
+      labels:
+      - x
+      - y
+    mistakes:
+    - answer: [-0.8261, 1.4705]
+      say: That points at the obstacle. ∇ρ points from b to the tip.
+  - id: c
+    ask: J_o2 at qs.
+    marks: 1
+    answer:
+      kind: matrix
+      answer:
+      - [-0.866, -0.866]
+      - [1.5, 0.5]
+      tol: 0.01
+  - id: d
+    ask: τ at qs (F_rep,1 = 0 here).
+    marks: 1
+    answer:
+      kind: vector
+      answer: [-0.4212, -0.5847]
+      tol: 0.02
+      labels:
+      - τ1
+      - τ2
+  - id: e
+    ask: q after one step q + 0.1 τ/‖τ‖ (rad).
+    marks: 1
+    answer:
+      kind: vector
+      answer: [-0.0584, 0.9661]
+      tol: 0.01
+      labels:
+      - q1
+      - q2
+  solution: |-
+    o1(qs) = (1, 0), o2(qs) = (1.5, 0.866); o1(qf) = (0, 1), o2(qf) = (0.866, 1.5).
+
+    ```text
+    F_att,1 = (-1, 1)        F_att,2 = (-0.634, 0.634)
+    ρ1 = 1.41 > ρ0  ->  F_rep,1 = 0
+    ρ2 = ‖(0.3, -0.534)‖ = 0.612,   F_rep,2 = (1/0.612 - 1)(1/0.375)(0.490, -0.872) = (0.826, -1.470)
+
+    J_o2(qs) = [ -0.866  -0.866 ]      J_o1(qs) = [ 0  0 ]
+               [  1.5     0.5   ]                 [ 1  0 ]
+
+    τ = J_o1ᵀ F_att,1 + J_o2ᵀ (F_att,2 + F_rep,2) = (-0.421, -0.585)
+    q1 = qs + 0.1 τ/‖τ‖ = (-0.058, 0.966) rad
+    ```
+- id: q5
+  title: Arrive moving
+  practice: s49-t09
+  problem: A joint moves from q0 = 0 to qf = 3 rad in tf = 2.5 s and must arrive with q̇(tf) = 0.5 rad/s. It uses a parabolic blend of tb = 0.5 s, a cruise at V, and a final parabola b0 + b1 t + b2 t² on [tf - tb, tf], with position and speed continuous at both joins.
+  parts:
+  - id: a
+    ask: V (rad/s).
+    marks: 2
+    answer:
+      kind: number
+      answer: 1.4375
+      tol: 0.005
+      unit: rad/s
+    mistakes:
+    - answer: 1.5
+      say: 'That ignores the final speed: V (tf - tb) + vf tb/2 = Δ.'
+  - id: b
+    ask: b2 (rad/s²).
+    marks: 1
+    answer:
+      kind: number
+      answer: -0.9375
+      tol: 0.005
+      unit: rad/s²
+  - id: c
+    ask: b1 (rad/s).
+    marks: 1
+    answer:
+      kind: number
+      answer: 5.1875
+      tol: 0.005
+      unit: rad/s
+  - id: d
+    ask: b0 (rad).
+    marks: 1
+    answer:
+      kind: number
+      answer: -4.1094
+      tol: 0.005
+      unit: rad
+  solution: |-
+    ```text
+    V (tf - tb) + vf tb/2 = qf - q0    ->    2V + 0.125 = 3    ->    V = 1.4375 rad/s
+    b2 = (vf - V)/(2 tb) = -0.9375 rad/s²
+    b1 = vf - 2 b2 tf = 5.1875 rad/s
+    q(2) = V tb/2 + V (2 - tb) = 2.5156 rad,   b0 = q(2) - 2 b1 - 4 b2 = -4.1094 rad
+    ```
+- id: q6
+  title: Christoffel symbols
+  practice: s49-t11
+  problem: An RR arm has M11 = p1 + 2 p3 cos q2, M12 = M21 = p2 + p3 cos q2, M22 = p2, with p3 = 0.15 kg·m². At q2 = 45°, q̇ = (2, -1) rad/s.
+  parts:
+  - id: a
+    ask: C(q, q̇) (with C_kj = Σ_i c_ijk q̇_i).
+    marks: 2
+    answer:
+      kind: matrix
+      answer:
+      - [0.1061, -0.1061]
+      - [0.2121, 0]
+      tol: 0.005
+    mistakes:
+    - answer:
+      - [0.1061, 0.2121]
+      - [-0.1061, 0]
+      say: 'That''s C transposed: k, the last index of c_ijk, is the row.'
+  - id: b
+    ask: Ṁ.
+    marks: 1
+    answer:
+      kind: matrix
+      answer:
+      - [0.2121, 0.1061]
+      - [0.1061, 0]
+      tol: 0.005
+  - id: c
+    ask: N = Ṁ - 2C.
+    marks: 1
+    answer:
+      kind: matrix
+      answer:
+      - [0, 0.3182]
+      - [-0.3182, 0]
+      tol: 0.005
+  - id: d
+    ask: What does skew-symmetric N give you?
+    marks: 1
+    answer:
+      kind: choice
+      choices:
+      - 'q̇ᵀ N q̇ = 0: the arm is passive (no energy from nowhere), which energy-based and hand-guiding controllers rely on.'
+      - M is always invertible.
+      - The arm has no singularities.
+      answer: 0
+  solution: |-
+    h = -p3 sin q2 = -0.106.
+
+    ```text
+    C = [  h q̇2     h (q̇1 + q̇2) ]  = [ 0.106  -0.106 ]      Ṁ = [ 2h q̇2  h q̇2 ]  = [ 0.212  0.106 ]
+        [ -h q̇1     0           ]    [ 0.212   0     ]          [ h q̇2   0    ]    [ 0.106  0     ]
+
+    N = Ṁ - 2C = [  0      0.318 ]   skew-symmetric, so q̇ᵀ N q̇ = 0 (passivity).
+                 [ -0.318  0     ]
+    ```
+- id: q7
+  title: Power cut
+  practice: s49-t12
+  problem: |-
+    A planar RR arm in a vertical plane (l1 = 0.4 m, l2 = 0.3 m, g = 9.81 m/s²) carries a load at its tip. Its model is
+
+    ```text
+    M11 = 0.4217 + 0.24 cos θ2    M12 = M21 = 0.075 + 0.12 cos θ2    M22 = 0.075   (kg·m²)
+    G1 = 1.0 g cos θ1 + 0.3 g cos(θ1 + θ2)        G2 = 0.3 g cos(θ1 + θ2)          (N·m)
+    ```
+
+    It is held at rest, stretched out horizontally (θ1 = θ2 = 0), when the power fails (τ = 0).
+  parts:
+  - id: a
+    ask: θ̈ just after the power fails (rad/s²).
+    marks: 2
+    answer:
+      kind: vector
+      answer: [-32.9748, 46.4945]
+      tol: 0.1
+      labels:
+      - θ̈1
+      - θ̈2
+    mistakes:
+    - answer: [32.9748, -46.4945]
+      say: 'Sign: θ̈ = -M⁻¹ G. The arm falls, so θ̈1 < 0.'
+  - id: b
+    ask: The tip's vertical acceleration (m/s²).
+    marks: 2
+    answer:
+      kind: number
+      answer: -9.134
+      tol: 0.03
+      unit: m/s²
+    mistakes:
+    - answer: -9.81
+      say: 'The tip isn''t in free fall: ÿ = l1 θ̈1 + l2 (θ̈1 + θ̈2).'
+  - id: c
+    ask: How far the tip drops if the brakes engage after 25 ms (mm).
+    marks: 1
+    answer:
+      kind: number
+      answer: 2.8544
+      tol: 0.03
+      unit: mm
+  - id: d
+    ask: The longest brake delay that keeps the drop under 3 mm (ms).
+    marks: 1
+    answer:
+      kind: number
+      answer: 25.6298
+      tol: 0.3
+      unit: ms
+  - id: e
+    ask: Which integrator do physics engines use by default, and why?
+    marks: 1
+    answer:
+      kind: choice
+      choices:
+      - 'Explicit Euler: it is the most accurate.'
+      - 'RK4 for every step: they never use Euler.'
+      - 'Semi-implicit Euler: same cost as explicit Euler, but it doesn''t pump energy into the system.'
+      answer: 2
+  solution: |-
+    ```text
+    M(0) = [ 0.6617  0.195 ]      G(0) = (1.3 g, 0.3 g) = (12.753, 2.943) N·m      det M = 0.01160
+           [ 0.195   0.075 ]
+    θ̈ = -M⁻¹ G = (-32.97, 46.49) rad/s²
+    ÿ = 0.4 (-32.97) + 0.3 (-32.97 + 46.49) = -9.13 m/s²
+    drop(25 ms) ≈ ½ × 9.13 × 0.025² = 2.85 mm
+    t_max = sqrt(2 × 0.003 / 9.13) ≈ 25.6 ms
+    ```
+
+    Engines such as PyBullet and MuJoCo step the velocity first and then move with the new velocity (semi-implicit Euler).
+verify: |
+  import math
+
+  def matmul(A, B):
+      return [[sum(A[i][k] * B[k][j] for k in range(len(B))) for j in range(len(B[0]))] for i in range(len(A))]
+
+  def T(R, p):
+      return [R[0] + [p[0]], R[1] + [p[1]], R[2] + [p[2]], [0, 0, 0, 1]]
+
+  def inv(Tm):
+      R = [[Tm[j][i] for j in range(3)] for i in range(3)]
+      p = [-sum(R[i][k] * Tm[k][3] for k in range(3)) for i in range(3)]
+      return T(R, p)
+
+  def rz(a):
+      c, s = math.cos(a), math.sin(a)
+      return [[c, -s, 0], [s, c, 0], [0, 0, 1]]
+
+  def ry(a):
+      c, s = math.cos(a), math.sin(a)
+      return [[c, 0, s], [0, 1, 0], [-s, 0, c]]
+
+  def top(Tm):
+      return [row[:] for row in Tm[:3]]
+
+  answers = {}
+
+  # ---- Q1: frames on a conveyor ----
+  R01 = [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]          # x1 = -y0, y1 = +x0, z1 = z0
+  T01 = T(R01, [1.0, 0.5, 0.8])
+  T12 = T(rz(math.pi / 2), [0.4, 0.2, 0.1])          # box: turned 90 deg about z1, at (0.4, 0.2, 0.1) in frame 1
+  T02 = matmul(T01, T12)
+  T03 = T([[1, 0, 0], [0, -1, 0], [0, 0, -1]], [1.2, 0.1, 2.0])
+  T32 = matmul(inv(T03), T02)
+  # Turning the camera about its own z: T03' = T03 Rz(90), so T3'2 = Rz(90)^-1 T32.
+  T3n2 = matmul(inv(T(rz(math.pi / 2), [0, 0, 0])), T32)
+  answers["q1.a"] = top(T01)
+  answers["q1.b"] = top(T02)
+  answers["q1.c"] = top(T32)
+  answers["q1.d"] = top(T3n2)
+
+  # ---- Q2: ZYZ Euler rates ----
+  phi, theta, psi = math.radians(60), math.radians(30), math.radians(45)
+  rates = [0.3, 0.1, 0.2]
+  ax_theta = [rz(phi)[i][1] for i in range(3)]
+  ax_psi = [matmul(rz(phi), ry(theta))[i][2] for i in range(3)]
+  omega = [rates[0] * [0, 0, 1][i] + rates[1] * ax_theta[i] + rates[2] * ax_psi[i] for i in range(3)]
+  answers["q2.a"] = ax_psi
+  answers["q2.b"] = omega
+  answers["q2.c"] = math.sqrt(sum(w * w for w in omega))
+  answers["q2.d"] = 1
+
+  # ---- Q3: DH of a planar RRP arm ----
+  def dh(th, d, a, al):
+      ct, st, ca, sa = math.cos(th), math.sin(th), math.cos(al), math.sin(al)
+      return [[ct, -st * ca, st * sa, a * ct], [st, ct * ca, -ct * sa, a * st], [0, sa, ca, d], [0, 0, 0, 1]]
+  a1 = 0.5
+  t1, t2, d3 = math.radians(30), math.radians(45), 0.4
+  T03dh = matmul(matmul(dh(t1, 0, a1, 0), dh(t2 + math.pi / 2, 0, 0, math.pi / 2)), dh(0, d3, 0, 0))
+  tip = [a1 * math.cos(t1) + d3 * math.cos(t1 + t2), a1 * math.sin(t1) + d3 * math.sin(t1 + t2)]
+  assert abs(T03dh[0][3] - tip[0]) < 1e-9 and abs(T03dh[1][3] - tip[1]) < 1e-9 and abs(T03dh[2][3]) < 1e-9
+  answers["q3.a"] = 90
+  answers["q3.b"] = 90
+  answers["q3.c"] = tip
+
+  # ---- Q4: potential field, planar 2R, l1 = l2 = 1 ----
+  qs, qf, b = [0.0, math.pi / 3], [math.pi / 2, -math.pi / 3], [1.2, 1.4]
+  def origins(q):
+      o1 = [math.cos(q[0]), math.sin(q[0])]
+      return o1, [o1[0] + math.cos(q[0] + q[1]), o1[1] + math.sin(q[0] + q[1])]
+  def jac2(q):
+      s1, c1, s12, c12 = math.sin(q[0]), math.cos(q[0]), math.sin(q[0] + q[1]), math.cos(q[0] + q[1])
+      return [[-s1 - s12, -s12], [c1 + c12, c12]]
+  o1s, o2s = origins(qs)
+  o1f, o2f = origins(qf)
+  fa1 = [-(o1s[i] - o1f[i]) for i in range(2)]
+  fa2 = [-(o2s[i] - o2f[i]) for i in range(2)]
+  def rep(o):
+      d = [o[0] - b[0], o[1] - b[1]]
+      r = math.hypot(*d)
+      if r > 1.0:
+          return [0.0, 0.0]
+      k = (1 / r - 1) / r ** 2
+      return [k * d[0] / r, k * d[1] / r]
+  fr1, fr2 = rep(o1s), rep(o2s)
+  assert fr1 == [0.0, 0.0]
+  J1 = [[-math.sin(qs[0]), 0.0], [math.cos(qs[0]), 0.0]]
+  J2 = jac2(qs)
+  F2 = [fa2[0] + fr2[0], fa2[1] + fr2[1]]
+  tau = [J1[0][0] * fa1[0] + J1[1][0] * fa1[1] + J2[0][0] * F2[0] + J2[1][0] * F2[1],
+         J1[0][1] * fa1[0] + J1[1][1] * fa1[1] + J2[0][1] * F2[0] + J2[1][1] * F2[1]]
+  n = math.hypot(*tau)
+  answers["q4.a"] = fa2
+  answers["q4.b"] = fr2
+  answers["q4.c"] = J2
+  answers["q4.d"] = tau
+  answers["q4.e"] = [qs[0] + 0.1 * tau[0] / n, qs[1] + 0.1 * tau[1] / n]
+
+  # ---- Q5: blend, cruise, final parabola ending at vf ----
+  q0, qfin, tf, vf, tb = 0.0, 3.0, 2.5, 0.5, 0.5
+  V = (qfin - q0 - vf * tb / 2) / (tf - tb)
+  b2 = (vf - V) / (2 * tb)
+  b1 = vf - 2 * b2 * tf
+  t1j = tf - tb
+  qt1 = q0 + V * tb / 2 + V * (t1j - tb)
+  b0 = qt1 - b1 * t1j - b2 * t1j ** 2
+  assert abs(b0 + b1 * tf + b2 * tf ** 2 - qfin) < 1e-9
+  answers["q5.a"] = V
+  answers["q5.b"] = b2
+  answers["q5.c"] = b1
+  answers["q5.d"] = b0
+
+  # ---- Q6: Christoffel, M11 = p1 + 2 p3 c2, M12 = p2 + p3 c2, M22 = p2 ----
+  p3, q2, qd = 0.15, math.radians(45), [2.0, -1.0]
+  h = -p3 * math.sin(q2)
+  C = [[h * qd[1], h * (qd[0] + qd[1])], [-h * qd[0], 0.0]]
+  Md = [[2 * h * qd[1], h * qd[1]], [h * qd[1], 0.0]]
+  N = [[Md[i][j] - 2 * C[i][j] for j in range(2)] for i in range(2)]
+  assert abs(N[0][1] + N[1][0]) < 1e-12 and N[0][0] == 0 and N[1][1] == 0
+  answers["q6.a"] = C
+  answers["q6.b"] = Md
+  answers["q6.c"] = N
+  answers["q6.d"] = 0
+
+  # ---- Q7: forward dynamics after a power cut ----
+  g = 9.81
+  m1, l1, m2, l2, mL = 2.0, 0.4, 1.0, 0.3, 0.5    # uniform rods, a point load at the tip
+  lc1, lc2 = l1 / 2, l2 / 2
+  I1, I2 = m1 * l1 ** 2 / 12, m2 * l2 ** 2 / 12
+  # Combined link 2 (rod + load): mass, centre and inertia about its own centre.
+  M2 = m2 + mL
+  c2 = (m2 * lc2 + mL * l2) / M2
+  I2c = I2 + m2 * (lc2 - c2) ** 2 + mL * (l2 - c2) ** 2
+  K11 = m1 * lc1 ** 2 + I1 + M2 * (l1 ** 2 + c2 ** 2) + I2c   # constant part of M11
+  K = M2 * l1 * c2                                            # cos q2 coefficient (M11 has 2K)
+  K22 = M2 * c2 ** 2 + I2c
+  G1 = m1 * lc1 + M2 * l1
+  G2 = M2 * c2
+  model = [round(K11, 4), round(2 * K, 4), round(K22, 4), round(K, 4), round(G1, 4), round(G2, 4)]
+  # The paper gives the model rounded to 4 places; the answers use exactly what it prints.
+  k11, k2c, k22, kc, g1, g2 = model
+  Mz = [[k11 + k2c, k22 + kc], [k22 + kc, k22]]
+  Gz = [g1 * g + g2 * g, g2 * g]
+  det = Mz[0][0] * Mz[1][1] - Mz[0][1] ** 2
+  acc = [-(Mz[1][1] * Gz[0] - Mz[0][1] * Gz[1]) / det, -(-Mz[1][0] * Gz[0] + Mz[0][0] * Gz[1]) / det]
+  ydd = l1 * acc[0] + l2 * (acc[0] + acc[1])
+  answers["q7.a"] = acc
+  answers["q7.b"] = ydd
+  answers["q7.c"] = 0.5 * abs(ydd) * 0.025 ** 2 * 1000
+  answers["q7.d"] = math.sqrt(2 * 0.003 / abs(ydd)) * 1000
+  answers["q7.e"] = 2
