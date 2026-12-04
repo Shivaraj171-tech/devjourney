@@ -1,0 +1,10 @@
+id: s49-t12
+title: "Power cut: how far does it drop?"
+type: read
+level: senior
+track: robotics
+concepts: [exam-christoffel, exam-forward-dynamics]
+new_concept: exam-forward-dynamics
+estimated_minutes: 30
+tests_visible: false
+files_editable: []

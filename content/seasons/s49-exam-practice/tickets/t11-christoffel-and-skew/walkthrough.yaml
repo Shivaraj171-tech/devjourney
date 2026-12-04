@@ -1,0 +1,198 @@
+problem: |-
+  A planar RR arm has the inertia matrix
+
+  ```text
+  M11 = p1 + 2 p3 cos q2      M12 = M21 = p2 + p3 cos q2      M22 = p2
+  ```
+
+  with p1, p2, p3 > 0 constants. Christoffel symbols: c_ijk = ½ (∂m_kj/∂q_i + ∂m_ki/∂q_j - ∂m_ij/∂q_k), and the (k, j) entry of C is Σ_i c_ijk q̇_i.
+
+  **(a)** Find C(q, q̇) such that the velocity terms are C(q, q̇) q̇.
+
+  **(b)** Show that N = Ṁ - 2C is skew-symmetric.
+
+  **(c)** For p3 = 0.2 kg·m², q2 = 60°, q̇ = (1, 2) rad/s, evaluate C, Ṁ and N.
+
+  **(d)** Why does this property matter for a robot that people guide by hand?
+steps:
+- id: which
+  title: Which derivatives survive?
+  body: Every Christoffel symbol is built from partial derivatives of the entries of M. Look at which variables M actually contains.
+  ask: Which partial derivatives of M are non-zero?
+  answer:
+    kind: choice
+    choices:
+    - 'All of them: every m_ij depends on q1 and q2.'
+    - Only ∂m11/∂q2 = -2p3 sin q2 and ∂m12/∂q2 = ∂m21/∂q2 = -p3 sin q2.
+    - Only ∂m22/∂q2.
+    answer: 1
+  hint: M contains cos q2 and constants. Nothing depends on q1.
+  mistakes: []
+  explain: M depends on q2 only, and m22 is constant. Write h = -p3 sin q2; then ∂m11/∂q2 = 2h and ∂m12/∂q2 = h. Every other derivative is zero, which kills most symbols.
+- id: h
+  title: The one number that matters
+  body: h = -p3 sin q2, with p3 = 0.2 and q2 = 60°.
+  ask: Type h.
+  answer:
+    kind: number
+    answer: -0.1732
+    tol: 0.005
+  hint: sin 60° = 0.866.
+  mistakes:
+  - answer: 0.1732
+    say: 'Mind the sign: h = -p3 sin q2, because d(cos q2)/dq2 = -sin q2.'
+  explain: h = -0.2 × 0.866 = -0.1732.
+- id: symbols
+  title: The Christoffel symbols
+  body: |-
+    Go through them with only ∂/∂q2 non-zero. For example:
+
+    ```text
+    c112 = ½ (∂m21/∂q1 + ∂m21/∂q1 - ∂m11/∂q2) = ½ (0 + 0 - 2h) = -h
+    ```
+  ask: Which set is right?
+  answer:
+    kind: choice
+    choices:
+    - c111 = 0, c121 = c211 = h, c221 = h, c112 = -h, c122 = c212 = 0, c222 = 0
+    - c111 = h, c121 = c211 = 0, c221 = h, c112 = h, c122 = c212 = 0, c222 = 0
+    - c111 = 0, c121 = c211 = h, c221 = -h, c112 = h, c122 = c212 = h, c222 = 0
+    answer: 0
+  hint: 'Example: c121 (i = 1, j = 2, k = 1) = ½ (∂m12/∂q1 + ∂m11/∂q2 - ∂m12/∂q1) = ½ · 2h = h.'
+  mistakes: []
+  explain: c121 = c211 = ½ ∂m11/∂q2 = h, c221 = ∂m12/∂q2 - ½ ∂m22/∂q1 = h, c112 = -½ ∂m11/∂q2 = -h, the rest 0.
+- id: cmat
+  title: Assemble C and evaluate it
+  body: |-
+    C_kj = Σ_i c_ijk q̇_i gives
+
+    ```text
+    C = [  h q̇2    h (q̇1 + q̇2) ]
+        [ -h q̇1    0           ]
+    ```
+
+    Evaluate it with h = -0.1732, q̇ = (1, 2).
+  ask: Type C at this state.
+  answer:
+    kind: matrix
+    answer:
+    - [-0.3464, -0.5196]
+    - [0.1732, 0]
+    tol: 0.005
+  hint: 'Top row: h × 2 and h × 3. Bottom-left: -h × 1.'
+  mistakes:
+  - answer:
+    - [-0.3464, 0.1732]
+    - [-0.5196, 0]
+    say: That's C transposed. Row k collects the symbols c_ij k (k is the LAST index).
+  explain: C = [[-0.346, -0.520], [0.173, 0]].
+- id: mdot
+  title: Ṁ
+  body: 'Ṁ = Σ_k (∂M/∂q_k) q̇_k = (∂M/∂q2) q̇2, entry by entry: Ṁ11 = 2h q̇2, Ṁ12 = Ṁ21 = h q̇2, Ṁ22 = 0.'
+  ask: Type Ṁ at this state.
+  answer:
+    kind: matrix
+    answer:
+    - [-0.6928, -0.3464]
+    - [-0.3464, 0]
+    tol: 0.005
+  hint: 'q̇2 = 2: 2h × 2 and h × 2.'
+  mistakes: []
+  explain: Ṁ = [[-0.693, -0.346], [-0.346, 0]].
+- id: nmat
+  title: N = Ṁ - 2C
+  body: |-
+    Symbolically:
+
+    ```text
+    N = [ 2h q̇2 - 2h q̇2          h q̇2 - 2h(q̇1 + q̇2) ]  =  [  0                -h(2q̇1 + q̇2) ]
+        [ h q̇2 + 2h q̇1           0                   ]     [ h(2q̇1 + q̇2)       0            ]
+    ```
+
+    so N_21 = -N_12 and the diagonal is zero: skew-symmetric for every q, q̇.
+  ask: Type N at this state.
+  answer:
+    kind: matrix
+    answer:
+    - [0, 0.6928]
+    - [-0.6928, 0]
+    tol: 0.005
+  hint: Ṁ - 2C entry by entry.
+  mistakes: []
+  explain: 'N = [[0, 0.693], [-0.693, 0]]: skew-symmetric, as the algebra promised.'
+- id: why
+  title: Why a cobot cares
+  body: Skew-symmetry means xᵀ N x = 0 for every vector x. Take x = q̇.
+  ask: Why does this matter when a person guides the arm by hand?
+  answer:
+    kind: choice
+    choices:
+    - It makes M easier to invert.
+    - It means the arm can never reach a singularity.
+    - 'q̇ᵀ N q̇ = 0, so the rate of change of kinetic energy is exactly the power put in by the torques: the arm is passive and can''t create energy by itself. Energy-based controllers built on this stay stable and safe when a human pushes on the arm.'
+    answer: 2
+  hint: Ignoring gravity, d/dt (½ q̇ᵀ M q̇) = q̇ᵀ τ + ½ q̇ᵀ (Ṁ - 2C) q̇.
+  mistakes: []
+  explain: 'With N skew, d/dt(kinetic energy) = q̇ᵀ τ (plus gravity''s work): the robot is passive. Passivity-based and impedance controllers rely on it to stay stable whatever force the person applies.'
+solution: |-
+  **(a)** Only ∂/∂q2 is non-zero; with h = -p3 sin q2: ∂m11/∂q2 = 2h, ∂m12/∂q2 = h. The symbols are c121 = c211 = h, c221 = h, c112 = -h, and 0 otherwise, so
+
+  ```text
+  C(q, q̇) = [  h q̇2    h (q̇1 + q̇2) ]
+            [ -h q̇1    0           ]
+  ```
+
+  **(b)**
+
+  ```text
+  Ṁ = [ 2h q̇2   h q̇2 ]      N = Ṁ - 2C = [  0              -h (2q̇1 + q̇2) ]
+      [ h q̇2    0    ]                   [  h (2q̇1 + q̇2)   0             ]
+  ```
+
+  N_21 = -N_12 and N_11 = N_22 = 0, so N is skew-symmetric.
+
+  **(c)** h = -0.1732: C = [[-0.346, -0.520], [0.173, 0]], Ṁ = [[-0.693, -0.346], [-0.346, 0]], N = [[0, 0.693], [-0.693, 0]].
+
+  **(d)** For skew N, q̇ᵀ N q̇ = 0, so d/dt(½ q̇ᵀ M q̇) = q̇ᵀ(τ - g): the arm is passive and cannot generate energy by itself. Controllers built on this (passivity-based, impedance control) stay stable whatever force a person applies when guiding the arm by hand.
+verify: |
+  import math
+  # Planar RR arm: M11 = p1 + 2 p3 cos q2, M12 = M21 = p2 + p3 cos q2, M22 = p2.
+  p1, p2, p3 = 0.9, 0.2, 0.2
+  q = [0.3, math.pi / 3]
+  qd = [1.0, 2.0]
+
+  def M(q):
+      c2 = math.cos(q[1])
+      return [[p1 + 2 * p3 * c2, p2 + p3 * c2], [p2 + p3 * c2, p2]]
+
+  def dM(q, k, h=1e-6):
+      qp = list(q); qp[k] += h
+      qm = list(q); qm[k] -= h
+      A, B = M(qp), M(qm)
+      return [[(A[i][j] - B[i][j]) / (2 * h) for j in range(2)] for i in range(2)]
+
+  D = [dM(q, 0), dM(q, 1)]   # D[k][i][j] = d m_ij / d q_k
+
+  def christoffel(i, j, k):
+      return 0.5 * (D[i][k][j] + D[j][k][i] - D[k][i][j])
+
+  # C[k][j] = sum_i c_ijk qd_i
+  C = [[sum(christoffel(i, j, k) * qd[i] for i in range(2)) for j in range(2)] for k in range(2)]
+
+  h = -p3 * math.sin(q[1])
+  C_closed = [[h * qd[1], h * (qd[0] + qd[1])], [-h * qd[0], 0.0]]
+  assert all(abs(C[r][c] - C_closed[r][c]) < 1e-6 for r in range(2) for c in range(2))
+
+  Mdot = [[sum(D[k][i][j] * qd[k] for k in range(2)) for j in range(2)] for i in range(2)]
+  N = [[Mdot[i][j] - 2 * C[i][j] for j in range(2)] for i in range(2)]
+  assert abs(N[0][0]) < 1e-6 and abs(N[1][1]) < 1e-6 and abs(N[0][1] + N[1][0]) < 1e-6
+
+  answers = {
+      "which": 1,
+      "h": h,
+      "symbols": 0,
+      "cmat": C_closed,
+      "mdot": Mdot,
+      "nmat": N,
+      "why": 2,
+  }

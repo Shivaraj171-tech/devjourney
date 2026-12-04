@@ -75,6 +75,10 @@ const LABELS: Record<string, string> = {
   "exam-cubic-trajectory": "Cubic trajectories (rest to rest)",
   "exam-quintic-trajectory": "Quintic trajectories (zero acceleration at the ends)",
   "exam-lspb": "Cruise with parabolic blends (trapezoidal speed)",
+  "exam-blend-moving-end": "Blends that end moving",
+  "exam-potential-fields": "Potential fields on an arm (Jᵀ F)",
+  "exam-christoffel": "Christoffel symbols and skew-symmetry",
+  "exam-forward-dynamics": "Forward dynamics and time stepping",
   // Manipulators · Module 3: velocity kinematics (side floor, opens after Module 2)
   "velocity-kinematics": "Velocity kinematics (numeric differentiation)",
   "hand-derived-jacobian": "Jacobian by hand",

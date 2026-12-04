@@ -1,0 +1,182 @@
+problem: |-
+  Grabby's wrist joint hands a box to a conveyor, so it must **arrive moving**. It goes from **q0 = 0** to **qf = 4 rad** in **tf = 3 s**, and must reach qf with speed **q̇(3) = 1 rad/s**. The trajectory is a parabolic blend, a cruise at speed V, then a final parabola, with blend time **tb = 1 s**:
+
+  ```text
+          ⎧ q0 + V/(2tb) t²              0 ≤ t ≤ tb
+  q(t) =  ⎨ q(tb) + V (t - tb)            tb ≤ t ≤ tf - tb
+          ⎩ b0 + b1 t + b2 t²             tf - tb ≤ t ≤ tf
+  ```
+
+  Position and speed must be continuous at both joins.
+
+  **(a)** Write the speed of each segment and the continuity conditions.
+
+  **(b)** Find the relation between V and tb from the end conditions, and the value of V.
+
+  **(c)** Find b0, b1, b2.
+steps:
+- id: speeds
+  title: Speed of each piece
+  body: |-
+    Differentiate each piece:
+
+    ```text
+    0 ≤ t ≤ tb:            q̇ = (V/tb) t
+    tb ≤ t ≤ tf - tb:      q̇ = V
+    tf - tb ≤ t ≤ tf:      q̇ = b1 + 2 b2 t
+    ```
+  ask: Which conditions do the joins and the end impose on the speed?
+  answer:
+    kind: choice
+    choices:
+    - 'At t = tb both sides give V automatically; at t = tf - tb: b1 + 2b2(tf - tb) = V; at t = tf: b1 + 2b2 tf = vf.'
+    - q̇ = 0 at t = tf and at t = 0.
+    - b1 = V and b2 = 0.
+    answer: 0
+  hint: The first blend was built to end at speed V. The final parabola must start at V and end at vf.
+  mistakes: []
+  explain: The first join is continuous by construction ((V/tb)·tb = V). The final parabola must start at V and finish at vf = 1 rad/s.
+- id: relation
+  title: Distance from the speed graph
+  body: 'The distance moved is the area under the speed graph: a triangle (0 to V over tb), a rectangle (V for tf - 2tb), and a trapezoid (V down to vf over tb).'
+  ask: Which relation between V and tb gives q(tf) = qf?
+  answer:
+    kind: choice
+    choices:
+    - V (tf - tb) = qf - q0
+    - V (tf - tb) + vf tb / 2 = qf - q0
+    - V tf = qf - q0
+    - V tb / 2 = qf - q0
+    answer: 1
+  hint: V tb/2 + V (tf - 2tb) + tb (V + vf)/2. Collect the V terms.
+  mistakes: []
+  explain: V tb/2 + V(tf - 2tb) + (V + vf) tb/2 = V (tf - tb) + vf tb/2. If vf were 0 this would be the usual V (tf - tb) = Δ.
+- id: cruise
+  title: The cruise speed
+  body: Solve V (tf - tb) + vf tb / 2 = qf - q0 with tf = 3, tb = 1, vf = 1, qf - q0 = 4.
+  ask: Type V (rad/s).
+  answer:
+    kind: number
+    answer: 1.75
+    tol: 0.01
+    unit: rad/s
+  hint: 2V + 0.5 = 4.
+  mistakes:
+  - answer: 2
+    say: That's V (tf - tb) = Δ, which assumes the arm ends at rest. It ends at 1 rad/s, which covers an extra vf tb / 2 = 0.5 rad.
+  explain: V = 3.5 / 2 = 1.75 rad/s.
+- id: b2
+  title: b2 from the speeds
+  body: |-
+    Subtract the two speed conditions of the final parabola:
+
+    ```text
+    b1 + 2b2 tf - (b1 + 2b2 (tf - tb)) = vf - V    so    b2 = (vf - V) / (2 tb)
+    ```
+  ask: Type b2 (rad/s²).
+  answer:
+    kind: number
+    answer: -0.375
+    tol: 0.01
+    unit: rad/s²
+  hint: (1 - 1.75) / 2.
+  mistakes:
+  - answer: 0.375
+    say: 'Check the sign: the joint slows from 1.75 to 1 rad/s, so b2 is negative.'
+  explain: b2 = -0.75 / 2 = -0.375 rad/s² (half the braking acceleration of -0.75 rad/s²).
+- id: b1
+  title: b1
+  body: Use b1 + 2b2 tf = vf, with tf = 3 s (or b1 + 2b2 · 2 = V at the join).
+  ask: Type b1 (rad/s).
+  answer:
+    kind: number
+    answer: 3.25
+    tol: 0.01
+    unit: rad/s
+  hint: b1 = 1 - 2 × (-0.375) × 3.
+  mistakes:
+  - answer: 1
+    say: 'b1 is not the end speed: the speed is b1 + 2b2 t, which equals vf only at t = tf.'
+  explain: 'b1 = 1 + 2.25 = 3.25 rad/s. Check at the join: 3.25 + 2(-0.375)(2) = 1.75 = V.'
+- id: b0
+  title: b0 from the position
+  body: 'At the join t = 2 s the cruise has reached q(2) = V tb/2 + V (2 - tb) = 0.875 + 1.75 = 2.625 rad. The final parabola must agree: b0 + b1 · 2 + b2 · 4 = 2.625.'
+  ask: Type b0 (rad).
+  answer:
+    kind: number
+    answer: -2.375
+    tol: 0.01
+    unit: rad
+  hint: b0 = 2.625 - 3.25 × 2 + 0.375 × 4.
+  mistakes:
+  - answer: 2.625
+    say: That's q at the join. b0 is the parabola's value at t = 0 (outside its range), so it absorbs the b1 t and b2 t² terms.
+  explain: 'b0 = 2.625 - 6.5 + 1.5 = -2.375 rad. Check: q(3) = -2.375 + 9.75 - 3.375 = 4 rad.'
+solution: |-
+  **(a)** q̇ = (V/tb) t, then V, then b1 + 2b2 t. Position and speed continuity at t = tb hold by construction. At t1 = tf - tb: b0 + b1 t1 + b2 t1² = q(t1) and b1 + 2b2 t1 = V. At tf: b0 + b1 tf + b2 tf² = qf and b1 + 2b2 tf = vf.
+
+  **(b)** Area under the speed graph:
+
+  ```text
+  V tb/2 + V (tf - 2tb) + (V + vf) tb/2 = qf - q0
+  V (tf - tb) + vf tb/2 = qf - q0
+  2V + 0.5 = 4    so    V = 1.75 rad/s
+  ```
+
+  **(c)**
+
+  ```text
+  b2 = (vf - V) / (2tb) = -0.375 rad/s²
+  b1 = vf - 2 b2 tf = 3.25 rad/s
+  q(2) = V tb/2 + V (2 - tb) = 2.625 rad
+  b0 = q(2) - 2 b1 - 4 b2 = -2.375 rad
+
+  q(t) = -2.375 + 3.25 t - 0.375 t²   for 2 ≤ t ≤ 3 s
+  ```
+
+  Check: q(3) = 4 rad and q̇(3) = 1 rad/s. Note that with tb unknown as well, the end conditions give only the one relation V (tf - tb) + vf tb/2 = Δ: you need one more fact (tb, V, or an acceleration limit) to pin both down.
+verify: |
+  # Blend, cruise, then a final parabola that ends MOVING (q_dot(tf) = vf, not 0).
+  #   q(t) = q0 + V/(2 tb) t^2            0 <= t <= tb
+  #        = q(tb) + V (t - tb)           tb <= t <= tf - tb
+  #        = b0 + b1 t + b2 t^2           tf - tb <= t <= tf
+  q0, qf, tf, vf, tb = 0.0, 4.0, 3.0, 1.0, 1.0   # rad, rad, s, rad/s, s
+  t1 = tf - tb
+
+  # Area under the speed graph = distance:  V tb/2 + V (tf - 2 tb) + tb (V + vf)/2 = qf - q0
+  V = (qf - q0 - vf * tb / 2) / (tf - tb)
+
+  # Final parabola: speed b1 + 2 b2 t goes from V at t1 to vf at tf.
+  b2 = (vf - V) / (2 * tb)
+  b1 = V - 2 * b2 * t1
+  q_t1 = q0 + V * tb / 2 + V * (t1 - tb)
+  b0 = q_t1 - b1 * t1 - b2 * t1 ** 2
+
+  def q(t):
+      if t <= tb:
+          return q0 + V / (2 * tb) * t ** 2
+      if t <= t1:
+          return q0 + V * tb / 2 + V * (t - tb)
+      return b0 + b1 * t + b2 * t ** 2
+
+  def qd(t):
+      if t <= tb:
+          return V / tb * t
+      if t <= t1:
+          return V
+      return b1 + 2 * b2 * t
+
+  eps = 1e-9
+  for tj in (tb, t1):
+      assert abs(q(tj - eps) - q(tj + eps)) < 1e-6
+      assert abs(qd(tj - eps) - qd(tj + eps)) < 1e-6
+  assert abs(q(tf) - qf) < 1e-9 and abs(qd(tf) - vf) < 1e-9
+
+  answers = {
+      "speeds": 0,
+      "relation": 1,
+      "cruise": V,
+      "b2": b2,
+      "b1": b1,
+      "b0": b0,
+  }
