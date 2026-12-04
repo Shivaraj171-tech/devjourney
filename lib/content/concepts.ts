@@ -72,6 +72,9 @@ const LABELS: Record<string, string> = {
   "exam-moved-objects": "Moving an object in the fixed frame (pre-multiply)",
   "exam-euler-rates": "Euler angle rates to angular velocity",
   "exam-dh-prismatic": "DH tables with a sliding joint",
+  "exam-cubic-trajectory": "Cubic trajectories (rest to rest)",
+  "exam-quintic-trajectory": "Quintic trajectories (zero acceleration at the ends)",
+  "exam-lspb": "Cruise with parabolic blends (trapezoidal speed)",
   // Manipulators · Module 3: velocity kinematics (side floor, opens after Module 2)
   "velocity-kinematics": "Velocity kinematics (numeric differentiation)",
   "hand-derived-jacobian": "Jacobian by hand",

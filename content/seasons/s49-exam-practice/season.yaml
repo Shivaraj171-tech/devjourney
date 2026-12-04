@@ -12,7 +12,8 @@ intro: >
   Rosa here. Exams on manipulators ask for the same few derivations by hand:
   write a transform from a description, rotate a frame about its own axis,
   move an object in the fixed frame, turn Euler rates into angular velocity,
-  and fill a DH table. These five problems take each one a step at a time.
+  fill a DH table, and plan a joint trajectory (cubic, quintic, and cruise
+  with blends). These eight problems take each one a step at a time.
   Type an answer, check it, and if it is wrong you are told which mistake it
   looks like. At the end you get the whole answer laid out the way an examiner
   wants to read it. Keep paper and a pencil next to you.
@@ -22,3 +23,6 @@ tickets:
   - t03-box-turned-and-moved
   - t04-euler-rates
   - t05-dh-sliding-joint
+  - t06-cubic-rest-to-rest
+  - t07-quintic-gentle-ends
+  - t08-cruise-with-blends

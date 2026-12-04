@@ -1,0 +1,172 @@
+problem: |-
+  Grabby's shoulder joint must move from **q0 = 10°** to **qf = 70°** in **tf = 3 s**, starting and finishing at rest.
+
+  **(a)** Fit a cubic polynomial q(t) = a0 + a1 t + a2 t² + a3 t³ and find all four coefficients.
+
+  **(b)** Find the joint angle halfway through the move, the largest joint speed, and the joint acceleration at the start and at the end.
+
+  **(c)** Say what is wrong with this cubic if the arm must also start and stop with zero acceleration.
+steps:
+- id: count
+  title: How many conditions?
+  body: |-
+    A trajectory question always starts by listing what is fixed. Here: the start angle, the end angle, and "at rest" at both ends.
+
+    ```text
+    q(0) = q0     q(tf) = qf     q̇(0) = 0     q̇(tf) = 0
+    ```
+  ask: Why a cubic, and not a straight line or a quadratic?
+  answer:
+    kind: choice
+    choices:
+    - Four conditions need four free coefficients, and a cubic has exactly four.
+    - A cubic is the smoothest polynomial there is.
+    - A quadratic can't reach qf.
+    answer: 0
+  hint: Count the conditions, then count the unknowns in a0 + a1 t + a2 t² + a3 t³.
+  mistakes: []
+  explain: 'Four conditions, four unknowns: a cubic is the lowest-order polynomial that can meet all four. A line can''t start and stop at rest.'
+- id: a0a1
+  title: 'The easy two: a0 and a1'
+  body: Put t = 0 into q(t) and into q̇(t) = a1 + 2 a2 t + 3 a3 t². Every term with t in it disappears.
+  ask: Type a0 and a1.
+  answer:
+    kind: vector
+    answer: [10, 0]
+    tol: 0.01
+    labels:
+    - a0 (°)
+    - a1 (°/s)
+  hint: q(0) = a0 and q̇(0) = a1.
+  mistakes:
+  - answer: [0, 0]
+    say: 'a0 is the starting angle, not zero: q(0) = a0 = q0.'
+  explain: a0 = q0 = 10° and a1 = q̇(0) = 0.
+- id: a2
+  title: Solve for a2
+  body: |-
+    The two end conditions give two equations in a2 and a3 (with Δ = qf - q0 = 60°):
+
+    ```text
+    a2 tf² +   a3 tf³ = Δ
+    2 a2 tf + 3 a3 tf² = 0
+    ```
+
+    Solving them gives a2 = 3Δ / tf² and a3 = -2Δ / tf³. Worth remembering, but in the exam show the two equations first.
+  ask: Type a2 (°/s²).
+  answer:
+    kind: number
+    answer: 20
+    tol: 0.01
+    unit: °/s²
+  hint: 3 × 60 / 3².
+  mistakes:
+  - answer: 60
+    say: 'That''s 3Δ / tf. The formula has tf squared: 3Δ / tf².'
+  - answer: 23.3333
+    say: Use Δ = qf - q0 = 60°, not qf = 70°.
+  explain: a2 = 3 × 60 / 9 = 20 °/s².
+- id: a3
+  title: Solve for a3
+  body: a3 = -2Δ / tf³.
+  ask: Type a3 (°/s³).
+  answer:
+    kind: number
+    answer: -4.4444
+    tol: 0.01
+    unit: °/s³
+  hint: -2 × 60 / 27. Keep the minus sign.
+  mistakes:
+  - answer: 4.4444
+    say: 'Right size, wrong sign: a3 is negative, it brakes the joint near the end.'
+  explain: a3 = -120 / 27 ≈ -4.444 °/s³, so q(t) = 10 + 20 t² - 4.444 t³.
+- id: mid
+  title: Halfway
+  body: Put t = 1.5 s into q(t) = 10 + 20 t² - 4.444 t³.
+  ask: Type q(1.5) (°).
+  answer:
+    kind: number
+    answer: 40
+    tol: 0.05
+    unit: °
+  hint: 1.5² = 2.25 and 1.5³ = 3.375.
+  mistakes: []
+  explain: 'q(1.5) = 10 + 45 - 15 = 40°: exactly halfway. A rest-to-rest cubic is symmetric about its midpoint.'
+- id: vmax
+  title: The top speed
+  body: q̇(t) = 2 a2 t + 3 a3 t² is a parabola. It is largest where q̈(t) = 2 a2 + 6 a3 t = 0, which is t = tf / 2.
+  ask: Type the largest joint speed (°/s).
+  answer:
+    kind: number
+    answer: 30
+    tol: 0.05
+    unit: °/s
+  hint: q̇(1.5) = 2 × 20 × 1.5 + 3 × (-4.444) × 2.25.
+  mistakes:
+  - answer: 20
+    say: That's the average speed, Δ / tf. The cubic starts and ends at rest, so it must go faster than average in the middle.
+  explain: 'q̇max = 60 - 30 = 30 °/s, which is 1.5 Δ / tf: half again the average speed.'
+- id: acc_ends
+  title: Acceleration at the ends
+  body: q̈(t) = 2 a2 + 6 a3 t. Evaluate it at t = 0 and at t = tf.
+  ask: Type q̈(0) and q̈(tf) (°/s²).
+  answer:
+    kind: vector
+    answer: [40, -40]
+    tol: 0.05
+    labels:
+    - q̈(0)
+    - q̈(3)
+  hint: q̈(0) = 2 a2. q̈(3) = 2 a2 + 6 a3 × 3.
+  mistakes:
+  - answer: [0, 0]
+    say: Only the SPEED is zero at the ends. A cubic has no coefficients left to also zero the acceleration.
+  explain: 'q̈(0) = 40 °/s² and q̈(3) = -40 °/s². The acceleration jumps from 0 to 40 the instant the move starts: an infinite jerk that shakes the arm and the box. That''s part (c), and the reason the next problem uses a quintic.'
+solution: |-
+  **(a)** Conditions: q(0) = 10°, q(3) = 70°, q̇(0) = q̇(3) = 0. With Δ = 60°:
+
+  ```text
+  a0 = q0 = 10°            a1 = q̇(0) = 0
+  a2 tf² + a3 tf³ = Δ   and   2 a2 tf + 3 a3 tf² = 0
+  a2 = 3Δ / tf² = 20 °/s²       a3 = -2Δ / tf³ = -4.444 °/s³
+
+  q(t) = 10 + 20 t² - 4.444 t³   (degrees, 0 ≤ t ≤ 3 s)
+  ```
+
+  **(b)** q(1.5) = 40° (the midpoint). q̇(t) = 40 t - 13.33 t² peaks at t = 1.5 s, where q̇ = 30 °/s. q̈(t) = 40 - 26.67 t, so q̈(0) = 40 °/s² and q̈(3) = -40 °/s².
+
+  **(c)** The acceleration is not zero at the ends, so it jumps from 0 to 40 °/s² as the move starts and from -40 to 0 as it stops. Those jumps are infinite jerk, which excites vibration. Meeting q̈(0) = q̈(tf) = 0 as well gives six conditions, which needs a quintic.
+verify: |
+  # Cubic joint trajectory, rest to rest: q(t) = a0 + a1 t + a2 t^2 + a3 t^3.
+  q0, qf, tf = 10.0, 70.0, 3.0   # degrees, degrees, seconds
+  d = qf - q0
+
+  a0 = q0                 # q(0) = q0
+  a1 = 0.0                # q_dot(0) = 0
+  a2 = 3 * d / tf ** 2    # from q(tf) = qf and q_dot(tf) = 0
+  a3 = -2 * d / tf ** 3
+
+  def q(t):
+      return a0 + a1 * t + a2 * t ** 2 + a3 * t ** 3
+
+  def qd(t):
+      return a1 + 2 * a2 * t + 3 * a3 * t ** 2
+
+  def qdd(t):
+      return 2 * a2 + 6 * a3 * t
+
+  # The four conditions hold.
+  assert abs(q(0) - q0) < 1e-9 and abs(q(tf) - qf) < 1e-9
+  assert abs(qd(0)) < 1e-9 and abs(qd(tf)) < 1e-9
+  # The speed peaks halfway (qdd = 0 there).
+  assert abs(qdd(tf / 2)) < 1e-9
+
+  answers = {
+      "count": 0,
+      "a0a1": [a0, a1],
+      "a2": a2,
+      "a3": a3,
+      "mid": q(tf / 2),
+      "vmax": qd(tf / 2),
+      "acc_ends": [qdd(0), qdd(tf)],
+  }

@@ -1,0 +1,10 @@
+id: s49-t08
+title: "Cruise speed with blends"
+type: read
+level: mid
+track: robotics
+concepts: [exam-cubic-trajectory, exam-lspb]
+new_concept: exam-lspb
+estimated_minutes: 20
+tests_visible: false
+files_editable: []

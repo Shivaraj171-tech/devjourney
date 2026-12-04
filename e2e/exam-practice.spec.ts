@@ -37,8 +37,8 @@ async function enter(page: Page, step: Step, value: number | number[] | number[]
   await box.getByTestId("walk-check").click();
 }
 
-test("content: five walkthroughs, s49-t01 to s49-t05, open from the start", () => {
-  expect(floor.tickets.map((t) => t.id)).toEqual(["s49-t01", "s49-t02", "s49-t03", "s49-t04", "s49-t05"]);
+test("content: eight walkthroughs, s49-t01 to s49-t08, open from the start", () => {
+  expect(floor.tickets.map((t) => t.id)).toEqual(["s49-t01", "s49-t02", "s49-t03", "s49-t04", "s49-t05", "s49-t06", "s49-t07", "s49-t08"]);
   expect(floor.requires ?? "").toBe("");
   expect(floor.requiresAny).toEqual([]);
   for (const t of floor.tickets) {

@@ -1,0 +1,171 @@
+problem: |-
+  Grabby's base joint turns from **q0 = 0°** to **qf = 60°** in **tf = 4 s**, at rest at both ends. The motor should spend most of the move at a constant cruise speed **V = 20 °/s**, so the planner uses a linear segment with parabolic blends (LSPB).
+
+  **(a)** Find the blend time tb and the blend acceleration.
+
+  **(b)** Find the joint angle at t = tb and at t = 3.5 s.
+
+  **(c)** For this move, which cruise speeds V are possible? What happens at the largest one?
+steps:
+- id: shape
+  title: Picture the speed
+  body: 'LSPB: speed up at a constant acceleration for tb seconds, cruise at V, then slow down at the same rate for the last tb seconds. The angle is a parabola, then a straight line, then a parabola.'
+  ask: What does a graph of the joint SPEED against time look like?
+  answer:
+    kind: choice
+    choices:
+    - A parabola
+    - A straight line from 0 to V
+    - 'A trapezoid: up a ramp, flat at V, down a ramp'
+    - A step up to V and a step down
+    answer: 2
+  hint: Constant acceleration means the speed is a straight ramp.
+  mistakes: []
+  explain: A trapezoid, which is why LSPB is also called a trapezoidal velocity profile.
+- id: tb
+  title: The blend time
+  body: |-
+    The area under the speed trapezoid is the distance moved, Δ = qf - q0:
+
+    ```text
+    Δ = V (tf - tb)        so        tb = (q0 - qf + V tf) / V
+    ```
+
+    (Two triangles of width tb at the ends add up to one rectangle of width tb, so the area is V × (tf - tb).)
+  ask: Type tb (s).
+  answer:
+    kind: number
+    answer: 1
+    tol: 0.01
+    unit: s
+  hint: (0 - 60 + 20 × 4) / 20.
+  mistakes:
+  - answer: 3
+    say: That's Δ / V, the time if the joint jumped straight to V. The ramps lose some distance, so the blend time comes from Δ = V (tf - tb).
+  explain: tb = 20 / 20 = 1 s. Cruise from t = 1 to t = 3 s.
+- id: acc
+  title: The blend acceleration
+  body: The speed goes from 0 to V in tb seconds at constant acceleration.
+  ask: Type the blend acceleration (°/s²).
+  answer:
+    kind: number
+    answer: 20
+    tol: 0.01
+    unit: °/s²
+  hint: a = V / tb.
+  mistakes: []
+  explain: a = 20 / 1 = 20 °/s² while speeding up, and -20 °/s² while slowing down.
+- id: q_tb
+  title: Where the blend ends
+  body: During the first blend, q(t) = q0 + ½ a t².
+  ask: Type q(tb) (°).
+  answer:
+    kind: number
+    answer: 10
+    tol: 0.05
+    unit: °
+  hint: ½ × 20 × 1².
+  mistakes:
+  - answer: 20
+    say: That's a t², without the ½. Distance under constant acceleration is ½ a t².
+  explain: 'q(1) = 10°. From here the joint cruises: q(t) = 10 + 20 (t - 1) until t = 3 s, where q = 50°.'
+- id: q_late
+  title: In the final blend
+  body: |-
+    t = 3.5 s is after tf - tb = 3 s, so the joint is slowing down. Work back from the end, where it arrives at rest:
+
+    ```text
+    q(t) = qf - ½ a (tf - t)²
+    ```
+  ask: Type q(3.5) (°).
+  answer:
+    kind: number
+    answer: 57.5
+    tol: 0.05
+    unit: °
+  hint: 60 - ½ × 20 × 0.5².
+  mistakes:
+  - answer: 60
+    say: That's the cruise line carried on past 3 s. After tf - tb the joint is braking, so use the end parabola.
+  - answer: 62.5
+    say: 'The braking parabola comes up to qf from below: qf MINUS ½ a (tf - t)².'
+  explain: q(3.5) = 60 - 2.5 = 57.5°.
+- id: range
+  title: Which cruise speeds work?
+  body: tb must be positive and the two blends can't overlap (tb ≤ tf / 2). Put tb = (V tf - Δ) / V into both limits.
+  ask: Which V are possible for this move?
+  answer:
+    kind: choice
+    choices:
+    - 15 °/s < V ≤ 30 °/s
+    - 0 < V ≤ 15 °/s
+    - V ≥ 30 °/s
+    - Any V > 0
+    answer: 0
+  hint: tb > 0 gives V > Δ / tf. tb ≤ tf / 2 gives V ≤ 2Δ / tf.
+  mistakes: []
+  explain: Δ / tf < V ≤ 2Δ / tf, so 15 < V ≤ 30 °/s. Too slow and the joint can't cover 60° in time; too fast and there's no room to speed up and slow down.
+- id: vmax
+  title: At the top speed
+  body: At V = 2Δ / tf = 30 °/s, tb = tf / 2 = 2 s.
+  ask: What does the motion look like then?
+  answer:
+    kind: choice
+    choices:
+    - The joint cruises for the whole move.
+    - 'There is no cruise at all: full acceleration for half the time, then full braking (a triangular speed profile, bang-bang).'
+    - The joint overshoots qf.
+    answer: 1
+  hint: The cruise lasts tf - 2 tb.
+  mistakes: []
+  explain: 'The cruise lasts tf - 2tb = 0 s: the speed graph becomes a triangle. That''s the fastest move at this acceleration, called bang-bang or minimum time.'
+solution: |-
+  **(a)** The distance is the area under the speed trapezoid: Δ = V (tf - tb).
+
+  ```text
+  tb = (q0 - qf + V tf) / V = (0 - 60 + 80) / 20 = 1 s
+  a  = V / tb = 20 °/s²
+  ```
+
+  **(b)**
+
+  ```text
+  0 ≤ t ≤ 1:   q = 10 t²                      q(1) = 10°
+  1 ≤ t ≤ 3:   q = 10 + 20 (t - 1)            q(3) = 50°
+  3 ≤ t ≤ 4:   q = 60 - 10 (4 - t)²           q(3.5) = 57.5°
+  ```
+
+  **(c)** Need tb > 0 and tb ≤ tf / 2, so Δ / tf < V ≤ 2Δ / tf: 15 °/s < V ≤ 30 °/s. At V = 30 °/s, tb = 2 s and the cruise vanishes. The speed profile becomes a triangle (bang-bang): maximum acceleration for half the move, then maximum braking.
+verify: |
+  # Linear segment with parabolic blends (LSPB, a trapezoidal speed profile).
+  q0, qf, tf, V = 0.0, 60.0, 4.0, 20.0   # deg, deg, s, deg/s
+  d = qf - q0
+
+  # Feasible cruise speeds: faster than the average, at most twice it.
+  assert d / tf < V <= 2 * d / tf
+
+  tb = (q0 - qf + V * tf) / V      # blend time
+  a = V / tb                       # blend acceleration
+
+  def q(t):
+      if t <= tb:
+          return q0 + 0.5 * a * t ** 2
+      if t <= tf - tb:
+          return q0 + 0.5 * a * tb ** 2 + V * (t - tb)
+      return qf - 0.5 * a * (tf - t) ** 2
+
+  # Continuous at both joins and ends at qf.
+  eps = 1e-9
+  assert abs(q(tb - eps) - q(tb + eps)) < 1e-6
+  assert abs(q(tf - tb - eps) - q(tf - tb + eps)) < 1e-6
+  assert abs(q(tf) - qf) < 1e-9
+
+  answers = {
+      "shape": 2,
+      "tb": tb,
+      "acc": a,
+      "q_tb": q(tb),
+      "q_late": q(3.5),
+      "range": 0,
+      "vmax": 1,
+  }
