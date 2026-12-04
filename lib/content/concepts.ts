@@ -66,6 +66,12 @@ const LABELS: Record<string, string> = {
   "dh-vs-poe": "DH and PoE agree",
   "joint-offsets": "Joint offsets and tool frames",
   "forward-kinematics-module": "Forward kinematics (module check)",
+  // Manipulators · Exam practice (side floor, step-by-step pen-and-paper walkthroughs)
+  "exam-frame-transforms": "Writing transforms from a description",
+  "exam-moving-frames": "Rotating about the current frame (post-multiply)",
+  "exam-moved-objects": "Moving an object in the fixed frame (pre-multiply)",
+  "exam-euler-rates": "Euler angle rates to angular velocity",
+  "exam-dh-prismatic": "DH tables with a sliding joint",
   // Manipulators · Module 3: velocity kinematics (side floor, opens after Module 2)
   "velocity-kinematics": "Velocity kinematics (numeric differentiation)",
   "hand-derived-jacobian": "Jacobian by hand",

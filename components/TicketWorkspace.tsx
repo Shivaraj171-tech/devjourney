@@ -48,6 +48,7 @@ import { codeRunActions } from "@/lib/progress/store";
 import AdaptiveHelpCard from "./AdaptiveHelp";
 import ByteTrustNudge from "./ByteTrustNudge";
 import GrabbyBench, { type BenchState } from "./GrabbyBench";
+import Walkthrough from "./Walkthrough";
 
 type Props = {
   ticket: Ticket;
@@ -111,6 +112,8 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
   const tp = ticketProgress(progress, ticket.id);
   const isRead = ticket.type === "read";
   const review = ticket.review;
+  // Exam walkthrough (walkthrough.yaml): the problem and its checked steps replace the code pane.
+  const walk = ticket.walkthrough;
   const noRunner = isRead || !!review; // read and review tickets have no tests to run
   // Final exam (season.yaml `final: true`): no hints, no lesson, no Byte, no concept chip. CI checks stay.
   const exam = ticket.final === true;
@@ -326,6 +329,7 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
   // ----- phone steps -----
   const steps: TabItem<Step>[] = [{ id: "brief", label: "1 Brief" }];
   if (review) steps.push({ id: "code", label: "2 Pull request" });
+  else if (walk) steps.push({ id: "code", label: "2 Problem" });
   else {
     steps.push({ id: "code", label: "2 Code" });
     if (!isRead) {
@@ -351,7 +355,17 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
 
   // ----- "Your task": the first thing in the brief -----
   let task: ReactNode;
-  if (isRead) {
+  if (walk) {
+    task = (
+      <>
+        <p className="mt-1 text-slate-200">
+          Solve the exam problem {isDesktop ? "on the right" : "in the Problem step"}, one step at a time: work each step out on paper, then type your result to
+          check it. The next step opens when this one is right.
+        </p>
+        <p className="mt-2 text-sm text-slate-300">No code to write. At the end you get the full worked answer and the Python that checks it.</p>
+      </>
+    );
+  } else if (isRead) {
     task = (
       <>
         <p className="mt-1 text-slate-200">Read the code, then answer the questions. No code changes needed.</p>
@@ -467,7 +481,7 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
         {/* Phone: the slip (and its h1) is on the Brief step, so the other steps get their own. */}
         {!isDesktop && phoneStep !== "brief" && (
           <h1 className="sr-only" data-testid="step-heading">
-            Ticket #{ticket.number}, {ticket.title}: {phoneStep === "code" ? (review ? "the pull request" : "the code") : "the checks"}
+            Ticket #{ticket.number}, {ticket.title}: {phoneStep === "code" ? (review ? "the pull request" : walk ? "the problem" : "the code") : "the checks"}
           </h1>
         )}
         <Tabs
@@ -526,13 +540,18 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
                     Lock it in: take the 1-minute quiz
                   </button>
                 )}
-                {!review && !isDesktop && (
+                {!review && !walk && !isDesktop && (
                   <button
                     data-testid="goto-code"
                     onClick={() => setStep("code")}
                     className="mt-3 w-full rounded-lg border border-slate-600 py-2.5 font-semibold text-ink hover:bg-slate-800"
                   >
                     Open the code
+                  </button>
+                )}
+                {walk && !isDesktop && (
+                  <button data-testid="goto-code" onClick={() => setStep("code")} className="btn-signal mt-3 w-full rounded-lg py-2.5">
+                    Open the problem
                   </button>
                 )}
                 {review && !isDesktop && (
@@ -620,6 +639,19 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
       {review ? (
         <div {...stepPanel("code")} className={`${stepClass(phoneStep === "code")} min-h-0 min-w-0 flex-col`}>
           <ReviewPanel ticket={{ ...ticket, review }} tp={tp} onSolved={setCelebrate} actions={hints("up")} />
+        </div>
+      ) : walk ? (
+        <div {...stepPanel("code")} className={`${stepClass(phoneStep === "code")} min-h-0 min-w-0 flex-col`}>
+          <Walkthrough
+            ticketId={ticket.id}
+            walk={walk}
+            solved={tp.solved}
+            onComplete={(firstTry) => {
+              const xp = readTicketXp(ticket.level, firstTry, walk.steps.length, tp.hintsUsed);
+              actions.finishQuiz(ticket.id, quizXp(0), firstTry, xp);
+              setCelebrate({ base: xp, hintPenalty: 0, firstRunBonus: 0, total: xp });
+            }}
+          />
         </div>
       ) : (
         <SplitColumn split={isDesktop && !isRead ? paneSplit : null} max={limits.max} onSplit={setSplit} onHeight={setColH}>
@@ -799,6 +831,7 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
           xp={celebrate}
           isRead={isRead}
           variant={ticket.type}
+          walkthrough={!!walk}
           ticket={{ number: ticket.number, title: ticket.title }}
           hasQuiz={hasQuiz && !isRead}
           nextTicket={nextTicket}
@@ -918,8 +951,8 @@ function TicketSlip({ ticket, exam, solved, review, isRead }: { ticket: Ticket; 
       <div className="slip-rule mt-3" />
       <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-paper-muted" aria-label="About this ticket">
         <li>
-          <Icon name={TYPE_ICON[ticket.type]} className="mr-1" />
-          {TYPE_LABEL[ticket.type]}
+          <Icon name={ticket.walkthrough ? "pencil" : TYPE_ICON[ticket.type]} className="mr-1" />
+          {ticket.walkthrough ? "Pen and paper" : TYPE_LABEL[ticket.type]}
         </li>
         <li>About {ticket.estimatedMinutes} min</li>
         {!exam && !ticket.bounty && <li className="font-semibold text-paper-ink">New: {conceptLabel(ticket.newConcept)}</li>}

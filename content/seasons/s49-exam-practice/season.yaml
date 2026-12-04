@@ -1,0 +1,24 @@
+id: s49
+title: "Manipulators · Exam practice"
+icon: "📝"
+# A side floor of pen-and-paper walkthroughs: each ticket is one exam-style problem
+# split into small steps, and every step's answer is checked as you type it. The
+# numbers come from each walkthrough.yaml's `verify` Python, which the validator runs.
+# Open from the first visit, so a student can come straight here before an exam.
+chain: false
+opens: start
+short_title: "Exam practice"
+intro: >
+  Rosa here. Exams on manipulators ask for the same few derivations by hand:
+  write a transform from a description, rotate a frame about its own axis,
+  move an object in the fixed frame, turn Euler rates into angular velocity,
+  and fill a DH table. These five problems take each one a step at a time.
+  Type an answer, check it, and if it is wrong you are told which mistake it
+  looks like. At the end you get the whole answer laid out the way an examiner
+  wants to read it. Keep paper and a pencil next to you.
+tickets:
+  - t01-frames-on-the-table
+  - t02-the-camera-turns
+  - t03-box-turned-and-moved
+  - t04-euler-rates
+  - t05-dh-sliding-joint

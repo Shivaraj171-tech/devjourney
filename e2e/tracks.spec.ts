@@ -10,6 +10,8 @@ const season1 = seasonTickets();
 const season2 = seasonTickets("s02-week-two");
 const lab = sideFloor("s40-robotics-lab");
 const m1 = sideFloor("s41-manipulators-m1");
+// Exam practice: a side floor open from the first visit (pen-and-paper walkthroughs).
+const exam = sideFloor("s49-exam-practice");
 const bounties = bountyTickets();
 /** The Python bridge into robotics (season.yaml `opens: start`), on builds that have it. */
 const bridge = (() => {
@@ -195,7 +197,7 @@ test("mix track: Open now lists every ticket you can start, one row each, and th
   const s1 = new Set(season1.map((t) => t.id));
   const openBounties = bounties.filter((b) => !b.requires || s1.has(b.requires));
   // Season 1 done: the bridge moves to the end of the robotics floors.
-  const expected = [season2[0].id, lab.tickets[0].id, m1.tickets[0].id, ...(bridge ? [bridge.tickets[0].id] : []), ...openBounties.map((b) => b.id)];
+  const expected = [season2[0].id, lab.tickets[0].id, m1.tickets[0].id, exam.tickets[0].id, ...(bridge ? [bridge.tickets[0].id] : []), ...openBounties.map((b) => b.id)];
   const rows = list.locator('a[data-testid^="open-now-"]');
   await expect(rows).toHaveCount(expected.length);
   expect(await rows.evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")!.replace("open-now-", "")))).toEqual(expected);

@@ -218,6 +218,8 @@ export type Ticket = {
   packages?: string[];
   /** Only on `review` tickets. */
   review?: Review;
+  /** Exam walkthrough (walkthrough.yaml): a paper-style problem solved one checked step at a time. */
+  walkthrough?: Walkthrough;
   /** Only on `incident` tickets. */
   incident?: Incident;
   /** Byte's suggestion and/or prompt card (byte.yaml), if any. */
@@ -313,3 +315,43 @@ export type SkillsCheckItem = {
 };
 
 export type SkillsCheck = { title: string; intro: string; items: SkillsCheckItem[] };
+
+/**
+ * What a walkthrough step asks for (walkthrough.yaml). Numbers are typed as plain numbers or
+ * simple expressions (`sqrt(3)/2`, `-0.5`, `pi/4`); `tol` is the allowed absolute error per number.
+ */
+export type WalkAnswer =
+  | { kind: "choice"; choices: string[]; answer: number }
+  | { kind: "number"; answer: number; tol: number; unit?: string }
+  | { kind: "vector"; answer: number[]; tol: number; labels?: string[] }
+  | { kind: "matrix"; answer: number[][]; tol: number };
+
+/** A typical wrong answer for a step and what it usually means (shown when the learner types it). */
+export type WalkMistake = { answer: number | number[] | number[][]; say: string };
+
+export type WalkStep = {
+  id: string;
+  title: string;
+  /** What to work out on paper for this step (Markdown). */
+  body: string;
+  /** The question for the answer box. */
+  ask: string;
+  answer: WalkAnswer;
+  /** Shown after the first wrong answer. */
+  hint: string;
+  mistakes: WalkMistake[];
+  /** Shown once the step is right: the line the examiner wants to see. */
+  explain: string;
+};
+
+export type Walkthrough = {
+  /** The problem as it would appear on the paper (Markdown). */
+  problem: string;
+  /** Optional 3D sketch of the frames: a raw `frames3d` viz item (lib/lab/viz.ts parseViz). */
+  figure?: unknown;
+  steps: WalkStep[];
+  /** The complete worked answer, laid out for an examiner (Markdown). */
+  solution: string;
+  /** Python that recomputes every answer (the validator runs it): shown at the end as a check. */
+  verify: string;
+};

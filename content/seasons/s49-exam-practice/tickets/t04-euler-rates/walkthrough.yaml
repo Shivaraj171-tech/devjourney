@@ -1,0 +1,218 @@
+problem: |-
+  A body's orientation is given by ZYZ Euler angles:
+
+  ```text
+  R = Rz(φ) Ry(θ) Rz(ψ)
+  ```
+
+  **(a)** Derive the relation ω = B(φ, θ) [φ̇, θ̇, ψ̇]ᵀ between the Euler-angle rates and the angular velocity ω, written in the reference frame.
+
+  **(b)** At an instant φ = 30°, θ = 45°, ψ = 60°, with φ̇ = 0.1, θ̇ = 0.2, ψ̇ = 0.3 rad/s, find ω and its magnitude.
+
+  **(c)** Explain why the Euler-angle rates are not the components of ω, and say where B can't be inverted.
+
+  *Careful: some papers write the same sequence as Rz,ψ Ry,θ Rz,φ, with ψ first. The method is identical; just keep each rate with the matrix it belongs to.*
+steps:
+- id: axis_phi
+  title: 'The first rate: φ̇'
+  body: |-
+    The idea behind the whole derivation: each rate spins the body about **the axis its own rotation is about, at the moment that rotation is applied**. Add the three spins (angular velocities add as vectors), each written in the reference frame.
+
+    φ is the first rotation, about the reference z axis, before anything else has turned.
+  ask: φ̇ spins the body about which axis (in the reference frame)?
+  answer:
+    kind: choice
+    choices:
+    - z0 = (0, 0, 1)
+    - Rz(φ) y = (-sin φ, cos φ, 0)
+    - the body's current z axis
+    answer: 0
+  hint: φ is applied first, about the fixed z axis, so nothing has moved that axis yet.
+  mistakes: []
+  explain: The first term is φ̇ (0, 0, 1).
+- id: axis_theta
+  title: 'The second rate: θ̇'
+  body: |-
+    θ is about the y axis **after** the first turn: the y axis of Rz(φ), which is the 2nd column of Rz(φ) = (-sin φ, cos φ, 0).
+
+    Evaluate it at φ = 30°.
+  ask: Type the θ̇ axis at φ = 30°.
+  answer:
+    kind: vector
+    answer: [-0.5, 0.866, 0]
+    tol: 0.01
+    labels:
+    - x
+    - y
+    - z
+  hint: sin 30° = 0.5 and cos 30° = sqrt(3)/2. The axis is the SECOND column of Rz(φ).
+  mistakes:
+  - answer: [0.5, 0.866, 0]
+    say: 'Close: the 2nd column of Rz(φ) is (-sin φ, cos φ, 0). Check the sign of the first entry.'
+  - answer: [0, 1, 0]
+    say: That's the fixed y0 axis. θ turns about the y axis AFTER the φ turn, which is Rz(φ) y.
+  explain: Axis of θ̇ = (-sin φ, cos φ, 0) = (-0.5, 0.866, 0).
+- id: axis_psi
+  title: 'The third rate: ψ̇'
+  body: |-
+    ψ is about the z axis after the first two turns: the 3rd column of Rz(φ) Ry(θ) = (cos φ sin θ, sin φ sin θ, cos θ).
+
+    Evaluate it at φ = 30°, θ = 45°.
+  ask: Type the ψ̇ axis at φ = 30°, θ = 45°.
+  answer:
+    kind: vector
+    answer: [0.6124, 0.3536, 0.7071]
+    tol: 0.01
+    labels:
+    - x
+    - y
+    - z
+  hint: cos 30° sin 45° = 0.866 × 0.707. sin 30° sin 45° = 0.5 × 0.707. cos 45° = 0.707.
+  mistakes:
+  - answer: [0, 0, 1]
+    say: 'That''s z0 again. ψ turns about the body''s z axis after the φ and θ turns: the 3rd column of Rz(φ) Ry(θ).'
+  explain: Axis of ψ̇ = (cos φ sin θ, sin φ sin θ, cos θ) = (0.612, 0.354, 0.707).
+- id: bmatrix
+  title: Put the three axes side by side
+  body: |-
+    ω = φ̇ (axis 1) + θ̇ (axis 2) + ψ̇ (axis 3). As a matrix, the three axes are the columns of B:
+
+    ω = B(φ, θ) [φ̇, θ̇, ψ̇]ᵀ
+  ask: Which is B(φ, θ) for this ZYZ sequence?
+  answer:
+    kind: choice
+    choices:
+    - '[[cos φ sin θ, -sin φ, 0], [sin φ sin θ, cos φ, 0], [cos θ, 0, 1]]'
+    - '[[0, -sin φ, cos φ sin θ], [0, cos φ, sin φ sin θ], [1, 0, cos θ]]'
+    - '[[1, 0, 0], [0, 1, 0], [0, 0, 1]]'
+    - '[[0, sin φ, cos φ sin θ], [0, cos φ, sin φ sin θ], [1, 0, sin θ]]'
+    answer: 1
+  hint: Column 1 is the φ̇ axis (0, 0, 1), column 2 the θ̇ axis, column 3 the ψ̇ axis.
+  mistakes: []
+  explain: |-
+    ```text
+               [ 0  -sin φ   cos φ sin θ ]
+    B(φ, θ) =  [ 0   cos φ   sin φ sin θ ]
+               [ 1   0       cos θ       ]
+    ```
+    B doesn't depend on ψ: the last rotation never moves the axes of the earlier ones.
+- id: omega
+  title: Plug in the numbers
+  body: ω = 0.1 (0, 0, 1) + 0.2 (-0.5, 0.866, 0) + 0.3 (0.612, 0.354, 0.707).
+  ask: Type ω (rad/s), in the reference frame.
+  answer:
+    kind: vector
+    answer: [0.0837, 0.2793, 0.3121]
+    tol: 0.01
+    labels:
+    - ωx
+    - ωy
+    - ωz
+  hint: 'Do one component at a time. x: 0.2·(-0.5) + 0.3·0.612.'
+  mistakes:
+  - answer: [0.1, 0.2, 0.3]
+    say: Those are the Euler rates themselves. ω mixes them through B, because the three axes aren't x, y, z.
+  explain: ω = (-0.1 + 0.184, 0.173 + 0.106, 0.1 + 0.212) = (0.084, 0.279, 0.312) rad/s.
+- id: norm
+  title: How fast is it spinning?
+  body: '|ω| = sqrt(ωx² + ωy² + ωz²).'
+  ask: Type |ω| (rad/s).
+  answer:
+    kind: number
+    answer: 0.4271
+    tol: 0.005
+    unit: rad/s
+  hint: 0.084² + 0.279² + 0.312², then the square root.
+  mistakes:
+  - answer: 0.3742
+    say: That's sqrt(0.1² + 0.2² + 0.3²), the size of the RATES. Take the length of ω instead.
+  explain: '|ω| = sqrt(0.0071 + 0.0780 + 0.0974) ≈ 0.427 rad/s. It is not sqrt(0.1² + 0.2² + 0.3²) ≈ 0.374, because the three axes are not perpendicular to each other.'
+- id: singular
+  title: When does B break?
+  body: B can be inverted (rates from ω) only when det B ≠ 0. Expanding along the first column gives det B = -sin θ.
+  ask: Where is B singular?
+  answer:
+    kind: choice
+    choices:
+    - φ = 90°
+    - ψ = 0
+    - θ = 0 or θ = 180°
+    - never
+    answer: 2
+  hint: det B = -sin θ. Which θ makes sin θ = 0?
+  mistakes: []
+  explain: 'At θ = 0 or 180° the first and third axes line up (both vertical), so φ̇ and ψ̇ do the same thing: that''s gimbal lock, and the rates can''t be recovered from ω.'
+- id: why
+  title: Why rates aren't ω's components
+  body: Look at what B's columns are.
+  ask: Which explanation would get the mark?
+  answer:
+    kind: choice
+    choices:
+    - Each rate spins about a different axis (z0, then the turned y, then the turned z). Those axes move with the angles and aren't perpendicular, so ω = B(φ, θ) θ̇_euler, not the rates themselves.
+    - Because the Euler angles are in degrees and ω is in rad/s.
+    - Because angular velocity can't be added as a vector.
+    answer: 0
+  hint: If the three axes were always x, y, z, B would be the identity.
+  mistakes: []
+  explain: The rates are measured about non-orthogonal axes that change with the angles; ω is their vector sum, so it equals B times the rates.
+solution: |-
+  **(a)** Each Euler rate spins the body about the axis of its own rotation at the moment it is applied. In the reference frame those axes are z0, Rz(φ) y and Rz(φ) Ry(θ) z, and angular velocities add as vectors:
+
+  ```text
+  ω = φ̇ [0, 0, 1]ᵀ + θ̇ [-sφ, cφ, 0]ᵀ + ψ̇ [cφ sθ, sφ sθ, cθ]ᵀ
+
+      [ 0  -sφ   cφ sθ ] [ φ̇ ]
+  ω = [ 0   cφ   sφ sθ ] [ θ̇ ]  = B(φ, θ) [φ̇, θ̇, ψ̇]ᵀ
+      [ 1   0    cθ    ] [ ψ̇ ]
+  ```
+
+  **(b)** With φ = 30°, θ = 45°: ω = 0.1 (0, 0, 1) + 0.2 (-0.5, 0.866, 0) + 0.3 (0.612, 0.354, 0.707) = (0.084, 0.279, 0.312) rad/s, and |ω| ≈ 0.427 rad/s.
+
+  **(c)** The rates are about three axes that are not perpendicular and that move as the angles change, so they are not the x, y, z components of ω; ω is their vector sum, B times the rates. det B = -sin θ, so at θ = 0 or 180° B is singular (gimbal lock): two axes coincide and the rates can't be found from ω.
+verify: |
+  import math
+
+  def rot_z(a):
+      return [[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]]
+
+  def rot_y(a):
+      return [[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]]
+
+  def matmul(A, B):
+      return [[sum(A[i][k] * B[k][j] for k in range(len(B))) for j in range(len(B[0]))] for i in range(len(A))]
+
+  def column(A, j):
+      return [A[i][j] for i in range(3)]
+
+  # R = Rz(phi) Ry(theta) Rz(psi). Each rate spins about the axis it acts on, written in the
+  # reference frame:  phi_dot about z0,  theta_dot about Rz(phi) y,  psi_dot about Rz(phi) Ry(theta) z.
+  phi, theta, psi = math.radians(30), math.radians(45), math.radians(60)
+  phi_dot, theta_dot, psi_dot = 0.1, 0.2, 0.3
+
+  axis_phi = [0, 0, 1]
+  axis_theta = column(rot_z(phi), 1)
+  axis_psi = column(matmul(rot_z(phi), rot_y(theta)), 2)
+
+  omega = [phi_dot * axis_phi[i] + theta_dot * axis_theta[i] + psi_dot * axis_psi[i] for i in range(3)]
+  norm = math.sqrt(sum(w * w for w in omega))
+
+  # Check against the numerical derivative of R: [omega]x = R_dot R^T.
+  def R_at(t):
+      return matmul(matmul(rot_z(phi + phi_dot * t), rot_y(theta + theta_dot * t)), rot_z(psi + psi_dot * t))
+  h = 1e-6
+  Rp, Rm, R0 = R_at(h), R_at(-h), R_at(0)
+  Rdot = [[(Rp[i][j] - Rm[i][j]) / (2 * h) for j in range(3)] for i in range(3)]
+  W = matmul(Rdot, [list(r) for r in zip(*R0)])
+  assert all(abs(a - b) < 1e-6 for a, b in zip([W[2][1], W[0][2], W[1][0]], omega))
+
+  answers = {
+      "axis_phi": 0,
+      "axis_theta": axis_theta,
+      "axis_psi": axis_psi,
+      "bmatrix": 1,
+      "omega": omega,
+      "norm": norm,
+      "singular": 2,
+      "why": 0,
+  }

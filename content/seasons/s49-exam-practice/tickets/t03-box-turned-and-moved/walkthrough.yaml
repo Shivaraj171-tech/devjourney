@@ -1,0 +1,177 @@
+problem: |-
+  Same table, cube and camera as ticket 1 (the camera is **not** turned):
+
+  ```text
+        [ 0  1  0  0.8 ]         [ 0 -1  0  1.4 ]         [ 1  0  0  1.4 ]
+  T₀₁ = [-1  0  0  0.6 ]   T₀₂ = [ 1  0  0  0   ]   T₀₃ = [ 0 -1  0  0   ]
+        [ 0  0  1  0.9 ]         [ 0  0  1  1.0 ]         [ 0  0 -1  2.4 ]
+        [ 0  0  0  1   ]         [ 0  0  0  1   ]         [ 0  0  0  1   ]
+  ```
+
+  The cube is **turned 90° counterclockwise about the vertical** (seen from above) and moved so that its centre is at **(0.3, 0.9, 0.1)** relative to frame 1. Find the new T₀₂ and the new transform T₃₂ from the cube to the camera.
+steps:
+- id: r02new
+  title: The cube's new orientation
+  body: |-
+    "Counterclockwise about the vertical, seen from above" is a turn about a **fixed** axis, z0. A fixed-axis rotation goes on the **left**: R₀₂' = Rot(z, 90°) R₀₂.
+
+    (Here z2 is also vertical, so turning about z2 would give the same answer. On the exam, say which rule you used.)
+  ask: Type R₀₂' (3x3).
+  answer:
+    kind: matrix
+    answer:
+    - [-1, 0, 0]
+    - [0, -1, 0]
+    - [0, 0, 1]
+    tol: 0.01
+  hint: Rot(z, 90°) = [[0, -1, 0], [1, 0, 0], [0, 0, 1]]. Pre-multiplying turns each column (each axis of the cube) by 90° about z0.
+  mistakes:
+  - answer:
+    - [0, -1, 0]
+    - [1, 0, 0]
+    - [0, 0, 1]
+    say: 'That''s the old R₀₂: the turn hasn''t been applied yet.'
+  explain: |-
+    The old x2 = +y0 turns to -x0, and the old y2 = -x0 turns to -y0:
+
+    ```text
+           [-1  0  0 ]
+    R₀₂' = [ 0 -1  0 ]
+           [ 0  0  1 ]
+    ```
+- id: rotate_p1
+  title: Turn the frame-1 offset into base axes
+  body: '(0.3, 0.9, 0.1) is measured along x1, y1, z1. To add it to o1 you first need it in frame 0 axes: R₀₁ p₁.'
+  ask: Type R₀₁ (0.3, 0.9, 0.1).
+  answer:
+    kind: vector
+    answer: [0.9, -0.3, 0.1]
+    tol: 0.01
+    labels:
+    - x0
+    - y0
+    - z0
+  hint: x1 = -y0 and y1 = +x0. So 0.3 along x1 is 0.3 to the right, and 0.9 along y1 is 0.9 further from Grabby.
+  mistakes:
+  - answer: [-0.9, 0.3, 0.1]
+    say: 'You used R₀₁ᵀ. Use R₀₁ itself: its columns are x1, y1, z1 in frame 0.'
+  explain: R₀₁ p₁ = 0.3·x1 + 0.9·y1 + 0.1·z1 = 0.3·(0, -1, 0) + 0.9·(1, 0, 0) + 0.1·(0, 0, 1) = (0.9, -0.3, 0.1).
+- id: o2new
+  title: The cube's new centre in frame 0
+  body: o2' = o1 + R₀₁ p₁, which is the same as the last column of T₀₁ [p₁; 1].
+  ask: Type o2' in frame 0 (metres).
+  answer:
+    kind: vector
+    answer: [1.7, 0.3, 1]
+    tol: 0.01
+    labels:
+    - x
+    - y
+    - z
+  hint: Add o1 = (0.8, 0.6, 0.9) to the vector from the last step.
+  mistakes:
+  - answer: [1.1, 1.5, 1.0]
+    say: You added p₁ directly to o1, but p₁ is in frame 1 axes. Rotate it with R₀₁ first.
+  explain: o2' = (0.8, 0.6, 0.9) + (0.9, -0.3, 0.1) = (1.7, 0.3, 1.0). It is on the table (x between 0.8 and 2.0, y between -0.6 and 0.6), so the answer is plausible.
+- id: t02new
+  title: The new T₀₂
+  body: Put the new rotation and the new centre together.
+  ask: Type T₀₂' (4x4).
+  answer:
+    kind: matrix
+    answer:
+    - [-1, 0, 0, 1.7]
+    - [0, -1, 0, 0.3]
+    - [0, 0, 1, 1]
+    - [0, 0, 0, 1]
+    tol: 0.01
+  hint: R₀₂' in the top-left 3x3, o2' in the last column, [0 0 0 1] at the bottom.
+  mistakes: []
+  explain: |-
+    ```text
+           [-1  0  0  1.7 ]
+    T₀₂' = [ 0 -1  0  0.3 ]
+           [ 0  0  1  1.0 ]
+           [ 0  0  0  1   ]
+    ```
+- id: r32new
+  title: 'The camera''s view: rotation'
+  body: R₃₂' = R₀₃ᵀ R₀₂', with R₀₃ = diag(1, -1, -1).
+  ask: Type R₃₂' (3x3).
+  answer:
+    kind: matrix
+    answer:
+    - [-1, 0, 0]
+    - [0, 1, 0]
+    - [0, 0, -1]
+    tol: 0.01
+  hint: R₀₃ᵀ on the left flips the signs of rows 2 and 3.
+  mistakes: []
+  explain: R₃₂' = [[-1, 0, 0], [0, 1, 0], [0, 0, -1]].
+- id: o32new
+  title: 'The camera''s view: position'
+  body: o₃₂' = R₀₃ᵀ (o2' - o3). The cube is no longer under the camera, so expect nonzero x3 and y3.
+  ask: Type the cube's centre in frame 3 (metres).
+  answer:
+    kind: vector
+    answer: [0.3, -0.3, 1.4]
+    tol: 0.01
+    labels:
+    - x3
+    - y3
+    - z3
+  hint: o2' - o3 = (0.3, 0.3, -1.4). Then flip the signs of the 2nd and 3rd entries.
+  mistakes:
+  - answer: [0.3, 0.3, -1.4]
+    say: That's o2' - o3 in base axes. Rotate it into camera axes with R₀₃ᵀ.
+  explain: 'o₃₂'' = (0.3, -0.3, 1.4): 0.3 m along x3, 0.3 m along -y3 (y3 points to -y0), and 1.4 m ahead.'
+solution: |-
+  Turning about the fixed vertical pre-multiplies, and the new centre is o1 + R₀₁ p₁:
+
+  ```text
+  R₀₂' = Rot(z, 90°) R₀₂,   o2' = o1 + R₀₁ (0.3, 0.9, 0.1) = (1.7, 0.3, 1.0)
+
+         [-1  0  0  1.7 ]                         [-1  0  0  0.3 ]
+  T₀₂' = [ 0 -1  0  0.3 ]     T₃₂' = T₀₃⁻¹ T₀₂' = [ 0  1  0 -0.3 ]
+         [ 0  0  1  1.0 ]                         [ 0  0 -1  1.4 ]
+         [ 0  0  0  1   ]                         [ 0  0  0  1   ]
+  ```
+
+  Check: T₀₃ T₃₂' gives back T₀₂', and T₀₁⁻¹ T₀₂' has (0.3, 0.9, 0.1) in its last column.
+verify: |
+  import math
+
+  def matmul(A, B):
+      return [[sum(A[i][k] * B[k][j] for k in range(len(B))) for j in range(len(B[0]))] for i in range(len(A))]
+
+  def transpose(A):
+      return [list(r) for r in zip(*A)]
+
+  def rot_z(deg):
+      c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+      return [[c, -s, 0], [s, c, 0], [0, 0, 1]]
+
+  R01 = [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]
+  o1 = [0.8, 0.6, 0.9]
+  R02 = [[0, -1, 0], [1, 0, 0], [0, 0, 1]]
+  R03 = [[1, 0, 0], [0, -1, 0], [0, 0, -1]]   # the camera as in ticket 1 (not turned)
+  o3 = [1.4, 0.0, 2.4]
+
+  # The cube turns 90 degrees counterclockwise about the vertical (z0 = z1, a fixed axis): pre-multiply.
+  R02_new = matmul(rot_z(90), R02)
+  # Its centre moves to (0.3, 0.9, 0.1) in frame 1.
+  p1 = [0.3, 0.9, 0.1]
+  o2_new = [o1[i] + sum(R01[i][k] * p1[k] for k in range(3)) for i in range(3)]
+  T02_new = [R02_new[0] + [o2_new[0]], R02_new[1] + [o2_new[1]], R02_new[2] + [o2_new[2]], [0, 0, 0, 1]]
+
+  R32_new = matmul(transpose(R03), R02_new)
+  o32_new = [sum(transpose(R03)[i][k] * (o2_new[k] - o3[k]) for k in range(3)) for i in range(3)]
+
+  answers = {
+      "r02new": R02_new,
+      "rotate_p1": [sum(R01[i][k] * p1[k] for k in range(3)) for i in range(3)],
+      "o2new": o2_new,
+      "t02new": T02_new,
+      "r32new": R32_new,
+      "o32new": o32_new,
+  }

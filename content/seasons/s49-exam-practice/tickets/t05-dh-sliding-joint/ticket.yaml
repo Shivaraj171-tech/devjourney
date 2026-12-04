@@ -1,0 +1,10 @@
+id: s49-t05
+title: "DH with a sliding joint"
+type: read
+level: mid
+track: robotics
+concepts: [dh-convention, dh-tables, exam-dh-prismatic]
+new_concept: exam-dh-prismatic
+estimated_minutes: 25
+tests_visible: false
+files_editable: []

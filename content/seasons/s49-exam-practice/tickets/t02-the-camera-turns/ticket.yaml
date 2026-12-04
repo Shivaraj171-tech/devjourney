@@ -1,0 +1,10 @@
+id: s49-t02
+title: "The camera turns"
+type: read
+level: mid
+track: robotics
+concepts: [homogeneous-transforms, matrix-composition, exam-moving-frames]
+new_concept: exam-moving-frames
+estimated_minutes: 20
+tests_visible: false
+files_editable: []
