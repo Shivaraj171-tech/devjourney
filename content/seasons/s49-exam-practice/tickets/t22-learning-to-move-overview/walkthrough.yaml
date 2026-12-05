@@ -1,0 +1,228 @@
+problem: |-
+  This walkthrough is an **overview** of learning-based robot control, the area moving fastest right now. It is not on the lecture slides in detail, so treat it as orientation, and check current papers for the state of the art: names and results here may have changed since this was written.
+
+  **(a)** What is behaviour cloning, and **(b)** why does it drift? **(c)** How does DAgger fix that? **(d)** In Q-learning with α = 0.5 and γ = 0.9, Q(s, a) = 0; the robot takes a, gets r = -1, and lands in s′ where max Q(s′, ·) = -2. What is the new Q(s, a)? **(e)** How do policies trained in simulation survive the real world? **(f)** What is a vision-language-action model? **(g)** Where do learned policies sit relative to the controllers in this course?
+steps:
+- id: bc
+  title: Behaviour cloning
+  body: A person drives the robot (by teleoperation or by moving it by hand) and the robot records what it saw and what the person did.
+  ask: What is behaviour cloning?
+  answer:
+    kind: choice
+    choices:
+    - Copying the person's joint angles and replaying them.
+    - 'Supervised learning of a policy: fit a function from observations (state, camera image) to the demonstrated actions.'
+    - Learning from a reward signal by trial and error.
+    answer: 1
+  hint: It turns the demonstrations into a labelled data set.
+  mistakes: []
+  explain: The demonstrations become (observation, action) pairs, and any regression model fits them. Unlike replaying a recording, the policy reacts to what it sees.
+- id: shift
+  title: Why it drifts
+  body: The policy is trained on states the expert visited. When it runs, its own small mistakes take it elsewhere.
+  ask: What goes wrong?
+  answer:
+    kind: choice
+    choices:
+    - Its small errors take it to states the expert never showed, where it has no good data, so errors compound (distribution shift).
+    - It overfits the expert and becomes too accurate.
+    - Nothing, as long as the training error is small.
+    answer: 0
+  hint: Who chose the states in the training data?
+  mistakes: []
+  explain: In this walkthrough's toy, a learner with a small constant error copies 10 expert runs (which visited only 3 distinct states) and fails 100% of 1000 test runs, while the expert fails 0%. A small training error is not enough.
+- id: dagger
+  title: DAgger
+  body: DAgger (dataset aggregation) changes who chooses the states in the training data.
+  ask: What does it do?
+  answer:
+    kind: choice
+    choices:
+    - Adds noise to the expert's actions.
+    - Trains for longer on the same demonstrations.
+    - Runs the learner, asks the expert what it should have done in the states the learner actually visited, adds those labels to the data and retrains; repeat.
+    answer: 2
+  hint: The expert labels the learner's states, not its own.
+  mistakes: []
+  explain: In the toy, after one DAgger round the failure rate is 0% (the table grew to 13 states), although the learner keeps its constant error. The cost is that the expert must be available to label new states.
+  figures:
+  - kind: chart
+    name: bc_dagger
+    title: One test run, same noise
+    caption: Cloned policy leaves the states it saw and fails at step 9. After one DAgger round it stays near 0, like the expert.
+    x_label: step
+    y_label: x (joint error)
+    series:
+    - label: cloned
+      xs: [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0]
+      ys: [0.0737, 0.4352, 0.6403, 0.9454, 1.2304, 1.6454, 1.7861, 2.1296, 2.7328, 3.339]
+    - label: after DAgger
+      xs: [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0, 29.0, 30.0, 31.0, 32.0, 33.0, 34.0, 35.0, 36.0, 37.0, 38.0, 39.0, 40.0, 41.0, 42.0, 43.0, 44.0, 45.0, 46.0, 47.0, 48.0, 49.0, 50.0]
+      ys: [0.0737, 0.4352, 0.3903, 0.3954, 0.3204, 0.5534, 0.2257, 0.2571, 0.4858, 0.3926, 0.3815, 0.0531, 0.3013, 0.2602, 0.3297, 0.4252, 0.0655, 0.2153, 0.1702, 0.3708, 0.5512, 0.2753, 0.4492, 0.1446, 0.2205, 0.1153, 0.189, 0.3754, 0.0842, 0.2373, 0.4777, 0.4722, 0.2324, 0.4635, 0.3218, 0.4573, 0.1807, 0.3932, 0.2982, 0.5444, 0.5608, 0.3425, 0.3554, 0.2929, 0.2098, 0.0778, 0.2639, 0.3579, 0.2308, 0.3481, 0.3529]
+    - label: expert
+      xs: [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0, 29.0, 30.0, 31.0, 32.0, 33.0, 34.0, 35.0, 36.0, 37.0, 38.0, 39.0, 40.0, 41.0, 42.0, 43.0, 44.0, 45.0, 46.0, 47.0, 48.0, 49.0, 50.0]
+      ys: [0.0737, 0.1852, 0.0903, 0.2854, 0.1884, 0.145, -0.2644, -0.081, 0.0801, 0.1557, 0.0972, -0.038, -0.058, -0.171, 0.0623, 0.1044, -0.0695, -0.1967, -0.0742, 0.0775, 0.1992, -0.1471, 0.1924, -0.1637, 0.1006, -0.0286, -0.2336, 0.1182, 0.0257, -0.083, 0.0933, 0.261, -0.0211, 0.1593, -0.0432, 0.0193, -0.095, 0.0624, 0.1512, 0.1181, 0.2992, 0.0285, -0.0213, -0.1592, -0.0827, -0.2732, -0.1573, 0.1024, -0.0757, -0.0197, -0.0885]
+    hline: 3.0
+    hline_label: fail
+- id: q
+  title: One Q-learning update
+  body: |-
+    Reinforcement learning learns from a reward instead of demonstrations. Q-learning keeps a value Q(s, a) for each state and action and updates it after every step:
+
+    ```text
+    Q(s, a) ← Q(s, a) + α (r + γ max Q(s′, ·) - Q(s, a))
+    ```
+  ask: Type the new Q(s, a).
+  answer:
+    kind: number
+    answer: -1.4
+    tol: 0.001
+  hint: 0 + 0.5 × (-1 + 0.9 × (-2) - 0).
+  mistakes:
+  - answer: -2.8
+    say: That's the target r + γ max Q′. The update moves only α = 0.5 of the way there.
+  explain: 'Q = 0.5 × (-2.8) = -1.4. The chart shows a small Q-learning run moving a joint to a target: it wanders at first and then finds the shortest route. Real robots rarely afford that many trials, which is why most RL for robots trains in simulation.'
+  figures:
+  - kind: chart
+    name: q_learning
+    title: 'Q-learning: steps to reach the target'
+    caption: Starts at 42 steps, settles near the shortest 7 (exploring 10% of the time). 80 episodes of trial and error.
+    x_label: episode
+    y_label: steps
+    series:
+    - label: steps
+      xs: [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0, 29.0, 30.0, 31.0, 32.0, 33.0, 34.0, 35.0, 36.0, 37.0, 38.0, 39.0, 40.0, 41.0, 42.0, 43.0, 44.0, 45.0, 46.0, 47.0, 48.0, 49.0, 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0, 69.0, 70.0, 71.0, 72.0, 73.0, 74.0, 75.0, 76.0, 77.0, 78.0, 79.0, 80.0]
+      ys: [42.0, 36.0, 32.0, 10.0, 20.0, 15.0, 16.0, 19.0, 10.0, 14.0, 8.0, 8.0, 13.0, 7.0, 10.0, 8.0, 7.0, 7.0, 8.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 8.0, 7.0, 8.0, 10.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 8.0, 7.0, 7.0, 7.0, 7.0, 7.0, 9.0, 7.0, 7.0, 7.0, 8.0, 7.0, 7.0, 7.0, 7.0, 7.0, 8.0, 7.0, 9.0, 8.0, 7.0, 7.0, 7.0, 7.0, 9.0, 8.0, 9.0, 7.0, 7.0, 9.0, 7.0, 7.0, 7.0, 7.0, 7.0, 8.0, 9.0, 7.0, 12.0, 7.0, 7.0]
+    hline: 7
+    hline_label: shortest
+- id: sim2real
+  title: From simulation to the real robot
+  body: A policy trained in a simulator meets a real robot whose masses, friction, delays and camera images are all a little different (the sim-to-real gap).
+  ask: What is domain randomisation?
+  answer:
+    kind: choice
+    choices:
+    - Training on a single, very accurate simulation.
+    - Randomising the simulator's parameters (masses, friction, lighting, textures, delays) during training, so the real world looks like one more variation the policy has already handled.
+    - Fine-tuning on random real-world data without any simulation.
+    answer: 1
+  hint: Make the policy robust to what you can't model exactly.
+  mistakes: []
+  explain: It trades some performance in any single setting for robustness. It is often combined with system identification (making the simulator more accurate) and a little real-world fine-tuning.
+- id: vla
+  title: Vision-language-action models
+  body: Recent research trains large models on many robots' demonstrations at once.
+  ask: What is a vision-language-action (VLA) model?
+  answer:
+    kind: choice
+    choices:
+    - A policy, usually built on a pretrained vision-language model, that takes camera images and a written instruction ("put the cup on the shelf") and outputs robot actions.
+    - A camera calibration method.
+    - A path planner that reads maps.
+    answer: 0
+  hint: Vision in, language in, action out.
+  mistakes: []
+  explain: Examples include Google DeepMind's RT-2 (2023) and the open-source OpenVLA (2024); diffusion policies (2023) are another popular way to generate actions from demonstrations. This area changes month to month, so check recent papers rather than trusting any list, this one included.
+- id: stack
+  title: Where learning fits
+  body: Large learned policies often run at a few to a few tens of hertz. Joint torque loops run at hundreds to thousands.
+  ask: How are they usually combined?
+  answer:
+    kind: choice
+    choices:
+    - The learned policy replaces every controller, down to motor currents.
+    - Classical control is obsolete, so this course's control topics don't matter.
+    - The learned policy outputs targets (poses, velocities or joint positions), and a classical controller (PD with gravity compensation, impedance, computed torque) tracks them fast and safely.
+    answer: 2
+  hint: Which layer has to react within a millisecond?
+  mistakes: []
+  explain: 'Kinematics, Jacobians, dynamics and control are what the learned layer stands on: the impedance controller keeps contact safe while the policy decides where to go. That is why the rest of this course still matters.'
+solution: |-
+  **(a)** Behaviour cloning: supervised learning of a policy from (observation, expert action) pairs.
+
+  **(b)** Distribution shift: the learner's small errors take it to states the expert never visited, and errors compound. (Toy: 100% failures against the expert's 0%.)
+
+  **(c)** DAgger: run the learner, have the expert label the states it visits, aggregate and retrain. (Toy: 0% failures after one round.)
+
+  **(d)** Q ← 0 + 0.5 (-1 + 0.9 × (-2) - 0) = -1.4.
+
+  **(e)** Domain randomisation: vary the simulator's parameters during training so the real robot is just one more variation.
+
+  **(f)** A VLA model maps images and a language instruction to actions, usually built on a pretrained vision-language model.
+
+  **(g)** Learned policies set targets at low rate; classical controllers track them at high rate.
+
+  *Overview only: check current papers, since this field changes quickly.*
+verify: |
+  import random
+  # (d) one Q-learning update: Q(s, a) <- Q(s, a) + alpha (r + gamma max_a' Q(s', a') - Q(s, a))
+  Q_sa, r, gamma, maxQ_next, alpha = 0.0, -1.0, 0.9, -2.0, 0.5
+  Q_new = Q_sa + alpha * (r + gamma * maxQ_next - Q_sa)
+
+  # A toy for (b)-(c), behaviour cloning against DAgger. A joint error x drifts unstably,
+  #   x+ = 1.2 x + u + w,  w uniform in [-0.2, 0.2];  the expert's action is u = -x (on a 0.25 grid of x).
+  # The learner copies a table of expert actions but with a small systematic error (+0.25),
+  # and does nothing (u = 0) in states it never saw. A run fails if |x| > 3 within 50 steps.
+  A, T, LIM, BIAS = 1.2, 50, 3.0, 0.25
+
+  def cell(x):
+      return round(x * 4) / 4
+
+  def expert(c):
+      return -c
+
+  def run(policy, rng, visited=None, trace=None):
+      x = rng.uniform(-0.3, 0.3)
+      for _ in range(T):
+          c = cell(x)
+          if visited is not None:
+              visited.append(c)
+          if trace is not None:
+              trace.append(x)
+          x = A * x + policy(c) + rng.uniform(-0.2, 0.2)
+          if abs(x) > LIM:
+              if trace is not None:
+                  trace.append(x)
+              return False
+      if trace is not None:
+          trace.append(x)
+      return True
+
+  def learner(table):
+      return lambda c: table[c] + BIAS if c in table else 0.0
+
+  def fail_rate(policy, seed, n=1000):
+      rng = random.Random(seed)
+      return sum(not run(policy, rng) for _ in range(n)) / n
+
+  rng = random.Random(1)
+  table = {}
+  for _ in range(10):                       # 10 expert demonstrations
+      seen = []
+      run(expert, rng, seen)
+      for c in seen:
+          table[c] = expert(c)
+  bc_states = len(table)
+  bc_fail = fail_rate(learner(table), 99)
+  dagger_fail = []
+  for it in range(1, 4):                    # DAgger: run the learner, have the expert label what it visited
+      seen = []
+      r2 = random.Random(100 + it)
+      for _ in range(10):
+          run(learner(table), r2, seen)
+      for c in seen:
+          table[c] = expert(c)
+      dagger_fail.append(fail_rate(learner(table), 99))
+  dagger_states = len(table)
+  expert_fail = fail_rate(expert, 99)
+  assert bc_fail > 0.9 and dagger_fail[-1] < 0.01 and expert_fail == 0.0
+
+  answers = {
+      "bc": 1,
+      "shift": 0,
+      "dagger": 2,
+      "q": Q_new,
+      "sim2real": 1,
+      "vla": 0,
+      "stack": 2,
+  }

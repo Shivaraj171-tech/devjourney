@@ -19,6 +19,7 @@ const paper = load(readFileSync(join(__dirname, "..", "content", "assessment", "
 const total = paper.questions.reduce((n, q) => n + q.parts.reduce((k, p) => k + p.marks, 0), 0);
 const floor = sideFloor("s49-exam-practice");
 const paper2 = load(readFileSync(join(__dirname, "..", "content", "assessment", "mock-exams", "mock-2.yaml"), "utf-8")) as Paper;
+const paper3 = load(readFileSync(join(__dirname, "..", "content", "assessment", "mock-exams", "mock-3.yaml"), "utf-8")) as Paper;
 /** Mock paper 1's card in the exam room (each paper has its own). */
 const card1 = (page: Page) => page.locator('[data-testid="mock-card"][data-paper="mock-1"]');
 
@@ -50,7 +51,7 @@ test("a newcomer: every topic 'Not tried', and the paper's size and time", async
   for (const t of floor.tickets) await expect(page.getByTestId(`topic-${t.id}`)).toHaveAttribute("data-status", "not-started");
   await expect(page.getByTestId("weak-next")).toContainText("Frames on the packing table");
   await expect(card1(page)).toContainText(`${paper.questions.length} questions · 40 marks · ${paper.minutes} minutes`);
-  await expect(page.getByTestId("mock-card")).toHaveCount(2);
+  await expect(page.getByTestId("mock-card")).toHaveCount(3);
   await expect(page.getByTestId("top-mistakes")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -181,4 +182,15 @@ test("mock paper 2: answered from its YAML, it scores 40/40, and the report uses
   await expect(page.getByTestId("mock-score")).toHaveText("40/40");
   await page.getByTestId("mock-back").click();
   await expect(page.getByTestId("topic-s49-t13")).toContainText("full marks in the mock");
+});
+
+test("mock paper 3 (the later lectures): answered from its YAML, it scores 40/40", async ({ page }) => {
+  await page.goto("/exam-room/");
+  await page.locator('[data-testid="mock-card"][data-paper="mock-3"]').getByTestId("mock-start").click();
+  for (const q of paper3.questions) for (const p of q.parts) await answerPart(page, q.id, p, p.answer.answer);
+  await page.getByTestId("mock-submit").click();
+  await page.getByTestId("mock-confirm").click();
+  await expect(page.getByTestId("mock-score")).toHaveText("40/40");
+  await page.getByTestId("mock-back").click();
+  for (const t of ["s49-t15", "s49-t17", "s49-t18", "s49-t19"]) await expect(page.getByTestId(`topic-${t}`)).toContainText("full marks in the mock");
 });

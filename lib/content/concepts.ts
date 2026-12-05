@@ -85,6 +85,9 @@ const LABELS: Record<string, string> = {
   "exam-force-control": "Force control: impedance, constraints, hybrid",
   "exam-visual-servoing": "Visual servoing: the interaction matrix",
   "exam-sampling-planners": "Planning: A*, RRT, RRT* and PRM",
+  "exam-inertia": "The inertia tensor and the parallel axis theorem",
+  "exam-manipulability": "Manipulability, the pseudo-inverse and damped least squares",
+  "exam-robot-learning": "Learning-based control: imitation and reinforcement learning (overview)",
   "exam-forward-dynamics": "Forward dynamics and time stepping",
   // Manipulators · Module 3: velocity kinematics (side floor, opens after Module 2)
   "velocity-kinematics": "Velocity kinematics (numeric differentiation)",

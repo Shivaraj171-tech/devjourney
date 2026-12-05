@@ -1,0 +1,416 @@
+id: mock-3
+title: 'Mock paper 3: Robot manipulators'
+minutes: 90
+intro: 'The third paper covers the topics the first two don''t: degrees of freedom, joint control, force control, visual servoing, planning, inertia and manipulability. Seven questions, 40 marks, new numbers. No hints during the paper. Sit it cold.'
+questions:
+- id: q1
+  title: How many motors?
+  practice: s49-t16
+  problem: Use Grübler's formula, dof = m (N - 1 - J) + Σ fᵢ, with N counting the ground.
+  parts:
+  - id: a
+    ask: 'A planar six-bar linkage: 6 links (one is the ground) and 7 revolute joints. Its dof.'
+    marks: 2
+    answer:
+      kind: number
+      answer: 1
+      tol: 0.01
+    mistakes:
+    - answer: 7
+      say: That's only Σ fᵢ. The constraint term 3 (6 - 1 - 7) = -6 comes first.
+  - id: b
+    ask: 'A planar parallel robot with three RRR legs: the ground, a moving platform, two links per leg, and 9 revolute joints. Its dof.'
+    marks: 2
+    answer:
+      kind: number
+      answer: 3
+      tol: 0.01
+    mistakes:
+    - answer: 0
+      say: 'Count the links again: ground + platform + 6 leg links = 8.'
+  solution: 'Six-bar: 3 (6 - 1 - 7) + 7 = 1. Three-RRR: N = 8, J = 9, so 3 (8 - 1 - 9) + 9 = 3 (x, y and the platform''s angle).'
+- id: q2
+  title: Holding a joint up
+  practice: s49-t15
+  problem: 'A joint carries a link in a vertical plane: I θ̈ + G cos θ = τ, with I = 0.8 kg·m², G = 6 N·m, θ from the horizontal. The gains are Kp = 120 N·m/rad and Kd (to choose).'
+  parts:
+  - id: a
+    ask: 'PD alone, τ = Kp (0 - θ) - Kd θ̇, holding θd = 0: where does it settle (°)?'
+    marks: 2
+    answer:
+      kind: number
+      answer: -2.8612
+      tol: 0.05
+      unit: °
+    mistakes:
+    - answer: 2.8612
+      say: 'Sign: gravity pulls the link below the horizontal.'
+  - id: b
+    ask: With gravity compensation added, the Kd for critical damping (N·m·s/rad).
+    marks: 2
+    answer:
+      kind: number
+      answer: 19.5959
+      tol: 0.05
+    mistakes:
+    - answer: 9.798
+      say: That's √(Kp I). Critical damping needs 2 √(Kp I).
+  - id: c
+    ask: With gravity compensation and Kd = 6, the overshoot of a step (%).
+    marks: 2
+    answer:
+      kind: number
+      answer: 36.4058
+      tol: 0.3
+      unit: '%'
+  - id: d
+    ask: Without a gravity model, what removes the error in (a)?
+    marks: 1
+    answer:
+      kind: choice
+      choices:
+      - A larger Kd
+      - An integral term (PID)
+      - A smaller Kp
+      answer: 1
+  solution: |-
+    ```text
+    (a) -Kp θ = G cos θ  →  θ ≈ -G/Kp = -0.05 rad; Newton: θ ≈ -0.04994 rad ≈ -2.86°
+    (b) Kd = 2 √(Kp I) = 2 √96 ≈ 19.60 N·m·s/rad
+    (c) ζ = 6 / 19.60 ≈ 0.306,  overshoot = exp(-π ζ / √(1 - ζ²)) ≈ 36.4 %
+    (d) an integral term: it grows while the error lasts, until the torque holds the load
+    ```
+- id: q3
+  title: Pressing on a surface
+  practice: s49-t17
+  problem: Along a wall's normal x, impedance control gives M ẍ + B ẋ + K (x - x₀) = F_ext with K = 800 N/m. The wall surface is at x_w = 0.30 m.
+  parts:
+  - id: a
+    ask: x₀ for a steady push of 12 N on a rigid wall (m).
+    marks: 2
+    answer:
+      kind: number
+      answer: 0.315
+      tol: 0.0005
+      unit: m
+    mistakes:
+    - answer: 0.015
+      say: That's only F / K. Add the wall's position.
+  - id: b
+    ask: With that x₀, the steady force on a wall of stiffness 4000 N/m (N).
+    marks: 2
+    answer:
+      kind: number
+      answer: 10
+      tol: 0.02
+      unit: N
+    mistakes:
+    - answer: 12
+      say: That's the rigid-wall force. A soft wall gives a little, and the two springs share the 15 mm in series.
+  - id: c
+    ask: The tool pushes a drawer closed; the drawer slides freely along x only. Which are natural constraints?
+    marks: 2
+    answer:
+      kind: choice
+      choices:
+      - f_x = 0 (it slides freely) and v_y = v_z = 0 (it can't move sideways)
+      - v_x = 0.1 m/s and f_y = 0
+      - f_x = 12 N and v_x = 0
+      answer: 0
+  solution: '(a) x₀ = x_w + F/K = 0.30 + 12/800 = 0.315 m. (b) F = K k_w (x₀ - x_w)/(K + k_w) = 800 × 4000 × 0.015 / 4800 = 10 N. (c) Natural: f_x = 0 along the free direction, v_y = v_z = 0 across it. The controller chooses v_x (how fast to close it) and the sideways forces.'
+- id: q4
+  title: A point in the camera
+  practice: s49-t18
+  problem: A wrist camera with focal length λ = 600 px sees a point at P = (-0.1, 0.15, 1.5) m in the camera frame. u̇ = -λ/Z v_x + u/Z v_z + u v/λ ω_x - (λ² + u²)/λ ω_y + v ω_z (camera velocity in its own frame).
+  parts:
+  - id: a
+    ask: (u, v) in pixels.
+    marks: 1
+    answer:
+      kind: vector
+      answer: [-40, 60]
+      tol: 0.05
+      labels:
+      - u
+      - v
+  - id: b
+    ask: u̇ when the camera moves along its x axis at 0.05 m/s (px/s).
+    marks: 2
+    answer:
+      kind: number
+      answer: -20
+      tol: 0.05
+    mistakes:
+    - answer: 20
+      say: 'Sign: moving the camera right makes the scene drift left in the image.'
+  - id: c
+    ask: u̇ when the camera turns about its y axis at 0.1 rad/s (px/s).
+    marks: 2
+    answer:
+      kind: number
+      answer: -60.2667
+      tol: 0.05
+    mistakes:
+    - answer: -60
+      say: 'Close: don''t drop the u²/λ part of (λ² + u²)/λ.'
+  - id: d
+    ask: The gain k (1/s) in v_c = -k L⁺ e that halves the image error every 2 s.
+    marks: 1
+    answer:
+      kind: number
+      answer: 0.3466
+      tol: 0.002
+  solution: '(a) u = 600 × (-0.1)/1.5 = -40 px, v = 600 × 0.15/1.5 = 60 px. (b) u̇ = -λ/Z v_x = -400 × 0.05 = -20 px/s. (c) u̇ = -(360000 + 1600)/600 × 0.1 ≈ -60.27 px/s. (d) e(t) = e(0) exp(-k t): exp(-2k) = 0.5, k = ln 2 / 2 ≈ 0.347 s⁻¹.'
+- id: q5
+  title: Search and sampling
+  practice: s49-t19
+  problem: 'Undirected edges: S-A 1, S-B 4, A-B 2, A-C 5, B-C 1, B-G 6, C-G 3. Heuristic: h(S) = 5, h(A) = 4, h(B) = 3, h(C) = 2, h(G) = 0.'
+  parts:
+  - id: a
+    ask: The cost of the path A* returns.
+    marks: 2
+    answer:
+      kind: number
+      answer: 7
+      tol: 0.01
+    mistakes:
+    - answer: 9
+      say: That's S-A-B-G, where G is first reached. A* stops when G is taken off the open list, and C reaches it more cheaply.
+  - id: b
+    ask: The order in which A* expands the nodes.
+    marks: 2
+    answer:
+      kind: choice
+      choices:
+      - S, A, B, C, G
+      - S, A, B, G
+      - S, B, C, G
+      answer: 0
+  - id: c
+    ask: An RRT has nodes (0, 0) and (2, 0) and draws the sample (2, 3). With a step of 1, the new node.
+    marks: 2
+    answer:
+      kind: vector
+      answer: [2, 1]
+      tol: 0.005
+      labels:
+      - x
+      - y
+    mistakes:
+    - answer: [0.5547, 0.8321]
+      say: That steps from (0, 0). The nearest node is (2, 0), 3 away.
+  solution: |-
+    ```text
+    expand   g   f     updates
+    S        0   5     A (g 1, f 5), B (g 4, f 7)
+    A        1   5     B (g 3, f 6), C (g 6, f 8)
+    B        3   6     C (g 4, f 6), G (g 9, f 9)
+    C        4   6     G (g 7, f 7)
+    G        7   7     stop
+    ```
+
+    Path S-A-B-C-G, cost 7. RRT: nearest (2, 0), new node (2, 0) + 1 × (0, 3)/3 = (2, 1).
+- id: q6
+  title: Inertia of a link
+  practice: s49-t20
+  problem: A link is a uniform box, m = 3 kg, length a = 0.5 m along x, width b = 0.08 m along y. The joint axis is parallel to z, through one end of the link.
+  parts:
+  - id: a
+    ask: I_zz about the centre of mass (kg·m²).
+    marks: 2
+    answer:
+      kind: number
+      answer: 0.0641
+      tol: 0.0005
+  - id: b
+    ask: I_zz about the joint axis (kg·m²).
+    marks: 2
+    answer:
+      kind: number
+      answer: 0.2516
+      tol: 0.0005
+    mistakes:
+    - answer: 0.25
+      say: That's the thin-rod m a²/3. The box's own I_zz includes the width.
+  - id: c
+    ask: When are the products of inertia zero?
+    marks: 1
+    answer:
+      kind: choice
+      choices:
+      - Always.
+      - Only for a cube.
+      - 'When the axes are principal axes (for a uniform box: through its centre, along its edges).'
+      answer: 2
+  solution: (a) I_zz = m (a² + b²)/12 = 3 × 0.2564/12 ≈ 0.0641 kg·m². (b) + m d² = 3 × 0.25² = 0.1875, so ≈ 0.2516 kg·m². (c) The products vanish in principal axes, the eigenvectors of I.
+- id: q7
+  title: Manipulability and redundancy
+  practice: s49-t21
+  problem: |-
+    A planar 2R arm has l1 = l2 = 0.5 m. A planar 3R arm with links 0.5 m is at q = (90°, -90°, 0), where
+
+    ```text
+    J = [ -0.5  0    0   ]
+        [  1    1    0.5 ]
+    ```
+  parts:
+  - id: a
+    ask: The 2R arm's manipulability at q2 = 30° (m²).
+    marks: 2
+    answer:
+      kind: number
+      answer: 0.125
+      tol: 0.001
+  - id: b
+    ask: The 3R arm's minimum-norm joint speeds for ẋ = (0, 0.1) m/s (rad/s).
+    marks: 3
+    answer:
+      kind: vector
+      answer: [0, 0.08, 0.04]
+      tol: 0.002
+      labels:
+      - q̇1
+      - q̇2
+      - q̇3
+  - id: c
+    ask: Near a singularity, damped least squares Jᵀ (J Jᵀ + λ² I)⁻¹ ...
+    marks: 1
+    answer:
+      kind: choice
+      choices:
+      - follows the tip velocity exactly with smaller joint speeds
+      - keeps joint speeds bounded, at the cost of tip accuracy
+      - only works for redundant arms
+      answer: 1
+  solution: |-
+    ```text
+    (a) w = l1 l2 |sin q2| = 0.25 × 0.5 = 0.125 m²
+    (b) J Jᵀ = [  0.25  -0.5  ]   det 0.3125     (J Jᵀ)⁻¹ (0, 0.1) = (0.16, 0.08)
+               [ -0.5    2.25 ]
+        q̇ = Jᵀ (0.16, 0.08) = (0, 0.08, 0.04) rad/s
+    (c) bounded joint speeds, paid for with tip accuracy
+    ```
+verify: |
+  import math, heapq
+  answers = {}
+
+  # ---- Q1: degrees of freedom ----
+  def grubler(m, N, f):
+      return m * (N - 1 - len(f)) + sum(f)
+  answers["q1.a"] = grubler(3, 6, [1] * 7)          # Watt six-bar: 6 links, 7 revolute joints
+  answers["q1.b"] = grubler(3, 8, [1] * 9)          # planar 3-RRR: ground, platform, 2 links per leg
+  assert (answers["q1.a"], answers["q1.b"]) == (1, 3)
+
+  # ---- Q2: one joint against gravity: I th_dd + G cos th = tau ----
+  I, G, Kp = 0.8, 6.0, 120.0
+  th = 0.0
+  for _ in range(100):
+      th -= (-Kp * th - G * math.cos(th)) / (-Kp + G * math.sin(th))
+  assert abs(-Kp * th - G * math.cos(th)) < 1e-12
+  answers["q2.a"] = math.degrees(th)
+  answers["q2.b"] = 2 * math.sqrt(Kp * I)
+  zeta = 6.0 / (2 * math.sqrt(Kp * I))
+  answers["q2.c"] = 100 * math.exp(-math.pi * zeta / math.sqrt(1 - zeta ** 2))
+  # check (c) by simulating PD + gravity compensation (exactly linear) for a 0.2 rad step
+  x, v, peak, dt = 0.0, 0.0, 0.0, 1e-5
+  for _ in range(int(2.0 / dt)):
+      a = (Kp * (0.2 - x) - 6.0 * v) / I
+      v += a * dt
+      x += v * dt
+      peak = max(peak, x)
+  assert abs(100 * (peak - 0.2) / 0.2 - answers["q2.c"]) < 0.3
+  answers["q2.d"] = 1
+
+  # ---- Q3: impedance against a wall ----
+  K, x_w, F = 800.0, 0.30, 12.0
+  x0 = x_w + F / K
+  k_w = 4000.0
+  F_soft = K * k_w * (x0 - x_w) / (K + k_w)
+  pen = F_soft / k_w
+  assert abs(K * (x0 - x_w - pen) - F_soft) < 1e-9
+  answers["q3.a"] = x0
+  answers["q3.b"] = F_soft
+  answers["q3.c"] = 0
+
+  # ---- Q4: interaction matrix ----
+  lam = 600.0
+  P = [-0.1, 0.15, 1.5]
+  u, v_ = lam * P[0] / P[2], lam * P[1] / P[2]
+  Z = P[2]
+  def proj(P):
+      return [lam * P[0] / P[2], lam * P[1] / P[2]]
+  def cross(a, b):
+      return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+  def u_rate(xi):
+      w = cross(xi[3:], P)
+      Pd = [-xi[k] - w[k] for k in range(3)]
+      h = 1e-6
+      return (proj([P[k] + h * Pd[k] for k in range(3)])[0] - proj([P[k] - h * Pd[k] for k in range(3)])[0]) / (2 * h)
+  ud_vx = -lam / Z * 0.05
+  ud_wy = -(lam ** 2 + u ** 2) / lam * 0.1
+  assert abs(u_rate([0.05, 0, 0, 0, 0, 0]) - ud_vx) < 1e-4 and abs(u_rate([0, 0, 0, 0, 0.1, 0]) - ud_wy) < 1e-4
+  answers["q4.a"] = [u, v_]
+  answers["q4.b"] = ud_vx
+  answers["q4.c"] = ud_wy
+  answers["q4.d"] = math.log(2) / 2.0
+
+  # ---- Q5: A* and one RRT step ----
+  edges = {("S", "A"): 1, ("S", "B"): 4, ("A", "B"): 2, ("A", "C"): 5, ("B", "C"): 1, ("B", "G"): 6, ("C", "G"): 3}
+  hh = {"S": 5, "A": 4, "B": 3, "C": 2, "G": 0}
+  nbr = {}
+  for (a, b), c in edges.items():
+      nbr.setdefault(a, []).append((b, c))
+      nbr.setdefault(b, []).append((a, c))
+  g, par, closed, order = {"S": 0}, {"S": None}, set(), []
+  q = [(hh["S"], "S")]
+  while q:
+      f, n = heapq.heappop(q)
+      if n in closed:
+          continue
+      closed.add(n)
+      order.append(n)
+      if n == "G":
+          break
+      for m_, c in nbr[n]:
+          if m_ not in closed and g[n] + c < g.get(m_, 1e9):
+              g[m_] = g[n] + c
+              par[m_] = n
+              heapq.heappush(q, (g[m_] + hh[m_], m_))
+  path, n = [], "G"
+  while n:
+      path.append(n)
+      n = par[n]
+  path = path[::-1]
+  assert path == ["S", "A", "B", "C", "G"] and order == ["S", "A", "B", "C", "G"]
+  answers["q5.a"] = g["G"]
+  answers["q5.b"] = 0
+  tree, sample, step = [(0.0, 0.0), (2.0, 0.0)], (2.0, 3.0), 1.0
+  near = min(tree, key=lambda p: math.dist(p, sample))
+  d = math.dist(near, sample)
+  answers["q5.c"] = [near[0] + step * (sample[0] - near[0]) / d, near[1] + step * (sample[1] - near[1]) / d]
+
+  # ---- Q6: inertia of a box link ----
+  m, a, b = 3.0, 0.5, 0.08
+  Izz = m * (a * a + b * b) / 12
+  answers["q6.a"] = Izz
+  answers["q6.b"] = Izz + m * (a / 2) ** 2
+  answers["q6.c"] = 2
+
+  # ---- Q7: manipulability and the pseudo-inverse ----
+  answers["q7.a"] = 0.5 * 0.5 * math.sin(math.radians(30))
+  J = [[-0.5, 0.0, 0.0], [1.0, 1.0, 0.5]]
+  L, qs = 0.5, [math.pi / 2, -math.pi / 2, 0.0]
+  pts, ang = [(0.0, 0.0)], 0.0
+  for qi in qs:
+      ang += qi
+      pts.append((pts[-1][0] + L * math.cos(ang), pts[-1][1] + L * math.sin(ang)))
+  Jg = [[-(pts[-1][1] - pts[i][1]) for i in range(3)], [pts[-1][0] - pts[i][0] for i in range(3)]]
+  assert all(abs(Jg[r][i] - J[r][i]) < 1e-12 for r in range(2) for i in range(3))
+  A2 = [[sum(J[i][k] * J[j][k] for k in range(3)) for j in range(2)] for i in range(2)]
+  dA = A2[0][0] * A2[1][1] - A2[0][1] * A2[1][0]
+  xd = [0.0, 0.1]
+  y = [(A2[1][1] * xd[0] - A2[0][1] * xd[1]) / dA, (-A2[1][0] * xd[0] + A2[0][0] * xd[1]) / dA]
+  qd = [J[0][i] * y[0] + J[1][i] * y[1] for i in range(3)]
+  assert all(abs(sum(J[r][i] * qd[i] for i in range(3)) - xd[r]) < 1e-12 for r in range(2))
+  answers["q7.b"] = qd
+  answers["q7.c"] = 1

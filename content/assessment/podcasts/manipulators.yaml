@@ -227,6 +227,30 @@ episodes:
     say: And if the target is a metre away?
   - who: Dev
     say: Cosine q two comes out bigger than one. No angle has that cosine, so there's no solution. Always check that before pressing a cos on the calculator.
+- id: manipulability
+  ticket: s49-t21
+  title: 'Where the arm is strong: manipulability'
+  lines:
+  - who: Maya
+    say: The welding path crawls near the table's edge and the joints spike. What's going on?
+  - who: Dev
+    say: 'The arm is close to a singularity. Manipulability measures how close: the square root of the determinant of J times J transposed. For a two link arm that''s l one times l two times the sine of q two.'
+  - who: Maya
+    say: So zero when the arm is straight or folded, and biggest at ninety degrees.
+  - who: Dev
+    say: 'Right. And the singular values of J give the shape of the velocity ellipse: how easily the tip moves in each direction. Their product is the manipulability.'
+  - who: Maya
+    say: Now a three link arm in the plane. One joint too many for a two dimensional task.
+  - who: Dev
+    say: So infinitely many joint speeds give the same tip speed. The pseudo inverse, J transposed times the inverse of J J transposed, picks the one with the smallest joint speeds. In the walkthrough it comes out as zero, minus zero point two five, plus zero point two five.
+  - who: Maya
+    say: And the rest of the solutions?
+  - who: Dev
+    say: Add anything from the null space. The joints move, the tip doesn't. Use it to dodge joint limits or obstacles.
+  - who: Maya
+    say: Back to the crawl near the edge.
+  - who: Dev
+    say: With the arm almost straight, pulling the tip in at ten centimetres per second needs about thirteen radians per second with the plain inverse. Damped least squares adds a small term before inverting. The joints slow to about five, and the tip moves slower than asked. That's the trade.
 - id: cubic
   ticket: s49-t06
   title: 'The cubic: start and stop at rest'
@@ -367,6 +391,30 @@ episodes:
     say: A road map of random free configurations, built once and searched many times. Good when the same cell gets many queries.
   - who: Maya
     say: 'All of them plan for one point: the joint vector q in configuration space.'
+- id: inertia
+  ticket: s49-t20
+  title: How heavy does it feel? The inertia tensor
+  lines:
+  - who: Maya
+    say: Before the dynamics, each link needs its inertia. Our forearm is roughly a box, two kilograms, forty centimetres long.
+  - who: Dev
+    say: About its centre, I z z is the mass times the sum of the squares of the two sides across the axis, over twelve. That's about zero point zero two eight.
+  - who: Maya
+    say: But the link turns about the elbow, not its centre.
+  - who: Dev
+    say: So use the parallel axis theorem. Add the mass times the distance squared. Twenty centimetres, so add zero point zero eight, for about zero point one zero eight.
+  - who: Maya
+    say: And the thin rod formula, m l squared over three?
+  - who: Dev
+    say: Close, zero point one zero seven. It just ignores the width.
+  - who: Maya
+    say: What about the off diagonal terms?
+  - who: Dev
+    say: Products of inertia. About the centre of a symmetric box they're zero. Move to a point that's off in both x and y, and minus m d x d y appears. Watch the sign convention, books differ.
+  - who: Maya
+    say: And if the link turns?
+  - who: Dev
+    say: 'The tensor turns with it: R I R transposed. That''s why dynamics writes it in a frame fixed to the link, where it''s constant.'
 - id: christoffel
   ticket: s49-t11
   title: Christoffel symbols and why N is skew
@@ -472,7 +520,7 @@ episodes:
   title: 'Steering by the picture: visual servoing'
   lines:
   - who: Maya
-    say: Last episode. The part is a few millimetres off each time, and the wrist camera can see it.
+    say: The part is a few millimetres off each time, and the wrist camera can see it.
   - who: Dev
     say: 'Visual servoing moves the camera until the picture looks right. First, projection: u is the focal length times X over Z. Our corner lands at eighty pixels.'
   - who: Maya
@@ -487,5 +535,33 @@ episodes:
     say: The control law?
   - who: Dev
     say: Camera velocity equals minus k times the pseudo inverse of L times the error. With an exact L, the error decays exponentially. With k of zero point five, it's down to ten percent after about four point six seconds.
+- id: learning
+  ticket: s49-t22
+  title: 'Learning to move: an overview'
+  lines:
   - who: Maya
-    say: That's every topic. Now try a mock paper in the exam room.
+    say: Last episode, and a different kind. An overview of robots that learn, the area moving fastest. Treat it as a map, and check current papers for the details.
+  - who: Dev
+    say: The simplest idea is behaviour cloning. A person demonstrates, the robot records what it saw and what the person did, and a model learns to map one to the other. It's supervised learning.
+  - who: Maya
+    say: What goes wrong?
+  - who: Dev
+    say: Its small mistakes take it to states the person never showed. There it has no good data, so the mistakes grow. In the walkthrough's toy, the cloned policy fails every test run, while the expert never does.
+  - who: Maya
+    say: And DAgger fixes that.
+  - who: Dev
+    say: Run the learner, ask the expert what it should have done in the states it actually reached, add those to the data, retrain. In the toy, one round is enough.
+  - who: Maya
+    say: Then reinforcement learning.
+  - who: Dev
+    say: Learning from reward by trial and error. Q learning nudges each value towards the reward plus the discounted best value of the next state. Real robots can't afford millions of trials, so most of it happens in simulation.
+  - who: Maya
+    say: And the gap between simulation and reality?
+  - who: Dev
+    say: Domain randomisation. Vary masses, friction and lighting while training, so the real world is just one more variation.
+  - who: Maya
+    say: And the big models people talk about?
+  - who: Dev
+    say: Vision language action models take camera images and a written instruction and output actions. But they usually set targets, and a classical controller, the kind from this course, tracks them fast and safely.
+  - who: Maya
+    say: So the rest of the course still matters. Now try a mock paper in the exam room.

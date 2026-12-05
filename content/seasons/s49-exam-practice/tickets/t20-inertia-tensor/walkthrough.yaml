@@ -1,0 +1,196 @@
+problem: |-
+  A link is a uniform box of mass m = 2 kg, length a = 0.4 m (along x), width b = 0.1 m (y) and height c = 0.05 m (z). Its frame is at the centre of mass, with axes along the edges. Use
+
+  ```text
+  I = ∫ (|r|² 1 - r rᵀ) dm        (off-diagonal terms are -∫ x y dm, and so on)
+  ```
+
+  **(a)** Find I_zz about the centre. **(b)** The joint axis is parallel to z, through the end of the link (0.2 m from the centre along x). Find I_zz about it, and compare with the slender-rod formula m a² / 3. **(c)** Find the xy product of inertia about a corner point 0.2 m along x and 0.05 m along y from the centre. **(d)** The link is turned 90° about z. What is its new I_xx? **(e)** Find its kinetic energy spinning about the joint axis at 2 rad/s. **(f)** What are principal axes?
+steps:
+- id: izz
+  title: About the centre
+  body: |-
+    For a uniform box with its frame at the centre:
+
+    ```text
+    I_xx = m (b² + c²)/12,  I_yy = m (a² + c²)/12,  I_zz = m (a² + b²)/12
+    ```
+
+    Each one uses the two dimensions perpendicular to its axis.
+  ask: Type I_zz (kg·m²).
+  answer:
+    kind: number
+    answer: 0.0283
+    tol: 0.0002
+  hint: 2 × (0.16 + 0.01) / 12.
+  mistakes:
+  - answer: 0.0271
+    say: That uses a and c. About z, the perpendicular dimensions are a and b.
+  explain: I_zz = 2 × 0.17 / 12 ≈ 0.02833 kg·m². The tensor is diagonal here because the axes are symmetry axes of the box.
+- id: joint
+  title: Parallel axis theorem
+  body: |-
+    Moving the axis by a distance d (parallel to it) from the centre of mass adds m d²:
+
+    ```text
+    I_joint = I_centre + m d²
+    ```
+  ask: Type I_zz about the joint axis (kg·m²).
+  answer:
+    kind: number
+    answer: 0.1083
+    tol: 0.0002
+  hint: 0.02833 + 2 × 0.2².
+  mistakes:
+  - answer: -0.0517
+    say: The shift adds m d²; the centre of mass always gives the smallest moment.
+  - answer: 0.1067
+    say: That's the slender-rod m a² / 3, which ignores the width. The box's own I_zz includes b.
+  explain: 'I = 0.02833 + 0.08 ≈ 0.1083 kg·m². The rod formula gives 0.1067: close, because the link is long and thin, but it drops the m b²/12 term.'
+  figures:
+  - kind: chart
+    name: parallel_axis
+    title: I_zz about a parallel axis d from the centre
+    caption: Smallest at the centre, growing as m d². The joint at d = 0.2 m gives 0.1083; the thin-rod model sits m b²/12 lower.
+    x_label: d (m)
+    y_label: I_zz (kg·m²)
+    series:
+    - label: box
+      xs: [-0.3, -0.29, -0.28, -0.27, -0.26, -0.25, -0.24, -0.23, -0.22, -0.21, -0.2, -0.19, -0.18, -0.17, -0.16, -0.15, -0.14, -0.13, -0.12, -0.11, -0.1, -0.09, -0.08, -0.07, -0.06, -0.05, -0.04, -0.03, -0.02, -0.01, 0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.21, 0.22, 0.23, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29, 0.3]
+      ys: [0.2083, 0.1965, 0.1851, 0.1741, 0.1635, 0.1533, 0.1435, 0.1341, 0.1251, 0.1165, 0.1083, 0.1005, 0.0931, 0.0861, 0.0795, 0.0733, 0.0675, 0.0621, 0.0571, 0.0525, 0.0483, 0.0445, 0.0411, 0.0381, 0.0355, 0.0333, 0.0315, 0.0301, 0.0291, 0.0285, 0.0283, 0.0285, 0.0291, 0.0301, 0.0315, 0.0333, 0.0355, 0.0381, 0.0411, 0.0445, 0.0483, 0.0525, 0.0571, 0.0621, 0.0675, 0.0733, 0.0795, 0.0861, 0.0931, 0.1005, 0.1083, 0.1165, 0.1251, 0.1341, 0.1435, 0.1533, 0.1635, 0.1741, 0.1851, 0.1965, 0.2083]
+    - label: thin rod
+      xs: [-0.3, -0.29, -0.28, -0.27, -0.26, -0.25, -0.24, -0.23, -0.22, -0.21, -0.2, -0.19, -0.18, -0.17, -0.16, -0.15, -0.14, -0.13, -0.12, -0.11, -0.1, -0.09, -0.08, -0.07, -0.06, -0.05, -0.04, -0.03, -0.02, -0.01, 0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.21, 0.22, 0.23, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29, 0.3]
+      ys: [0.2067, 0.1949, 0.1835, 0.1725, 0.1619, 0.1517, 0.1419, 0.1325, 0.1235, 0.1149, 0.1067, 0.0989, 0.0915, 0.0845, 0.0779, 0.0717, 0.0659, 0.0605, 0.0555, 0.0509, 0.0467, 0.0429, 0.0395, 0.0365, 0.0339, 0.0317, 0.0299, 0.0285, 0.0275, 0.0269, 0.0267, 0.0269, 0.0275, 0.0285, 0.0299, 0.0317, 0.0339, 0.0365, 0.0395, 0.0429, 0.0467, 0.0509, 0.0555, 0.0605, 0.0659, 0.0717, 0.0779, 0.0845, 0.0915, 0.0989, 0.1067, 0.1149, 0.1235, 0.1325, 0.1419, 0.1517, 0.1619, 0.1725, 0.1835, 0.1949, 0.2067]
+    hline: 0.10833333333333335
+    hline_label: about the joint
+- id: corner
+  title: Products of inertia appear
+  body: |-
+    In full tensor form, with d the centre's position seen from the new point:
+
+    ```text
+    I_o = I_c + m (|d|² 1 - d dᵀ)
+    ```
+
+    Here the centre is at d = (-0.2, -0.05, 0) from the corner point. Off-diagonal entries pick up -m d_x d_y (the two minus signs cancel).
+  ask: Type I_xy about the corner point (kg·m²).
+  answer:
+    kind: number
+    answer: -0.02
+    tol: 0.0002
+  hint: -2 × 0.2 × 0.05.
+  mistakes:
+  - answer: 0.02
+    say: 'Sign: with off-diagonals defined as -∫ x y dm, the shift adds -m d_x d_y.'
+  explain: 'I_xy = -0.02 kg·m². About a point that isn''t on a symmetry axis, the tensor isn''t diagonal any more: spinning about x then also needs a torque about y. Some books define products without the minus sign, so check which one a question uses.'
+- id: rotated
+  title: Turning the frame
+  body: Expressed in a frame rotated by R, the tensor becomes I' = R I Rᵀ. Turning the link 90° about z swaps the roles of its x and y axes.
+  ask: Type the new I_xx (kg·m²).
+  answer:
+    kind: number
+    answer: 0.0271
+    tol: 0.0002
+  hint: After the turn, the long side lies along y, so I_xx is the old I_yy.
+  mistakes:
+  - answer: 0.0021
+    say: That's the old I_xx. After the turn the link's length lies along y.
+  explain: I'_xx = old I_yy = 2 × (0.16 + 0.0025)/12 ≈ 0.02708 kg·m². The tensor moves with the body; that is why dynamics usually write it in a link-fixed frame, where it is constant.
+- id: ke
+  title: Kinetic energy
+  body: Spinning about a fixed axis, K = ½ I ω², with I about that axis.
+  ask: Type K at 2 rad/s about the joint (J).
+  answer:
+    kind: number
+    answer: 0.2167
+    tol: 0.001
+  hint: 0.5 × 0.1083 × 4.
+  mistakes:
+  - answer: 0.0567
+    say: That uses I about the centre. The link spins about the joint, so use 0.1083 (or add the centre's ½ m v²).
+  explain: 'K ≈ 0.2167 J. Equivalently ½ m v_c² + ½ I_c ω² with v_c = 0.4 m/s: 0.16 + 0.0567. This is the term each link adds to M(q).'
+- id: principal
+  title: Principal axes
+  body: The inertia tensor is symmetric, so it can always be diagonalised by a rotation.
+  ask: What are principal axes?
+  answer:
+    kind: choice
+    choices:
+    - 'The eigenvectors of I: in that frame the products of inertia vanish, and the eigenvalues are the principal moments.'
+    - Any axes through the centre of mass.
+    - The axes of the joint frame from the DH table.
+    answer: 0
+  hint: Symmetric matrices have orthogonal eigenvectors.
+  mistakes: []
+  explain: For a uniform box at its centre they are the edge directions. About the corner point in (c) they tilt, because I_xy ≠ 0 there.
+solution: |-
+  **(a)** I_zz = m (a² + b²)/12 = 2 × 0.17 / 12 ≈ 0.02833 kg·m² (I_xx ≈ 0.00208, I_yy ≈ 0.02708).
+
+  **(b)** I_joint = I_zz + m d² = 0.02833 + 2 × 0.04 ≈ 0.1083 kg·m². The slender rod m a²/3 = 0.1067 drops the m b²/12 term.
+
+  **(c)** I_o = I_c + m (|d|² 1 - d dᵀ), d = (0.2, 0.05, 0): I_xy = -m d_x d_y = -0.02 kg·m².
+
+  **(d)** I' = R I Rᵀ; a 90° turn about z swaps x and y: I'_xx = old I_yy ≈ 0.02708 kg·m².
+
+  **(e)** K = ½ × 0.1083 × 2² ≈ 0.2167 J.
+
+  **(f)** Principal axes are the eigenvectors of I; in that frame I is diagonal.
+verify: |
+  import math
+  # A link modelled as a uniform box: mass m, length a (x), width b (y), height c (z), frame at its centre.
+  m, a, b, c = 2.0, 0.4, 0.1, 0.05
+
+  def box_inertia(m, a, b, c):
+      return [[m * (b * b + c * c) / 12, 0.0, 0.0], [0.0, m * (a * a + c * c) / 12, 0.0], [0.0, 0.0, m * (a * a + b * b) / 12]]
+
+  Ic = box_inertia(m, a, b, c)
+
+  # check Ic by brute-force integration over a grid of small cubes (I = sum dm (|r|^2 1 - r r^T))
+  n = 40
+  dm = m / n ** 3
+  num = [[0.0] * 3 for _ in range(3)]
+  for i in range(n):
+      x = -a / 2 + a * (i + 0.5) / n
+      for j in range(n):
+          y = -b / 2 + b * (j + 0.5) / n
+          for k in range(n):
+              z = -c / 2 + c * (k + 0.5) / n
+              r = (x, y, z)
+              rr = x * x + y * y + z * z
+              for p in range(3):
+                  for q in range(3):
+                      num[p][q] += dm * ((rr if p == q else 0.0) - r[p] * r[q])
+  assert all(abs(num[p][q] - Ic[p][q]) < 2e-5 for p in range(3) for q in range(3))
+
+  # parallel axis theorem, tensor form: I_o = I_c + m (|d|^2 1 - d d^T), d = centre seen from the new origin
+  def shift(I, m, d):
+      dd = sum(v * v for v in d)
+      return [[I[p][q] + m * ((dd if p == q else 0.0) - d[p] * d[q]) for q in range(3)] for p in range(3)]
+
+  # (b) about the joint at the link's end: the centre is 0.2 m along x from it
+  Ij = shift(Ic, m, [-a / 2, 0.0, 0.0])
+  Izz_joint = Ij[2][2]
+  rod = m * a * a / 3                         # the slender-rod formula ignores the width b
+
+  # (c) a point 0.2 m along x and 0.05 m along y from the centre: the centre is at d = (-0.2, -0.05, 0) from it
+  Icorner = shift(Ic, m, [-a / 2, -b / 2, 0.0])
+  Ixy_corner = Icorner[0][1]
+
+  # (d) the link turned 90 degrees about z: I' = R I R^T
+  R = [[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]]
+  RI = [[sum(R[p][k] * Ic[k][q] for k in range(3)) for q in range(3)] for p in range(3)]
+  Irot = [[sum(RI[p][k] * R[q][k] for k in range(3)) for q in range(3)] for p in range(3)]
+  assert abs(Irot[0][0] - Ic[1][1]) < 1e-12 and abs(Irot[1][1] - Ic[0][0]) < 1e-12
+
+  # (e) kinetic energy spinning about the joint axis at 2 rad/s
+  w = 2.0
+  KE = 0.5 * Izz_joint * w ** 2
+
+  answers = {
+      "izz": Ic[2][2],
+      "joint": Izz_joint,
+      "corner": Ixy_corner,
+      "rotated": Irot[0][0],
+      "ke": KE,
+      "principal": 0,
+  }
