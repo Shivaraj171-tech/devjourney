@@ -69,7 +69,7 @@ export default function Onboarding({ bridgeTickets = 0 }: { bridgeTickets?: numb
       aria-labelledby="onboarding-title"
       data-testid="onboarding"
     >
-      <div className="w-full max-w-lg rounded-lg border border-rule bg-panel p-6 shadow-2xl">
+      <div className="w-full max-w-lg rounded-lg bg-panel p-6 shadow-2xl">
         <p className="text-sm font-semibold text-slate-300">Day 1 on the packing bench</p>
         <h2 id="onboarding-title" className="mt-1 text-2xl font-bold text-white">You&apos;re hired. Meet Grabby.</h2>
         <p className="mt-2 text-slate-300">

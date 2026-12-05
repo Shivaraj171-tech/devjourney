@@ -509,7 +509,7 @@ function Pitch({ current, where }: { current: TicketSummary | undefined; where?:
         <ol className="mt-4 grid max-w-xl sm:mt-6 grid-cols-2 gap-x-6 gap-y-2 text-[15px] text-slate-200 sm:grid-cols-4" aria-label="How a ticket works">
           {["Read the ticket", "Learn the idea", "Fix and run", "Merge it"].map((s, i) => (
             <li key={s} className="flex items-baseline gap-2">
-              <span className="font-mono text-sm font-bold text-signal" aria-hidden>
+              <span className="font-mono text-sm font-bold text-amber-300" aria-hidden>
                 {i + 1}
               </span>
               {s}

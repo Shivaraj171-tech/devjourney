@@ -107,7 +107,7 @@ export default function Certificate({ examTitle, tickets }: Props) {
             <br />
             Signed for Orbit Orders by Maya, tech lead (a character in DevJourney)
           </p>
-          <p aria-hidden className="shrink-0 -rotate-6 rounded-sm border-2 border-current px-2 py-0.5 font-display text-sm font-black text-[#137a43]">
+          <p aria-hidden className="shrink-0 -rotate-6 rounded-sm border-2 border-current px-2 py-0.5 font-display text-sm font-black text-stamp">
             VERIFIED
           </p>
         </div>

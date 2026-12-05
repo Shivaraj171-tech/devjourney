@@ -103,7 +103,7 @@ export default function ExamRoom({ topics, mocks }: Props) {
       <header>
         <p className="text-sm text-slate-300">Manipulators · Exam room</p>
         <h1 className="mt-1 font-display text-3xl font-bold text-ink">Get exam ready</h1>
-        <p className="mt-2 max-w-2xl text-slate-300">
+        <p className="mt-2 max-w-[60ch] text-slate-300">
           Your weak spots come from what you actually did in the exam walkthroughs and your first sitting of each mock paper. Then sit a mock paper against the clock, with marks per part, like the real thing.
         </p>
       </header>
@@ -125,7 +125,7 @@ export default function ExamRoom({ topics, mocks }: Props) {
             Every topic is strong. Sit a mock paper to check it holds under time pressure.
           </p>
         )}
-        <ul className="mt-4 divide-y divide-rule overflow-hidden rounded-lg border border-rule">
+        <ul className="mt-4 divide-y divide-rule border-y border-rule">
           {rows.map((r) => (
             <li key={r.ticketId} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5" data-testid={`topic-${r.ticketId}`} data-status={r.status}>
               <span className={`inline-block w-20 rounded-md border px-2 py-0.5 text-center text-xs font-semibold ${STATUS[r.status].cls}`}>{STATUS[r.status].label}</span>
@@ -189,7 +189,7 @@ export default function ExamRoom({ topics, mocks }: Props) {
               {m.title}
             </h2>
             <p className="mt-1 text-sm text-slate-300">
-              {m.questions.length} questions · {m.total} marks · {m.minutes} minutes
+              {m.questions.length} questions, {m.total} marks, {m.minutes} minutes
             </p>
             <div className="mt-3 max-w-3xl text-[15px] text-slate-200">
               <Markdown text={m.intro} />

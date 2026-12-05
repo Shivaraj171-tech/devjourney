@@ -68,7 +68,7 @@ export default function TopBar() {
                 {rank.title}
               </div>
               <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-800" aria-hidden>
-                <div className="h-full rounded-full bg-signal transition-all" style={{ width: `${Math.round(pct * 100)}%` }} />
+                <div className="h-full origin-left rounded-full bg-signal transition-transform" style={{ transform: `scaleX(${Math.round(pct * 100) / 100})` }} />
               </div>
             </div>
             <span className="text-sm font-semibold whitespace-nowrap text-ink tabular-nums" data-testid="xp-total">

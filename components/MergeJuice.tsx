@@ -63,7 +63,7 @@ export default function MergeJuice({ earned }: { earned: number }) {
       <div>
         <div className="flex items-baseline justify-between gap-2">
           <span>{rank.title}</span>
-          <span className="font-mono font-bold tabular-nums" data-testid="xp-countup" aria-hidden>
+          <span className="font-bold tabular-nums" data-testid="xp-countup" aria-hidden>
             {shown} XP
           </span>
           <span className="sr-only">Your total is now {snap.after} XP.</span>
