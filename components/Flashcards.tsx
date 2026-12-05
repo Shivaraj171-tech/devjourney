@@ -88,7 +88,7 @@ export default function Flashcards({ deck }: { deck: FlashDeck }) {
           <Link href="/exam-room/" className="underline decoration-signal underline-offset-4">
             Exam room
           </Link>{" "}
-          · Flashcards
+          / Flashcards
         </p>
         <h1 className="mt-1 font-display text-3xl font-bold text-ink">{deck.title}</h1>
         <p className="mt-2 text-slate-300">{deck.intro}</p>

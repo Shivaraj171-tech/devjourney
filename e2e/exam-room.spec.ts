@@ -130,7 +130,7 @@ test("the mock paper: answer, reload mid-paper, hand in, see the marks, the name
   await page.getByTestId("mock-confirm").click();
   await expect(page.getByTestId("mock-score")).toHaveText("40/40");
   await page.getByTestId("mock-back").click();
-  await expect(card1(page).getByTestId("mock-last")).toContainText(`First sitting: ${40 - slipP.marks}/40 · latest of 2 sittings: 40/40`);
+  await expect(card1(page).getByTestId("mock-last")).toContainText(`First sitting: ${40 - slipP.marks}/40, latest of 2 sittings: 40/40`);
   await expect(page.getByTestId(`topic-${slipQ.practice}`)).toContainText(`${slipP.marks} mark`);
   expect(errors).toEqual([]);
 });

@@ -1,7 +1,7 @@
 "use client";
 // Startup HQ: the home screen (design: docs/design/ui-redesign-plan.md).
 //
-// One primary action: the next ticket, as an order slip with the only amber
+// One primary action: the next ticket, as an order slip with the only lime
 // button on the page. Then the building: the story floors as a directory (the
 // floor you're on opens into a board), and the side floors (Robotics Lab,
 // Manipulators, Bug Bounty). Newcomers see those as locked floors with what's
@@ -509,10 +509,10 @@ function Pitch({ current, where }: { current: TicketSummary | undefined; where?:
           fast but not always right, and watch the arm get better with every fix.
         </p>
         <GrabbyBench state="idle" demo className="mt-4 sm:mt-5" />
-        <ol className="mt-4 grid max-w-xl sm:mt-6 grid-cols-2 gap-x-6 gap-y-2 text-[15px] text-slate-200 sm:grid-cols-4" aria-label="How a ticket works">
+        <ol className="mt-4 grid max-w-xl sm:mt-6 grid-cols-2 gap-x-4 gap-y-3 text-[15px] text-slate-200 sm:grid-cols-4" aria-label="How a ticket works">
           {["Read the ticket", "Learn the idea", "Fix and run", "Merge it"].map((s, i) => (
-            <li key={s} className="flex items-baseline gap-2">
-              <span className="font-mono text-sm font-bold text-amber-300" aria-hidden>
+            <li key={s} className="flex items-baseline gap-2 border-t border-rule pt-2">
+              <span className="num text-sm text-slate-400" aria-hidden>
                 {i + 1}
               </span>
               {s}

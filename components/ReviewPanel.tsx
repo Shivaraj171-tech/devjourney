@@ -245,7 +245,7 @@ function PrFileView({ path, text, before, review, flags, last, solved, onToggle 
               aria-pressed={flagged}
               disabled={solved || (blank && !flagged)}
               onClick={() => onToggle(key)}
-              className={`group relative flex w-full text-left ${tone} ${solved || blank ? "cursor-default" : "hover:bg-violet-500/15"} focus-visible:outline focus-visible:outline-violet-400`}
+              className={`group relative flex w-full text-left ${tone} ${solved || blank ? "cursor-default" : "hover:bg-violet-500/15"} focus-visible:outline focus-visible:outline-focus`}
             >
               {/* The accessible name is the visible text ("Line 12, <code>") plus the state, so voice
                   control users can say what they see (axe label-content-name-mismatch). */}

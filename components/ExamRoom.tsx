@@ -103,14 +103,14 @@ export default function ExamRoom({ topics, mocks }: Props) {
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:py-8" data-testid="exam-room">
       <header>
-        <p className="text-sm text-slate-300">Manipulators · Exam room</p>
+        <p className="text-sm text-slate-300">Manipulators / Exam room</p>
         <h1 className="mt-1 font-display text-3xl font-bold text-ink">Get exam ready</h1>
-        <p className="mt-2 max-w-[60ch] text-slate-300">
+        <p className="mt-2 max-w-[52ch] text-slate-300">
           Your weak spots come from what you actually did in the exam walkthroughs and your first sitting of each mock paper. Then sit a mock paper against the clock, with marks per part, like the real thing.
         </p>
       </header>
 
-      <section aria-labelledby="weak-title" className="rounded-xl border border-rule bg-panel p-4 sm:p-5" data-testid="weak-spots">
+      <section aria-labelledby="weak-title" className="ticks p-4 sm:p-5" data-testid="weak-spots">
         <h2 id="weak-title" className="font-display text-xl font-bold text-ink">
           Your weak spots
         </h2>
@@ -199,8 +199,7 @@ export default function ExamRoom({ topics, mocks }: Props) {
                 First sitting: <strong className="text-ink">{first.score}/{first.total}</strong>
                 {s.sits > 1 && (
                   <>
-                    {" "}
-                    · latest of {s.sits} sittings: <strong className="text-ink">{latestScore.score}/{latestScore.total}</strong>
+                    , latest of {s.sits} sittings: <strong className="text-ink">{latestScore.score}/{latestScore.total}</strong>
                   </>
                 )}
                 .{" "}

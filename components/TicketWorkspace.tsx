@@ -942,7 +942,7 @@ function TicketSlip({ ticket, exam, solved, review, isRead }: { ticket: Ticket; 
           #{ticket.number}
         </span>
         <div className="min-w-0 flex-1 pt-1">
-          <h1 className="text-lg leading-snug font-bold text-paper-ink">
+          <h1 className="text-xl leading-snug font-bold text-paper-ink">
             <span className="sr-only">#{ticket.number} </span>
             {ticket.title}
           </h1>

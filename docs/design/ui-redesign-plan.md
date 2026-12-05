@@ -1,5 +1,7 @@
 # UI redesign plan: home screen and ticket page
 
+> **Superseded palette and type (December 2026).** The colours and fonts below were replaced by the "Steel" tokens in `app/globals.css` (Hallmark theme Vantage, app scope): a blue-black page, pale steel ink, lime for the one primary action and the focus ring, and Geologica (OFL-1.1, bundled from `@fontsource-variable/geologica`). The slip, Byte violet and the layout decisions in this plan still hold.
+
 Scope (founder's call, 2026-11-25): fix every issue in the UI audit
 (`research_notes/Study platform build and audit/audit_ui_ux.md`), and redesign the home screen
 (HQ) and the ticket page. Story, content and features stay the same. New visitors also see the
