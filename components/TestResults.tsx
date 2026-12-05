@@ -149,7 +149,7 @@ function Explained({ result }: { result: RunResult["results"][number] }) {
       {e && (e.summary || e.location) && (
         <p className="text-xs text-slate-300" data-testid="explanation">
           {e.location && (
-            <span className="mr-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-amber-200">
+            <span className="mr-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-200">
               <Icon name="pin" className="mr-1" />
               Stopped at {e.location.file} line {e.location.line}
             </span>

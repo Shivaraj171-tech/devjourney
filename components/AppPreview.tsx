@@ -104,7 +104,7 @@ export default function AppPreview({ solved, playerName, bare = false }: Props) 
             </Feature>
           </div>
           <Feature on={has("s01-t10")} label="pick plans">
-            <p className="font-mono text-[11px] text-slate-300">reach box 7 → close gripper → lift</p>
+            <p className="text-xs text-slate-300">reach box 7, close the gripper, lift</p>
           </Feature>
           <Feature on={has("s03-t02")} label="jobs survive restarts">
             <p>Job 1001 for {customer}: 1700 g</p>

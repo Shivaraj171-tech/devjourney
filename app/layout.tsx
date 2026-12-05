@@ -4,6 +4,8 @@ import ServiceWorker from "@/components/ServiceWorker";
 import TopBar from "@/components/TopBar";
 import { SITE_URL } from "@/lib/basePath";
 import { THEME_SCRIPT } from "@/lib/theme";
+// Geologica (OFL-1.1), self-hosted from the package: weights 100-900 plus its "SHRP" axis.
+import "@fontsource-variable/geologica/shrp.css";
 import "./globals.css";
 
 const TITLE = "DevJourney · Learn to code with an AI teammate";

@@ -184,17 +184,25 @@ test.describe("light theme", () => {
 
   test("follows the system setting, and Settings can pin a theme", async ({ page }) => {
     await seedSolved(page, []);
-    const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(await bg()).toBe("rgb(244, 246, 251)");
+    // The page colour's lightness, 0-100, whatever format the browser reports (lab() for oklch tokens, rgb() otherwise).
+    const lightness = () =>
+      page.evaluate(() => {
+        const c = getComputedStyle(document.body).backgroundColor;
+        const lab = c.match(/^lab\(([\d.]+)/);
+        if (lab) return Number(lab[1]);
+        const [r, g, b] = (c.match(/[\d.]+/g) ?? []).map(Number);
+        return ((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255) * 100;
+      });
+    expect(await lightness()).toBeGreaterThan(90);
     await page.goto("/settings/");
     await page.getByTestId("theme-dark").click();
     await expect(page.getByTestId("theme-dark")).toHaveAttribute("aria-checked", "true");
     await page.goto("/");
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
-    expect(await bg()).toBe("rgb(19, 24, 51)");
+    expect(await lightness()).toBeLessThan(15);
     await page.goto("/settings/");
     await page.getByTestId("theme-system").click();
     await page.goto("/");
-    expect(await bg()).toBe("rgb(244, 246, 251)");
+    expect(await lightness()).toBeGreaterThan(90);
   });
 });

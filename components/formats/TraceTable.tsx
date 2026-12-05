@@ -276,13 +276,13 @@ function WatchItRun({
         Step {shown} of {rows.length}: line {last?.line} just ran (highlighted above).
       </p>
       <div className="overflow-x-auto">
-        <table className="w-full font-mono text-xs">
+        <table className="num w-full text-xs">
           <thead>
             <tr className="text-left text-[11px] text-slate-400">
               <th scope="col" className="px-1 py-0.5">Step</th>
               <th scope="col" className="px-1 py-0.5">Line</th>
               {watch.map((w) => (
-                <th key={w} scope="col" className="px-1 py-0.5 text-amber-200">
+                <th key={w} scope="col" className="px-1 py-0.5 font-mono text-amber-200">
                   {w}
                 </th>
               ))}
@@ -294,7 +294,7 @@ function WatchItRun({
                 <td className="px-1 py-0.5 text-slate-400">{r + 1}</td>
                 <td className="px-1 py-0.5 text-slate-400">{row.line}</td>
                 {row.values.map((v, c) => (
-                  <td key={c} data-testid={`${testId}-cell-${r}-${c}`} className="px-1 py-0.5 text-slate-100">
+                  <td key={c} data-testid={`${testId}-cell-${r}-${c}`} className="px-1 py-0.5 font-mono text-slate-100">
                     {v ?? "—"}
                   </td>
                 ))}

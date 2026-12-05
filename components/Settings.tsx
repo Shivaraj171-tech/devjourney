@@ -82,7 +82,7 @@ function TrackSection({ progress, bridgeTickets }: { progress: Progress; bridgeT
   };
   return (
     <Section id="track-title" title="Track" testId="track-section">
-      <p className="mt-1 max-w-[60ch] text-sm text-slate-300">
+      <p className="mt-1 max-w-[52ch] text-sm text-slate-300">
         What the home screen puts first. Switching keeps your progress in every track.
         {!progress.track && " You haven't picked one yet, so it shows the Python story."}
       </p>
@@ -179,7 +179,7 @@ function BackupSection({ progress }: { progress: Progress }) {
 
   return (
     <Section id="backup-title" title="Back up your progress" testId="backup-section">
-      <p className="mt-1 max-w-[60ch] text-sm text-slate-300">
+      <p className="mt-1 max-w-[52ch] text-sm text-slate-300">
         Download a file, or copy a backup code and keep it in your notes or email. Either one brings everything back on any browser.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
@@ -250,7 +250,7 @@ function UnreadableSaveSection() {
   const found = new Date(copy.savedAt).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
   return (
     <Section id="unreadable-title" title="An old save this page couldn't read" testId="unreadable-section">
-      <p className="mt-1 max-w-[60ch] text-sm text-slate-300">
+      <p className="mt-1 max-w-[52ch] text-sm text-slate-300">
         Found on {found}. {UNREADABLE_WHY[copy.reason]} Your progress started fresh, and the old save is kept here as it was, in case a
         newer version or a fix can bring it back. Download it to keep it safe.
       </p>
@@ -321,7 +321,7 @@ function RestoreSection({ current }: { current: string }) {
 
   return (
     <Section id="restore-title" title="Restore from a backup" testId="restore-section">
-      <p className="mt-1 max-w-[60ch] text-sm text-slate-300">You&apos;ll see what&apos;s in the backup before anything changes.</p>
+      <p className="mt-1 max-w-[52ch] text-sm text-slate-300">You&apos;ll see what&apos;s in the backup before anything changes.</p>
       <div className="mt-3">
         <label htmlFor={fileId} className="text-sm font-semibold text-slate-200">Backup file (.json)</label>
         <input
@@ -450,7 +450,7 @@ function ClassReportSection({ progress, seasons, xp }: { progress: Progress; sea
 
   return (
     <Section id="report-title" title="Class report for your teacher" testId="report-section">
-      <p className="mt-1 max-w-[60ch] text-sm text-slate-300">
+      <p className="mt-1 max-w-[52ch] text-sm text-slate-300">
         If your teacher gave you a class code, make a report code and send it to them. It contains only your name, the class code,
         tickets merged per floor, XP, your Byte (human-in-the-loop) stats, skills check scores, your track and the day you last
         played. No code, no answers.
@@ -540,7 +540,7 @@ function ResetSection() {
   const inputId = useId();
   return (
     <Section id="reset-title" title="Reset progress" testId="reset-section">
-      <p className="mt-1 max-w-[60ch] text-sm text-slate-300">
+      <p className="mt-1 max-w-[52ch] text-sm text-slate-300">
         Start over from day one in this browser. Everything (tickets, XP, streak, skills check) is deleted. Back up first if you might want it back.
       </p>
       <form

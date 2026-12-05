@@ -1,30 +1,58 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Vantage (deal 1/3, seed robotics-engineering-exam-course-9bc1·efc40f04·2026-12-05·r0)
+ * nav: the existing top bar · signature: the ticket slip with Grabby's bench · states: loading, empty, error, full (as the app already draws them) · vantage: object/steel
+ * axes: dark/grotesk-sans/chromatic-lime · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S3 R4 V4 · weakest: S, steel and lime could dress any engineering tool; kept the course's own objects (the ticket slip, Grabby's arm, the exam walkthrough) as the things the eye lands on */
 @import "tailwindcss";
 @import "./theme-light.css";
 
-/* ---------- Design tokens (docs/design/ui-redesign-plan.md) ----------
-   No web fonts: there is no network at build or run time, so these are system stacks.
-   Display: rounded where the OS has one (SF Pro Rounded on Apple), else the system sans. */
+/* ---------- Design tokens: "Steel" (Hallmark theme Vantage, app scope) ----------
+   A blue-black instrument panel with pale steel ink and one lime signal for the action,
+   what's live and what's found. Type is Geologica (OFL-1.1), bundled from
+   @fontsource-variable/geologica in app/layout.tsx, so the site makes no font requests.
+   Headings use its sharpened corners ("SHRP" axis); body text keeps them soft. */
 @theme {
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
-  --font-display: ui-rounded, "SF Pro Rounded", "Arial Rounded MT", "Arial Rounded MT Bold", Nunito, "Varela Round", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Geologica Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Geologica Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
 
-  /* Neutrals: "Night shift", a clear midnight blue (not a tinted near-black). The whole app's
-     slate-* utilities resolve to these, so every page shares the palette. */
-  --color-slate-50: #f7f8fc;
-  --color-slate-100: #edeff7;
-  --color-slate-200: #dde1ef;
-  --color-slate-300: #c4cae0;
-  --color-slate-400: #a3abcb;
-  --color-slate-500: #7d87ad;
-  --color-slate-600: #56608c;
-  --color-slate-700: #3a4370;
-  --color-slate-800: #283057;
-  --color-slate-900: #1b2142;
-  --color-slate-950: #131833;
+  /* Neutrals: steel on blue-black (hue 230-235). Every slate-* utility resolves to these. */
+  --color-slate-50: oklch(97% 0.005 230);
+  --color-slate-100: oklch(93% 0.008 230);
+  --color-slate-200: oklch(87% 0.011 230);
+  --color-slate-300: oklch(79% 0.014 230);
+  --color-slate-400: oklch(70% 0.016 230);
+  --color-slate-500: oklch(60% 0.018 232);
+  --color-slate-600: oklch(46% 0.018 234);
+  --color-slate-700: oklch(34% 0.016 235);
+  --color-slate-800: oklch(25% 0.015 235);
+  --color-slate-900: oklch(18% 0.013 235);
+  --color-slate-950: oklch(13.5% 0.012 235);
+
+  /* Cyan (links, info, interactive borders) re-tuned to a quieter instrument blue,
+     so the lime signal is the only loud colour. scripts/gen-theme.mjs mirrors this scale too. */
+  --color-cyan-50: oklch(97.5% 0.012 225);
+  --color-cyan-100: oklch(94% 0.03 225);
+  --color-cyan-200: oklch(89% 0.05 225);
+  --color-cyan-300: oklch(83% 0.07 225);
+  --color-cyan-400: oklch(75% 0.085 226);
+  --color-cyan-500: oklch(67% 0.09 228);
+  --color-cyan-600: oklch(57% 0.09 230);
+  --color-cyan-700: oklch(49% 0.08 232);
+  --color-cyan-800: oklch(42% 0.07 234);
+  --color-cyan-900: oklch(36% 0.06 236);
+  --color-cyan-950: oklch(27% 0.045 238);
+
+  /* Corners: instrument-sharp. Pills (rounded-full) stay round. */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 5px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+  --radius-3xl: 12px;
 }
 
-/* Brand tokens, as utilities: bg-paper, text-signal, border-byte, … (values per theme below). */
+/* Brand tokens, as utilities: bg-paper, text-signal, border-byte, ... (values per theme below). */
 @theme inline {
   --color-page: var(--dj-page);
   --color-panel: var(--dj-panel);
@@ -42,94 +70,106 @@
   --color-fail: var(--dj-fail);
   --color-editor: var(--dj-editor);
   --color-stamp: var(--dj-stamp);
+  --color-focus: var(--dj-focus);
 }
 
 :root {
   color-scheme: dark;
-  --dj-page: #131833; /* Night shift */
-  --dj-panel: #1b2142; /* Console */
-  --dj-rule: #2c3561;
-  --dj-ink: #f7f8fc;
-  --dj-muted: #b3bad6;
-  --dj-paper: #e9edf6; /* Thermal paper: the ticket slip, same in both themes */
-  --dj-paper-ink: #1a2140;
-  --dj-paper-muted: #4a5475;
-  --dj-signal: #ffb224; /* Order-up amber: the one primary action */
-  --dj-signal-hover: #ffc457;
-  --dj-signal-ink: #1a2140;
-  --dj-byte: #a99cff; /* Byte violet: what the AI says */
-  --dj-pass: #3ddc84;
-  --dj-fail: #ff7a80;
-  --dj-editor: #161b38;
+  --dj-page: oklch(13.5% 0.012 235); /* blue-black */
+  --dj-panel: oklch(17.5% 0.013 235);
+  --dj-rule: oklch(28% 0.015 235); /* hairlines */
+  --dj-rule-2: oklch(36% 0.016 235); /* corner ticks */
+  --dj-ink: oklch(96% 0.006 230); /* pale steel */
+  --dj-muted: oklch(73% 0.014 230);
+  --dj-paper: oklch(94% 0.006 230); /* the ticket slip, same in both themes */
+  --dj-paper-ink: oklch(19% 0.02 240);
+  --dj-paper-muted: oklch(42% 0.02 240);
+  --dj-signal: oklch(89% 0.19 126); /* lime: the one primary action, live, found */
+  --dj-signal-hover: oklch(93% 0.17 126);
+  --dj-signal-ink: oklch(19% 0.04 126);
+  --dj-byte: oklch(77% 0.1 290); /* what the AI says */
+  --dj-pass: oklch(80% 0.13 160);
+  --dj-fail: oklch(72% 0.15 22);
+  --dj-editor: oklch(15.5% 0.012 235);
   --dj-stamp: #137a43; /* the MERGED stamp, printed on paper in both themes */
-  --dj-focus: #a78bfa;
+  --dj-focus: oklch(89% 0.19 126);
   --dj-mask: #000; /* mask layers only read alpha */
-  --dj-lift: rgb(18 24 51 / 0.18);
-  --dj-debug-line: rgb(250 204 21 / 0.1);
-  --dj-debug-glyph: #facc15;
-  --dj-solid-hi: #f8fafc; /* the robot-body swatch in the 3D viewer */
-  --dj-solid-lo: #94a3b8;
+  --dj-lift: rgb(10 16 22 / 0.18);
+  --dj-debug-line: oklch(89% 0.19 126 / 0.1);
+  --dj-debug-glyph: oklch(89% 0.19 126);
+  --dj-solid-hi: #f3f6f8; /* the robot-body swatch in the 3D viewer */
+  --dj-solid-lo: #8d99a6;
 }
 
-/* Light theme ("Daylight"): the system setting, or Settings > Theme (data-theme on <html>). */
+/* Light theme ("Daylight steel"): the system setting, or Settings > Theme (data-theme on <html>). */
 :root[data-theme="light"] {
   color-scheme: light;
-  --dj-page: #f4f6fb;
-  --dj-panel: #fcfdff;
-  --dj-rule: #d5dbe9;
-  --dj-ink: #121833;
-  --dj-muted: #4a5475;
-  --dj-paper-ink: #1a2140;
-  --dj-signal-hover: #ffc04d;
-  --dj-byte: #5b4bd6;
-  --dj-pass: #137a43;
-  --dj-fail: #c42a33;
-  --dj-editor: #fbfcff;
-  --color-white: #121833; /* text-white = the ink colour on a light page */
-  --color-slate-50: #121833;
-  --color-slate-100: #1a2140;
-  --color-slate-200: #242c4b;
-  --color-slate-300: #353f60;
-  --color-slate-400: #475170;
-  --color-slate-500: #5a6587;
-  --color-slate-600: #8c95b2;
-  --color-slate-700: #c3cadb;
-  --color-slate-800: #e3e7f1;
-  --color-slate-900: #fcfdff;
-  --color-slate-950: #f4f6fb;
+  --dj-page: oklch(97% 0.005 230);
+  --dj-panel: oklch(99.4% 0.002 230);
+  --dj-rule: oklch(88% 0.01 235);
+  --dj-rule-2: oklch(72% 0.014 235);
+  --dj-ink: oklch(19% 0.02 240);
+  --dj-muted: oklch(44% 0.02 240);
+  --dj-paper: oklch(93.5% 0.008 230);
+  --dj-signal: oklch(87% 0.19 126);
+  --dj-signal-hover: oklch(83% 0.19 127);
+  --dj-byte: oklch(47% 0.17 285);
+  --dj-pass: oklch(47% 0.12 155);
+  --dj-fail: oklch(52% 0.19 25);
+  --dj-editor: oklch(98.6% 0.004 230);
+  --dj-focus: oklch(46% 0.15 255);
+  --dj-debug-line: oklch(87% 0.19 126 / 0.25);
+  --dj-debug-glyph: oklch(55% 0.15 130);
+  --color-white: oklch(19% 0.02 240); /* text-white = the ink colour on a light page */
+  --color-slate-50: oklch(19% 0.02 240);
+  --color-slate-100: oklch(23% 0.02 240);
+  --color-slate-200: oklch(28% 0.02 240);
+  --color-slate-300: oklch(35% 0.02 238);
+  --color-slate-400: oklch(42% 0.02 236);
+  --color-slate-500: oklch(49% 0.02 235);
+  --color-slate-600: oklch(64% 0.016 235);
+  --color-slate-700: oklch(81% 0.012 235);
+  --color-slate-800: oklch(91% 0.008 235);
+  --color-slate-900: oklch(99.4% 0.002 230);
+  --color-slate-950: oklch(97% 0.005 230);
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     color-scheme: light;
-    --dj-page: #f4f6fb;
-    --dj-panel: #fcfdff;
-    --dj-rule: #d5dbe9;
-    --dj-ink: #121833;
-    --dj-muted: #4a5475;
-    --dj-paper-ink: #1a2140;
-    --dj-signal-hover: #ffc04d;
-    --dj-byte: #5b4bd6;
-    --dj-pass: #137a43;
-    --dj-fail: #c42a33;
-    --dj-editor: #fbfcff;
-    --color-white: #121833;
-    --color-slate-50: #121833;
-    --color-slate-100: #1a2140;
-    --color-slate-200: #242c4b;
-    --color-slate-300: #353f60;
-    --color-slate-400: #475170;
-    --color-slate-500: #5a6587;
-    --color-slate-600: #8c95b2;
-    --color-slate-700: #c3cadb;
-    --color-slate-800: #e3e7f1;
-    --color-slate-900: #fcfdff;
-    --color-slate-950: #f4f6fb;
+    --dj-page: oklch(97% 0.005 230);
+    --dj-panel: oklch(99.4% 0.002 230);
+    --dj-rule: oklch(88% 0.01 235);
+    --dj-rule-2: oklch(72% 0.014 235);
+    --dj-ink: oklch(19% 0.02 240);
+    --dj-muted: oklch(44% 0.02 240);
+    --dj-paper: oklch(93.5% 0.008 230);
+    --dj-signal: oklch(87% 0.19 126);
+    --dj-signal-hover: oklch(83% 0.19 127);
+    --dj-byte: oklch(47% 0.17 285);
+    --dj-pass: oklch(47% 0.12 155);
+    --dj-fail: oklch(52% 0.19 25);
+    --dj-editor: oklch(98.6% 0.004 230);
+    --dj-focus: oklch(46% 0.15 255);
+    --dj-debug-line: oklch(87% 0.19 126 / 0.25);
+    --dj-debug-glyph: oklch(55% 0.15 130);
+    --color-white: oklch(19% 0.02 240); /* text-white = the ink colour on a light page */
+    --color-slate-50: oklch(19% 0.02 240);
+    --color-slate-100: oklch(23% 0.02 240);
+    --color-slate-200: oklch(28% 0.02 240);
+    --color-slate-300: oklch(35% 0.02 238);
+    --color-slate-400: oklch(42% 0.02 236);
+    --color-slate-500: oklch(49% 0.02 235);
+    --color-slate-600: oklch(64% 0.016 235);
+    --color-slate-700: oklch(81% 0.012 235);
+    --color-slate-800: oklch(91% 0.008 235);
+    --color-slate-900: oklch(99.4% 0.002 230);
+    --color-slate-950: oklch(97% 0.005 230);
   }
 }
 /* Printing (the certificate) is always ink on white. */
 @media print {
   :root {
-    --color-white: #fff;
+    --color-white: #fdfeff;
   }
 }
 
@@ -144,7 +184,43 @@ body {
 }
 h1, h2, h3 {
   font-family: var(--font-display);
+  font-variation-settings: "SHRP" 100; /* Geologica's sharpened corners, for heads only */
   text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+/* Heads are light and tight; unlayered on purpose, so they win over a stray font-bold. */
+h1 {
+  font-weight: 350;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+h2 {
+  font-weight: 450;
+  letter-spacing: -0.018em;
+}
+h3 {
+  letter-spacing: -0.01em;
+}
+/* Figures that are measured or counted line up in columns. */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hairline frame drawn only at its four corners (Vantage's "ticks"): marks the one thing
+   on a screen that matters most. Pure decoration, so it ignores the pointer. */
+.ticks {
+  --tick: 10px;
+  position: relative;
+}
+.ticks::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1px solid var(--dj-rule-2);
+  -webkit-mask: conic-gradient(at var(--tick) var(--tick), transparent 75%, var(--dj-mask) 0) 0 0 / calc(100% - var(--tick)) calc(100% - var(--tick));
+  mask: conic-gradient(at var(--tick) var(--tick), transparent 75%, var(--dj-mask) 0) 0 0 / calc(100% - var(--tick)) calc(100% - var(--tick));
 }
 p, li {
   text-wrap: pretty;
@@ -188,10 +264,11 @@ p, li {
   outline-color: var(--dj-paper-ink) !important;
 }
 .slip-number {
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
+  font-variation-settings: "SHRP" 100;
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-weight: 250;
+  letter-spacing: -0.05em;
   line-height: 0.9;
 }
 /* A dashed tear line inside the slip. */
@@ -199,11 +276,12 @@ p, li {
   border-top: 2px dashed color-mix(in oklab, var(--dj-paper-ink) 28%, transparent);
 }
 
-/* The primary action: Order-up amber with ink text (10.9:1). */
+/* The primary action: lime with dark ink text. */
 .btn-signal {
   background: var(--dj-signal);
   color: var(--dj-signal-ink);
-  font-weight: 700;
+  font-weight: 500;
+  transition: background-color 120ms ease-out;
 }
 .btn-signal:hover {
   background: var(--dj-signal-hover);
@@ -230,12 +308,12 @@ p, li {
   .load-shimmer { animation: none; }
 }
 
-/* One visible keyboard focus style for the whole site (2px violet-400 ring).
+/* One visible keyboard focus style for the whole site (2px ring in --dj-focus: lime on dark, blue on light).
    In the base layer, so a component can still restyle it with utilities.
    Monaco draws its own focus, and its hidden input would get a stray ring. */
 @layer base {
   :focus-visible {
-    outline: 2px solid var(--color-violet-400, var(--dj-focus));
+    outline: 2px solid var(--dj-focus);
     outline-offset: 2px;
   }
   .monaco-editor :focus-visible {
@@ -309,7 +387,7 @@ p, li {
 /* ---------- Ticket page (TicketWorkspace) ---------- */
 /* A clear 2px keyboard focus ring on every control (the browser default is a faint 1px). */
 .ticket-page :focus-visible {
-  outline: 2px solid var(--color-violet-400);
+  outline: 2px solid var(--dj-focus);
   outline-offset: 2px;
 }
 /* Monaco draws its own focus state; a ring around its hidden input would look broken. */

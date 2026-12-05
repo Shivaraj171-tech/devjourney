@@ -18,7 +18,12 @@ const FAMILIES = ["red", "orange", "amber", "yellow", "lime", "green", "emerald"
 const SHADES = ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"];
 const MIRROR = { 50: "950", 100: "900", 200: "800", 300: "800", 400: "800", 500: "800", 600: "400", 700: "300", 800: "200", 900: "100", 950: "50" };
 
+// A scale re-tuned in globals.css's @theme (cyan, for one) is mirrored from there, not from Tailwind's.
+const globals = readFileSync(join(root, "app/globals.css"), "utf-8");
+const ownTheme = globals.slice(globals.indexOf("@theme {"), globals.indexOf("}", globals.indexOf("@theme {")));
 const value = (family, shade) => {
+  const own = ownTheme.match(new RegExp(`--color-${family}-${shade}:\\s*([^;]+);`));
+  if (own) return own[1].trim();
   const m = theme.match(new RegExp(`--color-${family}-${shade}:\\s*([^;]+);`));
   if (!m) throw new Error(`no --color-${family}-${shade} in tailwindcss/theme.css`);
   return m[1].trim();

@@ -66,7 +66,7 @@ export default function TeacherDashboard({ floors }: { floors: FloorInfo[] }) {
       <header>
         <p className="text-sm text-slate-300">DevJourney, for teachers</p>
         <h1 className="mt-1 text-2xl font-bold text-white sm:text-3xl">Teacher view</h1>
-        <p className="mt-2 max-w-[60ch] text-slate-300">
+        <p className="mt-2 max-w-[52ch] text-slate-300">
           See how your class is doing without accounts. Give students a class code; each one opens{" "}
           <Link href="/settings" className="font-semibold text-cyan-300 underline hover:text-cyan-200">Settings</Link> (the wrench in the top bar),
           types it in, and sends you their <b className="text-white">class report code</b>. Paste the codes here.
@@ -82,7 +82,7 @@ function PrivacyNote() {
   return (
     <aside data-testid="privacy-note" aria-label="Privacy" className="rounded-2xl border border-emerald-400/30 bg-emerald-950/20 p-4 text-sm text-slate-200">
       <p className="font-bold text-emerald-100">Nothing leaves this device.</p>
-      <p className="mt-1 max-w-[60ch]">
+      <p className="mt-1 max-w-[52ch]">
         Report codes are decoded right here in your browser and saved only in this browser&apos;s local storage. There is no server,
         no account and no tracking: DevJourney never sees your class. A code holds a student&apos;s name, the class code, tickets merged
         per floor, XP, Byte (human-in-the-loop) stats, skills check scores and the day they last played. No code or answers. Clearing

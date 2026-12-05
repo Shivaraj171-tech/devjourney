@@ -111,7 +111,7 @@ export default function Podcast({ show }: { show: PodcastShow }) {
           <Link href="/exam-room/" className="underline decoration-signal underline-offset-4">
             Exam room
           </Link>{" "}
-          · Listen
+          / Listen
         </p>
         <h1 className="mt-1 font-display text-3xl font-bold text-ink">{show.title}</h1>
         <p className="mt-2 text-slate-300">{show.intro}</p>
@@ -141,7 +141,7 @@ export default function Podcast({ show }: { show: PodcastShow }) {
           <Link href={`/ticket/${ep.ticket}/`} className="underline underline-offset-2" data-testid="podcast-ticket">
             {ep.ticketTitle}
           </Link>
-          {" · "}
+          {", and "}
           <Link href={`/exam-room/cards/#${ep.ticket}`} className="underline underline-offset-2">
             its flashcards
           </Link>

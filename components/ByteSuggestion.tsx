@@ -88,7 +88,7 @@ export default function ByteSuggestionCard({ ticketId, suggestion, tp, currentTe
       data-outcome={outcome ?? "undecided"}
       aria-label="Byte's suggestion"
       tabIndex={-1}
-      className="rounded-xl border border-violet-400/40 bg-violet-500/10 p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
+      className="rounded-xl border border-violet-400/40 bg-violet-500/10 p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-focus"
     >
       <div className="flex items-center gap-2">
         <Icon name="byte" className="h-6 w-6 text-byte" />

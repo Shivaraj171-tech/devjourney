@@ -219,8 +219,8 @@ export default function DebuggerPanel({ trace, position, onPosition, onClose, st
               </table>
             )}
             {step.event === "return" && (
-              <p className="mt-1 font-mono text-xs text-emerald-300">
-                ↩ returns {step.value}
+              <p className="mt-1 text-xs text-emerald-300">
+                ↩ returns <code className="font-mono">{step.value}</code>
               </p>
             )}
           </div>
