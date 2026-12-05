@@ -60,7 +60,7 @@ test("content: every exam walkthrough (all 22) has flashcards and one episode", 
 test("flashcards: a first session, a missed card comes round again, and the deck remembers", async ({ page }) => {
   const errors = trackPageErrors(page);
   await page.goto("/exam-room/cards/");
-  await expect(page.getByTestId("cards-stats")).toHaveText(`0 due today · ${deck.cards.length} new · 0 learning · 0 known`);
+  await expect(page.getByTestId("cards-stats")).toHaveText(`0 due today, ${deck.cards.length} new, 0 learning, 0 known`);
   await page.getByTestId("cards-start").click();
   const card = page.getByTestId("card");
   await expect(card).toContainText(`Card 1 of 10`);
@@ -81,7 +81,7 @@ test("flashcards: a first session, a missed card comes round again, and the deck
   await page.getByTestId("card-knew").click();
   await expect(page.getByTestId("cards-done")).toContainText("you knew 9 of 10 cards first time");
   await page.reload();
-  await expect(page.getByTestId("cards-stats")).toHaveText(`0 due today · ${deck.cards.length - 10} new · 10 learning · 0 known`);
+  await expect(page.getByTestId("cards-stats")).toHaveText(`0 due today, ${deck.cards.length - 10} new, 10 learning, 0 known`);
   expect(errors).toEqual([]);
 });
 

@@ -124,7 +124,7 @@ export default function Flashcards({ deck }: { deck: FlashDeck }) {
             </select>
           </label>
           <p className="mt-3 text-slate-200" data-testid="cards-stats">
-            {stats.due} due today · {stats.fresh} new · {stats.learning} learning · {stats.known} known
+            {stats.due} due today, {stats.fresh} new, {stats.learning} learning, {stats.known} known
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {stats.due + Math.min(stats.fresh, 10) > 0 ? (

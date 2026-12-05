@@ -212,7 +212,7 @@ export default function Podcast({ show }: { show: PodcastShow }) {
           )}
           {idx < show.episodes.length - 1 && (
             <button type="button" className="underline underline-offset-2" onClick={() => choose(show.episodes[idx + 1].id)} data-testid="podcast-next-episode">
-              {show.episodes[idx + 1].title} →
+              Next: {show.episodes[idx + 1].title}
             </button>
           )}
         </div>

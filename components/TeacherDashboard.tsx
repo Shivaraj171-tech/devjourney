@@ -66,7 +66,7 @@ export default function TeacherDashboard({ floors }: { floors: FloorInfo[] }) {
       <header>
         <p className="text-sm text-slate-300">DevJourney, for teachers</p>
         <h1 className="mt-1 text-2xl font-bold text-white sm:text-3xl">Teacher view</h1>
-        <p className="mt-2 max-w-3xl text-slate-300">
+        <p className="mt-2 max-w-[60ch] text-slate-300">
           See how your class is doing without accounts. Give students a class code; each one opens{" "}
           <Link href="/settings" className="font-semibold text-cyan-300 underline hover:text-cyan-200">Settings</Link> (the wrench in the top bar),
           types it in, and sends you their <b className="text-white">class report code</b>. Paste the codes here.
@@ -82,7 +82,7 @@ function PrivacyNote() {
   return (
     <aside data-testid="privacy-note" aria-label="Privacy" className="rounded-2xl border border-emerald-400/30 bg-emerald-950/20 p-4 text-sm text-slate-200">
       <p className="font-bold text-emerald-100">Nothing leaves this device.</p>
-      <p className="mt-1">
+      <p className="mt-1 max-w-[60ch]">
         Report codes are decoded right here in your browser and saved only in this browser&apos;s local storage. There is no server,
         no account and no tracking: DevJourney never sees your class. A code holds a student&apos;s name, the class code, tickets merged
         per floor, XP, Byte (human-in-the-loop) stats, skills check scores and the day they last played. No code or answers. Clearing
@@ -409,7 +409,7 @@ function StudentTable({ students, floorLabel }: { students: Student[]; floorLabe
                       className={`inline-flex items-center gap-1 rounded px-1 py-0.5 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300 ${active ? "text-cyan-200" : ""}`}
                     >
                       {c.label}
-                      <span aria-hidden>{active ? (sort.dir === "asc" ? "▲" : "▼") : "↕"}</span>
+                      <span aria-hidden>{active ? (sort.dir === "asc" ? "▲" : "▼") : ""}</span>
                     </button>
                   </th>
                 );
@@ -453,7 +453,7 @@ function StudentCards({ students, floorLabel, onRemove }: { students: Student[];
                   <p className="text-xs text-slate-300">Last active {r.lastActive ?? "never"}, report from {r.generatedOn}</p>
                   {r.track && <p className="text-xs text-slate-300" data-testid="teacher-card-track">Track: {trackLabel(r.track)}</p>}
                 </div>
-                <span className="shrink-0 font-mono text-sm text-cyan-200">{r.xp} XP</span>
+                <span className="shrink-0 text-sm tabular-nums text-cyan-200">{r.xp} XP</span>
               </div>
               <ul className="mt-3 space-y-1 text-xs" aria-label={`${r.name}: tickets merged per floor`}>
                 {r.seasons.map((f) => (

@@ -41,6 +41,7 @@
   --color-pass: var(--dj-pass);
   --color-fail: var(--dj-fail);
   --color-editor: var(--dj-editor);
+  --color-stamp: var(--dj-stamp);
 }
 
 :root {
@@ -60,13 +61,21 @@
   --dj-pass: #3ddc84;
   --dj-fail: #ff7a80;
   --dj-editor: #161b38;
+  --dj-stamp: #137a43; /* the MERGED stamp, printed on paper in both themes */
+  --dj-focus: #a78bfa;
+  --dj-mask: #000; /* mask layers only read alpha */
+  --dj-lift: rgb(18 24 51 / 0.18);
+  --dj-debug-line: rgb(250 204 21 / 0.1);
+  --dj-debug-glyph: #facc15;
+  --dj-solid-hi: #f8fafc; /* the robot-body swatch in the 3D viewer */
+  --dj-solid-lo: #94a3b8;
 }
 
 /* Light theme ("Daylight"): the system setting, or Settings > Theme (data-theme on <html>). */
 :root[data-theme="light"] {
   color-scheme: light;
   --dj-page: #f4f6fb;
-  --dj-panel: #ffffff;
+  --dj-panel: #fcfdff;
   --dj-rule: #d5dbe9;
   --dj-ink: #121833;
   --dj-muted: #4a5475;
@@ -86,14 +95,14 @@
   --color-slate-600: #8c95b2;
   --color-slate-700: #c3cadb;
   --color-slate-800: #e3e7f1;
-  --color-slate-900: #ffffff;
+  --color-slate-900: #fcfdff;
   --color-slate-950: #f4f6fb;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     color-scheme: light;
     --dj-page: #f4f6fb;
-    --dj-panel: #ffffff;
+    --dj-panel: #fcfdff;
     --dj-rule: #d5dbe9;
     --dj-ink: #121833;
     --dj-muted: #4a5475;
@@ -113,7 +122,7 @@
     --color-slate-600: #8c95b2;
     --color-slate-700: #c3cadb;
     --color-slate-800: #e3e7f1;
-    --color-slate-900: #ffffff;
+    --color-slate-900: #fcfdff;
     --color-slate-950: #f4f6fb;
   }
 }
@@ -124,6 +133,10 @@
   }
 }
 
+html,
+body {
+  overflow-x: clip;
+}
 body {
   font-family: var(--font-sans);
   background: var(--dj-page);
@@ -131,6 +144,10 @@ body {
 }
 h1, h2, h3 {
   font-family: var(--font-display);
+  text-wrap: balance;
+}
+p, li {
+  text-wrap: pretty;
 }
 
 /* Skip link: hidden until focused, then the first thing on the page. */
@@ -158,13 +175,13 @@ h1, h2, h3 {
   color: var(--dj-paper-ink);
   padding-block: calc(var(--tooth) + 0.9rem);
   -webkit-mask:
-    radial-gradient(circle at 50% 0, transparent calc(var(--tooth) * 0.62), #000 calc(var(--tooth) * 0.62 + 0.5px)) top / calc(var(--tooth) * 2) var(--tooth) repeat-x,
-    radial-gradient(circle at 50% 100%, transparent calc(var(--tooth) * 0.62), #000 calc(var(--tooth) * 0.62 + 0.5px)) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x,
-    linear-gradient(#000, #000) center / 100% calc(100% - var(--tooth) * 2) no-repeat;
+    radial-gradient(circle at 50% 0, transparent calc(var(--tooth) * 0.62), var(--dj-mask) calc(var(--tooth) * 0.62 + 0.5px)) top / calc(var(--tooth) * 2) var(--tooth) repeat-x,
+    radial-gradient(circle at 50% 100%, transparent calc(var(--tooth) * 0.62), var(--dj-mask) calc(var(--tooth) * 0.62 + 0.5px)) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x,
+    linear-gradient(var(--dj-mask), var(--dj-mask)) center / 100% calc(100% - var(--tooth) * 2) no-repeat;
   mask:
-    radial-gradient(circle at 50% 0, transparent calc(var(--tooth) * 0.62), #000 calc(var(--tooth) * 0.62 + 0.5px)) top / calc(var(--tooth) * 2) var(--tooth) repeat-x,
-    radial-gradient(circle at 50% 100%, transparent calc(var(--tooth) * 0.62), #000 calc(var(--tooth) * 0.62 + 0.5px)) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x,
-    linear-gradient(#000, #000) center / 100% calc(100% - var(--tooth) * 2) no-repeat;
+    radial-gradient(circle at 50% 0, transparent calc(var(--tooth) * 0.62), var(--dj-mask) calc(var(--tooth) * 0.62 + 0.5px)) top / calc(var(--tooth) * 2) var(--tooth) repeat-x,
+    radial-gradient(circle at 50% 100%, transparent calc(var(--tooth) * 0.62), var(--dj-mask) calc(var(--tooth) * 0.62 + 0.5px)) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x,
+    linear-gradient(var(--dj-mask), var(--dj-mask)) center / 100% calc(100% - var(--tooth) * 2) no-repeat;
 }
 /* Focus rings inside the slip sit on paper, so they use the ink colour. */
 .slip :focus-visible {
@@ -218,7 +235,7 @@ h1, h2, h3 {
    Monaco draws its own focus, and its hidden input would get a stray ring. */
 @layer base {
   :focus-visible {
-    outline: 2px solid var(--color-violet-400, #a78bfa);
+    outline: 2px solid var(--color-violet-400, var(--dj-focus));
     outline-offset: 2px;
   }
   .monaco-editor :focus-visible {
@@ -244,16 +261,16 @@ h1, h2, h3 {
 }
 /* A slip lifted off the page (the mask on .slip clips box-shadow, so the parent casts it).
    Mostly for Daylight, where thermal paper and the page are close in tone. */
-.slip-lift { filter: drop-shadow(0 3px 6px rgb(18 24 51 / 0.18)); }
+.slip-lift { filter: drop-shadow(0 3px 6px var(--dj-lift)); }
 
 /* Step-through debugger: the line that runs next (Monaco decorations, see CodeEditor). */
 .debug-current-line {
-  background: rgba(250, 204, 21, 0.10);
+  background: var(--dj-debug-line);
 }
 .debug-current-glyph {
-  background: #facc15;
+  background: var(--dj-debug-glyph);
   width: 4px !important;
-  margin-left: 3px;
+  margin-left: 4px;
 }
 
 /* ---------- HQ flourishes ---------- */

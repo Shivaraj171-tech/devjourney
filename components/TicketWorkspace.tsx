@@ -969,7 +969,7 @@ function TicketSlip({ ticket, exam, solved, review, isRead }: { ticket: Ticket; 
           </li>
         )}
         {solved && (
-          <li className="font-semibold text-[#137a43]" data-testid="slip-state">
+          <li className="font-semibold text-stamp" data-testid="slip-state">
             <Icon name="spike" className="mr-1" />
             {review ? "Reviewed" : isRead ? "Done" : ticket.type === "incident" ? "Resolved" : "Merged"}
           </li>
@@ -1012,7 +1012,7 @@ function LoadingBar({ view }: { view: ReturnType<typeof loadingView> }) {
         aria-valuenow={view.percent}
         aria-valuetext={view.label}
       >
-        <div className="h-full rounded-full bg-signal transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${view.percent}%` }} />
+        <div className="h-full origin-left rounded-full bg-signal transition-transform duration-500 motion-reduce:transition-none" style={{ transform: `scaleX(${view.percent / 100})` }} />
         <div className="load-shimmer absolute inset-0" />
       </div>
       <span className="truncate text-xs text-slate-300">

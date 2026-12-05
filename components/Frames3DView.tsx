@@ -508,7 +508,7 @@ export default function Frames3DView({ item }: { item: Frames3DItem }) {
         </li>
         {solid && (
           <li className="flex items-center gap-1">
-            <span aria-hidden className="inline-block h-2.5 w-3.5 rounded-sm border border-slate-500" style={{ background: "linear-gradient(#f8fafc, #94a3b8)" }} /> robot body (built on your frames)
+            <span aria-hidden className="inline-block h-2.5 w-3.5 rounded-sm border border-slate-500" style={{ background: "linear-gradient(var(--dj-solid-hi), var(--dj-solid-lo))" }} /> robot body (built on your frames)
           </li>
         )}
         {hasTarget && (

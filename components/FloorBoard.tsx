@@ -222,7 +222,7 @@ function RoomRow({ room, big = false, exam = false, prefix, hidden = false }: { 
   const stateText = state === "done" ? "Merged" : state === "open" ? "Up next" : "Locked";
 
   const body = big ? (
-    <div className="relative rounded-lg border-2 border-ink/80 bg-page p-4 transition-colors hover:border-signal">
+    <div className="relative border-l-4 border-signal py-2 pr-2 pl-4 transition-colors hover:bg-slate-800/40">
       <div className="flex items-center justify-between gap-2 text-sm text-slate-200">
         <span>
           <Icon name={type.icon} className="mr-1" />

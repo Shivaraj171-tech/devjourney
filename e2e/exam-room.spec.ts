@@ -50,7 +50,7 @@ test("a newcomer: every topic 'Not tried', and the paper's size and time", async
   await expect(page.getByTestId("weak-spots")).toBeVisible();
   for (const t of floor.tickets) await expect(page.getByTestId(`topic-${t.id}`)).toHaveAttribute("data-status", "not-started");
   await expect(page.getByTestId("weak-next")).toContainText("Frames on the packing table");
-  await expect(card1(page)).toContainText(`${paper.questions.length} questions · 40 marks · ${paper.minutes} minutes`);
+  await expect(card1(page)).toContainText(`${paper.questions.length} questions, 40 marks, ${paper.minutes} minutes`);
   await expect(page.getByTestId("mock-card")).toHaveCount(3);
   await expect(page.getByTestId("top-mistakes")).toHaveCount(0);
   expect(errors).toEqual([]);

@@ -61,7 +61,7 @@ export default function Markdown({ text, className = "" }: { text: string; class
             .split(/\n\s*\n/)
             .filter(Boolean)
             .map((para, p) => (
-              <p key={`${b}-${p}`}>
+              <p key={`${b}-${p}`} className="max-w-[60ch]">
                 {para.split("\n").map((line, l) => (
                   <Fragment key={l}>
                     {l > 0 && <br />}

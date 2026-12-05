@@ -29,7 +29,7 @@ export default function CodingProfile({ content }: { content: ProfileContent }) 
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:py-8" data-testid="profile-page">
       <header>
         <h1 className="text-2xl font-bold text-white sm:text-3xl">My coding profile</h1>
-        <p className="mt-2 max-w-2xl text-slate-300">
+        <p className="mt-2 max-w-[60ch] text-slate-300">
           Built from what your code actually did: test runs, the errors they hit, hints, warm-ups, practice and your calls on Byte&apos;s code.
           Every line says why. It&apos;s only for you, and it never changes your XP.
         </p>
@@ -123,7 +123,7 @@ function EmptyState() {
   return (
     <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 text-slate-300" data-testid="profile-empty">
       <h2 className="text-lg font-bold text-white">Nothing here yet, and that&apos;s fine</h2>
-      <p className="mt-2 max-w-2xl text-sm">
+      <p className="mt-2 max-w-[60ch] text-sm">
         Your profile fills in as you work: run the tests on a ticket, answer a warm-up, make a call on Byte&apos;s code. After a ticket or two you&apos;ll see
         what you&apos;re good at, what to practise next, and practice picked for you.
       </p>

@@ -119,7 +119,7 @@ export default function SolvedModal({ xp, isRead, variant, walkthrough = false, 
             </dl>
             {/* The rubber stamp, pressed once across the bottom of the receipt. */}
             <div className="mt-2 flex justify-end">
-              <p className="stamp-press rounded-sm border-2 border-current px-2 py-0.5 font-display text-base font-black text-[#137a43]" data-testid="solved-stamp">
+              <p className="stamp-press rounded-sm border-2 border-current px-2 py-0.5 font-display text-base font-black text-stamp" data-testid="solved-stamp">
                 {text.stamp} {time}
               </p>
             </div>

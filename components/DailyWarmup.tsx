@@ -71,7 +71,7 @@ export default function DailyWarmup({ warmups, progress, solvedTicketIds, ticket
         </span>
       </div>
       {items.length === 0 ? (
-        <p className="mt-2 text-sm text-slate-400">Merge your first ticket to unlock daily warm-ups.</p>
+        <p className="mt-2 text-sm text-slate-400">Daily warm-ups start after your first merged ticket.</p>
       ) : showDone ? (
         <WarmupDone session={session} history={warmupHistory(progress)} />
       ) : current ? (
