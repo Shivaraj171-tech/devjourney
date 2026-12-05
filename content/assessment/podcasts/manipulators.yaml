@@ -1,0 +1,567 @@
+id: manipulators
+title: Exam topics, out loud
+intro: A short episode for every exam walkthrough. Two hosts talk it through in plain words. Listen on the bus, then do the walkthrough.
+voices:
+- Maya
+- Dev
+episodes:
+- id: frames
+  ticket: s49-t01
+  title: Reading a frame off a picture
+  lines:
+  - who: Maya
+    say: 'Welcome back. Today, the question that opens almost every manipulators paper: write down the transform between two frames.'
+  - who: Dev
+    say: And the trick is that you hardly calculate anything. You read it.
+  - who: Maya
+    say: Read it how?
+  - who: Dev
+    say: A rotation matrix from frame zero to frame one has three columns. Column one is the x axis of frame one, written in frame zero. Column two is its y axis. Column three is its z axis.
+  - who: Maya
+    say: So if the problem says x one points to the right, and right is minus y zero...
+  - who: Dev
+    say: Then column one is zero, minus one, zero. Done. No sines, no cosines.
+  - who: Maya
+    say: And the fourth column of the four by four transform?
+  - who: Dev
+    say: Where the origin of frame one is, measured in frame zero. Then a bottom row of zero, zero, zero, one.
+  - who: Maya
+    say: In the walkthrough there is a table, a box on it, and a camera above. How do you get the box as the camera sees it?
+  - who: Dev
+    say: 'Chain them. T three two equals the inverse of T zero three, times T zero two. Read the subscripts: three to zero, then zero to two.'
+  - who: Maya
+    say: And people invert a four by four by hand?
+  - who: Dev
+    say: Please don't. Transpose the rotation part, and the new origin is minus R transpose times the old origin. That's the whole inverse.
+  - who: Maya
+    say: Any last check before moving on?
+  - who: Dev
+    say: Two. The columns should be unit length and at right angles. And the determinant must be plus one. If you get minus one, a sign is wrong.
+  - who: Maya
+    say: 'Read the columns, chain the subscripts, check the determinant. Next time: what happens when the camera turns.'
+- id: moving-frames
+  ticket: s49-t02
+  title: Turning about your own axis
+  lines:
+  - who: Maya
+    say: Last time we placed a camera above a box. Now the camera turns ninety degrees about its own z axis. What changes?
+  - who: Dev
+    say: Only the rotation part. It turns in place, so its origin, the last column, stays exactly where it was.
+  - who: Maya
+    say: And the new rotation is the old one times a rotation about z. But which side do we multiply on?
+  - who: Dev
+    say: This is the rule worth a mark on its own. A turn about the frame's own current axis goes on the right. Post multiply.
+  - who: Maya
+    say: And a turn about a fixed base axis?
+  - who: Dev
+    say: Goes on the left. Pre multiply.
+  - who: Maya
+    say: Here's the part that catches people. The camera looks down. So its z axis points down, opposite to the base z.
+  - who: Dev
+    say: Right. So turning counterclockwise about z three looks clockwise when you watch from above. If you multiply on the wrong side, you turn the camera the other way, and the x axis ends up pointing the opposite direction.
+  - who: Maya
+    say: The walkthrough shows both turns side by side once you answer that step.
+  - who: Dev
+    say: 'And then the box as seen by the turned camera: the box is still one point four metres straight ahead along z three. Only the in-plane directions swap.'
+  - who: Maya
+    say: Own axis, right side. Fixed axis, left side. Say it twice before the exam.
+- id: moved-objects
+  ticket: s49-t03
+  title: Moving the box, not the camera
+  lines:
+  - who: Maya
+    say: This time the camera stays put and the box moves. It turns ninety degrees about the vertical, and slides to a new spot given in the table's frame.
+  - who: Dev
+    say: 'Two separate pieces. First the turn. The vertical is the base z axis, a fixed axis. So the turn goes on the left: rotation about z zero, times the old rotation.'
+  - who: Maya
+    say: And the new position?
+  - who: Dev
+    say: It's given relative to frame one, the table corner. So you rotate that vector into base directions with R zero one, then add the table corner's origin.
+  - who: Maya
+    say: In numbers?
+  - who: Dev
+    say: The point is zero point three, zero point nine, zero point one in frame one. Rotated into the base frame it becomes zero point nine, minus zero point three, zero point one. Add the corner at zero point eight, zero point six, zero point nine, and the box centre lands at one point seven, zero point three, one point zero.
+  - who: Maya
+    say: Which is still on the table. Good sign.
+  - who: Dev
+    say: Always do that sanity check. The table top is at zero point nine metres, and the box centre is ten centimetres higher.
+  - who: Maya
+    say: 'Then the camera''s view of the moved box is the same chain as before: inverse of T zero three, times the new T zero two.'
+  - who: Dev
+    say: Moving an object changes its pose. Describing it from another frame doesn't move anything. Same matrix products, different meaning.
+- id: euler-rates
+  ticket: s49-t04
+  title: Why Euler rates are not omega
+  lines:
+  - who: Maya
+    say: Euler angles. We have Z Y Z angles phi, theta and psi, and their rates. Why can't we just stack the rates and call it the angular velocity?
+  - who: Dev
+    say: Because each rate spins the body about a different axis. Phi dot spins about the base z. Theta dot spins about the y axis after the first turn. Psi dot spins about the body's own z.
+  - who: Maya
+    say: And those axes aren't perpendicular.
+  - who: Dev
+    say: Exactly, and they move as the angles change. So omega is a matrix B times the three rates. The columns of B are those three axes, written in the base frame.
+  - who: Maya
+    say: Read them out.
+  - who: Dev
+    say: Column one is zero, zero, one. Column two is minus sine phi, cosine phi, zero. Column three is cosine phi sine theta, sine phi sine theta, cosine theta.
+  - who: Maya
+    say: With the numbers in the walkthrough, omega comes out about zero point zero eight four, zero point two eight, zero point three one, and its size about zero point four three radians per second.
+  - who: Dev
+    say: And the walkthrough draws the three rate vectors tip to tail, so you can see them add up to omega.
+  - who: Maya
+    say: Where does this break?
+  - who: Dev
+    say: The determinant of B is minus sine theta. So at theta equal to zero or one eighty degrees, the psi axis lines up with the base z. Two rates spin about the same axis, and you can't recover the rates from omega.
+  - who: Maya
+    say: That's the gimbal lock story, in one line of algebra.
+- id: dof
+  ticket: s49-t16
+  title: How many motors? Degrees of freedom
+  lines:
+  - who: Maya
+    say: 'Before any maths on an arm, one question decides the hardware: how many motors does this mechanism need?'
+  - who: Dev
+    say: Its degrees of freedom. And for most linkages one formula answers it, Gruebler's formula.
+  - who: Maya
+    say: Say it in words.
+  - who: Dev
+    say: Every moving body starts with m freedoms. Three in the plane, six in space. The ground doesn't move, so take N minus one bodies. Each joint removes m minus its own freedoms. Add it up and you get m times N minus one minus J, plus the sum of the joint freedoms.
+  - who: Maya
+    say: Try a four bar linkage.
+  - who: Dev
+    say: Four links counting the ground, four pin joints. Three times minus one, plus four. One. Turn the crank and everything else follows.
+  - who: Maya
+    say: A five bar?
+  - who: Dev
+    say: Two. It needs two motors, which is why fast pick and place arms use it with both motors on the ground.
+  - who: Maya
+    say: And a Stewart platform, the flight simulator kind?
+  - who: Dev
+    say: Spatial, so m is six. Fourteen links, eighteen joints, joint freedoms adding to thirty six. Six times minus five, plus thirty six. Six. The six leg lengths set the platform's position and orientation.
+  - who: Maya
+    say: Where does the formula fail?
+  - who: Dev
+    say: A parallelogram with an extra middle link, parallel and equal to the sides. The formula says zero, a rigid structure. But it moves. The extra link repeats a constraint that's already there, and the formula assumes every constraint is independent.
+  - who: Maya
+    say: So count with the formula, then look at the geometry.
+- id: dh
+  ticket: s49-t05
+  title: A DH table with a sliding joint
+  lines:
+  - who: Maya
+    say: Denavit Hartenberg. Everyone fears the table. Let's do one with a sliding joint.
+  - who: Dev
+    say: 'First, the transform for one link: rotate about z by theta, slide along z by d, slide along x by a, rotate about x by alpha. In that order.'
+  - who: Maya
+    say: And which one is the joint variable?
+  - who: Dev
+    say: For a turning joint, theta. For a sliding joint, d. The other three are constants.
+  - who: Maya
+    say: Where do the z axes go?
+  - who: Dev
+    say: z i minus one lies along the axis of joint i. For a turning joint, the axis it turns about. For a sliding joint, the direction it slides. That's why in the walkthrough, z one points along the arm.
+  - who: Maya
+    say: And x?
+  - who: Dev
+    say: Along the common normal from one z axis to the next. Then a is the distance between the z axes along x, and alpha is the angle between them about x.
+  - who: Maya
+    say: The table isn't unique, is it?
+  - who: Dev
+    say: No. Different valid choices give different tables, and the examiner should accept any valid one. But the tool position must come out the same.
+  - who: Maya
+    say: 'Which here is: x equals q two cosine q one, plus a three cosine of q one plus q three. And y is the same with sines.'
+  - who: Dev
+    say: At thirty degrees, half a metre, and forty five degrees, that's about zero point five one one, zero point five four zero metres. Always check the table against plain geometry like that.
+- id: jacobian
+  ticket: s49-t13
+  title: 'The Jacobian: speeds, singularities and forces'
+  lines:
+  - who: Maya
+    say: One matrix, three exam questions. The Jacobian.
+  - who: Dev
+    say: 'It answers: if the joints turn this fast, how fast does the tip move? Column one is how the tip moves when only joint one turns. Column two, only joint two.'
+  - who: Maya
+    say: For a two link arm, you just differentiate x and y.
+  - who: Dev
+    say: Yes. With links of half a metre and forty centimetres, at thirty and sixty degrees, link two points straight up. The Jacobian comes out minus zero point six five, minus zero point four on the top row, and zero point four three three, zero, on the bottom.
+  - who: Maya
+    say: Question two is always singularities.
+  - who: Dev
+    say: The determinant of a two link Jacobian is l one times l two times sine q two. It is zero when q two is zero or one eighty degrees, stretched out or folded back. There the tip simply can't move along the line of the arm.
+  - who: Maya
+    say: And if you want the tip to go straight up at ten centimetres per second?
+  - who: Dev
+    say: Invert the Jacobian. Here that gives about zero point two three and minus zero point three eight radians per second. But only for this instant. Hold those speeds for a second and the tip drifts sideways, because the Jacobian changes as the arm moves.
+  - who: Maya
+    say: And forces?
+  - who: Dev
+    say: Use the transpose. Torques equal J transposed times the force. Push up with ten newtons and joint one needs about four point three newton metres, while joint two needs nothing, because the force runs straight through it.
+  - who: Maya
+    say: Speeds use J or its inverse. Forces use the transpose. That line alone saves marks.
+- id: inverse-kinematics
+  ticket: s49-t14
+  title: 'Working backwards: inverse kinematics'
+  lines:
+  - who: Maya
+    say: Now the reverse question. We know where the tip must be. What are the joint angles?
+  - who: Dev
+    say: First check it can reach. The tip lives in a ring around the base, from l one minus l two to l one plus l two. For our arm, ten centimetres to ninety.
+  - who: Maya
+    say: The target is zero point six, zero point three. About sixty seven centimetres away. Inside.
+  - who: Dev
+    say: Then the law of cosines gives q two. Cosine q two equals x squared plus y squared, minus l one squared, minus l two squared, all over two l one l two. Here that's exactly zero point one.
+  - who: Maya
+    say: And cosine has two angles.
+  - who: Dev
+    say: Right, plus or minus about eighty four point three degrees. Two elbows. Then q one is the direction to the target, found with a tan two, minus the angle the elbow adds.
+  - who: Maya
+    say: Why insist on a tan two?
+  - who: Dev
+    say: Because plain arc tangent of y over x can't tell opposite quadrants apart. A tan two looks at both signs.
+  - who: Maya
+    say: So the two answers are?
+  - who: Dev
+    say: About minus nine point eight and plus eighty four point three degrees, or about sixty three and minus eighty four point three. The second puts the elbow above the line to the target. Papers name these differently, so say which one you mean.
+  - who: Maya
+    say: And if the target is a metre away?
+  - who: Dev
+    say: Cosine q two comes out bigger than one. No angle has that cosine, so there's no solution. Always check that before pressing a cos on the calculator.
+- id: manipulability
+  ticket: s49-t21
+  title: 'Where the arm is strong: manipulability'
+  lines:
+  - who: Maya
+    say: The welding path crawls near the table's edge and the joints spike. What's going on?
+  - who: Dev
+    say: 'The arm is close to a singularity. Manipulability measures how close: the square root of the determinant of J times J transposed. For a two link arm that''s l one times l two times the sine of q two.'
+  - who: Maya
+    say: So zero when the arm is straight or folded, and biggest at ninety degrees.
+  - who: Dev
+    say: 'Right. And the singular values of J give the shape of the velocity ellipse: how easily the tip moves in each direction. Their product is the manipulability.'
+  - who: Maya
+    say: Now a three link arm in the plane. One joint too many for a two dimensional task.
+  - who: Dev
+    say: So infinitely many joint speeds give the same tip speed. The pseudo inverse, J transposed times the inverse of J J transposed, picks the one with the smallest joint speeds. In the walkthrough it comes out as zero, minus zero point two five, plus zero point two five.
+  - who: Maya
+    say: And the rest of the solutions?
+  - who: Dev
+    say: Add anything from the null space. The joints move, the tip doesn't. Use it to dodge joint limits or obstacles.
+  - who: Maya
+    say: Back to the crawl near the edge.
+  - who: Dev
+    say: With the arm almost straight, pulling the tip in at ten centimetres per second needs about thirteen radians per second with the plain inverse. Damped least squares adds a small term before inverting. The joints slow to about five, and the tip moves slower than asked. That's the trade.
+- id: cubic
+  ticket: s49-t06
+  title: 'The cubic: start and stop at rest'
+  lines:
+  - who: Maya
+    say: Trajectories. Move a joint from ten degrees to seventy in three seconds, starting and ending at rest.
+  - who: Dev
+    say: 'Four conditions: position and speed at both ends. A cubic has four coefficients, so it fits exactly.'
+  - who: Maya
+    say: And the coefficients?
+  - who: Dev
+    say: a zero is the start. a one is zero, because it starts at rest. a two is three times the distance over t f squared. a three is minus two times the distance over t f cubed.
+  - who: Maya
+    say: With sixty degrees in three seconds, a two is twenty and a three is about minus four point four four.
+  - who: Dev
+    say: 'Halfway, at one and a half seconds, it''s at forty degrees, exactly the middle. And the top speed is there too: one and a half times sixty over three, thirty degrees per second.'
+  - who: Maya
+    say: So what's wrong with it?
+  - who: Dev
+    say: The acceleration. It's a straight line from plus forty to minus forty degrees per second squared. At the start it jumps from zero to forty in an instant. That jump is an infinite jerk, and it shakes the payload.
+  - who: Maya
+    say: Which is why next time we need more coefficients.
+- id: quintic
+  ticket: s49-t07
+  title: 'The quintic: gentle at both ends'
+  lines:
+  - who: Maya
+    say: Last time the cubic's acceleration jumped at the ends. How do we fix it?
+  - who: Dev
+    say: 'Ask for zero acceleration at both ends as well. That''s six conditions, so six coefficients: a quintic.'
+  - who: Maya
+    say: For a rest to rest move, there's a neat form.
+  - who: Dev
+    say: Write s for time over t f. Then q is the start plus the distance times ten s cubed, minus fifteen s to the fourth, plus six s to the fifth.
+  - who: Maya
+    say: For ninety degrees in two seconds, a three is one hundred twelve point five, a four is minus eighty four point three seven five, and a five is sixteen point eight seven five.
+  - who: Dev
+    say: The price is speed. The quintic peaks at one point eight seven five times the distance over t f. Here about eighty four degrees per second, against sixty seven and a half for the cubic.
+  - who: Maya
+    say: And the acceleration?
+  - who: Dev
+    say: This surprises people. The quintic's peak acceleration is actually a bit lower than the cubic's jump. About five point seven seven, against six, in units of distance over t f squared. And the quintic starts and ends at zero, smoothly.
+  - who: Maya
+    say: 'So: a little faster in the middle, much kinder at the ends.'
+- id: lspb
+  ticket: s49-t08
+  title: Cruise in the middle, blends at the ends
+  lines:
+  - who: Maya
+    say: Real robots like to cruise. Ramp up, hold a speed, ramp down. On a speed graph, that's a trapezoid.
+  - who: Dev
+    say: And the position is a parabola, a straight line, then another parabola. That's why it's called linear segments with parabolic blends.
+  - who: Maya
+    say: Sixty degrees in four seconds at twenty degrees per second. How long is the blend?
+  - who: Dev
+    say: 't b equals q zero minus q f plus V t f, all over V. That''s one second. The blend acceleration is V over t b: twenty degrees per second squared.'
+  - who: Maya
+    say: Which cruise speeds are allowed?
+  - who: Dev
+    say: More than the distance over the time, or you can't arrive. At most twice that, or the ramps overlap. Here, more than fifteen and up to thirty.
+  - who: Maya
+    say: And exactly at thirty?
+  - who: Dev
+    say: The blend is half the time. No cruise at all. Full acceleration, then full braking. A triangle, sometimes called bang bang.
+  - who: Maya
+    say: The distance check is the area under the speed graph. Always do it.
+- id: arrive-moving
+  ticket: s49-t09
+  title: Arriving while still moving
+  lines:
+  - who: Maya
+    say: 'A twist on the blend: the joint must arrive still moving, at one radian per second, say, to hand over to the next segment.'
+  - who: Dev
+    say: Same idea. Ramp up from rest, cruise at V, then over the last blend, ease from V down to the arrival speed instead of to zero.
+  - who: Maya
+    say: How do we find V?
+  - who: Dev
+    say: Area under the speed graph again. In the walkthrough's profile, V times t f minus t b, plus the arrival speed times t b over two, equals the distance.
+  - who: Maya
+    say: With four radians, three seconds, one second blends, and arrival at one radian per second?
+  - who: Dev
+    say: V is one point seven five radians per second. Then the last parabola's coefficients follow from matching speed and position at the join.
+  - who: Maya
+    say: Something worth saying about this kind of question.
+  - who: Dev
+    say: Yes. If neither the blend time nor the acceleration is given, you have one equation and two unknowns. Pick one, say which one you picked, and solve. If a paper seems to leave it open, ask the examiner or state your assumption.
+- id: potential-fields
+  ticket: s49-t10
+  title: Pushed by an obstacle
+  lines:
+  - who: Maya
+    say: Path planning with potential fields. The goal pulls, the obstacle pushes.
+  - who: Dev
+    say: 'The pull on each frame origin is a spring toward where that origin should end up: minus zeta times the difference.'
+  - who: Maya
+    say: And the push?
+  - who: Dev
+    say: 'Only inside a radius of influence, rho nought. Inside it, the push grows fast as you get closer: one over rho minus one over rho nought, times one over rho squared, pointing away from the obstacle.'
+  - who: Maya
+    say: Forces live in space. Joints need torques.
+  - who: Dev
+    say: Multiply each force by its origin's Jacobian transposed and add them up. That's virtual work.
+  - who: Maya
+    say: In the walkthrough, the tip starts zero point six metres from the obstacle, inside the one metre radius, so it gets pushed. The elbow is one point six metres away, so it feels nothing.
+  - who: Dev
+    say: Then one gradient step of a tenth of a radian, and the animation keeps stepping. Here it gets within a tenth of a radian of the goal in about forty five steps, and the links stay more than half a metre from the obstacle.
+  - who: Maya
+    say: But that's this case.
+  - who: Dev
+    say: Right. Two warnings. Forces can cancel before the goal, a local minimum, and the arm just stops. And watching only the origins misses the middle of a link. Add a repulsive point at the closest spot on each link.
+- id: planners
+  ticket: s49-t19
+  title: 'Finding a way round: A star, RRT and PRM'
+  lines:
+  - who: Maya
+    say: Potential fields can trap the arm in a local minimum. Today, planners that search instead.
+  - who: Dev
+    say: Start with A star on a small graph. Each node has g, the cost so far, and h, a guess of the cost to go. Always expand the open node with the smallest g plus h.
+  - who: Maya
+    say: In the walkthrough, S first, then A with f eight. Expanding A finds a cheaper way to B, so B's f drops from ten to nine.
+  - who: Dev
+    say: 'Then C, then the goal, for a path of cost ten. And one rule people forget: stop when the goal comes off the list, not when you first see it.'
+  - who: Maya
+    say: Why trust the answer?
+  - who: Dev
+    say: Because the heuristic never overestimates. That's called admissible, and it guarantees the cheapest path. With h equal to zero you get Dijkstra, which is also optimal but searches more. On the walkthrough's grid, Dijkstra opens a hundred and seventy eight cells, A star only eighty one.
+  - who: Maya
+    say: And when the space is too big for a grid?
+  - who: Dev
+    say: 'Sample it. An RRT grows a tree: pick a random point, find the nearest node, and step a fixed distance towards it if that''s collision free.'
+  - who: Maya
+    say: RRT star?
+  - who: Dev
+    say: It also picks the cheapest parent and rewires neighbours, so as samples grow the path tends to the best one. Plain RRT stays jagged.
+  - who: Maya
+    say: And PRM?
+  - who: Dev
+    say: A road map of random free configurations, built once and searched many times. Good when the same cell gets many queries.
+  - who: Maya
+    say: 'All of them plan for one point: the joint vector q in configuration space.'
+- id: inertia
+  ticket: s49-t20
+  title: How heavy does it feel? The inertia tensor
+  lines:
+  - who: Maya
+    say: Before the dynamics, each link needs its inertia. Our forearm is roughly a box, two kilograms, forty centimetres long.
+  - who: Dev
+    say: About its centre, I z z is the mass times the sum of the squares of the two sides across the axis, over twelve. That's about zero point zero two eight.
+  - who: Maya
+    say: But the link turns about the elbow, not its centre.
+  - who: Dev
+    say: So use the parallel axis theorem. Add the mass times the distance squared. Twenty centimetres, so add zero point zero eight, for about zero point one zero eight.
+  - who: Maya
+    say: And the thin rod formula, m l squared over three?
+  - who: Dev
+    say: Close, zero point one zero seven. It just ignores the width.
+  - who: Maya
+    say: What about the off diagonal terms?
+  - who: Dev
+    say: Products of inertia. About the centre of a symmetric box they're zero. Move to a point that's off in both x and y, and minus m d x d y appears. Watch the sign convention, books differ.
+  - who: Maya
+    say: And if the link turns?
+  - who: Dev
+    say: 'The tensor turns with it: R I R transposed. That''s why dynamics writes it in a frame fixed to the link, where it''s constant.'
+- id: christoffel
+  ticket: s49-t11
+  title: Christoffel symbols and why N is skew
+  lines:
+  - who: Maya
+    say: Dynamics. The Coriolis and centrifugal matrix C, built from Christoffel symbols. Why does anyone care?
+  - who: Dev
+    say: Let's do the how, then the why. Each symbol c i j k is a half of three partial derivatives of the inertia matrix. Then the k j entry of C is the sum over i of c i j k times q dot i.
+  - who: Maya
+    say: For the planar two link arm in the walkthrough?
+  - who: Dev
+    say: Only two entries of M depend on q two. Write h for minus p three sine q two. Then C's first row is h q two dot, and h times q one dot plus q two dot. The second row is minus h q one dot, and zero.
+  - who: Maya
+    say: And the famous property.
+  - who: Dev
+    say: M dot minus two C is skew symmetric. Its diagonal is zero and its off diagonal entries are opposite. So q dot transposed, N, q dot is zero, always.
+  - who: Maya
+    say: Which means...
+  - who: Dev
+    say: The rate of change of kinetic energy equals the power the motors put in, plus gravity's work. The arm can't create energy on its own. It's passive.
+  - who: Maya
+    say: And in practice?
+  - who: Dev
+    say: 'Controllers for robots that people guide by hand lean on that. The walkthrough''s chart shows it: with C, free motion keeps exactly the same kinetic energy. Leave C out, and energy appears from nowhere.'
+- id: power-cut
+  ticket: s49-t12
+  title: 'Power cut: how far does it drop?'
+  lines:
+  - who: Maya
+    say: A two link arm, held out straight, and the power fails. How far does it drop before the brakes catch it?
+  - who: Dev
+    say: Forward dynamics. At rest with no torque, the velocity terms vanish, so the acceleration is minus M inverse times gravity's torque.
+  - who: Maya
+    say: In the walkthrough that's about minus twenty six point seven five for the first joint, and plus forty point one for the second.
+  - who: Dev
+    say: Plus for the second because it's measured relative to the first. Link one drops and link two whips up relative to it. The tip's vertical acceleration is about minus eight point oh three metres per second squared.
+  - who: Maya
+    say: So in twenty milliseconds?
+  - who: Dev
+    say: Half a t squared. About one point six millimetres. And to stay under five millimetres, the brakes must engage within about thirty five milliseconds. A full simulation agrees closely over that short time.
+  - who: Maya
+    say: Then the integrators.
+  - who: Dev
+    say: Explicit Euler moves position with the old speed. Semi implicit Euler updates speed first and moves with the new one. Same cost per step.
+  - who: Maya
+    say: And physics engines prefer the second one.
+  - who: Dev
+    say: Because with a small enough step its energy error stays bounded, while explicit Euler keeps adding energy. But it's not magic. With a ten millisecond step, this arm blows up even with semi implicit Euler. The chart at the end of the walkthrough shows both.
+- id: control
+  ticket: s49-t15
+  title: 'Holding the arm up: PD, gravity and computed torque'
+  lines:
+  - who: Maya
+    say: The arm is built and modelled. Now hold it still at a target angle.
+  - who: Dev
+    say: The first try is PD. Torque is K p times the error, minus K d times the speed.
+  - who: Maya
+    say: And the arm sags.
+  - who: Dev
+    say: It does. PD only pushes when there is an error, and gravity pulls all the time. So the arm settles where K p times the error equals the gravity torque. In the walkthrough that's about five point six degrees below the target.
+  - who: Maya
+    say: The fix?
+  - who: Dev
+    say: Gravity compensation. Add the model's gravity torque to the PD law. Gravity cancels, and the arm settles exactly on target, as long as the model is right.
+  - who: Maya
+    say: Then tuning. What does damping do?
+  - who: Dev
+    say: 'With gravity cancelled, the error behaves like a mass on a spring with a damper. The natural frequency is the square root of K p over I. The damping ratio is K d over two times the square root of K p times I. At one, it''s critically damped: fastest with no overshoot.'
+  - who: Maya
+    say: And with too little damping?
+  - who: Dev
+    say: It overshoots. With a damping ratio of zero point four, about twenty five percent. The walkthrough's chart shows both responses side by side.
+  - who: Maya
+    say: Computed torque goes further.
+  - who: Dev
+    say: 'Yes. Feed forward the whole model: the inertia times the desired acceleration plus the PD terms, then add the velocity and gravity terms. If the model is exact, the error obeys the same simple linear equation at every pose, one copy per joint.'
+  - who: Maya
+    say: And the integral term?
+  - who: Dev
+    say: It removes the steady error from constant loads, but too much of it overshoots, and with saturated motors it winds up.
+- id: force
+  ticket: s49-t17
+  title: 'Pressing on a wall: impedance control'
+  lines:
+  - who: Maya
+    say: Position control can't do contact. A millimetre of error into a stiff panel is a huge force.
+  - who: Dev
+    say: So impedance control makes the tool behave like a spring and damper around a virtual point, x nought. Put x nought two centimetres behind the wall.
+  - who: Maya
+    say: With a stiffness of five hundred newtons per metre, the tool presses with five hundred times zero point zero two. Ten newtons.
+  - who: Dev
+    say: If the wall gives a little, the two springs share the squeeze, and the force drops to about nine and a half newtons. And to press with fifteen, move x nought to three centimetres behind.
+  - who: Maya
+    say: Then the constraints.
+  - who: Dev
+    say: 'Sliding along a frictionless wall, the task fixes two things. You can''t move into the wall, and nothing resists sliding. Those are the natural constraints. You choose the rest: how hard to push, and how fast to slide. Those are artificial.'
+  - who: Maya
+    say: 'And a hybrid controller splits the directions: force control along the normal, position control along the wall.'
+  - who: Dev
+    say: Last, admittance is the mirror image. Measure force, command motion. It suits stiff industrial arms that only take position commands, but against a very stiff surface it can chatter.
+- id: visual-servoing
+  ticket: s49-t18
+  title: 'Steering by the picture: visual servoing'
+  lines:
+  - who: Maya
+    say: The part is a few millimetres off each time, and the wrist camera can see it.
+  - who: Dev
+    say: 'Visual servoing moves the camera until the picture looks right. First, projection: u is the focal length times X over Z. Our corner lands at eighty pixels.'
+  - who: Maya
+    say: And when the camera moves?
+  - who: Dev
+    say: The interaction matrix maps the camera's six velocities to how the point moves in the image. Move forward at zero point one metres per second and the point drifts outward at four pixels per second. Roll about the axis and it circles the centre.
+  - who: Maya
+    say: Only the translation terms contain the depth Z.
+  - who: Dev
+    say: Right, near points slide faster than far ones. A single image can't measure Z, so it's estimated. And each point gives two equations, so six degrees of freedom need three points, four in practice.
+  - who: Maya
+    say: The control law?
+  - who: Dev
+    say: Camera velocity equals minus k times the pseudo inverse of L times the error. With an exact L, the error decays exponentially. With k of zero point five, it's down to ten percent after about four point six seconds.
+- id: learning
+  ticket: s49-t22
+  title: 'Learning to move: an overview'
+  lines:
+  - who: Maya
+    say: Last episode, and a different kind. An overview of robots that learn, the area moving fastest. Treat it as a map, and check current papers for the details.
+  - who: Dev
+    say: The simplest idea is behaviour cloning. A person demonstrates, the robot records what it saw and what the person did, and a model learns to map one to the other. It's supervised learning.
+  - who: Maya
+    say: What goes wrong?
+  - who: Dev
+    say: Its small mistakes take it to states the person never showed. There it has no good data, so the mistakes grow. In the walkthrough's toy, the cloned policy fails every test run, while the expert never does.
+  - who: Maya
+    say: And DAgger fixes that.
+  - who: Dev
+    say: Run the learner, ask the expert what it should have done in the states it actually reached, add those to the data, retrain. In the toy, one round is enough.
+  - who: Maya
+    say: Then reinforcement learning.
+  - who: Dev
+    say: Learning from reward by trial and error. Q learning nudges each value towards the reward plus the discounted best value of the next state. Real robots can't afford millions of trials, so most of it happens in simulation.
+  - who: Maya
+    say: And the gap between simulation and reality?
+  - who: Dev
+    say: Domain randomisation. Vary masses, friction and lighting while training, so the real world is just one more variation.
+  - who: Maya
+    say: And the big models people talk about?
+  - who: Dev
+    say: Vision language action models take camera images and a written instruction and output actions. But they usually set targets, and a classical controller, the kind from this course, tracks them fast and safely.
+  - who: Maya
+    say: So the rest of the course still matters. Now try a mock paper in the exam room.

@@ -1,0 +1,210 @@
+problem: |-
+  The planar 2R arm from the Jacobian problem (**l1 = 0.5 m, l2 = 0.4 m**, q2 measured from link 1) must put its tip at **(0.6, 0.3) m**.
+
+  **(a)** Is the target reachable?
+
+  **(b)** Find both solutions (q1, q2), in degrees.
+
+  **(c)** Which one is "elbow up"?
+
+  **(d)** What happens to the method if the target is (1.0, 0) m?
+figures:
+- kind: arm
+  name: ik_reach
+  title: Where the tip can reach
+  caption: The shaded ring runs from |l1 - l2| = 0.1 m to l1 + l2 = 0.9 m. The target (0.6, 0.3) is inside it.
+  lengths: [0.5, 0.4]
+  frames:
+  - [0.0, 0.0]
+  target: &id001 [0.6, 0.3]
+  trail: false
+steps:
+- id: reach
+  title: Can it reach?
+  body: 'The tip can be anywhere in a ring around the base: from |l1 - l2| (folded) to l1 + l2 (stretched out). Compare the distance r = √(x² + y²) with those.'
+  ask: Is (0.6, 0.3) reachable?
+  answer:
+    kind: choice
+    choices:
+    - 'Yes: r ≈ 0.671 m lies between 0.1 m and 0.9 m.'
+    - 'No: r ≈ 0.671 m is more than l1 = 0.5 m.'
+    - Only if q2 = 0.
+    answer: 0
+  hint: The limits are l1 - l2 = 0.1 m and l1 + l2 = 0.9 m.
+  mistakes: []
+  explain: 'r = √0.45 ≈ 0.671 m, inside the ring [0.1, 0.9] m: two solutions (one per elbow).'
+- id: cos_q2
+  title: q2 from the law of cosines
+  body: |-
+    The triangle base, elbow, tip has sides l1, l2 and r. The law of cosines gives
+
+    ```text
+    cos q2 = (x² + y² - l1² - l2²) / (2 l1 l2)
+    ```
+  ask: Type cos q2.
+  answer:
+    kind: number
+    answer: 0.1
+    tol: 0.002
+  hint: (0.36 + 0.09 - 0.25 - 0.16) / (2 × 0.5 × 0.4).
+  mistakes:
+  - answer: -0.1
+    say: 'Sign: with q2 measured from link 1, it is + (x² + y² - l1² - l2²). The interior angle of the triangle is 180° - q2.'
+  explain: cos q2 = 0.04 / 0.4 = 0.1.
+- id: q2
+  title: Two elbows
+  body: cos q2 = 0.1 has two solutions, q2 = ± acos(0.1). Take the positive one first.
+  ask: Type q2 (degrees), the positive solution.
+  answer:
+    kind: number
+    answer: 84.2608
+    tol: 0.1
+  hint: acos(0.1) in degrees.
+  mistakes: []
+  explain: q2 = acos(0.1) ≈ 84.26°. The other elbow is q2 ≈ -84.26°.
+- id: q1
+  title: q1 with atan2
+  body: |-
+    q1 is the direction to the target minus the angle the elbow adds:
+
+    ```text
+    q1 = atan2(y, x) - atan2(l2 sin q2, l1 + l2 cos q2)
+    ```
+
+    Use atan2, not atan(y/x): atan2 keeps track of the quadrant.
+  ask: Type q1 (degrees) for q2 ≈ 84.26°.
+  answer:
+    kind: number
+    answer: -9.8262
+    tol: 0.1
+  hint: atan2(0.3, 0.6) ≈ 26.57°; atan2(0.398, 0.54) ≈ 36.39°.
+  mistakes:
+  - answer: 62.959
+    say: You added the elbow angle. For q2 > 0 the elbow bends the tip counterclockwise, so subtract it.
+  explain: q1 ≈ 26.57° - 36.39° = -9.83°.
+- id: other
+  title: The other solution
+  body: Repeat with q2 ≈ -84.26°. The second atan2 changes sign.
+  ask: Type (q1, q2) in degrees for the other solution.
+  answer:
+    kind: vector
+    answer: [62.9563, -84.2608]
+    tol: 0.1
+    labels:
+    - q1
+    - q2
+  hint: q1 = 26.57° + 36.39°.
+  mistakes: []
+  explain: '(q1, q2) ≈ (62.96°, -84.26°). Plug both back into the forward kinematics: each gives (0.6, 0.3).'
+  figures:
+  - kind: arm
+    name: ik_down
+    title: 'Solution 1: (-9.83°, 84.26°)'
+    caption: Elbow below the line to the target.
+    lengths: [0.5, 0.4]
+    frames:
+    - [-0.1715, 1.4706]
+    target: *id001
+    trail: false
+  - kind: arm
+    name: ik_up
+    title: 'Solution 2: (62.96°, -84.26°)'
+    caption: 'Elbow above the line to the target: elbow up.'
+    lengths: [0.5, 0.4]
+    frames:
+    - [1.0988, -1.4706]
+    target: *id001
+    trail: false
+- id: elbow_up
+  title: Which is elbow up?
+  body: Find each elbow, (l1 cos q1, l1 sin q1), and see which side of the line from the base to the target it is on.
+  ask: Which solution is elbow up (elbow above the base-to-target line)?
+  answer:
+    kind: choice
+    choices:
+    - (-9.83°, 84.26°)
+    - (62.96°, -84.26°)
+    - 'Both: they are mirror images in the x axis.'
+    answer: 1
+  hint: The line to the target rises at 26.57°. Which q1 puts the elbow above that?
+  mistakes: []
+  explain: q1 = 62.96° puts the elbow at (0.227, 0.445) m, above the line. With this angle convention, elbow up has q2 < 0. Papers differ on the name, so say which you mean.
+- id: too_far
+  title: A target out of reach
+  body: Try the same formula for (1.0, 0) m.
+  ask: Type cos q2 for (1.0, 0).
+  answer:
+    kind: number
+    answer: 1.475
+    tol: 0.003
+  hint: (1.0 - 0.25 - 0.16) / 0.4.
+  mistakes: []
+  explain: 'cos q2 = 1.475 > 1: no real q2. The target is beyond l1 + l2 = 0.9 m. Always check |cos q2| ≤ 1 before taking acos.'
+  figures:
+  - kind: arm
+    name: ik_far
+    title: (1.0, 0) is out of reach
+    caption: 'Stretched out, the tip gets to 0.9 m and no further: cos q2 would have to be 1.475.'
+    lengths: [0.5, 0.4]
+    frames:
+    - [0.0, 0.0]
+    target: [1.0, 0.0]
+    trail: false
+solution: |-
+  **(a)** r = √(0.6² + 0.3²) ≈ 0.671 m, and 0.1 ≤ 0.671 ≤ 0.9: reachable, two solutions.
+
+  **(b)**
+
+  ```text
+  cos q2 = (0.45 - 0.25 - 0.16) / (2 × 0.5 × 0.4) = 0.1      q2 = ± 84.26°
+  q1 = atan2(0.3, 0.6) - atan2(0.4 sin q2, 0.5 + 0.4 cos q2)
+     = 26.57° - 36.39° = -9.83°     (q2 = +84.26°)
+     = 26.57° + 36.39° = 62.96°     (q2 = -84.26°)
+  ```
+
+  Check: both give the tip at (0.6, 0.3).
+
+  **(c)** (62.96°, -84.26°): its elbow (0.227, 0.445) is above the base-to-target line.
+
+  **(d)** cos q2 = 1.475 > 1: no solution, the target is out of reach (r = 1.0 > 0.9 m).
+verify: |
+  import math
+  # Inverse kinematics of a planar 2R arm (l1 = 0.5 m, l2 = 0.4 m) for the target (0.6, 0.3) m.
+  l1, l2 = 0.5, 0.4
+  x, y = 0.6, 0.3
+  r = math.hypot(x, y)
+  reachable = abs(l1 - l2) <= r <= l1 + l2
+  assert reachable
+
+  c2 = (x * x + y * y - l1 * l1 - l2 * l2) / (2 * l1 * l2)
+  q2a = math.acos(c2)                      # one elbow (q2 > 0)
+  q1a = math.atan2(y, x) - math.atan2(l2 * math.sin(q2a), l1 + l2 * math.cos(q2a))
+  q2b = -q2a                               # the other elbow
+  q1b = math.atan2(y, x) - math.atan2(l2 * math.sin(q2b), l1 + l2 * math.cos(q2b))
+
+  def tip(a, b):
+      return [l1 * math.cos(a) + l2 * math.cos(a + b), l1 * math.sin(a) + l2 * math.sin(a + b)]
+
+  for a, b in ((q1a, q2a), (q1b, q2b)):
+      assert all(abs(u - v) < 1e-12 for u, v in zip(tip(a, b), (x, y)))
+
+  # Which elbow is above the line from the base to the target? (cross product sign)
+  def elbow_above(a):
+      ex, ey = l1 * math.cos(a), l1 * math.sin(a)
+      return x * ey - y * ex > 0
+  assert elbow_above(q1b) and not elbow_above(q1a)
+
+  # A target out of reach: (1.0, 0) m.
+  c2_far = (1.0 - l1 * l1 - l2 * l2) / (2 * l1 * l2)
+  assert c2_far > 1
+
+  deg = math.degrees
+  answers = {
+      "reach": 0,
+      "cos_q2": c2,
+      "q2": deg(q2a),
+      "q1": deg(q1a),
+      "other": [deg(q1b), deg(q2b)],
+      "elbow_up": 1,
+      "too_far": c2_far,
+  }

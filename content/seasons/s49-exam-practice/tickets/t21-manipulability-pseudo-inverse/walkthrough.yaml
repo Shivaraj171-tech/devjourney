@@ -1,0 +1,274 @@
+problem: |-
+  A planar 2R arm has l₁ = 0.6 m and l₂ = 0.4 m. Its manipulability is w = √det(J Jᵀ), and the singular values of J are the half-axes of its velocity ellipse.
+
+  **(a)** Find w at q₂ = 60°. **(b)** Which elbow angle maximises w? **(c)** Find the largest singular value of J at q = (0, 90°).
+
+  A planar 3R arm (all links 0.4 m) is redundant for a 2D tip task. At q = (0, 90°, -90°) its Jacobian is
+
+  ```text
+  J = [ -0.4  -0.4   0   ]
+      [  0.8   0.4   0.4 ]
+  ```
+
+  **(d)** Find the minimum-norm joint speeds q̇ = J⁺ ẋ, J⁺ = Jᵀ (J Jᵀ)⁻¹, for ẋ = (0.1, 0) m/s. **(e)** What does adding (I - J⁺ J) z do?
+
+  **(f)** Back on the 2R arm at q = (0, 2°), how fast must the joints turn to pull the tip towards the base at 0.1 m/s with J⁻¹, and what does damped least squares change? **(g)** For a 6-dof arm with a spherical wrist, how do singularities split?
+steps:
+- id: w
+  title: Manipulability
+  body: |-
+    For a square J, √det(J Jᵀ) = |det J|. For the 2R arm that is
+
+    ```text
+    w = l₁ l₂ |sin q₂|
+    ```
+
+    It doesn't depend on q₁: turning the whole arm changes nothing.
+  ask: Type w at q₂ = 60°.
+  answer:
+    kind: number
+    answer: 0.2078
+    tol: 0.0005
+  hint: 0.6 × 0.4 × sin 60°.
+  mistakes:
+  - answer: 0.12
+    say: 'That''s sin 30°. Use q₂ = 60°: sin 60° ≈ 0.866.'
+  explain: 'w = 0.24 × 0.866 ≈ 0.2078 m². It is the area of the velocity ellipse divided by π: how much tip velocity a unit of joint speed buys, in all directions together.'
+- id: best
+  title: The best elbow
+  body: w = l₁ l₂ |sin q₂| is largest where |sin q₂| = 1.
+  ask: Type the elbow angle q₂ (degrees, between 0 and 180) that maximises w.
+  answer:
+    kind: number
+    answer: 90
+    tol: 0.5
+  hint: Where is sin largest?
+  mistakes:
+  - answer: 0
+    say: 'At 0° the arm is straight: that''s the singularity, where w = 0.'
+  explain: 'q₂ = 90°: the forearm at right angles to the upper arm, far from both singularities (0° and 180°). Designers pick working poses around there.'
+  figures:
+  - kind: chart
+    name: manip
+    title: Manipulability w = l₁ l₂ |sin q₂|
+    caption: Zero with the arm straight (0°) or folded (180°), largest at 90°.
+    x_label: q₂ (°)
+    y_label: w (m²)
+    series:
+    - label: w
+      xs: [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0, 29.0, 30.0, 31.0, 32.0, 33.0, 34.0, 35.0, 36.0, 37.0, 38.0, 39.0, 40.0, 41.0, 42.0, 43.0, 44.0, 45.0, 46.0, 47.0, 48.0, 49.0, 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0, 69.0, 70.0, 71.0, 72.0, 73.0, 74.0, 75.0, 76.0, 77.0, 78.0, 79.0, 80.0, 81.0, 82.0, 83.0, 84.0, 85.0, 86.0, 87.0, 88.0, 89.0, 90.0, 91.0, 92.0, 93.0, 94.0, 95.0, 96.0, 97.0, 98.0, 99.0, 100.0, 101.0, 102.0, 103.0, 104.0, 105.0, 106.0, 107.0, 108.0, 109.0, 110.0, 111.0, 112.0, 113.0, 114.0, 115.0, 116.0, 117.0, 118.0, 119.0, 120.0, 121.0, 122.0, 123.0, 124.0, 125.0, 126.0, 127.0, 128.0, 129.0, 130.0, 131.0, 132.0, 133.0, 134.0, 135.0, 136.0, 137.0, 138.0, 139.0, 140.0, 141.0, 142.0, 143.0, 144.0, 145.0, 146.0, 147.0, 148.0, 149.0, 150.0, 151.0, 152.0, 153.0, 154.0, 155.0, 156.0, 157.0,
+        158.0, 159.0, 160.0, 161.0, 162.0, 163.0, 164.0, 165.0, 166.0, 167.0, 168.0, 169.0, 170.0, 171.0, 172.0, 173.0, 174.0, 175.0, 176.0, 177.0, 178.0, 179.0]
+      ys: [0.0042, 0.0084, 0.0126, 0.0167, 0.0209, 0.0251, 0.0292, 0.0334, 0.0375, 0.0417, 0.0458, 0.0499, 0.054, 0.0581, 0.0621, 0.0662, 0.0702, 0.0742, 0.0781, 0.0821, 0.086, 0.0899, 0.0938, 0.0976, 0.1014, 0.1052, 0.109, 0.1127, 0.1164, 0.12, 0.1236, 0.1272, 0.1307, 0.1342, 0.1377, 0.1411, 0.1444, 0.1478, 0.151, 0.1543, 0.1575, 0.1606, 0.1637, 0.1667, 0.1697, 0.1726, 0.1755, 0.1784, 0.1811, 0.1839, 0.1865, 0.1891, 0.1917, 0.1942, 0.1966, 0.199, 0.2013, 0.2035, 0.2057, 0.2078, 0.2099, 0.2119, 0.2138, 0.2157, 0.2175, 0.2193, 0.2209, 0.2225, 0.2241, 0.2255, 0.2269, 0.2283, 0.2295, 0.2307, 0.2318, 0.2329, 0.2338, 0.2348, 0.2356, 0.2364, 0.237, 0.2377, 0.2382, 0.2387, 0.2391, 0.2394, 0.2397, 0.2399, 0.24, 0.24, 0.24, 0.2399, 0.2397, 0.2394, 0.2391, 0.2387, 0.2382, 0.2377, 0.237, 0.2364, 0.2356, 0.2348, 0.2338, 0.2329, 0.2318, 0.2307, 0.2295, 0.2283, 0.2269, 0.2255, 0.2241, 0.2225, 0.2209, 0.2193, 0.2175, 0.2157, 0.2138, 0.2119, 0.2099, 0.2078, 0.2057, 0.2035, 0.2013, 0.199, 0.1966, 0.1942,
+        0.1917, 0.1891, 0.1865, 0.1839, 0.1811, 0.1784, 0.1755, 0.1726, 0.1697, 0.1667, 0.1637, 0.1606, 0.1575, 0.1543, 0.151, 0.1478, 0.1444, 0.1411, 0.1377, 0.1342, 0.1307, 0.1272, 0.1236, 0.12, 0.1164, 0.1127, 0.109, 0.1052, 0.1014, 0.0976, 0.0938, 0.0899, 0.086, 0.0821, 0.0781, 0.0742, 0.0702, 0.0662, 0.0621, 0.0581, 0.054, 0.0499, 0.0458, 0.0417, 0.0375, 0.0334, 0.0292, 0.0251, 0.0209, 0.0167, 0.0126, 0.0084, 0.0042]
+- id: sigma
+  title: Singular values
+  body: |-
+    At q = (0, 90°):
+
+    ```text
+    J = [ -0.4  -0.4 ]      J Jᵀ = [  0.32  -0.24 ]
+        [  0.6   0   ]             [ -0.24   0.36 ]
+    ```
+
+    The singular values of J are the square roots of the eigenvalues of J Jᵀ.
+  ask: Type the largest singular value σ_max.
+  answer:
+    kind: number
+    answer: 0.7621
+    tol: 0.001
+  hint: λ = 0.34 ± √(0.34² - 0.0576). Take the square root of the larger one.
+  mistakes:
+  - answer: 0.5808
+    say: That's the eigenvalue of J Jᵀ. The singular value is its square root.
+  explain: λ ≈ 0.5808 and 0.0992, so σ ≈ 0.762 and 0.315. The tip moves easily along one direction and less easily across it; σ_max/σ_min ≈ 2.4 is the condition number. Their product, 0.24, is w.
+  figures:
+  - kind: chart
+    name: ellipses
+    title: Velocity ellipses at two elbow angles
+    caption: Tip velocities for joint speeds of norm 0.25 rad/s (axes not to scale). Bigger at 90°; long and thin at 30°.
+    x_label: x (m)
+    y_label: y (m)
+    series:
+    - label: q2 = 30°
+      xs: [0.0, 0.5638, 0.8209]
+      ys: [0.0, 0.2052, 0.5116]
+    - label: ellipse 30°
+      xs: [0.693, 0.6841, 0.6776, 0.6734, 0.6719, 0.6728, 0.6763, 0.6823, 0.6906, 0.7012, 0.7138, 0.7283, 0.7443, 0.7617, 0.78, 0.7991, 0.8185, 0.838, 0.8572, 0.8758, 0.8934, 0.9098, 0.9247, 0.9377, 0.9488, 0.9577, 0.9643, 0.9684, 0.97, 0.969, 0.9655, 0.9596, 0.9512, 0.9407, 0.928, 0.9136, 0.8975, 0.8802, 0.8618, 0.8428, 0.8233, 0.8038, 0.7847, 0.7661, 0.7485, 0.7321, 0.7172, 0.7041, 0.693]
+      ys: [0.7169, 0.7235, 0.7265, 0.7258, 0.7215, 0.7136, 0.7022, 0.6876, 0.6699, 0.6496, 0.6268, 0.6021, 0.5759, 0.5486, 0.5206, 0.4925, 0.4647, 0.4377, 0.412, 0.3879, 0.366, 0.3466, 0.33, 0.3165, 0.3064, 0.2998, 0.2968, 0.2974, 0.3018, 0.3097, 0.3211, 0.3357, 0.3533, 0.3737, 0.3964, 0.4211, 0.4474, 0.4747, 0.5027, 0.5308, 0.5586, 0.5856, 0.6113, 0.6353, 0.6572, 0.6766, 0.6932, 0.7067, 0.7169]
+    - label: q2 = 90°
+      xs: [0.0, 0.5638, 0.427]
+      ys: [0.0, 0.2052, 0.5811]
+    - label: ellipse 90°
+      xs: [0.2817, 0.2707, 0.2624, 0.2568, 0.2542, 0.2546, 0.2578, 0.264, 0.273, 0.2846, 0.2986, 0.3149, 0.333, 0.3528, 0.3738, 0.3958, 0.4183, 0.4409, 0.4633, 0.4851, 0.5058, 0.5253, 0.543, 0.5588, 0.5723, 0.5833, 0.5917, 0.5972, 0.5998, 0.5995, 0.5962, 0.59, 0.581, 0.5694, 0.5554, 0.5391, 0.521, 0.5012, 0.4802, 0.4582, 0.4358, 0.4131, 0.3907, 0.369, 0.3482, 0.3288, 0.311, 0.2952, 0.2817]
+      ys: [0.6878, 0.6825, 0.6754, 0.6666, 0.6564, 0.645, 0.6324, 0.6189, 0.6048, 0.5903, 0.5757, 0.5611, 0.5469, 0.5332, 0.5204, 0.5086, 0.4981, 0.489, 0.4814, 0.4756, 0.4715, 0.4694, 0.4691, 0.4708, 0.4743, 0.4797, 0.4868, 0.4956, 0.5057, 0.5172, 0.5298, 0.5432, 0.5573, 0.5718, 0.5865, 0.6011, 0.6153, 0.6289, 0.6418, 0.6535, 0.6641, 0.6732, 0.6808, 0.6866, 0.6906, 0.6928, 0.6931, 0.6914, 0.6878]
+- id: pinv
+  title: The pseudo-inverse
+  body: |-
+    Three joints, two task coordinates: infinitely many q̇ give the same ẋ. The pseudo-inverse picks the one with the smallest ‖q̇‖:
+
+    ```text
+    J Jᵀ = [  0.32  -0.48 ]      (J Jᵀ)⁻¹ ẋ = ?    then  q̇ = Jᵀ (that)
+           [ -0.48   0.96 ]
+    ```
+  ask: Type q̇ as [q̇₁, q̇₂, q̇₃] (rad/s).
+  answer:
+    kind: vector
+    answer: [0, -0.25, 0.25]
+    tol: 0.002
+  hint: det(J Jᵀ) = 0.0768. (J Jᵀ)⁻¹ (0.1, 0) = (0.096, 0.048) / 0.0768 = (1.25, 0.625).
+  mistakes: []
+  explain: 'q̇ = (0, -0.25, 0.25). Check: J q̇ = (0.1, 0). Joint 1 doesn''t move at all here; any other solution turns the joints faster in total.'
+- id: 'null'
+  title: The null space
+  body: The general solution is q̇ = J⁺ ẋ + (I - J⁺ J) z, for any vector z.
+  ask: What does the second term do?
+  answer:
+    kind: choice
+    choices:
+    - It speeds up the tip.
+    - It moves the joints without moving the tip (self-motion), so a redundant arm can also avoid joint limits or obstacles, or keep w high.
+    - 'Nothing: (I - J⁺ J) is always zero.'
+    answer: 1
+  hint: 'Multiply it by J: J (I - J⁺ J) = J - J = 0.'
+  mistakes: []
+  explain: J (I - J⁺ J) z = 0, so the tip doesn't notice. It is only non-zero when the arm has more joints than the task needs; for a square, non-singular J it vanishes.
+- id: dls
+  title: Near a singularity
+  body: 'At q = (0, 2°) the arm is almost straight along x, and the tip should move towards the base at 0.1 m/s: ẋ = (-0.1, 0). That is the direction the arm is about to lose. Solve q̇ = J⁻¹ ẋ.'
+  ask: Type ‖q̇‖ with J⁻¹ (rad/s).
+  answer:
+    kind: number
+    answer: 12.855
+    tol: 0.01
+  hint: det J = l₁ l₂ sin 2° ≈ 0.00838. Build J at (0, 2°) and invert it.
+  mistakes: []
+  explain: 'About 12.85 rad/s, for a 10 cm/s tip speed: det J is tiny, so J⁻¹ is huge in that direction. (Sideways, along y, the same arm needs only about 0.24 rad/s.) Damped least squares, q̇ = Jᵀ (J Jᵀ + λ² I)⁻¹ ẋ, keeps it bounded by giving up accuracy. With λ = 0.01 the joints turn at about 4.85 rad/s, and the tip moves at about 3.8 cm/s instead of 10. A bigger λ damps more.'
+  figures:
+  - kind: chart
+    name: dls
+    title: Joint speed for 0.1 m/s towards the base
+    caption: J⁻¹ shoots up as q₂ → 0 (51 rad/s at 0.5°). Damped least squares (λ = 0.01) stays below 5.0 rad/s.
+    x_label: q₂ (°)
+    y_label: ‖q̇‖ (rad/s)
+    series:
+    - label: J⁻¹
+      xs: [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0, 3.25, 3.5, 3.75, 4.0, 4.25, 4.5, 4.75, 5.0, 5.25, 5.5, 5.75, 6.0, 6.25, 6.5, 6.75, 7.0, 7.25, 7.5, 7.75, 8.0, 8.25, 8.5, 8.75, 9.0, 9.25, 9.5, 9.75, 10.0, 10.25, 10.5, 10.75, 11.0, 11.25, 11.5, 11.75, 12.0, 12.25, 12.5, 12.75, 13.0, 13.25, 13.5, 13.75, 14.0, 14.25, 14.5, 14.75, 15.0, 15.25, 15.5, 15.75, 16.0, 16.25, 16.5, 16.75, 17.0, 17.25, 17.5, 17.75, 18.0, 18.25, 18.5, 18.75, 19.0, 19.25, 19.5, 19.75, 20.0]
+      ys: [51.4242, 34.2826, 25.7117, 20.5691, 17.1406, 14.6917, 12.855, 11.4264, 10.2834, 9.3483, 8.569, 7.9096, 7.3443, 6.8544, 6.4257, 6.0475, 5.7112, 5.4103, 5.1395, 4.8945, 4.6717, 4.4683, 4.2819, 4.1103, 3.9519, 3.8053, 3.6691, 3.5423, 3.4239, 3.3132, 3.2094, 3.1118, 3.02, 2.9334, 2.8517, 2.7743, 2.701, 2.6315, 2.5654, 2.5025, 2.4427, 2.3856, 2.3311, 2.279, 2.2291, 2.1814, 2.1357, 2.0918, 2.0497, 2.0092, 1.9703, 1.9328, 1.8967, 1.862, 1.8284, 1.7961, 1.7648, 1.7346, 1.7054, 1.6772, 1.6498, 1.6234, 1.5977, 1.5728, 1.5487, 1.5253, 1.5026, 1.4805, 1.4591, 1.4383, 1.418, 1.3983, 1.3791, 1.3604, 1.3422, 1.3245, 1.3073, 1.2904, 1.274]
+    - label: DLS
+      xs: [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0, 3.25, 3.5, 3.75, 4.0, 4.25, 4.5, 4.75, 5.0, 5.25, 5.5, 5.75, 6.0, 6.25, 6.5, 6.75, 7.0, 7.25, 7.5, 7.75, 8.0, 8.25, 8.5, 8.75, 9.0, 9.25, 9.5, 9.75, 10.0, 10.25, 10.5, 10.75, 11.0, 11.25, 11.5, 11.75, 12.0, 12.25, 12.5, 12.75, 13.0, 13.25, 13.5, 13.75, 14.0, 14.25, 14.5, 14.75, 15.0, 15.25, 15.5, 15.75, 16.0, 16.25, 16.5, 16.75, 17.0, 17.25, 17.5, 17.75, 18.0, 18.25, 18.5, 18.75, 19.0, 19.25, 19.5, 19.75, 20.0]
+      ys: [1.8737, 2.6881, 3.3781, 3.9319, 4.3521, 4.6508, 4.8455, 4.9549, 4.9969, 4.9874, 4.9396, 4.8642, 4.7695, 4.6619, 4.5464, 4.4265, 4.305, 4.1837, 4.0641, 3.9471, 3.8333, 3.7232, 3.617, 3.5148, 3.4167, 3.3226, 3.2324, 3.146, 3.0634, 2.9842, 2.9084, 2.8359, 2.7664, 2.6998, 2.6361, 2.5749, 2.5163, 2.46, 2.4059, 2.354, 2.3041, 2.2561, 2.2099, 2.1655, 2.1227, 2.0814, 2.0416, 2.0032, 1.9662, 1.9304, 1.8958, 1.8624, 1.83, 1.7988, 1.7685, 1.7391, 1.7107, 1.6832, 1.6565, 1.6305, 1.6054, 1.581, 1.5572, 1.5342, 1.5118, 1.49, 1.4687, 1.4481, 1.428, 1.4085, 1.3894, 1.3708, 1.3527, 1.3351, 1.3179, 1.3011, 1.2847, 1.2687, 1.2531]
+- id: wrist
+  title: Arm and wrist singularities
+  body: For a 6-dof arm whose last three axes meet at one point (a spherical wrist), J can be written in block-triangular form, so det J = det J₁₁ · det J₂₂.
+  ask: What does that mean?
+  answer:
+    kind: choice
+    choices:
+    - Singularities can only happen at the wrist.
+    - The arm has no singularities if the wrist is spherical.
+    - 'Singularities split into arm singularities (det J₁₁ = 0, from the first three joints: e.g. the elbow straight, or the wrist centre on the first axis) and wrist singularities (det J₂₂ = 0: two wrist axes aligned).'
+    answer: 2
+  hint: A product is zero when either factor is.
+  mistakes: []
+  explain: 'Kinematic decoupling again: the same split that lets inverse kinematics solve the arm for the wrist centre, then the wrist for orientation.'
+solution: |-
+  **(a)** w = l₁ l₂ |sin q₂| = 0.24 sin 60° ≈ 0.2078 m².
+
+  **(b)** q₂ = 90°.
+
+  **(c)** J Jᵀ = [[0.32, -0.24], [-0.24, 0.36]]: λ = 0.34 ± 0.2408, so σ ≈ 0.762 and 0.315 (product 0.24 = w).
+
+  **(d)** J Jᵀ = [[0.32, -0.48], [-0.48, 0.96]], det 0.0768; (J Jᵀ)⁻¹ ẋ = (1.25, 0.625); q̇ = Jᵀ (1.25, 0.625) = (0, -0.25, 0.25) rad/s.
+
+  **(e)** (I - J⁺ J) z is self-motion: joints move, the tip doesn't. Use it for joint limits, obstacles or manipulability.
+
+  **(f)** At q₂ = 2°, J⁻¹ needs ‖q̇‖ ≈ 12.85 rad/s for 0.1 m/s. Damped least squares, Jᵀ (J Jᵀ + λ² I)⁻¹, with λ = 0.01 gives about 4.85 rad/s, and the tip moves at about 3.8 cm/s instead of 10: bounded joint speeds, paid for with tip accuracy.
+
+  **(g)** det J = det J₁₁ · det J₂₂: arm singularities (first three joints) and wrist singularities (two wrist axes aligned).
+verify: |
+  import math
+  # Planar 2R arm, l1 = 0.6 m, l2 = 0.4 m.
+  l1, l2 = 0.6, 0.4
+
+  def J2(q1, q2):
+      s1, c1 = math.sin(q1), math.cos(q1)
+      s12, c12 = math.sin(q1 + q2), math.cos(q1 + q2)
+      return [[-l1 * s1 - l2 * s12, -l2 * s12], [l1 * c1 + l2 * c12, l2 * c12]]
+
+  def det2(A):
+      return A[0][0] * A[1][1] - A[0][1] * A[1][0]
+
+  def JJt(J):
+      n = len(J[0])
+      return [[sum(J[i][k] * J[j][k] for k in range(n)) for j in range(2)] for i in range(2)]
+
+  # (a) manipulability w = sqrt(det(J J^T)); for a square J it is |det J| = l1 l2 |sin q2|
+  q2a = math.radians(60)
+  w60 = math.sqrt(det2(JJt(J2(0.3, q2a))))
+  assert abs(w60 - l1 * l2 * abs(math.sin(q2a))) < 1e-12
+
+  # (b) the best elbow angle: w is largest at q2 = 90 degrees (any q1)
+  best = max(range(0, 181), key=lambda d: l1 * l2 * abs(math.sin(math.radians(d))))
+
+  # (c) singular values at q = (0, 90 deg): square roots of the eigenvalues of J J^T
+  J90 = J2(0.0, math.pi / 2)
+  assert all(abs(J90[r][k] - [[-0.4, -0.4], [0.6, 0.0]][r][k]) < 1e-12 for r in range(2) for k in range(2))
+  A = JJt(J90)
+  assert all(abs(A[r][k] - [[0.32, -0.24], [-0.24, 0.36]][r][k]) < 1e-12 for r in range(2) for k in range(2))
+  tr, dt = A[0][0] + A[1][1], det2(A)
+  lam_max = tr / 2 + math.sqrt(tr * tr / 4 - dt)
+  lam_min = tr / 2 - math.sqrt(tr * tr / 4 - dt)
+  s_max, s_min = math.sqrt(lam_max), math.sqrt(lam_min)
+  assert abs(s_max * s_min - math.sqrt(dt)) < 1e-12        # product of singular values = w
+
+  # (d) a redundant planar 3R arm, links 0.4 m, at q = (0, 90, -90) deg: minimum-norm joint speeds
+  L = 0.4
+  q = [0.0, math.pi / 2, -math.pi / 2]
+  pts = [(0.0, 0.0)]
+  ang = 0.0
+  for qi in q:
+      ang += qi
+      pts.append((pts[-1][0] + L * math.cos(ang), pts[-1][1] + L * math.sin(ang)))
+  xe, ye = pts[-1]
+  J3 = [[-(ye - pts[i][1]) for i in range(3)], [xe - pts[i][0] for i in range(3)]]
+  assert all(abs(J3[r][i] - [[-0.4, -0.4, 0.0], [0.8, 0.4, 0.4]][r][i]) < 1e-12 for r in range(2) for i in range(3))
+  A3 = JJt(J3)
+  assert all(abs(A3[r][k] - [[0.32, -0.48], [-0.48, 0.96]][r][k]) < 1e-12 for r in range(2) for k in range(2))
+  d3 = det2(A3)
+  inv = [[A3[1][1] / d3, -A3[0][1] / d3], [-A3[1][0] / d3, A3[0][0] / d3]]
+  xdot = [0.1, 0.0]
+  y = [inv[0][0] * xdot[0] + inv[0][1] * xdot[1], inv[1][0] * xdot[0] + inv[1][1] * xdot[1]]
+  qdot = [J3[0][i] * y[0] + J3[1][i] * y[1] for i in range(3)]
+  assert all(abs(sum(J3[r][i] * qdot[i] for i in range(3)) - xdot[r]) < 1e-12 for r in range(2))
+  # minimum norm: adding any null-space motion makes the joint speeds bigger
+  nvec = [J3[0][1] * J3[1][2] - J3[0][2] * J3[1][1], J3[0][2] * J3[1][0] - J3[0][0] * J3[1][2], J3[0][0] * J3[1][1] - J3[0][1] * J3[1][0]]
+  assert all(abs(sum(J3[r][i] * nvec[i] for i in range(3))) < 1e-12 for r in range(2))
+  for t in (-0.3, -0.01, 0.01, 0.3):
+      assert sum((qdot[i] + t * nvec[i]) ** 2 for i in range(3)) > sum(v * v for v in qdot)
+
+  # (e) near a singularity: 2R at q2 = 2 degrees, tip speed 0.1 m/s along x, towards the base (the direction being lost)
+  Jn = J2(0.0, math.radians(2))
+  dn = det2(Jn)
+  v = [-0.1, 0.0]
+  qd_inv = [(Jn[1][1] * v[0] - Jn[0][1] * v[1]) / dn, (-Jn[1][0] * v[0] + Jn[0][0] * v[1]) / dn]
+  # damped least squares, lambda = 0.01: J^T (J J^T + lambda^2 I)^-1 v
+  lam = 0.01
+  B = JJt(Jn)
+  B = [[B[0][0] + lam ** 2, B[0][1]], [B[1][0], B[1][1] + lam ** 2]]
+  db = det2(B)
+  yb = [(B[1][1] * v[0] - B[0][1] * v[1]) / db, (-B[1][0] * v[0] + B[0][0] * v[1]) / db]
+  qd_dls = [Jn[0][i] * yb[0] + Jn[1][i] * yb[1] for i in range(2)]
+  norm_inv = math.hypot(*qd_inv)
+  norm_dls = math.hypot(*qd_dls)
+  assert norm_dls < norm_inv
+  tip_dls = math.hypot(sum(Jn[0][i] * qd_dls[i] for i in range(2)), sum(Jn[1][i] * qd_dls[i] for i in range(2)))
+
+  answers = {
+      "w": w60,
+      "best": best,
+      "sigma": s_max,
+      "pinv": qdot,
+      "null": 1,
+      "dls": norm_inv,
+      "wrist": 2,
+  }

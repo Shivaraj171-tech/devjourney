@@ -1,0 +1,10 @@
+id: s49-t15
+title: "Holding the arm up: PD, gravity and computed torque"
+type: read
+level: mid
+track: robotics
+concepts: [exam-joint-control]
+new_concept: exam-joint-control
+estimated_minutes: 25
+tests_visible: false
+files_editable: []

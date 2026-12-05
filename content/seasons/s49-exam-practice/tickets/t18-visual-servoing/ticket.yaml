@@ -1,0 +1,10 @@
+id: s49-t18
+title: "Steering by the picture: visual servoing"
+type: read
+level: mid
+track: robotics
+concepts: [exam-visual-servoing]
+new_concept: exam-visual-servoing
+estimated_minutes: 25
+tests_visible: false
+files_editable: []

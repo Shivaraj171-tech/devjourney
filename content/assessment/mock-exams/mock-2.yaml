@@ -1,0 +1,462 @@
+id: mock-2
+title: 'Mock paper 2: Robot manipulators'
+minutes: 90
+intro: 'A second paper with new numbers and a different mix: moving frames, DH, the Jacobian, inverse kinematics, trajectories and dynamics. Seven questions, 40 marks. No hints during the paper. Sit it cold, ideally a few days after the walkthroughs, so the score shows what you remember rather than what you just read.'
+questions:
+- id: q1
+  title: A gripper turns
+  practice: s49-t02
+  problem: A gripper frame g sits at o = (0.5, 0.2, 0.3) m in the base frame 0, with R₀g = Rot(z, 90°) (so x_g points along +y0). The fingertip is 0.1 m along z_g from o.
+  parts:
+  - id: a
+    ask: The gripper turns 90° about its OWN x_g axis. The new R₀g.
+    marks: 2
+    answer:
+      kind: matrix
+      answer:
+      - [0, 0, 1]
+      - [1, 0, 0]
+      - [0, 1, 0]
+      tol: 0.01
+    mistakes:
+    - answer:
+      - [0, -1, 0]
+      - [0, 0, -1]
+      - [1, 0, 0]
+      say: 'That''s Rot(x, 90°) R₀g: a turn about the BASE x0. A turn about the gripper''s own axis post-multiplies.'
+  - id: b
+    ask: Instead, the whole gripper pose (position too) turns 90° about the base z0 axis through the origin. Its new origin (m).
+    marks: 2
+    answer:
+      kind: vector
+      answer: [-0.2, 0.5, 0.3]
+      tol: 0.01
+      labels:
+      - x
+      - y
+      - z
+    mistakes:
+    - answer: [0.5, 0.2, 0.3]
+      say: 'A turn about a base axis through the origin moves the origin too: o'' = Rot(z, 90°) o.'
+  - id: c
+    ask: After the turn in (a), where is the fingertip in frame 0 (m)?
+    marks: 2
+    answer:
+      kind: vector
+      answer: [0.6, 0.2, 0.3]
+      tol: 0.01
+      labels:
+      - x
+      - y
+      - z
+    mistakes:
+    - answer: [0.5, 0.2, 0.4]
+      say: 'z_g no longer points up after the turn: use p⁰ = o + R₀g'' (0, 0, 0.1).'
+  solution: |-
+    ```text
+    (a) R₀g' = Rot(z, 90°) Rot(x, 90°) = [ 0  0  1 ]
+                                         [ 1  0  0 ]
+                                         [ 0  1  0 ]
+    (b) o' = Rot(z, 90°) (0.5, 0.2, 0.3) = (-0.2, 0.5, 0.3) m
+    (c) p⁰ = o + R₀g' (0, 0, 0.1) = (0.5, 0.2, 0.3) + (0.1, 0, 0) = (0.6, 0.2, 0.3) m
+    ```
+- id: q2
+  title: DH for a planar arm
+  practice: s49-t05
+  problem: A planar RR arm has links l1 = 0.4 m and l2 = 0.3 m. With all z axes out of the page, its DH table has rows (θᵢ = qᵢ, dᵢ = 0, aᵢ = lᵢ, αᵢ = ?).
+  parts:
+  - id: a
+    ask: Tool position (x, y) at q = (45°, -90°) (m).
+    marks: 2
+    answer:
+      kind: vector
+      answer: [0.495, 0.0707]
+      tol: 0.005
+      labels:
+      - x
+      - y
+    mistakes:
+    - answer: [0.28284, -0.01716000000000001]
+      say: Link 2's absolute angle is q1 + q2 = -45°, not q2 = -90°.
+  - id: b
+    ask: αᵢ for both rows?
+    marks: 1
+    answer:
+      kind: choice
+      choices:
+      - '0'
+      - 90°
+      - -90°
+      answer: 0
+  - id: c
+    ask: If joint 2 were prismatic, which DH parameter would be its variable?
+    marks: 1
+    answer:
+      kind: choice
+      choices:
+      - θ2
+      - d2
+      - a2
+      - α2
+      answer: 1
+  solution: x = 0.4 cos 45° + 0.3 cos(-45°) = 0.495 m, y = 0.4 sin 45° + 0.3 sin(-45°) = 0.071 m. All z axes are parallel, so every αᵢ = 0. A prismatic joint's variable is dᵢ.
+- id: q3
+  title: Jacobian, speeds and forces
+  practice: s49-t13
+  problem: A planar 2R arm (l1 = 0.6 m, l2 = 0.4 m, q2 relative) is at q = (0°, 90°).
+  parts:
+  - id: a
+    ask: J(q).
+    marks: 2
+    answer:
+      kind: matrix
+      answer:
+      - [-0.4, -0.4]
+      - [0.6, 0]
+      tol: 0.005
+    mistakes:
+    - answer:
+      - [-0.4, 0.6]
+      - [-0.4, 0]
+      say: That's Jᵀ. Rows are ẋ and ẏ; columns are the joints.
+  - id: b
+    ask: det J.
+    marks: 1
+    answer:
+      kind: number
+      answer: 0.24
+      tol: 0.003
+  - id: c
+    ask: q̇ (rad/s) for a tip velocity of (0.1, 0) m/s.
+    marks: 2
+    answer:
+      kind: vector
+      answer: [0, -0.25]
+      tol: 0.005
+      labels:
+      - q̇1
+      - q̇2
+    mistakes:
+    - answer: [-0.04, -0.04]
+      say: That's Jᵀ ṗ. For speeds use J⁻¹.
+  - id: d
+    ask: τ (N·m) for the tip to push with F = (5, 0) N.
+    marks: 2
+    answer:
+      kind: vector
+      answer: [-2, -2]
+      tol: 0.01
+      labels:
+      - τ1
+      - τ2
+    mistakes:
+    - answer: [-2, 3]
+      say: That's J F. Torques come from Jᵀ F.
+  solution: |-
+    ```text
+    J = [ -0.6 sin 0 - 0.4 sin 90°   -0.4 sin 90° ] = [ -0.4  -0.4 ]      det J = 0.6 × 0.4 × sin 90° = 0.24
+        [  0.6 cos 0 + 0.4 cos 90°    0.4 cos 90° ]   [  0.6   0   ]
+    q̇ = J⁻¹ (0.1, 0) = (1/0.24) (0 × 0.1, -0.6 × 0.1) = (0, -0.25) rad/s
+    τ = Jᵀ (5, 0) = (-2, -2) N·m
+    ```
+
+    Only joint 2 moves for a tip velocity along x: link 2 points along y, so turning joint 2 swings the tip along x.
+- id: q4
+  title: Inverse kinematics
+  practice: s49-t14
+  problem: The same arm (l1 = 0.6 m, l2 = 0.4 m) must put its tip at (0.5, 0.5) m.
+  parts:
+  - id: a
+    ask: cos q2.
+    marks: 1
+    answer:
+      kind: number
+      answer: -0.0417
+      tol: 0.002
+    mistakes:
+    - answer: 0.0417
+      say: 'Sign: cos q2 = (x² + y² - l1² - l2²)/(2 l1 l2) = (0.5 - 0.52)/0.48.'
+  - id: b
+    ask: q2 (degrees), the positive solution.
+    marks: 1
+    answer:
+      kind: number
+      answer: 92.388
+      tol: 0.1
+      unit: °
+  - id: c
+    ask: q1 (degrees) for that q2.
+    marks: 2
+    answer:
+      kind: number
+      answer: 10.5842
+      tol: 0.1
+      unit: °
+    mistakes:
+    - answer: 79.4158
+      say: For q2 > 0, subtract the elbow's angle from atan2(y, x).
+  - id: d
+    ask: 'Which targets can''t this arm reach: (0.3, 0.2), (0.8, 0.7), (0.1, 0.1)?'
+    marks: 1
+    answer:
+      kind: choice
+      choices:
+      - (0.3, 0.2)
+      - (0.8, 0.7) only
+      - (0.1, 0.1) only
+      - (0.8, 0.7) and (0.1, 0.1)
+      answer: 3
+  solution: |-
+    ```text
+    cos q2 = (0.25 + 0.25 - 0.36 - 0.16) / (2 × 0.6 × 0.4) = -0.0417      q2 = ± 92.39°
+    q1 = atan2(0.5, 0.5) - atan2(0.4 sin 92.39°, 0.6 + 0.4 cos 92.39°) = 45° - 34.42° = 10.58°
+    ```
+
+    Reach is 0.2 m to 1.0 m: (0.8, 0.7) is 1.06 m away (too far) and (0.1, 0.1) is 0.14 m away (too close).
+- id: q5
+  title: A quintic move
+  practice: s49-t07
+  problem: 'A joint moves 60° in 3 s, from rest to rest, with zero acceleration at both ends: q(t) = q0 + a3 t³ + a4 t⁴ + a5 t⁵.'
+  parts:
+  - id: a
+    ask: a3, a4, a5.
+    marks: 2
+    answer:
+      kind: vector
+      answer: [22.2222, -11.1111, 1.4815]
+      tol: 0.02
+      labels:
+      - a3
+      - a4
+      - a5
+  - id: b
+    ask: The peak joint speed (°/s).
+    marks: 1
+    answer:
+      kind: number
+      answer: 37.5
+      tol: 0.1
+      unit: °/s
+    mistakes:
+    - answer: 30
+      say: That's the cubic's peak (1.5 Δ/tf). The quintic's is 1.875 Δ/tf.
+  - id: c
+    ask: 'A rest-to-rest CUBIC over the same move: its acceleration at t = 0 (°/s²).'
+    marks: 1
+    answer:
+      kind: number
+      answer: 40
+      tol: 0.1
+      unit: °/s²
+  - id: d
+    ask: Why use the quintic?
+    marks: 2
+    answer:
+      kind: choice
+      choices:
+      - Its acceleration starts and ends at zero, so there is no jump in acceleration (no infinite jerk) at the ends.
+      - It reaches the goal sooner.
+      - Its peak speed is lower than the cubic's.
+      answer: 0
+  solution: 'a3 = 10Δ/tf³ = 22.22, a4 = -15Δ/tf⁴ = -11.11, a5 = 6Δ/tf⁵ = 1.481. Peak speed at t = 1.5 s: 1.875 × 60 / 3 = 37.5 °/s. The cubic starts with q̈(0) = 6Δ/tf² = 40 °/s², a jump from 0; the quintic starts at 0. Both take the same time, and the quintic''s peak speed is higher.'
+- id: q6
+  title: Cruise with blends
+  practice: s49-t08
+  problem: A joint moves from 10° to 90° in 5 s with a linear segment and parabolic blends, cruising at V = 20 °/s. It starts and ends at rest.
+  parts:
+  - id: a
+    ask: The blend time tb (s).
+    marks: 2
+    answer:
+      kind: number
+      answer: 1
+      tol: 0.01
+      unit: s
+    mistakes:
+    - answer: 4
+      say: tb = (q0 - qf + V tf)/V = (10 - 90 + 100)/20.
+  - id: b
+    ask: The blend acceleration (°/s²).
+    marks: 1
+    answer:
+      kind: number
+      answer: 20
+      tol: 0.05
+      unit: °/s²
+  - id: c
+    ask: q(2.5 s) (°).
+    marks: 1
+    answer:
+      kind: number
+      answer: 50
+      tol: 0.1
+      unit: °
+  - id: d
+    ask: The largest cruise speed possible in 5 s (°/s).
+    marks: 2
+    answer:
+      kind: number
+      answer: 32
+      tol: 0.05
+      unit: °/s
+    mistakes:
+    - answer: 16
+      say: That's the smallest (Δ/tf). The largest is 2Δ/tf, with no cruise left.
+  solution: 'tb = (10 - 90 + 20 × 5)/20 = 1 s, acceleration V/tb = 20 °/s². q(1) = 10 + ½ × 20 × 1² = 20°, then cruising: q(2.5) = 20 + 20 × 1.5 = 50° (the midpoint, by symmetry). V must satisfy 16 < V ≤ 32 °/s; at 32 °/s, tb = tf/2 and the profile is a triangle.'
+- id: q7
+  title: Coriolis terms and passivity
+  practice: s49-t11
+  problem: A planar RR arm moving in a horizontal plane (no gravity) has M11 = p1 + 2p3 cos q2, M12 = M21 = p2 + p3 cos q2, M22 = p2, with p1 = 1.2, p2 = 0.3, p3 = 0.25 kg·m². At q = (0, 90°), q̇ = (2, -1) rad/s, and τ = 0.
+  parts:
+  - id: a
+    ask: C(q, q̇).
+    marks: 2
+    answer:
+      kind: matrix
+      answer:
+      - [0.25, -0.25]
+      - [0.5, 0]
+      tol: 0.005
+    mistakes:
+    - answer:
+      - [0.25, 0.5]
+      - [-0.25, 0]
+      say: That's Cᵀ. Row k collects c_ijk q̇ᵢ (k is the last index).
+  - id: b
+    ask: N = Ṁ - 2C.
+    marks: 2
+    answer:
+      kind: matrix
+      answer:
+      - [0, 0.75]
+      - [-0.75, 0]
+      tol: 0.005
+  - id: c
+    ask: q̈ (rad/s²) with τ = 0.
+    marks: 2
+    answer:
+      kind: vector
+      answer: [0.2778, -3.6111]
+      tol: 0.01
+      labels:
+      - q̈1
+      - q̈2
+    mistakes:
+    - answer: [-0.2778, 3.6111]
+      say: 'Sign: M q̈ + C q̇ = τ = 0, so q̈ = -M⁻¹ C q̇.'
+  solution: |-
+    ```text
+    h = -p3 sin q2 = -0.25
+    C = [  h q̇2   h (q̇1 + q̇2) ] = [ 0.25  -0.25 ]      Ṁ = [ 2h q̇2  h q̇2 ] = [ 0.5   0.25 ]
+        [ -h q̇1        0      ]   [ 0.5    0    ]          [ h q̇2    0   ]   [ 0.25  0    ]
+    N = Ṁ - 2C = [  0     0.75 ]   skew-symmetric.
+                 [ -0.75  0    ]
+    M = [ 1.2  0.3 ]    C q̇ = (0.75, 1.0)    q̈ = -M⁻¹ C q̇ = (0.278, -3.611) rad/s²
+        [ 0.3  0.3 ]
+    ```
+verify: |
+  import math
+
+  def matmul(A, B):
+      return [[sum(A[i][k] * B[k][j] for k in range(len(B))) for j in range(len(B[0]))] for i in range(len(A))]
+
+  def rz(a):
+      c, s = math.cos(a), math.sin(a)
+      return [[c, -s, 0], [s, c, 0], [0, 0, 1]]
+
+  def rx(a):
+      c, s = math.cos(a), math.sin(a)
+      return [[1, 0, 0], [0, c, -s], [0, s, c]]
+
+  answers = {}
+  d90 = math.pi / 2
+
+  # ---- Q1: a gripper turning about its own axis vs the base axis ----
+  R0g, o = rz(d90), [0.5, 0.2, 0.3]                 # x_g along +y0
+  R_own = matmul(R0g, rx(d90))                      # (a) 90 deg about the gripper's own x
+  o_base = [sum(rz(d90)[i][k] * o[k] for k in range(3)) for i in range(3)]   # (b) whole pose 90 deg about z0
+  tipg = [0, 0, 0.1]                                # (c) fingertip in the gripper frame, after (a)
+  tip0 = [o[i] + sum(R_own[i][k] * tipg[k] for k in range(3)) for i in range(3)]
+  answers["q1.a"] = R_own
+  answers["q1.b"] = o_base
+  answers["q1.c"] = tip0
+
+  # ---- Q2: DH for a planar RR arm ----
+  l1, l2 = 0.4, 0.3
+  q1, q2 = math.radians(45), math.radians(-90)
+  answers["q2.a"] = [l1 * math.cos(q1) + l2 * math.cos(q1 + q2), l1 * math.sin(q1) + l2 * math.sin(q1 + q2)]
+  answers["q2.b"] = 0
+  answers["q2.c"] = 1
+
+  # ---- Q3: Jacobian of a 2R arm (l1 = 0.6, l2 = 0.4) at q = (0, 90 deg) ----
+  l1, l2 = 0.6, 0.4
+  a, b = 0.0, d90
+  J = [[-l1 * math.sin(a) - l2 * math.sin(a + b), -l2 * math.sin(a + b)], [l1 * math.cos(a) + l2 * math.cos(a + b), l2 * math.cos(a + b)]]
+  det = J[0][0] * J[1][1] - J[0][1] * J[1][0]
+  vd = [0.1, 0.0]
+  qd = [(J[1][1] * vd[0] - J[0][1] * vd[1]) / det, (-J[1][0] * vd[0] + J[0][0] * vd[1]) / det]
+  assert abs(J[0][0] * qd[0] + J[0][1] * qd[1] - vd[0]) < 1e-12 and abs(J[1][0] * qd[0] + J[1][1] * qd[1] - vd[1]) < 1e-12
+  F = [5.0, 0.0]
+  answers["q3.a"] = J
+  answers["q3.b"] = det
+  answers["q3.c"] = qd
+  answers["q3.d"] = [J[0][0] * F[0] + J[1][0] * F[1], J[0][1] * F[0] + J[1][1] * F[1]]
+
+  # ---- Q4: inverse kinematics, same arm, target (0.5, 0.5) ----
+  x, y = 0.5, 0.5
+  c2 = (x * x + y * y - l1 * l1 - l2 * l2) / (2 * l1 * l2)
+  q2p = math.acos(c2)
+  q1p = math.atan2(y, x) - math.atan2(l2 * math.sin(q2p), l1 + l2 * math.cos(q2p))
+  assert abs(l1 * math.cos(q1p) + l2 * math.cos(q1p + q2p) - x) < 1e-12 and abs(l1 * math.sin(q1p) + l2 * math.sin(q1p + q2p) - y) < 1e-12
+  answers["q4.a"] = c2
+  answers["q4.b"] = math.degrees(q2p)
+  answers["q4.c"] = math.degrees(q1p)
+  # (d) which target is out of reach: ring [0.2, 1.0]
+  targets = [(0.3, 0.2), (0.8, 0.7), (0.1, 0.1)]
+  out = [i for i, (u, v) in enumerate(targets) if not (abs(l1 - l2) <= math.hypot(u, v) <= l1 + l2)]
+  assert len(out) == 2
+  answers["q4.d"] = 3   # choice: "(0.8, 0.7) and (0.1, 0.1)"
+  assert out == [1, 2]
+
+  # ---- Q5: quintic, 60 deg in 3 s, rest to rest ----
+  D, tf = 60.0, 3.0
+  a3, a4, a5 = 10 * D / tf ** 3, -15 * D / tf ** 4, 6 * D / tf ** 5
+  v = lambda t: 3 * a3 * t ** 2 + 4 * a4 * t ** 3 + 5 * a5 * t ** 4
+  acc = lambda t: 6 * a3 * t + 12 * a4 * t ** 2 + 20 * a5 * t ** 3
+  assert abs(a3 * tf ** 3 + a4 * tf ** 4 + a5 * tf ** 5 - D) < 1e-9 and abs(v(tf)) < 1e-9 and abs(acc(tf)) < 1e-9
+  answers["q5.a"] = [a3, a4, a5]
+  answers["q5.b"] = max(v(tf * k / 3000) for k in range(3001))
+  answers["q5.c"] = 6 * D / tf ** 2        # the rest-to-rest cubic's jump at t = 0
+  answers["q5.d"] = 0
+
+  # ---- Q6: parabolic blends, 10 -> 90 deg in 5 s at V = 20 deg/s ----
+  q0, qf, tf, V = 10.0, 90.0, 5.0, 20.0
+  tb = (q0 - qf + V * tf) / V
+  def q(t):
+      a = V / tb
+      if t <= tb:
+          return q0 + a * t * t / 2
+      if t <= tf - tb:
+          return q0 + a * tb * tb / 2 + V * (t - tb)
+      return qf - a * (tf - t) ** 2 / 2
+  assert abs(q(tf) - qf) < 1e-9
+  answers["q6.a"] = tb
+  answers["q6.b"] = V / tb
+  answers["q6.c"] = q(2.5)
+  answers["q6.d"] = 2 * (qf - q0) / tf
+
+  # ---- Q7: planar RR dynamics, no gravity ----
+  p1, p2, p3 = 1.2, 0.3, 0.25
+  qq, qdv = [0.0, d90], [2.0, -1.0]
+  h = -p3 * math.sin(qq[1])
+  C = [[h * qdv[1], h * (qdv[0] + qdv[1])], [-h * qdv[0], 0.0]]
+  Md = [[2 * h * qdv[1], h * qdv[1]], [h * qdv[1], 0.0]]
+  N = [[Md[i][j] - 2 * C[i][j] for j in range(2)] for i in range(2)]
+  assert abs(N[0][0]) < 1e-12 and abs(N[1][1]) < 1e-12 and abs(N[0][1] + N[1][0]) < 1e-12
+  M = [[p1 + 2 * p3 * math.cos(qq[1]), p2 + p3 * math.cos(qq[1])], [p2 + p3 * math.cos(qq[1]), p2]]
+  Cq = [C[0][0] * qdv[0] + C[0][1] * qdv[1], C[1][0] * qdv[0] + C[1][1] * qdv[1]]
+  dM = M[0][0] * M[1][1] - M[0][1] * M[1][0]
+  qdd = [-(M[1][1] * Cq[0] - M[0][1] * Cq[1]) / dM, -(-M[1][0] * Cq[0] + M[0][0] * Cq[1]) / dM]
+  answers["q7.a"] = C
+  answers["q7.b"] = N
+  answers["q7.c"] = qdd

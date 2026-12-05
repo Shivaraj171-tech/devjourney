@@ -1,0 +1,10 @@
+id: s49-t20
+title: "How heavy does it feel? The inertia tensor"
+type: read
+level: mid
+track: robotics
+concepts: [exam-inertia]
+new_concept: exam-inertia
+estimated_minutes: 20
+tests_visible: false
+files_editable: []

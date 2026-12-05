@@ -100,6 +100,9 @@ type Props = {
   bridge?: { id: string; tickets: number } | null;
 };
 
+/** The exam walkthroughs' floor: its board links to the exam room (mock papers, weak spots). */
+const EXAM_FLOOR_ID = "s49";
+
 /** One line on what's inside each side floor, for its locked row. */
 const SIDE_PREVIEW: Record<string, string> = {
   s40: "Teach Grabby, the kitchen's packing robot arm, to find, reach and grasp boxes. Every run draws what your code made it do.",
@@ -108,7 +111,7 @@ const SIDE_PREVIEW: Record<string, string> = {
   s43: "Module 3: Jacobians, singularities and how fast the gripper can move.",
   s44: "Module 4: inverse kinematics, from the law of cosines to Newton-Raphson on the UR7e.",
   s39: "The Python the robot floors use, in six short tickets. Open from day one.",
-  s49: "Twelve exam-style manipulator problems done by hand, one checked step at a time. Open from day one.",
+  s49: "Twenty-two exam-style manipulator problems done by hand, one checked step at a time. Open from day one.",
 };
 
 export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], profileContent, sideFloors = [], bridge = null }: Props) {
@@ -280,6 +283,13 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
         testId={`side-floor-${lab.id}`}
         roomPrefix="lab-room"
         hasReview={false}
+        extra={
+          lab.id === EXAM_FLOOR_ID ? (
+            <Link href="/exam-room/" data-testid="exam-room-link" className="py-1 text-sm font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4">
+              Exam room: mock paper and weak spots
+            </Link>
+          ) : undefined
+        }
         preview={compact && (waitsOnSide || sameGateAbove) ? undefined : SIDE_PREVIEW[lab.id]}
         expanded={toggled[lab.id] ?? defaultOpen}
         onToggle={() => setToggled((m) => ({ ...m, [lab.id]: !(m[lab.id] ?? defaultOpen) }))}

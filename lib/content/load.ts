@@ -19,6 +19,10 @@ import type {
   WalkAnswer,
   WalkMistake,
   Walkthrough,
+  MockExam,
+  FlashDeck,
+  PodcastLine,
+  PodcastShow,
   Warmup,
 } from "./types";
 import { conceptLabel } from "./concepts";
@@ -314,8 +318,8 @@ function loadReview(dir: string): Review {
 
 type WalkthroughYaml = {
   problem: string;
-  figure?: unknown;
-  steps: { id: string; title: string; body: string; ask: string; answer: WalkAnswer; hint: string; mistakes?: WalkMistake[]; explain: string }[];
+  figures?: unknown[];
+  steps: { id: string; title: string; body: string; ask: string; answer: WalkAnswer; hint: string; mistakes?: WalkMistake[]; explain: string; figures?: unknown[] }[];
   solution: string;
   verify: string;
 };
@@ -325,8 +329,8 @@ function loadWalkthrough(dir: string): Walkthrough {
   const meta = readYaml<WalkthroughYaml>(join(dir, "walkthrough.yaml"));
   return {
     problem: meta.problem,
-    ...(meta.figure ? { figure: meta.figure } : {}),
-    steps: meta.steps.map((s) => ({ id: s.id, title: s.title, body: s.body, ask: s.ask, answer: s.answer, hint: s.hint, mistakes: s.mistakes ?? [], explain: s.explain })),
+    figures: meta.figures ?? [],
+    steps: meta.steps.map((s) => ({ id: s.id, title: s.title, body: s.body, ask: s.ask, answer: s.answer, hint: s.hint, mistakes: s.mistakes ?? [], explain: s.explain, figures: s.figures ?? [] })),
     solution: meta.solution,
     verify: meta.verify,
   };
@@ -424,6 +428,80 @@ type SkillsCheckYaml = {
  * content/assessment/skills-check.yaml (format in scripts/validate_content.py).
  * Only what the browser needs: the validator's reference code, fix and asserts stay here.
  */
+type MockYaml = {
+  id: string;
+  title: string;
+  minutes: number;
+  intro: string;
+  questions: { id: string; title: string; practice: string; problem: string; parts: { id: string; ask: string; marks: number; answer: WalkAnswer; mistakes?: WalkMistake[] }[]; solution: string }[];
+  verify: string;
+};
+
+/** The mock exam papers (content/assessment/mock-exams/*.yaml), in file-name order. */
+export function loadMockExams(): MockExam[] {
+  const dir = join(process.cwd(), "content", "assessment", "mock-exams");
+  if (!existsSync(dir)) return [];
+  const titles = new Map(loadSeasons().flatMap((s) => s.tickets.map((t) => [t.id, t.title] as const)));
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".yaml"))
+    .sort()
+    .map((f) => {
+      const m = readYaml<MockYaml>(join(dir, f));
+      const questions = m.questions.map((q) => ({
+        id: q.id,
+        title: q.title,
+        practice: q.practice,
+        practiceTitle: titles.get(q.practice) ?? q.practice,
+        problem: q.problem,
+        parts: q.parts.map((p) => ({ id: p.id, ask: p.ask, marks: p.marks, answer: p.answer, mistakes: p.mistakes ?? [] })),
+        solution: q.solution,
+      }));
+      return { id: m.id, title: m.title, minutes: m.minutes, intro: m.intro, questions, total: questions.reduce((n, q) => n + q.parts.reduce((k, p) => k + p.marks, 0), 0), verify: m.verify };
+    });
+}
+
+type DeckYaml = { id: string; title: string; intro: string; cards: { id: string; ticket: string; front: string; back: string }[] };
+
+function ticketTitles(): Map<string, string> {
+  return new Map(loadSeasons().flatMap((s) => s.tickets.map((t) => [t.id, t.title] as const)));
+}
+
+/** Flashcard decks (content/assessment/flashcards/*.yaml; format in scripts/validate_content.py). */
+export function loadFlashDecks(): FlashDeck[] {
+  const dir = join(process.cwd(), "content", "assessment", "flashcards");
+  if (!existsSync(dir)) return [];
+  const titles = ticketTitles();
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".yaml"))
+    .sort()
+    .map((f) => {
+      const d = readYaml<DeckYaml>(join(dir, f));
+      return { id: d.id, title: d.title, intro: d.intro, cards: d.cards.map((c) => ({ id: c.id, ticket: c.ticket, ticketTitle: titles.get(c.ticket) ?? c.ticket, front: c.front, back: c.back })) };
+    });
+}
+
+type ShowYaml = { id: string; title: string; intro: string; voices: string[]; episodes: { id: string; ticket: string; title: string; lines: PodcastLine[] }[] };
+
+/** Listen-along episodes (content/assessment/podcasts/*.yaml). */
+export function loadPodcasts(): PodcastShow[] {
+  const dir = join(process.cwd(), "content", "assessment", "podcasts");
+  if (!existsSync(dir)) return [];
+  const titles = ticketTitles();
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".yaml"))
+    .sort()
+    .map((f) => {
+      const d = readYaml<ShowYaml>(join(dir, f));
+      return {
+        id: d.id,
+        title: d.title,
+        intro: d.intro,
+        voices: d.voices,
+        episodes: d.episodes.map((e) => ({ id: e.id, ticket: e.ticket, ticketTitle: titles.get(e.ticket) ?? e.ticket, title: e.title, lines: e.lines.map((l) => ({ who: l.who, say: l.say })) })),
+      };
+    });
+}
+
 export function loadSkillsCheck(): SkillsCheck | null {
   const path = join(process.cwd(), "content", "assessment", "skills-check.yaml");
   if (!existsSync(path)) return null;

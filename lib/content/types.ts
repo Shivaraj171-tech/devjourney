@@ -342,16 +342,45 @@ export type WalkStep = {
   mistakes: WalkMistake[];
   /** Shown once the step is right: the line the examiner wants to see. */
   explain: string;
+  /** Pictures shown once the step is done (what the number means): raw viz items. */
+  figures: unknown[];
 };
+
+/** One answer box of a mock paper (content/assessment/mock-exams/*.yaml), worth `marks`. */
+export type MockPart = { id: string; ask: string; marks: number; answer: WalkAnswer; mistakes: WalkMistake[] };
+
+export type MockQuestion = {
+  id: string;
+  title: string;
+  /** The walkthrough ticket to revisit when marks are dropped here. */
+  practice: string;
+  practiceTitle: string;
+  problem: string;
+  parts: MockPart[];
+  solution: string;
+};
+
+/** A timed mock exam paper (components/MockExam.tsx). Every answer is checked by `verify`. */
+export type MockExam = { id: string; title: string; minutes: number; intro: string; questions: MockQuestion[]; total: number; verify: string };
 
 export type Walkthrough = {
   /** The problem as it would appear on the paper (Markdown). */
   problem: string;
-  /** Optional 3D sketch of the frames: a raw `frames3d` viz item (lib/lab/viz.ts parseViz). */
-  figure?: unknown;
+  /** Pictures and animations shown with the problem: raw viz items (lib/lab/viz.ts parseViz). */
+  figures: unknown[];
   steps: WalkStep[];
   /** The complete worked answer, laid out for an examiner (Markdown). */
   solution: string;
   /** Python that recomputes every answer (the validator runs it): shown at the end as a check. */
   verify: string;
 };
+
+/** One flashcard (content/assessment/flashcards/*.yaml): a question, and the answer on the back (Markdown). */
+export type FlashCard = { id: string; ticket: string; ticketTitle: string; front: string; back: string };
+export type FlashDeck = { id: string; title: string; intro: string; cards: FlashCard[] };
+
+/** One line of a listen-along episode, spoken by one of the show's voices. */
+export type PodcastLine = { who: string; say: string };
+export type PodcastEpisode = { id: string; ticket: string; ticketTitle: string; title: string; lines: PodcastLine[] };
+/** Listen-along episodes (content/assessment/podcasts/*.yaml), read aloud by the browser. */
+export type PodcastShow = { id: string; title: string; intro: string; voices: string[]; episodes: PodcastEpisode[] };

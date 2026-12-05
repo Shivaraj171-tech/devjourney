@@ -43,6 +43,8 @@ async function seed(page: Page, solved: TicketInfo[], extra: Record<string, unkn
 
 /** The home's section test ids, top to bottom. */
 async function sectionOrder(page: Page): Promise<string[]> {
+  // The HQ renders its sections on the client: wait for them before reading the order.
+  await page.locator('section[aria-labelledby="building-title"]').waitFor();
   return page.evaluate(() =>
     Array.from(document.querySelectorAll("section[aria-labelledby]"))
       .map((s) => s.getAttribute("aria-labelledby"))

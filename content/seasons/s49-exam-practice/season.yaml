@@ -10,11 +10,12 @@ opens: start
 short_title: "Exam practice"
 intro: >
   Rosa here. Exams on manipulators ask for the same few derivations by hand:
-  write a transform from a description, rotate a frame about its own axis,
+  count the degrees of freedom, write a transform from a description, rotate a frame about its own axis,
   move an object in the fixed frame, turn Euler rates into angular velocity,
-  fill a DH table, plan a joint trajectory, push the arm away from an
-  obstacle with potential fields, and work with the dynamics (Christoffel
-  symbols, forward dynamics, a time step or two). These twelve problems take
+  fill a DH table, find the Jacobian and solve inverse kinematics, measure manipulability, plan a joint trajectory, push the arm away from an
+  obstacle with potential fields or plan round it with A* and RRT, and work with the dynamics (the inertia tensor, Christoffel
+  symbols, forward dynamics, a time step or two), then control the joint, press on a surface
+  and steer by a camera. The last one is an overview of learning-based control. These twenty-two problems take
   each one a step at a time. Type an answer, check it, and if it is wrong you
   are told which mistake it looks like. At the end you get the whole answer
   laid out the way an examiner wants to read it. Keep paper and a pencil next
@@ -24,11 +25,21 @@ tickets:
   - t02-the-camera-turns
   - t03-box-turned-and-moved
   - t04-euler-rates
+  - t16-degrees-of-freedom
   - t05-dh-sliding-joint
+  - t13-the-jacobian-by-hand
+  - t14-inverse-kinematics-by-hand
+  - t21-manipulability-pseudo-inverse
   - t06-cubic-rest-to-rest
   - t07-quintic-gentle-ends
   - t08-cruise-with-blends
   - t09-arrive-moving
   - t10-pushed-by-an-obstacle
+  - t19-search-and-sampling-planners
+  - t20-inertia-tensor
   - t11-christoffel-and-skew
   - t12-power-cut-drop
+  - t15-pd-gravity-computed-torque
+  - t17-impedance-and-constraints
+  - t18-visual-servoing
+  - t22-learning-to-move-overview

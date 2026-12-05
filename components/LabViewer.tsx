@@ -43,14 +43,28 @@ const SERIES = [
 ];
 const seriesStyle = (i: number) => SERIES[Math.min(i, SERIES.length - 1)];
 
-export default function LabViewer({ items }: { items: VizItem[] }) {
+type ViewerProps = {
+  items: VizItem[];
+  /** The heading (default: "Lab viewer: what your code just did"). */
+  heading?: ReactNode;
+  testId?: string;
+  /** "narrow": at most two columns (a walkthrough step), "wide": up to three (the lab run). */
+  layout?: "wide" | "narrow";
+};
+
+export default function LabViewer({ items, heading, testId = "lab-viewer", layout = "wide" }: ViewerProps) {
+  const titleId = useId();
   if (items.length === 0) return null;
   return (
-    <section data-testid="lab-viewer" aria-labelledby="lab-viewer-title" className="mb-3 rounded-xl border border-cyan-500/30 bg-slate-950/60 p-3">
-      <h3 id="lab-viewer-title" className="text-sm font-semibold text-cyan-100">
-        Lab viewer<span className="font-normal text-slate-300">: what your code just did</span>
+    <section data-testid={testId} aria-labelledby={titleId} className="mb-3 rounded-xl border border-cyan-500/30 bg-slate-950/60 p-3">
+      <h3 id={titleId} className="text-sm font-semibold text-cyan-100">
+        {heading ?? (
+          <>
+            Lab viewer<span className="font-normal text-slate-300">: what your code just did</span>
+          </>
+        )}
       </h3>
-      <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className={`mt-2 grid grid-cols-1 gap-3 ${layout === "wide" ? "sm:grid-cols-2 xl:grid-cols-3" : "lg:grid-cols-2"}`}>
         {items.map((item, i) => (
           <figure
             key={`${item.kind}-${item.name}-${i}`}
@@ -61,8 +75,10 @@ export default function LabViewer({ items }: { items: VizItem[] }) {
             <figcaption className="mb-1 text-sm font-semibold text-white">{item.title || item.name}</figcaption>
             {item.kind === "arm" && <ArmView item={item} />}
             {item.kind === "chart" && <ChartView item={item} />}
+            {item.kind === "chart" && item.caption && <p className="mt-1 text-xs text-slate-400">{item.caption}</p>}
             {item.kind === "grid" && <GridView item={item} />}
             {item.kind === "points" && <PointsView item={item} />}
+            {(item.kind === "grid" || item.kind === "points") && item.caption && <p className="mt-1 text-xs text-slate-400">{item.caption}</p>}
             {item.kind === "frames3d" && <Frames3DView item={item} />}
             {item.truncated && <p className="mt-1 text-[11px] text-slate-400">Long recording: thinned to fit the viewer.</p>}
           </figure>
@@ -359,12 +375,12 @@ function ChartView({ item }: { item: ChartItem }) {
         <Legend
           entries={[
             ...item.series.map((s, i) => ({ swatch: <span className={`inline-block h-0.5 w-3 ${seriesStyle(i).bg}`} />, label: s.label })),
-            ...(item.hline !== null ? [{ swatch: <span className="inline-block w-3 border-t border-dashed border-slate-300" />, label: `target ${short(item.hline)}` }] : []),
+            ...(item.hline !== null ? [{ swatch: <span className="inline-block w-3 border-t border-dashed border-slate-300" />, label: `${item.hlineLabel ?? "target"} ${short(item.hline)}` }] : []),
           ]}
         />
       )}
       {item.series.length === 1 && item.hline !== null && (
-        <Legend entries={[{ swatch: <span className="inline-block w-3 border-t border-dashed border-slate-300" />, label: `target ${short(item.hline)}` }]} />
+        <Legend entries={[{ swatch: <span className="inline-block w-3 border-t border-dashed border-slate-300" />, label: `${item.hlineLabel ?? "target"} ${short(item.hline)}` }]} />
       )}
       {exploded && <p className="mt-1 text-[11px] font-semibold text-rose-300"><Icon name="warning" className="mr-1" />Some values were not finite (∞ or NaN): the numbers blew up.</p>}
       <p className="mt-1 text-xs text-slate-300" data-testid="lab-chart-summary">

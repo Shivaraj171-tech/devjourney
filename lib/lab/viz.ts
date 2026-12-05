@@ -53,6 +53,10 @@ export type ChartItem = {
   hline: number | null;
   log: boolean;
   series: Series[];
+  /** Optional line of text under the chart (walkthrough figures). */
+  caption?: string;
+  /** What the dashed line is (default "target"), e.g. "limit". */
+  hlineLabel?: string;
   truncated: boolean;
 };
 
@@ -67,6 +71,8 @@ export type GridItem = {
   start: [number, number] | null;
   goal: [number, number] | null;
   arrows?: string[][];
+  /** Optional line of text under the grid (walkthrough figures). */
+  caption?: string;
   truncated: boolean;
 };
 
@@ -79,6 +85,8 @@ export type PointsItem = {
   points: Pt[];
   labels?: (0 | 1)[];
   classes: [string, string];
+  /** Optional line of text under the plot (walkthrough figures). */
+  caption?: string;
   truncated: boolean;
 };
 
@@ -207,6 +215,8 @@ function parseChart(r: Raw): ChartItem | null {
     hline: num(r.hline),
     log: r.log === true,
     series,
+    ...(typeof r.caption === "string" && r.caption ? { caption: text(r.caption) } : {}),
+    ...(typeof r.hline_label === "string" && r.hline_label ? { hlineLabel: text(r.hline_label).slice(0, 24) } : {}),
     truncated: r.truncated === true,
   };
 }
@@ -223,6 +233,7 @@ function parseGrid(r: Raw): GridItem | null {
     values,
     start: cell(r.start),
     goal: cell(r.goal),
+    ...(typeof r.caption === "string" && r.caption ? { caption: text(r.caption) } : {}),
     truncated: r.truncated === true,
   };
   if (Array.isArray(r.path)) item.path = arr(r.path, VIZ_LIMITS.points).map(cell).filter((c): c is [number, number] => !!c);
@@ -244,6 +255,7 @@ function parsePoints(r: Raw): PointsItem | null {
     yLabel: text(r.y_label),
     points: keep.map((i) => raw[i] as Pt),
     classes: [classes[0] || "0", classes[1] || "1"],
+    ...(typeof r.caption === "string" && r.caption ? { caption: text(r.caption) } : {}),
     truncated: r.truncated === true,
   };
   if (labelsRaw && labelsRaw.length === raw.length) item.labels = keep.map((i) => (labelsRaw[i] ? 1 : 0));
@@ -439,10 +451,15 @@ export function chartSummary(item: ChartItem): string {
     const name = s.label || "line";
     if (first === undefined || last === undefined) return `${name}: no finite values (it blew up)`;
     const blew = gaps ? ` (${gaps} values not finite: it blew up)` : "";
-    if (last === first) return `${name} stays at ${short(first)}${blew}`;
-    return `${name} ${last < first ? "falls" : "rises"} from ${short(first)} to ${short(last)}${blew}`;
+    const finite = ys.filter((y): y is number => y !== null);
+    const hi = Math.max(...finite);
+    const lo = Math.min(...finite);
+    // A peak or a dip between the ends (a speed profile: 0, up to 30, back to 0) is part of the story.
+    const turn = `${hi > Math.max(first, last) ? `, peaking at ${short(hi)}` : ""}${lo < Math.min(first, last) ? `, dipping to ${short(lo)}` : ""}`;
+    if (last === first) return turn ? `${name} starts and ends at ${short(first)}${turn}${blew}` : `${name} stays at ${short(first)}${blew}`;
+    return `${name} ${last < first ? "falls" : "rises"} from ${short(first)} to ${short(last)}${turn}${blew}`;
   });
-  return `${item.title}: ${lines.join("; ")}${item.hline !== null ? `; target line at ${short(item.hline)}` : ""}.`;
+  return `${item.title}: ${lines.join("; ")}${item.hline !== null ? `; ${item.hlineLabel ?? "target"} line at ${short(item.hline)}` : ""}.`;
 }
 
 export function short(v: number): string {

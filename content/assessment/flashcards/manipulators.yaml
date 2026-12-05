@@ -1,0 +1,765 @@
+id: manipulators
+title: 'Robot manipulators: exam flashcards'
+intro: The facts and formulas behind every exam walkthrough. Say the answer out loud, then flip. Cards you know come back later; cards you miss come back tomorrow.
+cards:
+- id: frames-columns
+  ticket: s49-t01
+  front: What are the three columns of the rotation matrix R₀₁?
+  back: The axes x1, y1 and z1 of frame 1, each written in frame 0's coordinates. So "x1 points along -y0" gives the first column (0, -1, 0) straight away.
+- id: frames-origin
+  ticket: s49-t01
+  front: What is the last column of the homogeneous transform T₀₁?
+  back: 'The origin of frame 1, written in frame 0, with a 1 underneath: (o₁, 1).'
+- id: frames-inverse
+  ticket: s49-t01
+  front: T = [R p; 0 1]. What is T⁻¹, without inverting a 4×4?
+  back: |-
+    ```text
+    T⁻¹ = [ Rᵀ   -Rᵀ p ]
+          [ 0      1   ]
+    ```
+
+    Transpose the rotation, and rotate the origin back with a minus sign.
+  checked: true
+- id: frames-chain
+  ticket: s49-t01
+  front: You know T₀₂ (box) and T₀₃ (camera). How do you get T₃₂, the box seen from the camera?
+  back: 'T₃₂ = T₀₃⁻¹ T₀₂. Read the subscripts like a chain: 3→0, then 0→2.'
+  checked: true
+- id: frames-rotz
+  ticket: s49-t01
+  front: Write Rot(z, θ).
+  back: |-
+    ```text
+    [ cos θ  -sin θ  0 ]
+    [ sin θ   cos θ  0 ]
+    [   0       0    1 ]
+    ```
+  checked: true
+- id: frames-checks
+  ticket: s49-t01
+  front: Two quick checks for any rotation matrix you have just written?
+  back: 'Columns are unit length and at right angles (RᵀR = I), and det R = +1. A determinant of -1 means a left-handed frame: one sign is wrong.'
+  checked: true
+- id: moving-own
+  ticket: s49-t02
+  front: A frame turns about its OWN current axis. Pre- or post-multiply?
+  back: 'Post-multiply: R'' = R · Rot(axis, θ). The new turn happens in the frame''s own coordinates, so it goes on the right.'
+  checked: true
+- id: moving-fixed
+  ticket: s49-t02
+  front: A frame turns about a FIXED base axis. Pre- or post-multiply?
+  back: 'Pre-multiply: R'' = Rot(axis, θ) · R. A turn written in the base frame goes on the left.'
+  checked: true
+- id: moving-origin
+  ticket: s49-t02
+  front: A camera turns in place about its own axis. What happens to the last column of T₀₃?
+  back: Nothing. Turning in place changes only the rotation part; the origin stays where it is.
+- id: moving-down
+  ticket: s49-t02
+  front: The camera looks down (z3 = -z0). Seen from above, which way does a +90° turn about z3 go?
+  back: Clockwise. Counterclockwise about z3 is clockwise about z0, because the two axes point opposite ways.
+  checked: true
+- id: moved-turn
+  ticket: s49-t03
+  front: A box turns about the vertical through its own centre. What is its new rotation?
+  back: R₀₂' = Rot(z0, θ) · R₀₂. The vertical is the fixed z0 direction, so the turn goes on the left. Its origin doesn't move.
+- id: moved-point
+  ticket: s49-t03
+  front: A point p is given in frame 1. Where is it in frame 0?
+  back: p⁰ = R₀₁ p¹ + o₁. Rotate it into frame 0's directions first, then add frame 1's origin.
+  checked: true
+- id: moved-meaning
+  ticket: s49-t03
+  front: 'Moving an object vs describing it in another frame: what''s the difference?'
+  back: Moving it changes the object's pose (a new T₀₂). Re-describing it keeps the object still and only changes which frame you write it in. The algebra is a matrix product either way; the meaning is not.
+- id: euler-b
+  ticket: s49-t04
+  front: ZYZ Euler angles, R = Rz(φ) Ry(θ) Rz(ψ). What is B in ω = B [φ̇ θ̇ ψ̇]ᵀ (ω in the reference frame)?
+  back: |-
+    ```text
+    B = [ 0  -sin φ   cos φ sin θ ]
+        [ 0   cos φ   sin φ sin θ ]
+        [ 1     0       cos θ     ]
+    ```
+
+    Column 1 is z0, column 2 the turned y axis, column 3 the body's z axis.
+  checked: true
+- id: euler-why
+  ticket: s49-t04
+  front: Why are the Euler-angle rates not the components of ω?
+  back: Each rate spins about a different axis (z0, then the turned y, then the body z). Those axes move with the angles and aren't perpendicular, so you need B to combine them.
+- id: euler-singular
+  ticket: s49-t04
+  front: Where can't the ZYZ B matrix be inverted?
+  back: 'Where sin θ = 0 (θ = 0 or 180°): det B = -sin θ. The ψ̇ axis then lines up with z0, so two rates spin about the same axis.'
+  checked: true
+- id: euler-skew
+  ticket: s49-t04
+  front: How do you get ω from a rotation matrix and its rate?
+  back: S(ω) = Ṙ Rᵀ, where S(ω) is the skew-symmetric matrix of ω. Read ω off as (S₃₂, S₁₃, S₂₁).
+  checked: true
+- id: dh-order
+  ticket: s49-t05
+  front: Write the DH link transform Aᵢ (standard convention, as in Spong).
+  back: Aᵢ = Rot(z, θᵢ) · Trans(z, dᵢ) · Trans(x, aᵢ) · Rot(x, αᵢ).
+- id: dh-variable
+  ticket: s49-t05
+  front: Which DH parameter is the joint variable for a revolute joint, and for a prismatic one?
+  back: 'Revolute: θᵢ. Prismatic: dᵢ. The other three stay constant.'
+- id: dh-z
+  ticket: s49-t05
+  front: Where does the axis z_{i-1} point?
+  back: 'Along the axis of joint i: the axis it turns about, or the direction it slides.'
+- id: dh-x
+  ticket: s49-t05
+  front: How is the axis xᵢ chosen?
+  back: Along the common normal from z_{i-1} to zᵢ, perpendicular to both. If the two z axes cross, xᵢ is perpendicular to the plane they span.
+- id: dh-a-alpha
+  ticket: s49-t05
+  front: What do aᵢ and αᵢ measure?
+  back: 'aᵢ: the distance between z_{i-1} and zᵢ, measured along xᵢ. αᵢ: the angle from z_{i-1} to zᵢ, measured about xᵢ.'
+- id: dh-planar
+  ticket: s49-t05
+  front: Planar R-P-R arm (turn q1, slide q2, turn q3, last link a3). Tool position?
+  back: |-
+    ```text
+    x = q2 cos q1 + a3 cos(q1 + q3)
+    y = q2 sin q1 + a3 sin(q1 + q3)
+    ```
+  checked: true
+- id: jac-2r
+  ticket: s49-t13
+  front: 'Planar 2R arm (relative q2): the Jacobian J(q)?'
+  back: |-
+    ```text
+    J = [ -l1 sin q1 - l2 sin(q1+q2)   -l2 sin(q1+q2) ]
+        [  l1 cos q1 + l2 cos(q1+q2)    l2 cos(q1+q2) ]
+    ```
+
+    Column j: how the tip moves when only joint j turns.
+  checked: true
+- id: jac-det
+  ticket: s49-t13
+  front: det J of a planar 2R arm, and where it is singular?
+  back: 'det J = l1 l2 sin q2. Singular at q2 = 0 or 180°: stretched out or folded back.'
+  checked: true
+- id: jac-uses
+  ticket: s49-t13
+  front: 'Tip velocity, joint speeds, joint torques: which matrix for each?'
+  back: 'Tip velocity: ṗ = J q̇. Joint speeds for a wanted tip velocity: q̇ = J⁻¹ ṗ (only if det J ≠ 0). Torques for a tip force: τ = Jᵀ F.'
+- id: jac-statics
+  ticket: s49-t13
+  front: Why is it Jᵀ for forces?
+  back: 'Virtual work: the power in at the joints equals the power out at the tip, τᵀ q̇ = Fᵀ ṗ = Fᵀ J q̇ for every q̇, so τ = Jᵀ F.'
+  checked: true
+- id: ik-reach
+  ticket: s49-t14
+  front: When can a 2R arm reach a point at distance r from its base?
+  back: When |l1 - l2| ≤ r ≤ l1 + l2. Two solutions inside that ring, one on its edges, none outside.
+- id: ik-cos
+  ticket: s49-t14
+  front: '2R inverse kinematics: cos q2 = ?'
+  back: cos q2 = (x² + y² - l1² - l2²) / (2 l1 l2), then q2 = ± acos(...). If |cos q2| > 1, the point is out of reach.
+  checked: true
+- id: ik-q1
+  ticket: s49-t14
+  front: '2R inverse kinematics: q1 = ?'
+  back: q1 = atan2(y, x) - atan2(l2 sin q2, l1 + l2 cos q2). Use the same sign of q2 you picked.
+  checked: true
+- id: ik-atan2
+  ticket: s49-t14
+  front: Why atan2(y, x) and not atan(y / x)?
+  back: 'atan(y / x) can''t tell (1, 1) from (-1, -1): it loses the quadrant. atan2 uses the signs of both.'
+- id: cubic-count
+  ticket: s49-t06
+  front: Why a cubic for a rest-to-rest move?
+  back: Four conditions (position and speed at both ends) need four coefficients, and a cubic has exactly four.
+- id: cubic-coeffs
+  ticket: s49-t06
+  front: 'Rest-to-rest cubic from q0 by Δ in time tf: the coefficients?'
+  back: a0 = q0, a1 = 0, a2 = 3Δ / tf², a3 = -2Δ / tf³.
+  checked: true
+- id: cubic-peak
+  ticket: s49-t06
+  front: Peak speed of a rest-to-rest cubic, and when?
+  back: 1.5 Δ / tf, at half time.
+  checked: true
+- id: cubic-weak
+  ticket: s49-t06
+  front: The cubic's weak spot?
+  back: 'Its acceleration jumps from 0 to 6Δ / tf² at the start (and back at the end): an infinite jerk that shakes the payload.'
+  checked: true
+- id: quintic-count
+  ticket: s49-t07
+  front: Why a quintic?
+  back: Six conditions (position, speed and acceleration at both ends) need six coefficients, a0 to a5.
+- id: quintic-form
+  ticket: s49-t07
+  front: Rest-to-rest quintic with zero end accelerations, s = t / tf?
+  back: q = q0 + Δ (10 s³ - 15 s⁴ + 6 s⁵).
+  checked: true
+- id: quintic-peak
+  ticket: s49-t07
+  front: Peak speed of that quintic?
+  back: '1.875 Δ / tf, at half time: higher than the cubic''s 1.5 Δ / tf.'
+  checked: true
+- id: quintic-acc
+  ticket: s49-t07
+  front: 'Peak acceleration: cubic or quintic, which is higher?'
+  back: 'The cubic''s: 6Δ / tf², as a jump at the ends. The quintic''s peak is 10/√3 Δ / tf² ≈ 5.77 Δ / tf², and it starts and ends at 0.'
+  checked: true
+- id: lspb-shape
+  ticket: s49-t08
+  front: What does the speed graph of a linear segment with parabolic blends look like?
+  back: 'A trapezoid: ramp up, flat at the cruise speed V, ramp down.'
+- id: lspb-tb
+  ticket: s49-t08
+  front: Blend time tb for cruise speed V (from rest to rest)?
+  back: tb = (q0 - qf + V tf) / V. The blend acceleration is then V / tb.
+  checked: true
+- id: lspb-range
+  ticket: s49-t08
+  front: Which cruise speeds V are possible?
+  back: Δ / tf < V ≤ 2Δ / tf. Slower can't cover the distance in time; faster leaves no room for both ramps.
+  checked: true
+- id: lspb-top
+  ticket: s49-t08
+  front: What happens at V = 2Δ / tf?
+  back: 'tb = tf / 2: no cruise at all. Full acceleration for half the time, then full braking (a triangular, bang-bang profile).'
+  checked: true
+- id: arrive-area
+  ticket: s49-t09
+  front: How do you get distance from a speed-time graph?
+  back: 'The area under it: Δq = ∫ q̇ dt. Split the trapezoid into triangles and rectangles.'
+- id: arrive-relation
+  ticket: s49-t09
+  front: 'Ticket 9''s profile: ramp from rest for tb, cruise at V, then ease to vf over the last tb. Which relation fixes V?'
+  back: V (tf - tb) + vf tb / 2 = qf - q0.
+  checked: true
+- id: arrive-unknowns
+  ticket: s49-t09
+  front: One relation, two unknowns (V and tb). What do you do?
+  back: Choose one (often tb, or the maximum acceleration) and solve for the other. Say in your answer which one you chose.
+- id: pot-att
+  ticket: s49-t10
+  front: Attractive force of a parabolic well on origin oᵢ?
+  back: F_att,i = -ζᵢ (oᵢ(q) - oᵢ(q_f)). It grows with the distance to the goal.
+- id: pot-rep
+  ticket: s49-t10
+  front: Repulsive force from an obstacle with influence radius ρ0?
+  back: F_rep,i = ηᵢ (1/ρ - 1/ρ0) (1/ρ²) ∇ρ when ρ ≤ ρ0, and 0 beyond ρ0. ∇ρ points away from the obstacle.
+- id: pot-tau
+  ticket: s49-t10
+  front: How do workspace forces on the origins become joint torques?
+  back: τ = Σ J_oᵢᵀ Fᵢ, one origin Jacobian per point (the principle of virtual work).
+- id: pot-local
+  ticket: s49-t10
+  front: The main weakness of gradient descent on a potential field?
+  back: 'Local minima: the forces can cancel before the goal and the arm stops there. A common fix is a short random walk to escape.'
+- id: pot-origins
+  ticket: s49-t10
+  front: Why aren't the frame origins alone enough?
+  back: 'A link can come close to (or pass) the obstacle while both its end points stay clear. Add floating repulsive points: the closest point of each link to the obstacle.'
+- id: christoffel-def
+  ticket: s49-t11
+  front: Christoffel symbols c_ijk from the inertia matrix?
+  back: c_ijk = ½ (∂m_kj/∂q_i + ∂m_ki/∂q_j - ∂m_ij/∂q_k).
+  checked: true
+- id: christoffel-entry
+  ticket: s49-t11
+  front: The (k, j) entry of C(q, q̇)?
+  back: C_kj = Σᵢ c_ijk q̇ᵢ.
+- id: christoffel-c
+  ticket: s49-t11
+  front: Planar RR with M11 = p1 + 2p3 cos q2, M12 = p2 + p3 cos q2, M22 = p2. C = ?
+  back: |-
+    With h = -p3 sin q2:
+    ```text
+    C = [  h q̇2   h (q̇1 + q̇2) ]
+        [ -h q̇1        0       ]
+    ```
+  checked: true
+- id: christoffel-skew
+  ticket: s49-t11
+  front: What property does N = Ṁ - 2C have?
+  back: It is skew-symmetric (with C built from Christoffel symbols), so q̇ᵀ N q̇ = 0 for every q̇.
+  checked: true
+- id: christoffel-why
+  ticket: s49-t11
+  front: Why does the skew property matter?
+  back: 'd/dt(kinetic energy) = q̇ᵀ(τ - g): the arm can''t create energy by itself (it is passive). Passivity-based and impedance controllers rely on this to stay stable when a person pushes the arm.'
+- id: dyn-forward
+  ticket: s49-t12
+  front: 'Forward dynamics: q̈ = ?'
+  back: q̈ = M(q)⁻¹ (τ - C(q, q̇) q̇ - g(q)).
+- id: dyn-rest
+  ticket: s49-t12
+  front: At rest with the power off (τ = 0, q̇ = 0)?
+  back: q̈ = -M⁻¹ g. The velocity terms vanish because q̇ = 0.
+  checked: true
+- id: dyn-drop
+  ticket: s49-t12
+  front: A quick estimate of how far the tip drops in a short time t?
+  back: ½ |ÿ| t², using the initial tip acceleration. It holds only while the arm has barely moved (a few tens of milliseconds here).
+- id: dyn-euler
+  ticket: s49-t12
+  front: 'Explicit vs semi-implicit Euler: what differs?'
+  back: 'Explicit: both q and q̇ update from the old values. Semi-implicit: update q̇ first, then move q with the NEW q̇. Same cost per step.'
+- id: dyn-engines
+  ticket: s49-t12
+  front: Why do physics engines like semi-implicit Euler?
+  back: With a small enough step its energy error stays bounded instead of growing, so long runs stay stable. With too big a step it can still blow up.
+- id: ctrl-sag
+  ticket: s49-t15
+  front: Why does a PD controller holding an arm against gravity settle with an error?
+  back: PD only pushes when there is an error. At rest Kp e must equal the gravity torque, so e ≈ G / Kp. Raising Kp shrinks it but never removes it.
+  checked: true
+- id: ctrl-gcomp
+  ticket: s49-t15
+  front: 'PD with gravity compensation: the law, and what it does?'
+  back: τ = Kp e - Kd q̇ + g(q). It cancels gravity in the closed loop, so the arm settles at the target, if the model's g(q) is right.
+- id: ctrl-zeta
+  ticket: s49-t15
+  front: 'For I ë + Kd ė + Kp e = 0: natural frequency, damping ratio, and critical Kd?'
+  back: 'ωn = √(Kp / I), ζ = Kd / (2 √(Kp I)). Critical damping (ζ = 1, no overshoot): Kd = 2 √(Kp I).'
+  checked: true
+- id: ctrl-overshoot
+  ticket: s49-t15
+  front: Overshoot of a step for damping ratio ζ < 1?
+  back: exp(-π ζ / √(1 - ζ²)). For ζ = 0.4 that is about 25 %.
+  checked: true
+- id: ctrl-ct
+  ticket: s49-t15
+  front: 'Computed torque (inverse dynamics control): the law and the error dynamics?'
+  back: 'τ = M(q)(q̈d + Kd ė + Kp e) + C(q, q̇) q̇ + g(q). With an exact model: ë + Kd ė + Kp e = 0, linear and decoupled, the same at every pose.'
+- id: ctrl-pid
+  ticket: s49-t15
+  front: What does the integral term of PID add, and what is its cost?
+  back: It removes steady-state error from constant loads. Too much Ki overshoots, and with saturated motors the integral winds up.
+- id: dof-grubler
+  ticket: s49-t16
+  front: Grübler's formula for degrees of freedom?
+  back: dof = m (N - 1 - J) + Σ fᵢ. m = 3 planar, 6 spatial; N links counting the ground; J joints; fᵢ freedoms of joint i.
+  checked: true
+- id: dof-joints
+  ticket: s49-t16
+  front: Freedoms of common joints?
+  back: Revolute 1, prismatic 1, universal 2, cylindrical 2, spherical 3.
+- id: dof-examples
+  ticket: s49-t16
+  front: Dof of a four-bar, a five-bar, a 6-UPS Stewart platform, a 6R arm?
+  back: Four-bar 1, five-bar 2, Stewart 6, 6R open chain 6.
+  checked: true
+- id: dof-fails
+  ticket: s49-t16
+  front: When can Grübler's formula be wrong?
+  back: 'When constraints are redundant because of special geometry (equal, parallel links): a parallelogram with an extra middle link gives 0 by the formula but moves with 1 dof.'
+- id: force-impedance
+  ticket: s49-t17
+  front: 'Impedance control: what does the end effector behave like?'
+  back: 'A mass-spring-damper: M ẍ + B ẋ + K (x - x₀) = F_ext. You choose M, B, K and the virtual equilibrium x₀.'
+- id: force-steady
+  ticket: s49-t17
+  front: Steady contact force when x₀ is d behind a rigid wall? And on a wall of stiffness k_w?
+  back: 'Rigid: F = K d. Compliant: the springs are in series, F = K k_w d / (K + k_w). With K = 500 N/m and d = 2 cm: 10 N on a rigid wall.'
+  checked: true
+- id: force-natural
+  ticket: s49-t17
+  front: Natural vs artificial constraints?
+  back: 'Natural: fixed by the task geometry (no velocity into a wall, no force along a frictionless surface). Artificial: what you choose in the other directions (the push force, the sliding speed).'
+- id: force-hybrid
+  ticket: s49-t17
+  front: 'Hybrid force/position control: what is the selection matrix S?'
+  back: 'Diagonal: 1 for position-controlled directions, 0 for force-controlled ones. Position loop through S, force loop through I - S, so they never fight.'
+- id: force-admittance
+  ticket: s49-t17
+  front: Impedance vs admittance control?
+  back: 'Impedance: measure motion, command force (torque-controlled arms, stiff contact). Admittance: measure force, command motion (stiff position-controlled arms, free space and soft contact).'
+- id: vs-projection
+  ticket: s49-t18
+  front: Pinhole projection with focal length λ?
+  back: u = λ X / Z, v = λ Y / Z, in the camera frame.
+- id: vs-matrix
+  ticket: s49-t18
+  front: Interaction matrix row for u (camera velocity v, ω in its own frame)?
+  back: u̇ = -λ/Z v_x + u/Z v_z + u v/λ ω_x - (λ² + u²)/λ ω_y + v ω_z. Only the translation terms contain Z. Books differ in sign conventions.
+  checked: true
+- id: vs-decay
+  ticket: s49-t18
+  front: IBVS control law and how the error behaves?
+  back: 'v_c = -k L⁺ e. With an exact L, ė = -k e, so e(t) = e(0) exp(-k t): with k = 0.5 s⁻¹, 10% after ln 10 / 0.5 ≈ 4.6 s.'
+  checked: true
+- id: vs-points
+  ticket: s49-t18
+  front: How many image points for 6-dof servoing?
+  back: Each gives 2 rows of L, so at least 3; 4 in practice, because some 3-point layouts are singular or match several poses.
+- id: vs-ibvs-pbvs
+  ticket: s49-t18
+  front: IBVS vs PBVS?
+  back: 'IBVS: error in pixels, robust to calibration, odd 3D paths for large rolls. PBVS: error in 3D pose, straight 3D path, needs an accurate pose estimate.'
+- id: plan-astar
+  ticket: s49-t19
+  front: 'A*: which node is expanded next, and when do you stop?'
+  back: The open node with the lowest f = g + h. Stop when the goal is taken off the open list, not when it is first reached.
+- id: plan-admissible
+  ticket: s49-t19
+  front: Admissible and consistent heuristics?
+  back: 'Admissible: h never overestimates the cost to go, so A* returns an optimal path. Consistent: h(n) ≤ c(n, m) + h(m) on every edge, so closed nodes never reopen.'
+- id: plan-rrt
+  ticket: s49-t19
+  front: 'One RRT extension, step 0.5: tree node (1, 1) is nearest the sample (3, 2). New node?'
+  back: (1, 1) + 0.5 (2, 1)/√5 ≈ (1.447, 1.224).
+  checked: true
+- id: plan-rrtstar
+  ticket: s49-t19
+  front: RRT vs RRT* vs PRM?
+  back: 'RRT: single query, probabilistically complete, jagged paths. RRT*: chooses the best parent and rewires, asymptotically optimal. PRM: builds a reusable road map for many queries.'
+- id: plan-cspace
+  ticket: s49-t19
+  front: What is a configuration-space obstacle?
+  back: The set of joint vectors q at which any part of the robot touches the obstacle. Planners treat the robot as a point q and check samples for collision.
+- id: inertia-def
+  ticket: s49-t20
+  front: The inertia tensor, in one line?
+  back: 'I = ∫ (|r|² 1 - r rᵀ) dm: moments on the diagonal, products of inertia (-∫ x y dm, ...) off it. Some books drop the minus sign on the products.'
+- id: inertia-box
+  ticket: s49-t20
+  front: 'Uniform box (sides a, b, c along x, y, z), about its centre: I_zz?'
+  back: 'm (a² + b²)/12: the two sides perpendicular to the axis. Similarly I_xx = m (b² + c²)/12.'
+  checked: true
+- id: inertia-parallel
+  ticket: s49-t20
+  front: Parallel axis theorem?
+  back: 'I_axis = I_centre + m d² for a parallel axis at distance d. Tensor form: I_o = I_c + m (|d|² 1 - d dᵀ). The centre of mass always gives the smallest moment.'
+  checked: true
+- id: inertia-rotate
+  ticket: s49-t20
+  front: How does the inertia tensor change with the frame's orientation?
+  back: I' = R I Rᵀ. In the eigenvector (principal) frame it is diagonal.
+- id: manip-w
+  ticket: s49-t21
+  front: Manipulability of a planar 2R arm?
+  back: w = √det(J Jᵀ) = |det J| = l₁ l₂ |sin q₂|. Zero when the arm is straight or folded, largest at q₂ = 90°.
+  checked: true
+- id: manip-svd
+  ticket: s49-t21
+  front: What do the singular values of J tell you?
+  back: They are the half-axes of the velocity ellipse (the square roots of the eigenvalues of J Jᵀ). Their product is w; σ_max/σ_min is the condition number.
+- id: manip-pinv
+  ticket: s49-t21
+  front: Pseudo-inverse for a redundant arm, and the null-space term?
+  back: q̇ = J⁺ ẋ + (I - J⁺ J) z, J⁺ = Jᵀ (J Jᵀ)⁻¹. J⁺ ẋ has the smallest ‖q̇‖; the second term moves the joints without moving the tip.
+- id: manip-dls
+  ticket: s49-t21
+  front: Damped least squares?
+  back: q̇ = Jᵀ (J Jᵀ + λ² I)⁻¹ ẋ. Near a singularity it keeps joint speeds bounded, at the cost of tip accuracy. λ sets the trade-off.
+- id: manip-wrist
+  ticket: s49-t21
+  front: Singularities of a 6-dof arm with a spherical wrist?
+  back: 'det J = det J₁₁ · det J₂₂: arm singularities (first three joints) and wrist singularities (two wrist axes aligned).'
+- id: learn-bc
+  ticket: s49-t22
+  front: Behaviour cloning, and its main weakness?
+  back: Supervised learning of a policy from (observation, expert action) pairs. Its small errors take it to states the expert never showed, so errors compound (distribution shift).
+- id: learn-dagger
+  ticket: s49-t22
+  front: What does DAgger do?
+  back: Runs the learner, has the expert label the states the learner visits, adds them to the data and retrains, repeatedly. The expert must be available to label.
+- id: learn-q
+  ticket: s49-t22
+  front: The Q-learning update? Try Q = 0, α = 0.5, r = -1, γ = 0.9, max Q′ = -2.
+  back: Q ← Q + α (r + γ max Q′ - Q) = 0.5 × (-2.8) = -1.4.
+  checked: true
+- id: learn-sim2real
+  ticket: s49-t22
+  front: Domain randomisation?
+  back: Randomise the simulator's masses, friction, lighting, delays during training, so the real robot looks like one more variation.
+- id: learn-stack
+  ticket: s49-t22
+  front: Where do learned policies usually sit in a robot's control stack?
+  back: 'On top: they output targets at low rate, and classical controllers (impedance, computed torque, PD) track them at high rate. Overview topic: check current papers.'
+verify: |
+  import math, random
+
+  random.seed(1)
+  def mat(a, b):
+      return [[sum(a[i][k] * b[k][j] for k in range(len(b))) for j in range(len(b[0]))] for i in range(len(a))]
+  def T(a):
+      return [list(r) for r in zip(*a)]
+  def close(a, b, tol=1e-9):
+      if isinstance(a, (int, float)):
+          return abs(a - b) < tol
+      return all(close(x, y, tol) for x, y in zip(a, b))
+  def Rz(t):
+      c, s = math.cos(t), math.sin(t)
+      return [[c, -s, 0], [s, c, 0], [0, 0, 1]]
+  def Ry(t):
+      c, s = math.cos(t), math.sin(t)
+      return [[c, 0, s], [0, 1, 0], [-s, 0, c]]
+  def Rx(t):
+      c, s = math.cos(t), math.sin(t)
+      return [[1, 0, 0], [0, c, -s], [0, s, c]]
+  def hom(R, p):
+      return [R[0] + [p[0]], R[1] + [p[1]], R[2] + [p[2]], [0, 0, 0, 1]]
+  def det3(m):
+      return (m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
+              + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]))
+  checked = []
+
+  # frames-inverse: T^-1 = [R^T, -R^T p; 0 1]
+  R = mat(mat(Rz(0.7), Ry(-0.4)), Rx(1.1)); p = [0.3, -1.2, 0.8]
+  Tm = hom(R, p)
+  Rt = T(R); mp = [-sum(Rt[i][k] * p[k] for k in range(3)) for i in range(3)]
+  assert close(mat(hom(Rt, mp), Tm), [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]])
+  checked.append("frames-inverse")
+
+  # frames-chain: T32 = T03^-1 T02 takes frame-2 coordinates to frame-3 coordinates
+  def inv(Tm):
+      R = [r[:3] for r in Tm[:3]]; p = [r[3] for r in Tm[:3]]
+      Rt = T(R)
+      return hom(Rt, [-sum(Rt[i][k] * p[k] for k in range(3)) for i in range(3)])
+  T03 = hom(mat(Rz(0.2), Rx(math.pi)), [1.4, 0, 2.4]); T02 = hom(Rz(math.pi / 2), [1.4, 0, 1.0])
+  T32 = mat(inv(T03), T02)
+  x2 = [0.1, -0.2, 0.05, 1]
+  lhs = mat(T03, mat(T32, [[v] for v in x2])); rhs = mat(T02, [[v] for v in x2])
+  assert close(lhs, rhs)
+  checked.append("frames-chain")
+
+  # frames-rotz and frames-checks
+  for t in (0.3, 2.0):
+      Rm = Rz(t)
+      assert close(mat(T(Rm), Rm), [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) and close(det3(Rm), 1)
+  checked += ["frames-rotz", "frames-checks"]
+
+  # moving-own / moving-fixed: R Rot(z3, t) turns about the frame's own z; Rot(z0, t) R about the base z.
+  R03 = mat(Rx(math.pi), Rz(0.0))
+  own = mat(R03, Rz(0.5)); fixed = mat(Rz(0.5), R03)
+  z3 = [R03[i][2] for i in range(3)]
+  # Turning about the own z keeps the own z column; turning about z0 keeps z0 fixed.
+  assert close([own[i][2] for i in range(3)], z3)
+  assert close(mat(Rz(0.5), [[0], [0], [1]]), [[0], [0], [1]])
+  checked += ["moving-own", "moving-fixed"]
+
+  # moving-down: with z3 = -z0, a +90 turn about z3 equals a -90 turn about z0.
+  assert close(mat(R03, Rz(math.pi / 2)), mat(Rz(-math.pi / 2), R03))
+  checked.append("moving-down")
+
+  # moved-point: p0 = R01 p1 + o1
+  R01 = [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]; o1 = [0.8, 0.6, 0.9]; p1 = [0.3, 0.9, 0.1]
+  p0 = [sum(R01[i][k] * p1[k] for k in range(3)) + o1[i] for i in range(3)]
+  assert close(p0, [1.7, 0.3, 1.0])
+  checked.append("moved-point")
+
+  # euler-b: omega = B [phid, thd, psid] for R = Rz(phi) Ry(th) Rz(psi), checked by S(omega) = Rdot R^T
+  def Rzyz(a):
+      return mat(mat(Rz(a[0]), Ry(a[1])), Rz(a[2]))
+  for _ in range(3):
+      a = [random.uniform(-2, 2) for _ in range(3)]; ad = [random.uniform(-1, 1) for _ in range(3)]
+      ph, th = a[0], a[1]
+      B = [[0, -math.sin(ph), math.cos(ph) * math.sin(th)], [0, math.cos(ph), math.sin(ph) * math.sin(th)], [1, 0, math.cos(th)]]
+      w = [sum(B[i][k] * ad[k] for k in range(3)) for i in range(3)]
+      h = 1e-6
+      Rp = Rzyz([a[i] + h * ad[i] for i in range(3)]); Rm = Rzyz([a[i] - h * ad[i] for i in range(3)])
+      Rd = [[(Rp[i][j] - Rm[i][j]) / (2 * h) for j in range(3)] for i in range(3)]
+      S = mat(Rd, T(Rzyz(a)))
+      assert close([S[2][1], S[0][2], S[1][0]], w, 1e-6)
+      assert close(det3(B), -math.sin(th))
+  checked += ["euler-b", "euler-singular", "euler-skew"]
+
+  # dh-planar: x = q2 cos q1 + a3 cos(q1 + q3) (same as ticket 5's DH product)
+  def dh(theta, d, a, alpha):
+      ct, st, ca, sa = math.cos(theta), math.sin(theta), math.cos(alpha), math.sin(alpha)
+      return [[ct, -st * ca, st * sa, a * ct], [st, ct * ca, -ct * sa, a * st], [0, sa, ca, d], [0, 0, 0, 1]]
+  q1, q2, q3, a3 = 0.4, 0.7, -0.9, 0.3
+  T3 = mat(mat(dh(q1 + math.pi / 2, 0, 0, math.pi / 2), dh(0, q2, 0, -math.pi / 2)), dh(q3 - math.pi / 2, 0, a3, 0))
+  assert close([T3[0][3], T3[1][3]], [q2 * math.cos(q1) + a3 * math.cos(q1 + q3), q2 * math.sin(q1) + a3 * math.sin(q1 + q3)])
+  checked.append("dh-planar")
+
+  # jacobian: 2R J, det J = l1 l2 sin q2, statics with J^T
+  l1, l2 = 0.5, 0.4
+  for q in ((0.3, 1.1), (-1.0, 2.5)):
+      a, b = q
+      J = [[-l1 * math.sin(a) - l2 * math.sin(a + b), -l2 * math.sin(a + b)], [l1 * math.cos(a) + l2 * math.cos(a + b), l2 * math.cos(a + b)]]
+      def fk(a, b):
+          return [l1 * math.cos(a) + l2 * math.cos(a + b), l1 * math.sin(a) + l2 * math.sin(a + b)]
+      h = 1e-6
+      for j in range(2):
+          d = [h if j == 0 else 0, h if j == 1 else 0]
+          up, dn = fk(a + d[0], b + d[1]), fk(a - d[0], b - d[1])
+          assert close([(up[i] - dn[i]) / (2 * h) for i in range(2)], [J[0][j], J[1][j]], 1e-6)
+      assert close(J[0][0] * J[1][1] - J[0][1] * J[1][0], l1 * l2 * math.sin(b))
+      # virtual work: tau . qdot = F . pdot for any qdot
+      F = [1.3, -0.7]; qd = [0.4, -0.9]
+      tau = [J[0][0] * F[0] + J[1][0] * F[1], J[0][1] * F[0] + J[1][1] * F[1]]
+      pd = [J[0][0] * qd[0] + J[0][1] * qd[1], J[1][0] * qd[0] + J[1][1] * qd[1]]
+      assert close(tau[0] * qd[0] + tau[1] * qd[1], F[0] * pd[0] + F[1] * pd[1])
+  checked += ["jac-2r", "jac-det", "jac-statics"]
+
+  # ik: law of cosines and atan2 give back the target, both elbows
+  x, y = 0.6, 0.3
+  c2 = (x * x + y * y - l1 * l1 - l2 * l2) / (2 * l1 * l2)
+  for s2 in (1, -1):
+      q2 = s2 * math.acos(c2)
+      q1 = math.atan2(y, x) - math.atan2(l2 * math.sin(q2), l1 + l2 * math.cos(q2))
+      assert close([l1 * math.cos(q1) + l2 * math.cos(q1 + q2), l1 * math.sin(q1) + l2 * math.sin(q1 + q2)], [x, y])
+  checked += ["ik-cos", "ik-q1"]
+
+  # cubic: a2 = 3D/tf^2, a3 = -2D/tf^3; peak speed 1.5 D/tf; end acceleration 6 D/tf^2
+  D, tf = 60.0, 3.0
+  a2, a3c = 3 * D / tf ** 2, -2 * D / tf ** 3
+  q = lambda t: a2 * t ** 2 + a3c * t ** 3
+  v = lambda t: 2 * a2 * t + 3 * a3c * t ** 2
+  assert close(q(tf), D) and close(v(tf), 0) and close(v(tf / 2), 1.5 * D / tf)
+  assert close(max(v(tf * k / 1000) for k in range(1001)), 1.5 * D / tf)
+  assert close(2 * a2, 6 * D / tf ** 2)
+  checked += ["cubic-coeffs", "cubic-peak", "cubic-weak"]
+
+  # quintic: D (10 s^3 - 15 s^4 + 6 s^5); peak speed 1.875 D/tf; peak acceleration 10/sqrt(3) D/tf^2
+  qq = lambda s: D * (10 * s ** 3 - 15 * s ** 4 + 6 * s ** 5)
+  assert close(qq(0.0), 0) and close(qq(1.0), D)
+  vq = lambda t: D / tf * (30 * (t / tf) ** 2 - 60 * (t / tf) ** 3 + 30 * (t / tf) ** 4)
+  aq = lambda t: D / tf ** 2 * (60 * (t / tf) - 180 * (t / tf) ** 2 + 120 * (t / tf) ** 3)
+  assert close([vq(0), vq(tf), aq(0), aq(tf)], [0, 0, 0, 0])
+  assert close(max(vq(tf * k / 2000) for k in range(2001)), 1.875 * D / tf, 1e-6)
+  assert close(max(aq(tf * k / 20000) for k in range(20001)), 10 / math.sqrt(3) * D / tf ** 2, 1e-3)
+  assert 10 / math.sqrt(3) < 6
+  checked += ["quintic-form", "quintic-peak", "quintic-acc"]
+
+  # lspb: tb = (q0 - qf + V tf) / V, Delta/tf < V <= 2 Delta/tf
+  q0, qf, tf, V = 0.0, 60.0, 4.0, 20.0
+  tb = (q0 - qf + V * tf) / V
+  area = V * tb / 2 + V * (tf - 2 * tb) + V * tb / 2
+  assert close(area, qf - q0) and close(tb, 1.0)
+  assert close((q0 - qf + 2 * (qf - q0) / tf * tf) / (2 * (qf - q0) / tf), tf / 2)   # top of the range: tb = tf/2
+  assert (q0 - qf + (qf - q0) / tf * tf) == 0                                         # bottom: tb = 0
+  checked += ["lspb-tb", "lspb-range", "lspb-top"]
+
+  # arrive-moving: V (tf - tb) + vf tb / 2 = qf - q0 (ticket 9's profile)
+  q0, qf, tf, vf, tb = 0.0, 4.0, 3.0, 1.0, 1.0
+  V = (qf - q0 - vf * tb / 2) / (tf - tb)
+  area = V * tb / 2 + V * (tf - 2 * tb) + tb * (V + vf) / 2
+  assert close(area, qf - q0) and close(V, 1.75)
+  checked.append("arrive-relation")
+
+  # christoffel: C for the planar RR arm, and N = Mdot - 2C skew
+  p1, p2, p3 = 0.9, 0.2, 0.2
+  for _ in range(3):
+      qv = [random.uniform(-2, 2) for _ in range(2)]; qd = [random.uniform(-2, 2) for _ in range(2)]
+      hh = -p3 * math.sin(qv[1])
+      C = [[hh * qd[1], hh * (qd[0] + qd[1])], [-hh * qd[0], 0]]
+      Md = [[-2 * p3 * math.sin(qv[1]) * qd[1], -p3 * math.sin(qv[1]) * qd[1]], [-p3 * math.sin(qv[1]) * qd[1], 0]]
+      N = [[Md[i][j] - 2 * C[i][j] for j in range(2)] for i in range(2)]
+      assert close(N[0][0], 0) and close(N[1][1], 0) and close(N[0][1], -N[1][0])
+      # and the same C from the symbol definition
+      def m(q):
+          return [[p1 + 2 * p3 * math.cos(q[1]), p2 + p3 * math.cos(q[1])], [p2 + p3 * math.cos(q[1]), p2]]
+      def dm(i, a, b):
+          e = 1e-6; qp = list(qv); qm = list(qv); qp[i] += e; qm[i] -= e
+          return (m(qp)[a][b] - m(qm)[a][b]) / (2 * e)
+      for k in range(2):
+          for j in range(2):
+              s = sum(0.5 * (dm(i, k, j) + dm(j, k, i) - dm(k, i, j)) * qd[i] for i in range(2))
+              assert close(s, C[k][j], 1e-6)
+  checked += ["christoffel-def", "christoffel-c", "christoffel-skew"]
+
+  # dynamics: at rest with tau = 0, qdd = -M^-1 g (ticket 12's arm)
+  g = 9.81
+  M = [[1.005, 0.23], [0.23, 0.08]]; G = [1.8 * g, 0.3 * g]
+  det = M[0][0] * M[1][1] - M[0][1] * M[1][0]
+  qdd = [-(M[1][1] * G[0] - M[0][1] * G[1]) / det, -(-M[1][0] * G[0] + M[0][0] * G[1]) / det]
+  assert close(qdd, [-26.7545, 40.1318], 1e-3)
+  checked.append("dyn-rest")
+
+  # control: zeta and wn of I e'' + Kd e' + Kp e = 0, by simulating a step and reading the overshoot
+  I_, Kp_, Kd_ = 0.5, 50.0, 4.0
+  zeta = Kd_ / (2 * math.sqrt(Kp_ * I_))
+  e, ed, dt, low = 1.0, 0.0, 1e-5, 1.0
+  for _ in range(int(2.0 / dt)):
+      ed += (-(Kd_ * ed + Kp_ * e) / I_) * dt
+      e += ed * dt
+      low = min(low, e)
+  assert abs(-low - math.exp(-math.pi * zeta / math.sqrt(1 - zeta ** 2))) < 2e-3
+  Kd_c = 2 * math.sqrt(Kp_ * I_)
+  e, ed, low = 1.0, 0.0, 1.0
+  for _ in range(int(2.0 / dt)):
+      ed += (-(Kd_c * ed + Kp_ * e) / I_) * dt
+      e += ed * dt
+      low = min(low, e)
+  assert low > -1e-6          # critical damping: no overshoot
+  checked += ["ctrl-zeta", "ctrl-overshoot"]
+
+  # control: PD alone under a constant load sags by about load / Kp
+  Gl = 4.9
+  th = 0.0
+  for _ in range(50):
+      th -= (-Kp_ * th - Gl * math.cos(th)) / (-Kp_ + Gl * math.sin(th))
+  assert abs(th - (-Gl / Kp_)) < 1e-3
+  checked.append("ctrl-sag")
+
+  # Grubler
+  def grubler(m, N, f):
+      return m * (N - 1 - len(f)) + sum(f)
+  assert grubler(3, 4, [1] * 4) == 1 and grubler(3, 5, [1] * 5) == 2 and grubler(6, 14, [2, 1, 3] * 6) == 6
+  assert grubler(6, 7, [1] * 6) == 6     # a 6R open-chain arm
+  checked += ["dof-grubler", "dof-examples"]
+
+  # force control: steady force against a wall of stiffness kw, virtual spring K pushed d behind it
+  Kv, kw, dd = 500.0, 1.0e4, 0.02
+  x = 0.0
+  for _ in range(200):                     # relax to the balance point K (d - x) = kw x
+      x += 1e-5 * (Kv * (dd - x) - kw * x)
+  assert abs(kw * x - Kv * kw / (Kv + kw) * dd) < 1e-6 and abs(Kv * dd - 10.0) < 1e-12
+  checked += ["force-steady"]
+
+  # visual servoing: the interaction-matrix row for u, against a finite difference
+  lam_, P_ = 800.0, [0.3, 0.2, 1.5]
+  def proj_(P):
+      return [lam_ * P[0] / P[2], lam_ * P[1] / P[2]]
+  def crs(a, b):
+      return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+  u_, v_ = proj_(P_)
+  Z_ = P_[2]
+  Lu = [-lam_ / Z_, 0, u_ / Z_, u_ * v_ / lam_, -(lam_ ** 2 + u_ ** 2) / lam_, v_]
+  Lv = [0, -lam_ / Z_, v_ / Z_, (lam_ ** 2 + v_ ** 2) / lam_, -u_ * v_ / lam_, -u_]
+  for i in range(6):
+      xi = [0.0] * 6
+      xi[i] = 1.0
+      w_ = crs(xi[3:], P_)
+      Pd = [-xi[k] - w_[k] for k in range(3)]
+      hh = 1e-6
+      a_ = proj_([P_[k] + hh * Pd[k] for k in range(3)])
+      b_ = proj_([P_[k] - hh * Pd[k] for k in range(3)])
+      assert abs((a_[0] - b_[0]) / (2 * hh) - Lu[i]) < 1e-4 and abs((a_[1] - b_[1]) / (2 * hh) - Lv[i]) < 1e-4
+  assert abs(math.log(10) / 0.5 - 4.6052) < 1e-4
+  checked += ["vs-matrix", "vs-decay"]
+
+  # RRT extension step
+  near_, samp_, st_ = (1.0, 1.0), (3.0, 2.0), 0.5
+  dn = math.dist(near_, samp_)
+  newp = (near_[0] + st_ * (samp_[0] - near_[0]) / dn, near_[1] + st_ * (samp_[1] - near_[1]) / dn)
+  assert abs(math.dist(newp, near_) - st_) < 1e-12 and close(list(newp), [1.4472, 1.2236], 1e-4)
+  checked.append("plan-rrt")
+
+  # inertia: box about its centre, and the parallel axis shift
+  mb, ab, bb = 2.0, 0.4, 0.1
+  Izz_c = mb * (ab ** 2 + bb ** 2) / 12
+  n_ = 200
+  num_ = sum((mb / n_ ** 2) * ((-ab / 2 + ab * (i + 0.5) / n_) ** 2 + (-bb / 2 + bb * (j + 0.5) / n_) ** 2) for i in range(n_) for j in range(n_))
+  assert abs(num_ - Izz_c) < 1e-5
+  num_end = sum((mb / n_ ** 2) * ((ab * (i + 0.5) / n_) ** 2 + (-bb / 2 + bb * (j + 0.5) / n_) ** 2) for i in range(n_) for j in range(n_))
+  assert abs(num_end - (Izz_c + mb * (ab / 2) ** 2)) < 1e-5
+  checked += ["inertia-box", "inertia-parallel"]
+
+  # manipulability: sqrt(det(J J^T)) = l1 l2 |sin q2| for the 2R arm, at random poses
+  rng = random.Random(3)
+  for _ in range(20):
+      a1, a2 = rng.uniform(-3, 3), rng.uniform(-3, 3)
+      J_ = [[-0.6 * math.sin(a1) - 0.4 * math.sin(a1 + a2), -0.4 * math.sin(a1 + a2)], [0.6 * math.cos(a1) + 0.4 * math.cos(a1 + a2), 0.4 * math.cos(a1 + a2)]]
+      A_ = [[sum(J_[i][k] * J_[j][k] for k in range(2)) for j in range(2)] for i in range(2)]
+      assert abs(math.sqrt(max(0.0, A_[0][0] * A_[1][1] - A_[0][1] * A_[1][0])) - 0.24 * abs(math.sin(a2))) < 1e-9
+  checked.append("manip-w")
+
+  # Q-learning update
+  assert abs(0.0 + 0.5 * (-1.0 + 0.9 * -2.0 - 0.0) - (-1.4)) < 1e-12
+  checked.append("learn-q")

@@ -1,0 +1,10 @@
+id: s49-t19
+title: "Finding a way round: A*, RRT and PRM"
+type: read
+level: mid
+track: robotics
+concepts: [exam-sampling-planners]
+new_concept: exam-sampling-planners
+estimated_minutes: 25
+tests_visible: false
+files_editable: []
