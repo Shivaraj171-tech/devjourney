@@ -1123,7 +1123,7 @@ function Lesson({ ticket, concept, newConcept, deep, defaultOpen = false }: { ti
     if (window.location.hash === "#lesson") ref.current?.scrollIntoView({ block: "start" });
   }, []);
   return (
-    <section ref={ref} id="lesson" className="scroll-mt-16 rounded-lg border border-rule bg-slate-950/40" data-testid="lesson">
+    <section ref={ref} id="lesson" className="scroll-mt-16 border-y border-rule" data-testid="lesson">
       <h2>
         <button
           data-testid="lesson-toggle"

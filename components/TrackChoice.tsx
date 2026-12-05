@@ -60,7 +60,7 @@ export default function TrackChoice({ value, onChange, labelledBy, bridgeTickets
 /** Reinforcement learning: not built yet, so it is never offered as a start. */
 export function RlComingSoon({ onPythonMeanwhile, action = "Start with Python meanwhile" }: { onPythonMeanwhile?: () => void; action?: string }) {
   return (
-    <div className="mt-2 rounded-lg border border-dashed border-slate-600 px-3 py-2.5" data-testid="track-rl">
+    <div className="mt-2 border-l-2 border-dashed border-slate-600 py-1 pl-3" data-testid="track-rl">
       <p className="font-semibold text-slate-100">
         Reinforcement learning{" "}
         <span className="ml-1 inline-flex items-center gap-1 text-sm font-normal text-slate-300" data-testid="track-rl-status">

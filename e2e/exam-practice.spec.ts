@@ -56,8 +56,15 @@ test("content: twenty-two walkthroughs in teaching order, open from the start, o
   }
 });
 
-// The problems build on each other (Q2 and Q3 reuse Q1's frames), so they open in order:
-// each test starts with the ones before it closed.
+test("any walkthrough opens straight away, with nothing done first (any_order)", async ({ page }) => {
+  const last = floor.tickets[floor.tickets.length - 1];
+  await page.goto(ticketUrl(last.id));
+  await expect(page.getByTestId("walk-problem")).toBeVisible();
+  await expect(page.getByText(/still in the backlog/)).toHaveCount(0);
+});
+
+// Any walkthrough opens straight away (any_order); the listed order is the suggested one.
+// Each test starts with the ones before it closed, like a student working down the list.
 for (const [i, t] of floor.tickets.entries()) {
   test(`${t.id}: every step checks, mistakes are named, the solution shows`, async ({ page }) => {
     const errors = trackPageErrors(page);

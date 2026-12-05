@@ -84,6 +84,8 @@ export type SideFloorSummary = SeasonSummary & {
   icon: string;
   /** The name on the board: season.yaml `short_title`, else the title (e.g. "Manipulators · M1"). */
   label: string;
+  /** season.yaml `any_order: true`: every ticket opens with the floor. */
+  anyOrder?: boolean;
 };
 
 type Props = {
@@ -210,7 +212,7 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
     const labOpen = lab.requires.length === 0 || lab.requires.some(isSolved);
     const rooms: Room[] = lab.tickets.map((t, i) => {
       const tp = ticketProgress(progress, t.id);
-      const prevSolved = i === 0 ? labOpen : isSolved(lab.tickets[i - 1].id);
+      const prevSolved = i === 0 || lab.anyOrder ? labOpen : isSolved(lab.tickets[i - 1].id);
       return { ticket: t, state: tp.solved ? "done" : prevSolved ? "open" : "locked", xp: tp.solveXp + tp.quizXp, quizWaiting: t.hasQuiz && !tp.quizDone };
     });
     const started = rooms.some((r) => r.state === "done");
@@ -239,6 +241,7 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
       })),
     ),
   };
+  // An any-order floor still lists one ticket (the suggested next) in "Open now", not all of them.
   const labLanes: Lane[] = roboticsLabs.map((l) => ({ id: l.id, kind: "chain", rooms: l.rooms.map((r) => ({ id: r.ticket.id, state: r.state })) }));
   const bountyLane: Lane = { id: "bounty", kind: "loose", rooms: bounties.map((b) => ({ id: b.id, state: bountyState(b, isSolved) })) };
   // The slip's ticket: python keeps the story's next one; the others ask the track.

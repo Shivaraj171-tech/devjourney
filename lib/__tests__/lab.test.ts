@@ -167,6 +167,19 @@ test("requires_any makes a side floor; it opens once ANY of its tickets is solve
   assert.equal(isSideFloor({ chain: false, requiresAny: [] }), false);
 });
 
+test("any_order: every ticket of the floor opens with the floor (exam practice)", () => {
+  const exam: OrderSeason[] = [
+    { id: "s01", tickets: [{ id: "s01-t01" }, { id: "s01-t02" }] },
+    { id: "s49", chain: false, opensAtStart: true, anyOrder: true, tickets: [{ id: "s49-t01" }, { id: "s49-t02" }, { id: "s49-t03" }] },
+    { id: "s50", chain: false, opensAtStart: true, tickets: [{ id: "s50-t01" }, { id: "s50-t02" }] },
+  ];
+  assert.deepEqual(openingTicketIds(exam, "s49-t01"), []);
+  assert.deepEqual(openingTicketIds(exam, "s49-t03"), []);
+  // Without the flag, a side floor still opens one ticket after another.
+  assert.deepEqual(openingTicketIds(exam, "s50-t02"), ["s50-t01"]);
+  assert.equal(nextStoryTicketId(exam, "s49-t01"), "s49-t02");
+});
+
 test("requires_any: the first ticket opens on any of them; inside the floor, one after another", () => {
   assert.deepEqual(openingTicketIds(ANY_OF, "s40-t01"), ["s01-t10", "s39-t06"]);
   assert.equal(previousTicketId(ANY_OF, "s40-t01"), "s01-t10");

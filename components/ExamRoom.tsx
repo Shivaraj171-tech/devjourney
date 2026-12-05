@@ -96,6 +96,8 @@ export default function ExamRoom({ topics, mocks }: Props) {
   const inputs: TopicInput[] = topics.map((t) => ({ ...t, solved: ticketProgress(progress, t.ticketId).solved, saved: readWalkSaved(t.ticketId) }));
   const rows = topicRows(inputs, cold);
   const next = nextTopic(rows);
+  const tried = rows.filter((r) => r.status !== "not-started");
+  const untried = rows.filter((r) => r.status === "not-started");
   const mistakes = topMistakes(inputs, cold);
 
   return (
@@ -125,17 +127,15 @@ export default function ExamRoom({ topics, mocks }: Props) {
             Every topic is strong. Sit a mock paper to check it holds under time pressure.
           </p>
         )}
-        <ul className="mt-4 divide-y divide-rule border-y border-rule">
-          {rows.map((r) => (
-            <li key={r.ticketId} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5" data-testid={`topic-${r.ticketId}`} data-status={r.status}>
-              <span className={`inline-block w-20 rounded-md border px-2 py-0.5 text-center text-xs font-semibold ${STATUS[r.status].cls}`}>{STATUS[r.status].label}</span>
-              <Link href={`/ticket/${r.ticketId}`} className="min-w-0 flex-1 font-semibold text-ink hover:underline">
-                {r.title}
-              </Link>
-              <span className="w-full text-sm text-slate-300 sm:w-auto">{r.why}</span>
-            </li>
-          ))}
-        </ul>
+        {tried.length > 0 && <TopicList rows={tried} />}
+        {untried.length > 0 && (
+          <details className="mt-4" data-testid="untried-topics">
+            <summary className="min-h-8 cursor-pointer text-sm font-semibold text-slate-200">
+              {tried.length === 0 ? `All ${untried.length} topics, none tried yet` : `${untried.length} more not tried yet`}
+            </summary>
+            <TopicList rows={untried} />
+          </details>
+        )}
         {mistakes.length > 0 && (
           <div className="mt-4" data-testid="top-mistakes">
             <h3 className="font-bold text-ink">The mistakes you make most</h3>
@@ -406,5 +406,21 @@ function Results({ paper, entries, result, onBack }: { paper: MockExam; entries:
         );
       })}
     </div>
+  );
+}
+
+function TopicList({ rows }: { rows: ReturnType<typeof topicRows> }) {
+  return (
+    <ul className="mt-2 divide-y divide-rule border-y border-rule">
+      {rows.map((r) => (
+        <li key={r.ticketId} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5" data-testid={`topic-${r.ticketId}`} data-status={r.status}>
+          <span className={`inline-block w-20 rounded-md border px-2 py-0.5 text-center text-xs font-semibold ${STATUS[r.status].cls}`}>{STATUS[r.status].label}</span>
+          <Link href={`/ticket/${r.ticketId}`} className="min-w-0 flex-1 font-semibold text-ink hover:underline">
+            {r.title}
+          </Link>
+          <span className="w-full text-sm text-slate-300 sm:w-auto">{r.why}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

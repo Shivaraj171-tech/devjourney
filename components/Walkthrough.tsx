@@ -75,7 +75,7 @@ export default function Walkthrough({ ticketId, walk, solved, onComplete }: Prop
         </span>
       </div>
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 text-[15px] text-slate-200">
-        <section aria-labelledby="walk-problem" className="rounded-lg border border-rule bg-page/40 p-4" data-testid="walk-problem">
+        <section aria-labelledby="walk-problem" className="border-l-4 border-rule py-1 pl-4" data-testid="walk-problem">
           <h3 id="walk-problem" className="mb-2 font-bold text-ink">
             The problem
           </h3>

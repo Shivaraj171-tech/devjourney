@@ -30,6 +30,7 @@ export default async function TicketPage({ params }: PageProps<"/ticket/[id]">) 
     requires: s.requires ?? null,
     requiresAny: s.requiresAny ?? null,
     opensAtStart: s.opensAtStart ?? false,
+    anyOrder: s.anyOrder ?? false,
     tickets: s.tickets.map((t) => ({ id: t.id, requires: t.bounty?.requires?.id ?? null })),
   }));
   const nextId = nextStoryTicketId(order, ticket.id);
