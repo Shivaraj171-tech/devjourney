@@ -13,8 +13,9 @@ intro: >
   count the degrees of freedom, write a transform from a description, rotate a frame about its own axis,
   move an object in the fixed frame, turn Euler rates into angular velocity,
   fill a DH table, find the Jacobian and solve inverse kinematics, plan a joint trajectory, push the arm away from an
-  obstacle with potential fields, and work with the dynamics (Christoffel
-  symbols, forward dynamics, a time step or two) and control the joint. These sixteen problems take
+  obstacle with potential fields or plan round it with A* and RRT, and work with the dynamics (Christoffel
+  symbols, forward dynamics, a time step or two), then control the joint, press on a surface
+  and steer by a camera. These nineteen problems take
   each one a step at a time. Type an answer, check it, and if it is wrong you
   are told which mistake it looks like. At the end you get the whole answer
   laid out the way an examiner wants to read it. Keep paper and a pencil next
@@ -33,6 +34,9 @@ tickets:
   - t08-cruise-with-blends
   - t09-arrive-moving
   - t10-pushed-by-an-obstacle
+  - t19-search-and-sampling-planners
   - t11-christoffel-and-skew
   - t12-power-cut-drop
   - t15-pd-gravity-computed-torque
+  - t17-impedance-and-constraints
+  - t18-visual-servoing

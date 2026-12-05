@@ -78,6 +78,7 @@ export default function LabViewer({ items, heading, testId = "lab-viewer", layou
             {item.kind === "chart" && item.caption && <p className="mt-1 text-xs text-slate-400">{item.caption}</p>}
             {item.kind === "grid" && <GridView item={item} />}
             {item.kind === "points" && <PointsView item={item} />}
+            {(item.kind === "grid" || item.kind === "points") && item.caption && <p className="mt-1 text-xs text-slate-400">{item.caption}</p>}
             {item.kind === "frames3d" && <Frames3DView item={item} />}
             {item.truncated && <p className="mt-1 text-[11px] text-slate-400">Long recording: thinned to fit the viewer.</p>}
           </figure>

@@ -82,6 +82,9 @@ const LABELS: Record<string, string> = {
   "exam-christoffel": "Christoffel symbols and skew-symmetry",
   "exam-grubler": "Degrees of freedom with Grübler's formula",
   "exam-joint-control": "Joint control: PD, gravity compensation, computed torque",
+  "exam-force-control": "Force control: impedance, constraints, hybrid",
+  "exam-visual-servoing": "Visual servoing: the interaction matrix",
+  "exam-sampling-planners": "Planning: A*, RRT, RRT* and PRM",
   "exam-forward-dynamics": "Forward dynamics and time stepping",
   // Manipulators · Module 3: velocity kinematics (side floor, opens after Module 2)
   "velocity-kinematics": "Velocity kinematics (numeric differentiation)",

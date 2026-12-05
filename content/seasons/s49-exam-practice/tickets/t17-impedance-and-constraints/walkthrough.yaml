@@ -1,0 +1,221 @@
+problem: |-
+  A robot presses a sanding tool against a wall. Along the wall's normal x, an impedance controller makes the tool behave like a mass-spring-damper:
+
+  ```text
+  M ẍ + B ẋ + K (x - x₀) = F_ext          M = 2 kg,  K = 500 N/m
+  ```
+
+  The wall surface is at x_w = 0.50 m, and the controller's virtual equilibrium x₀ = 0.52 m sits 2 cm behind it.
+
+  **(a)** Find B for a critically damped impedance.
+
+  **(b)** Find the steady contact force on a rigid wall, and on a wall of stiffness k_w = 10⁴ N/m.
+
+  **(c)** Where must x₀ be to press with 15 N on the rigid wall?
+
+  **(d)** The tool slides along the wall (no friction) while pressing. Which constraints come from the task itself, and which does the controller choose? What does a hybrid controller's selection matrix do?
+
+  **(e)** When is admittance control the better choice?
+steps:
+- id: b
+  title: Critical damping
+  body: |-
+    The target impedance is a second-order system, like the joint loops before it:
+
+    ```text
+    ζ = B / (2 √(K M))
+    ```
+  ask: Type B for ζ = 1 (N·s/m).
+  answer:
+    kind: number
+    answer: 63.2456
+    tol: 0.05
+  hint: B = 2 √(500 × 2) = 2 √1000.
+  mistakes:
+  - answer: 31.6228
+    say: That's √(K M). Critical damping needs twice it.
+  explain: B = 2 √1000 ≈ 63.25 N·s/m. The robot now feels like a 2 kg mass on a 500 N/m spring, with no bounce in free space.
+- id: rigid
+  title: Pressing on a rigid wall
+  body: At rest ẍ = ẋ = 0, and a rigid wall holds the tool at x = x_w. The wall pushes back with whatever the virtual spring pushes.
+  ask: Type the steady contact force (N).
+  answer:
+    kind: number
+    answer: 10
+    tol: 0.01
+  hint: F = K (x₀ - x_w).
+  mistakes:
+  - answer: 260
+    say: That's K x₀. The spring is only compressed by x₀ - x_w = 0.02 m.
+  explain: 'F = 500 × 0.02 = 10 N. Impedance control never commands a force directly: it sets the force through K and how far x₀ sits behind the surface.'
+- id: soft
+  title: A wall that gives
+  body: |-
+    Now the wall is a spring too, k_w = 10⁴ N/m. The tool settles where both springs push equally:
+
+    ```text
+    K (x₀ - x) = k_w (x - x_w)
+    ```
+  ask: Type the steady contact force on this wall (N).
+  answer:
+    kind: number
+    answer: 9.5238
+    tol: 0.01
+  hint: 'The springs are in series: x - x_w = K × 0.02 / (K + k_w).'
+  mistakes: []
+  explain: x - x_w = 10 / 10500 ≈ 0.95 mm, so F = 10⁴ × 0.000952 ≈ 9.52 N. A soft wall gets a little less force, and the simulation in the chart settles on the same value.
+  figures:
+  - kind: chart
+    name: approach
+    title: Approaching the wall from 50 mm away
+    caption: With B = 63.2 the tool comes to rest 0.95 mm into the 10⁴ N/m wall. With 30% of that damping it hits harder and bounces.
+    x_label: t (s)
+    y_label: x - x_w (mm)
+    series:
+    - label: B critical
+      xs: [0.0, 0.0167, 0.0333, 0.05, 0.0667, 0.0834, 0.1, 0.1167, 0.1334, 0.15, 0.1667, 0.1834, 0.2, 0.2167, 0.2334, 0.25, 0.2667, 0.2834, 0.3001, 0.3167, 0.3334, 0.3501, 0.3667, 0.3834, 0.4001, 0.4168, 0.4334, 0.4501, 0.4668, 0.4834, 0.5001, 0.5168, 0.5334, 0.5501, 0.5668, 0.5835, 0.6001, 0.6168, 0.6335, 0.6501, 0.6668, 0.6835, 0.7001, 0.7168, 0.7335, 0.7502, 0.7668, 0.7835, 0.8002, 0.8168, 0.8335, 0.8502, 0.8668, 0.8835, 0.9002, 0.9169, 0.9335, 0.9502, 0.9669, 0.9835, 1.0002, 1.0169, 1.0335, 1.0502, 1.0669, 1.0836, 1.1002, 1.1169, 1.1336, 1.1502, 1.1669, 1.1836, 1.2002, 1.2169, 1.2336, 1.2503, 1.2669, 1.2836, 1.3003, 1.3169, 1.3336, 1.3503, 1.3669, 1.3836, 1.4003, 1.417, 1.4336, 1.4503, 1.467, 1.4836, 1.5003, 1.517, 1.5336, 1.5503, 1.567, 1.5837, 1.6003, 1.617, 1.6337, 1.6503, 1.667, 1.6837, 1.7003, 1.717, 1.7337, 1.7504, 1.767, 1.7837, 1.8004, 1.817, 1.8337, 1.8504, 1.867, 1.8837, 1.9004, 1.9171, 1.9337, 1.9504, 1.9671, 1.9837, 2.0004, 2.0171, 2.0337, 2.0504, 2.0671, 2.0838, 2.1004,
+        2.1171, 2.1338, 2.1504, 2.1671, 2.1838, 2.2004, 2.2171, 2.2338, 2.2505, 2.2671, 2.2838, 2.3005, 2.3171, 2.3338, 2.3505, 2.3671, 2.3838, 2.4005, 2.4172, 2.4338, 2.4505, 2.4672, 2.4838]
+      ys: [-50.0, -47.9549, -43.0992, -36.8454, -30.102, -23.4317, -17.1628, -11.4674, -6.4162, -2.0164, 1.6717, 3.052, 1.7602, 0.1873, 0.005, 0.8224, 1.4353, 1.3125, 0.8788, 0.6966, 0.8457, 1.0407, 1.0672, 0.9676, 0.8936, 0.9089, 0.9616, 0.9835, 0.9652, 0.9416, 0.9385, 0.9506, 0.9595, 0.9576, 0.9512, 0.9486, 0.9508, 0.9537, 0.9541, 0.9526, 0.9515, 0.9517, 0.9525, 0.9528, 0.9526, 0.9522, 0.9522, 0.9524, 0.9525, 0.9525, 0.9524, 0.9523, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524,
+        0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524, 0.9524]
+    - label: 0.3 × B
+      xs: [0.0, 0.0167, 0.0333, 0.05, 0.0667, 0.0834, 0.1, 0.1167, 0.1334, 0.15, 0.1667, 0.1834, 0.2, 0.2167, 0.2334, 0.25, 0.2667, 0.2834, 0.3001, 0.3167, 0.3334, 0.3501, 0.3667, 0.3834, 0.4001, 0.4168, 0.4334, 0.4501, 0.4668, 0.4834, 0.5001, 0.5168, 0.5334, 0.5501, 0.5668, 0.5835, 0.6001, 0.6168, 0.6335, 0.6501, 0.6668, 0.6835, 0.7001, 0.7168, 0.7335, 0.7502, 0.7668, 0.7835, 0.8002, 0.8168, 0.8335, 0.8502, 0.8668, 0.8835, 0.9002, 0.9169, 0.9335, 0.9502, 0.9669, 0.9835, 1.0002, 1.0169, 1.0335, 1.0502, 1.0669, 1.0836, 1.1002, 1.1169, 1.1336, 1.1502, 1.1669, 1.1836, 1.2002, 1.2169, 1.2336, 1.2503, 1.2669, 1.2836, 1.3003, 1.3169, 1.3336, 1.3503, 1.3669, 1.3836, 1.4003, 1.417, 1.4336, 1.4503, 1.467, 1.4836, 1.5003, 1.517, 1.5336, 1.5503, 1.567, 1.5837, 1.6003, 1.617, 1.6337, 1.6503, 1.667, 1.6837, 1.7003, 1.717, 1.7337, 1.7504, 1.767, 1.7837, 1.8004, 1.817, 1.8337, 1.8504, 1.867, 1.8837, 1.9004, 1.9171, 1.9337, 1.9504, 1.9671, 1.9837, 2.0004, 2.0171, 2.0337, 2.0504, 2.0671, 2.0838, 2.1004,
+        2.1171, 2.1338, 2.1504, 2.1671, 2.1838, 2.2004, 2.2171, 2.2338, 2.2505, 2.2671, 2.2838, 2.3005, 2.3171, 2.3338, 2.3505, 2.3671, 2.3838, 2.4005, 2.4172, 2.4338, 2.4505, 2.4672, 2.4838]
+      ys: [-50.0, -47.7035, -41.4174, -32.1269, -20.8652, -8.6399, 3.5526, 10.0306, 4.7286, -4.5883, -11.1943, -14.841, -15.7283, -14.2031, -10.7159, -5.7763, 0.0875, 5.0223, 4.3789, -0.2592, -3.7631, -5.2362, -4.8815, -2.989, 0.0954, 3.1664, 3.1464, 0.5113, -1.4535, -1.7639, -0.6385, 1.4902, 2.6513, 1.6154, -0.0602, -0.4809, 0.4566, 1.7967, 1.9332, 0.8795, 0.0668, 0.4297, 1.3632, 1.6699, 1.0756, 0.4212, 0.4964, 1.1047, 1.4423, 1.1459, 0.662, 0.5953, 0.9645, 1.2652, 1.1487, 0.815, 0.6941, 0.8991, 1.1377, 1.1203, 0.9051, 0.7778, 0.8774, 1.0519, 1.0821, 0.9531, 0.8421, 0.8789, 0.998, 1.0452, 0.9747, 0.8879, 0.8907, 0.9667, 1.0145, 0.9812, 0.9184, 0.9053, 0.9503, 0.9912, 0.9798, 0.9373, 0.9191, 0.9432, 0.9748, 0.975, 0.9482, 0.9303, 0.9414, 0.964, 0.9694, 0.9538, 0.9387, 0.9422, 0.9573, 0.9643, 0.9561, 0.9446, 0.9441, 0.9535, 0.9602, 0.9566, 0.9485, 0.9462, 0.9517, 0.9572, 0.9562, 0.9508, 0.9481, 0.9509, 0.9551, 0.9554, 0.9521, 0.9496, 0.9508, 0.9537, 0.9546, 0.9527, 0.9507, 0.951, 0.9529,
+        0.9539, 0.953, 0.9515, 0.9513, 0.9524, 0.9534, 0.953, 0.9519, 0.9516, 0.9522, 0.953, 0.9529, 0.9522, 0.9518, 0.9522, 0.9527, 0.9528, 0.9524, 0.952, 0.9522, 0.9525, 0.9527, 0.9524, 0.9522, 0.9522, 0.9524, 0.9526, 0.9525, 0.9523]
+    hline: 0.0
+    hline_label: wall surface
+  - kind: chart
+    name: contact_force
+    title: Contact force
+    caption: Impact spikes (31 N, and 100 N with less damping) before the force settles to 9.52 N. Slow down before contact.
+    x_label: t (s)
+    y_label: F (N)
+    series:
+    - label: B critical
+      xs: [0.0, 0.0167, 0.0333, 0.05, 0.0667, 0.0834, 0.1, 0.1167, 0.1334, 0.15, 0.1667, 0.1834, 0.2, 0.2167, 0.2334, 0.25, 0.2667, 0.2834, 0.3001, 0.3167, 0.3334, 0.3501, 0.3667, 0.3834, 0.4001, 0.4168, 0.4334, 0.4501, 0.4668, 0.4834, 0.5001, 0.5168, 0.5334, 0.5501, 0.5668, 0.5835, 0.6001, 0.6168, 0.6335, 0.6501, 0.6668, 0.6835, 0.7001, 0.7168, 0.7335, 0.7502, 0.7668, 0.7835, 0.8002, 0.8168, 0.8335, 0.8502, 0.8668, 0.8835, 0.9002, 0.9169, 0.9335, 0.9502, 0.9669, 0.9835, 1.0002, 1.0169, 1.0335, 1.0502, 1.0669, 1.0836, 1.1002, 1.1169, 1.1336, 1.1502, 1.1669, 1.1836, 1.2002, 1.2169, 1.2336, 1.2503, 1.2669, 1.2836, 1.3003, 1.3169, 1.3336, 1.3503, 1.3669, 1.3836, 1.4003, 1.417, 1.4336, 1.4503, 1.467, 1.4836, 1.5003, 1.517, 1.5336, 1.5503, 1.567, 1.5837, 1.6003, 1.617, 1.6337, 1.6503, 1.667, 1.6837, 1.7003, 1.717, 1.7337, 1.7504, 1.767, 1.7837, 1.8004, 1.817, 1.8337, 1.8504, 1.867, 1.8837, 1.9004, 1.9171, 1.9337, 1.9504, 1.9671, 1.9837, 2.0004, 2.0171, 2.0337, 2.0504, 2.0671, 2.0838, 2.1004,
+        2.1171, 2.1338, 2.1504, 2.1671, 2.1838, 2.2004, 2.2171, 2.2338, 2.2505, 2.2671, 2.2838, 2.3005, 2.3171, 2.3338, 2.3505, 2.3671, 2.3838, 2.4005, 2.4172, 2.4338, 2.4505, 2.4672, 2.4838]
+      ys: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 16.7172, 30.5197, 17.6017, 1.8727, 0.0503, 8.2242, 14.3526, 13.1251, 8.7875, 6.966, 8.4571, 10.4074, 10.6721, 9.6763, 8.9356, 9.0885, 9.6155, 9.8346, 9.6521, 9.4157, 9.3846, 9.5059, 9.5955, 9.5764, 9.5124, 9.4861, 9.5084, 9.537, 9.5407, 9.5259, 9.5151, 9.5175, 9.5252, 9.5284, 9.5257, 9.5222, 9.5218, 9.5236, 9.5249, 9.5246, 9.5236, 9.5233, 9.5236, 9.524, 9.5241, 9.5238, 9.5237, 9.5237, 9.5238, 9.5239, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238,
+        9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238, 9.5238]
+    - label: 0.3 × B
+      xs: [0.0, 0.0167, 0.0333, 0.05, 0.0667, 0.0834, 0.1, 0.1167, 0.1334, 0.15, 0.1667, 0.1834, 0.2, 0.2167, 0.2334, 0.25, 0.2667, 0.2834, 0.3001, 0.3167, 0.3334, 0.3501, 0.3667, 0.3834, 0.4001, 0.4168, 0.4334, 0.4501, 0.4668, 0.4834, 0.5001, 0.5168, 0.5334, 0.5501, 0.5668, 0.5835, 0.6001, 0.6168, 0.6335, 0.6501, 0.6668, 0.6835, 0.7001, 0.7168, 0.7335, 0.7502, 0.7668, 0.7835, 0.8002, 0.8168, 0.8335, 0.8502, 0.8668, 0.8835, 0.9002, 0.9169, 0.9335, 0.9502, 0.9669, 0.9835, 1.0002, 1.0169, 1.0335, 1.0502, 1.0669, 1.0836, 1.1002, 1.1169, 1.1336, 1.1502, 1.1669, 1.1836, 1.2002, 1.2169, 1.2336, 1.2503, 1.2669, 1.2836, 1.3003, 1.3169, 1.3336, 1.3503, 1.3669, 1.3836, 1.4003, 1.417, 1.4336, 1.4503, 1.467, 1.4836, 1.5003, 1.517, 1.5336, 1.5503, 1.567, 1.5837, 1.6003, 1.617, 1.6337, 1.6503, 1.667, 1.6837, 1.7003, 1.717, 1.7337, 1.7504, 1.767, 1.7837, 1.8004, 1.817, 1.8337, 1.8504, 1.867, 1.8837, 1.9004, 1.9171, 1.9337, 1.9504, 1.9671, 1.9837, 2.0004, 2.0171, 2.0337, 2.0504, 2.0671, 2.0838, 2.1004,
+        2.1171, 2.1338, 2.1504, 2.1671, 2.1838, 2.2004, 2.2171, 2.2338, 2.2505, 2.2671, 2.2838, 2.3005, 2.3171, 2.3338, 2.3505, 2.3671, 2.3838, 2.4005, 2.4172, 2.4338, 2.4505, 2.4672, 2.4838]
+      ys: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 35.5259, 100.3058, 47.2857, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.8748, 50.2235, 43.7893, 0.0, 0.0, 0.0, 0.0, 0.0, 0.9535, 31.6638, 31.4636, 5.1135, 0.0, 0.0, 0.0, 14.9019, 26.5131, 16.1537, 0.0, 0.0, 4.5663, 17.9665, 19.3324, 8.7946, 0.6684, 4.2975, 13.6319, 16.699, 10.7558, 4.2119, 4.9636, 11.0467, 14.4228, 11.4594, 6.6199, 5.9533, 9.6447, 12.6518, 11.4866, 8.1498, 6.9406, 8.9907, 11.377, 11.203, 9.0508, 7.7778, 8.7745, 10.5195, 10.8212, 9.5307, 8.4208, 8.7894, 9.9804, 10.4524, 9.7473, 8.8787, 8.9069, 9.6671, 10.1451, 9.8118, 9.1836, 9.0532, 9.5034, 9.9121, 9.7977, 9.3732, 9.1905, 9.4323, 9.7479, 9.7499, 9.4819, 9.3031, 9.4138, 9.6396, 9.6942, 9.5375, 9.3874, 9.422, 9.573, 9.6432, 9.5607, 9.4462, 9.4411, 9.5354, 9.6021, 9.5656, 9.4846, 9.4622, 9.5166, 9.5717, 9.5615, 9.5079, 9.4811, 9.5092, 9.5506, 9.554, 9.5209, 9.4961, 9.508, 9.537, 9.546, 9.5272, 9.5071, 9.5099, 9.5289, 9.5391, 9.5296, 9.5146, 9.5128, 9.5244, 9.5336, 9.5298, 9.5194, 9.5158, 9.5223,
+        9.5297, 9.529, 9.5222, 9.5184, 9.5216, 9.527, 9.5278, 9.5237, 9.5203, 9.5216, 9.5253, 9.5267, 9.5244, 9.5218, 9.5219, 9.5243, 9.5257, 9.5247, 9.5227]
+    hline: 9.523809523809533
+    hline_label: steady force
+- id: x0
+  title: Choosing the force
+  body: To press harder, move the virtual equilibrium deeper behind the wall.
+  ask: Type x₀ for 15 N on the rigid wall (m).
+  answer:
+    kind: number
+    answer: 0.53
+    tol: 0.0005
+  hint: x₀ = x_w + F / K.
+  mistakes:
+  - answer: 0.03
+    say: That's only the offset F / K. Add the wall's position.
+  explain: x₀ = 0.50 + 15 / 500 = 0.53 m. If the wall isn't where you expected, the force changes by K times the error, which is why K is kept low for contact tasks.
+- id: natural
+  title: Natural and artificial constraints
+  body: 'Sliding along a frictionless wall, with x the wall''s normal and y along it. The task itself fixes some things: these are the natural constraints. In the other directions the controller chooses: these are the artificial constraints.'
+  ask: Which are the natural constraints?
+  answer:
+    kind: choice
+    choices:
+    - f_x = 0 and v_y = 0.
+    - v_x = 0 (the tool can't go through the wall) and f_y = 0 (nothing resists sliding).
+    - f_x = 15 N and v_y = 0.1 m/s.
+    answer: 1
+  hint: Where the wall blocks motion, velocity is fixed; where motion is free, force is fixed.
+  mistakes: []
+  explain: 'Natural: v_x = 0 and f_y = 0, fixed by the geometry. Artificial: the controller sets f_x (press with 15 N) and v_y (slide at the speed you want). In each direction you control either motion or force, never both.'
+- id: hybrid
+  title: Hybrid force/position control
+  body: 'A hybrid controller uses a diagonal selection matrix S, with 1 in the directions under position control and 0 in those under force control: it runs a position loop through S and a force loop through I - S.'
+  ask: For the sanding task (x normal, y along the wall), what is S?
+  answer:
+    kind: choice
+    choices:
+    - 'S = diag(0, 1): force control along x, position control along y.'
+    - 'S = diag(1, 0): position control along x, force control along y.'
+    - 'S = diag(1, 1): position control in both, and the force takes care of itself.'
+    answer: 0
+  hint: Which direction is the artificial force constraint in?
+  mistakes: []
+  explain: 'S = diag(0, 1). The two loops never fight, because each direction belongs to one of them. Impedance control is the softer alternative: one law in every direction, and the force follows from K and x₀.'
+- id: admittance
+  title: Impedance or admittance?
+  body: Impedance control measures motion and outputs force; the robot must be torque-controlled. Admittance control measures force (a wrist force sensor) and outputs a motion for a stiff position-controlled robot to follow.
+  ask: When is admittance the better choice?
+  answer:
+    kind: choice
+    choices:
+    - 'Always: force sensors make it more accurate everywhere.'
+    - For very stiff environments, because it reacts faster.
+    - On a stiff, geared industrial arm that only accepts position commands, in free space or against soft surfaces.
+    answer: 2
+  hint: Which kind of robot can't be commanded torque?
+  mistakes: []
+  explain: Admittance suits position-controlled industrial arms and soft contact. Against a very stiff surface it can chatter or go unstable, where impedance control on a torque-controlled arm does better. The two are complementary.
+solution: |-
+  **(a)** B = 2 √(K M) = 2 √1000 ≈ 63.25 N·s/m.
+
+  **(b)** Rigid wall: F = K (x₀ - x_w) = 500 × 0.02 = 10 N. Wall of 10⁴ N/m, springs in series:
+
+  ```text
+  x - x_w = K (x₀ - x_w) / (K + k_w) = 10 / 10500 ≈ 0.952 mm
+  F = k_w (x - x_w) ≈ 9.52 N
+  ```
+
+  **(c)** x₀ = x_w + F / K = 0.50 + 0.03 = 0.53 m.
+
+  **(d)** Natural constraints (from the task): v_x = 0, f_y = 0. Artificial constraints (chosen): f_x = desired push, v_y = desired sliding speed. Hybrid control: S = diag(0, 1), position loop through S, force loop through I - S.
+
+  **(e)** Admittance control (measure force, command motion) suits stiff position-controlled arms in free space or soft contact; impedance control (measure motion, command force) suits torque-controlled arms and stiff contact.
+verify: |
+  import math
+  # A tool moving along x toward a wall at x_w. Impedance control makes it behave like
+  #   M x_dd + B x_d + K (x - x0) = F_ext
+  # with a virtual equilibrium x0 placed just behind the wall surface.
+  M, K = 2.0, 500.0
+  x_w, x0 = 0.50, 0.52
+  k_w = 1.0e4                      # the wall's own stiffness (N/m)
+
+  # (a) critical damping of the target impedance
+  B = 2 * math.sqrt(K * M)
+
+  # (b) steady contact force against a rigid wall: the virtual spring is compressed by x0 - x_w
+  F_rigid = K * (x0 - x_w)
+
+  # (c) a compliant wall: the two springs share the 2 cm in series
+  pen = K * (x0 - x_w) / (K + k_w)
+  F_soft = k_w * pen
+  assert abs(K * (x0 - x_w - pen) - F_soft) < 1e-12
+
+  # check (c) by simulating the approach from rest at 0.45 m
+  def simulate(K, B, T=3.0, dt=1e-5):
+      x, v, Fpeak = 0.45, 0.0, 0.0
+      for _ in range(int(T / dt)):
+          F = -k_w * (x - x_w) if x > x_w else 0.0
+          a = (F - B * v - K * (x - x0)) / M
+          v += a * dt
+          x += v * dt
+          Fpeak = max(Fpeak, -F)
+      return x, -(-k_w * (x - x_w) if x > x_w else 0.0), Fpeak
+  x_end, F_end, F_peak = simulate(K, B)
+  assert abs(F_end - F_soft) < 1e-3
+
+  # (d) set x0 to press with 15 N on a rigid wall
+  F_want = 15.0
+  x0_needed = x_w + F_want / K
+
+  answers = {
+      "b": B,
+      "rigid": F_rigid,
+      "soft": F_soft,
+      "x0": x0_needed,
+      "natural": 1,
+      "hybrid": 0,
+      "admittance": 2,
+  }

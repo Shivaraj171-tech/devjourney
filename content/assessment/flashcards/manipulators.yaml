@@ -355,6 +355,70 @@ cards:
   ticket: s49-t16
   front: When can Grübler's formula be wrong?
   back: 'When constraints are redundant because of special geometry (equal, parallel links): a parallelogram with an extra middle link gives 0 by the formula but moves with 1 dof.'
+- id: force-impedance
+  ticket: s49-t17
+  front: 'Impedance control: what does the end effector behave like?'
+  back: 'A mass-spring-damper: M ẍ + B ẋ + K (x - x₀) = F_ext. You choose M, B, K and the virtual equilibrium x₀.'
+- id: force-steady
+  ticket: s49-t17
+  front: Steady contact force when x₀ is d behind a rigid wall? And on a wall of stiffness k_w?
+  back: 'Rigid: F = K d. Compliant: the springs are in series, F = K k_w d / (K + k_w). With K = 500 N/m and d = 2 cm: 10 N on a rigid wall.'
+  checked: true
+- id: force-natural
+  ticket: s49-t17
+  front: Natural vs artificial constraints?
+  back: 'Natural: fixed by the task geometry (no velocity into a wall, no force along a frictionless surface). Artificial: what you choose in the other directions (the push force, the sliding speed).'
+- id: force-hybrid
+  ticket: s49-t17
+  front: 'Hybrid force/position control: what is the selection matrix S?'
+  back: 'Diagonal: 1 for position-controlled directions, 0 for force-controlled ones. Position loop through S, force loop through I - S, so they never fight.'
+- id: force-admittance
+  ticket: s49-t17
+  front: Impedance vs admittance control?
+  back: 'Impedance: measure motion, command force (torque-controlled arms, stiff contact). Admittance: measure force, command motion (stiff position-controlled arms, free space and soft contact).'
+- id: vs-projection
+  ticket: s49-t18
+  front: Pinhole projection with focal length λ?
+  back: u = λ X / Z, v = λ Y / Z, in the camera frame.
+- id: vs-matrix
+  ticket: s49-t18
+  front: Interaction matrix row for u (camera velocity v, ω in its own frame)?
+  back: u̇ = -λ/Z v_x + u/Z v_z + u v/λ ω_x - (λ² + u²)/λ ω_y + v ω_z. Only the translation terms contain Z. Books differ in sign conventions.
+  checked: true
+- id: vs-decay
+  ticket: s49-t18
+  front: IBVS control law and how the error behaves?
+  back: 'v_c = -k L⁺ e. With an exact L, ė = -k e, so e(t) = e(0) exp(-k t): with k = 0.5 s⁻¹, 10% after ln 10 / 0.5 ≈ 4.6 s.'
+  checked: true
+- id: vs-points
+  ticket: s49-t18
+  front: How many image points for 6-dof servoing?
+  back: Each gives 2 rows of L, so at least 3; 4 in practice, because some 3-point layouts are singular or match several poses.
+- id: vs-ibvs-pbvs
+  ticket: s49-t18
+  front: IBVS vs PBVS?
+  back: 'IBVS: error in pixels, robust to calibration, odd 3D paths for large rolls. PBVS: error in 3D pose, straight 3D path, needs an accurate pose estimate.'
+- id: plan-astar
+  ticket: s49-t19
+  front: 'A*: which node is expanded next, and when do you stop?'
+  back: The open node with the lowest f = g + h. Stop when the goal is taken off the open list, not when it is first reached.
+- id: plan-admissible
+  ticket: s49-t19
+  front: Admissible and consistent heuristics?
+  back: 'Admissible: h never overestimates the cost to go, so A* returns an optimal path. Consistent: h(n) ≤ c(n, m) + h(m) on every edge, so closed nodes never reopen.'
+- id: plan-rrt
+  ticket: s49-t19
+  front: 'One RRT extension, step 0.5: tree node (1, 1) is nearest the sample (3, 2). New node?'
+  back: (1, 1) + 0.5 (2, 1)/√5 ≈ (1.447, 1.224).
+  checked: true
+- id: plan-rrtstar
+  ticket: s49-t19
+  front: RRT vs RRT* vs PRM?
+  back: 'RRT: single query, probabilistically complete, jagged paths. RRT*: chooses the best parent and rewires, asymptotically optimal. PRM: builds a reusable road map for many queries.'
+- id: plan-cspace
+  ticket: s49-t19
+  front: What is a configuration-space obstacle?
+  back: The set of joint vectors q at which any part of the robot touches the obstacle. Planners treat the robot as a point q and check samples for collision.
 verify: |
   import math, random
 
@@ -579,3 +643,40 @@ verify: |
   assert grubler(3, 4, [1] * 4) == 1 and grubler(3, 5, [1] * 5) == 2 and grubler(6, 14, [2, 1, 3] * 6) == 6
   assert grubler(6, 7, [1] * 6) == 6     # a 6R open-chain arm
   checked += ["dof-grubler", "dof-examples"]
+
+  # force control: steady force against a wall of stiffness kw, virtual spring K pushed d behind it
+  Kv, kw, dd = 500.0, 1.0e4, 0.02
+  x = 0.0
+  for _ in range(200):                     # relax to the balance point K (d - x) = kw x
+      x += 1e-5 * (Kv * (dd - x) - kw * x)
+  assert abs(kw * x - Kv * kw / (Kv + kw) * dd) < 1e-6 and abs(Kv * dd - 10.0) < 1e-12
+  checked += ["force-steady"]
+
+  # visual servoing: the interaction-matrix row for u, against a finite difference
+  lam_, P_ = 800.0, [0.3, 0.2, 1.5]
+  def proj_(P):
+      return [lam_ * P[0] / P[2], lam_ * P[1] / P[2]]
+  def crs(a, b):
+      return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+  u_, v_ = proj_(P_)
+  Z_ = P_[2]
+  Lu = [-lam_ / Z_, 0, u_ / Z_, u_ * v_ / lam_, -(lam_ ** 2 + u_ ** 2) / lam_, v_]
+  Lv = [0, -lam_ / Z_, v_ / Z_, (lam_ ** 2 + v_ ** 2) / lam_, -u_ * v_ / lam_, -u_]
+  for i in range(6):
+      xi = [0.0] * 6
+      xi[i] = 1.0
+      w_ = crs(xi[3:], P_)
+      Pd = [-xi[k] - w_[k] for k in range(3)]
+      hh = 1e-6
+      a_ = proj_([P_[k] + hh * Pd[k] for k in range(3)])
+      b_ = proj_([P_[k] - hh * Pd[k] for k in range(3)])
+      assert abs((a_[0] - b_[0]) / (2 * hh) - Lu[i]) < 1e-4 and abs((a_[1] - b_[1]) / (2 * hh) - Lv[i]) < 1e-4
+  assert abs(math.log(10) / 0.5 - 4.6052) < 1e-4
+  checked += ["vs-matrix", "vs-decay"]
+
+  # RRT extension step
+  near_, samp_, st_ = (1.0, 1.0), (3.0, 2.0), 0.5
+  dn = math.dist(near_, samp_)
+  newp = (near_[0] + st_ * (samp_[0] - near_[0]) / dn, near_[1] + st_ * (samp_[1] - near_[1]) / dn)
+  assert abs(math.dist(newp, near_) - st_) < 1e-12 and close(list(newp), [1.4472, 1.2236], 1e-4)
+  checked.append("plan-rrt")

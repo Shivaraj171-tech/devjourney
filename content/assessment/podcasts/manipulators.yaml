@@ -337,6 +337,36 @@ episodes:
     say: But that's this case.
   - who: Dev
     say: Right. Two warnings. Forces can cancel before the goal, a local minimum, and the arm just stops. And watching only the origins misses the middle of a link. Add a repulsive point at the closest spot on each link.
+- id: planners
+  ticket: s49-t19
+  title: 'Finding a way round: A star, RRT and PRM'
+  lines:
+  - who: Maya
+    say: Potential fields can trap the arm in a local minimum. Today, planners that search instead.
+  - who: Dev
+    say: Start with A star on a small graph. Each node has g, the cost so far, and h, a guess of the cost to go. Always expand the open node with the smallest g plus h.
+  - who: Maya
+    say: In the walkthrough, S first, then A with f eight. Expanding A finds a cheaper way to B, so B's f drops from ten to nine.
+  - who: Dev
+    say: 'Then C, then the goal, for a path of cost ten. And one rule people forget: stop when the goal comes off the list, not when you first see it.'
+  - who: Maya
+    say: Why trust the answer?
+  - who: Dev
+    say: Because the heuristic never overestimates. That's called admissible, and it guarantees the cheapest path. With h equal to zero you get Dijkstra, which is also optimal but searches more. On the walkthrough's grid, Dijkstra opens a hundred and seventy eight cells, A star only eighty one.
+  - who: Maya
+    say: And when the space is too big for a grid?
+  - who: Dev
+    say: 'Sample it. An RRT grows a tree: pick a random point, find the nearest node, and step a fixed distance towards it if that''s collision free.'
+  - who: Maya
+    say: RRT star?
+  - who: Dev
+    say: It also picks the cheapest parent and rewires neighbours, so as samples grow the path tends to the best one. Plain RRT stays jagged.
+  - who: Maya
+    say: And PRM?
+  - who: Dev
+    say: A road map of random free configurations, built once and searched many times. Good when the same cell gets many queries.
+  - who: Maya
+    say: 'All of them plan for one point: the joint vector q in configuration space.'
 - id: christoffel
   ticket: s49-t11
   title: Christoffel symbols and why N is skew
@@ -390,7 +420,7 @@ episodes:
   title: 'Holding the arm up: PD, gravity and computed torque'
   lines:
   - who: Maya
-    say: Last episode. The arm is built and modelled. Now hold it still at a target angle.
+    say: The arm is built and modelled. Now hold it still at a target angle.
   - who: Dev
     say: The first try is PD. Torque is K p times the error, minus K d times the speed.
   - who: Maya
@@ -417,5 +447,45 @@ episodes:
     say: And the integral term?
   - who: Dev
     say: It removes the steady error from constant loads, but too much of it overshoots, and with saturated motors it winds up.
+- id: force
+  ticket: s49-t17
+  title: 'Pressing on a wall: impedance control'
+  lines:
+  - who: Maya
+    say: Position control can't do contact. A millimetre of error into a stiff panel is a huge force.
+  - who: Dev
+    say: So impedance control makes the tool behave like a spring and damper around a virtual point, x nought. Put x nought two centimetres behind the wall.
+  - who: Maya
+    say: With a stiffness of five hundred newtons per metre, the tool presses with five hundred times zero point zero two. Ten newtons.
+  - who: Dev
+    say: If the wall gives a little, the two springs share the squeeze, and the force drops to about nine and a half newtons. And to press with fifteen, move x nought to three centimetres behind.
+  - who: Maya
+    say: Then the constraints.
+  - who: Dev
+    say: 'Sliding along a frictionless wall, the task fixes two things. You can''t move into the wall, and nothing resists sliding. Those are the natural constraints. You choose the rest: how hard to push, and how fast to slide. Those are artificial.'
+  - who: Maya
+    say: 'And a hybrid controller splits the directions: force control along the normal, position control along the wall.'
+  - who: Dev
+    say: Last, admittance is the mirror image. Measure force, command motion. It suits stiff industrial arms that only take position commands, but against a very stiff surface it can chatter.
+- id: visual-servoing
+  ticket: s49-t18
+  title: 'Steering by the picture: visual servoing'
+  lines:
+  - who: Maya
+    say: Last episode. The part is a few millimetres off each time, and the wrist camera can see it.
+  - who: Dev
+    say: 'Visual servoing moves the camera until the picture looks right. First, projection: u is the focal length times X over Z. Our corner lands at eighty pixels.'
+  - who: Maya
+    say: And when the camera moves?
+  - who: Dev
+    say: The interaction matrix maps the camera's six velocities to how the point moves in the image. Move forward at zero point one metres per second and the point drifts outward at four pixels per second. Roll about the axis and it circles the centre.
+  - who: Maya
+    say: Only the translation terms contain the depth Z.
+  - who: Dev
+    say: Right, near points slide faster than far ones. A single image can't measure Z, so it's estimated. And each point gives two equations, so six degrees of freedom need three points, four in practice.
+  - who: Maya
+    say: The control law?
+  - who: Dev
+    say: Camera velocity equals minus k times the pseudo inverse of L times the error. With an exact L, the error decays exponentially. With k of zero point five, it's down to ten percent after about four point six seconds.
   - who: Maya
     say: That's every topic. Now try a mock paper in the exam room.
