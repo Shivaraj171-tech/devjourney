@@ -10,11 +10,11 @@ opens: start
 short_title: "Exam practice"
 intro: >
   Rosa here. Exams on manipulators ask for the same few derivations by hand:
-  write a transform from a description, rotate a frame about its own axis,
+  count the degrees of freedom, write a transform from a description, rotate a frame about its own axis,
   move an object in the fixed frame, turn Euler rates into angular velocity,
   fill a DH table, find the Jacobian and solve inverse kinematics, plan a joint trajectory, push the arm away from an
   obstacle with potential fields, and work with the dynamics (Christoffel
-  symbols, forward dynamics, a time step or two). These fourteen problems take
+  symbols, forward dynamics, a time step or two) and control the joint. These sixteen problems take
   each one a step at a time. Type an answer, check it, and if it is wrong you
   are told which mistake it looks like. At the end you get the whole answer
   laid out the way an examiner wants to read it. Keep paper and a pencil next
@@ -24,6 +24,7 @@ tickets:
   - t02-the-camera-turns
   - t03-box-turned-and-moved
   - t04-euler-rates
+  - t16-degrees-of-freedom
   - t05-dh-sliding-joint
   - t13-the-jacobian-by-hand
   - t14-inverse-kinematics-by-hand
@@ -34,3 +35,4 @@ tickets:
   - t10-pushed-by-an-obstacle
   - t11-christoffel-and-skew
   - t12-power-cut-drop
+  - t15-pd-gravity-computed-torque

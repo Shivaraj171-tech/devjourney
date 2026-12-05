@@ -310,6 +310,51 @@ cards:
   ticket: s49-t12
   front: Why do physics engines like semi-implicit Euler?
   back: With a small enough step its energy error stays bounded instead of growing, so long runs stay stable. With too big a step it can still blow up.
+- id: ctrl-sag
+  ticket: s49-t15
+  front: Why does a PD controller holding an arm against gravity settle with an error?
+  back: PD only pushes when there is an error. At rest Kp e must equal the gravity torque, so e ≈ G / Kp. Raising Kp shrinks it but never removes it.
+  checked: true
+- id: ctrl-gcomp
+  ticket: s49-t15
+  front: 'PD with gravity compensation: the law, and what it does?'
+  back: τ = Kp e - Kd q̇ + g(q). It cancels gravity in the closed loop, so the arm settles at the target, if the model's g(q) is right.
+- id: ctrl-zeta
+  ticket: s49-t15
+  front: 'For I ë + Kd ė + Kp e = 0: natural frequency, damping ratio, and critical Kd?'
+  back: 'ωn = √(Kp / I), ζ = Kd / (2 √(Kp I)). Critical damping (ζ = 1, no overshoot): Kd = 2 √(Kp I).'
+  checked: true
+- id: ctrl-overshoot
+  ticket: s49-t15
+  front: Overshoot of a step for damping ratio ζ < 1?
+  back: exp(-π ζ / √(1 - ζ²)). For ζ = 0.4 that is about 25 %.
+  checked: true
+- id: ctrl-ct
+  ticket: s49-t15
+  front: 'Computed torque (inverse dynamics control): the law and the error dynamics?'
+  back: 'τ = M(q)(q̈d + Kd ė + Kp e) + C(q, q̇) q̇ + g(q). With an exact model: ë + Kd ė + Kp e = 0, linear and decoupled, the same at every pose.'
+- id: ctrl-pid
+  ticket: s49-t15
+  front: What does the integral term of PID add, and what is its cost?
+  back: It removes steady-state error from constant loads. Too much Ki overshoots, and with saturated motors the integral winds up.
+- id: dof-grubler
+  ticket: s49-t16
+  front: Grübler's formula for degrees of freedom?
+  back: dof = m (N - 1 - J) + Σ fᵢ. m = 3 planar, 6 spatial; N links counting the ground; J joints; fᵢ freedoms of joint i.
+  checked: true
+- id: dof-joints
+  ticket: s49-t16
+  front: Freedoms of common joints?
+  back: Revolute 1, prismatic 1, universal 2, cylindrical 2, spherical 3.
+- id: dof-examples
+  ticket: s49-t16
+  front: Dof of a four-bar, a five-bar, a 6-UPS Stewart platform, a 6R arm?
+  back: Four-bar 1, five-bar 2, Stewart 6, 6R open chain 6.
+  checked: true
+- id: dof-fails
+  ticket: s49-t16
+  front: When can Grübler's formula be wrong?
+  back: 'When constraints are redundant because of special geometry (equal, parallel links): a parallelogram with an extra middle link gives 0 by the formula but moves with 1 dof.'
 verify: |
   import math, random
 
@@ -501,3 +546,36 @@ verify: |
   qdd = [-(M[1][1] * G[0] - M[0][1] * G[1]) / det, -(-M[1][0] * G[0] + M[0][0] * G[1]) / det]
   assert close(qdd, [-26.7545, 40.1318], 1e-3)
   checked.append("dyn-rest")
+
+  # control: zeta and wn of I e'' + Kd e' + Kp e = 0, by simulating a step and reading the overshoot
+  I_, Kp_, Kd_ = 0.5, 50.0, 4.0
+  zeta = Kd_ / (2 * math.sqrt(Kp_ * I_))
+  e, ed, dt, low = 1.0, 0.0, 1e-5, 1.0
+  for _ in range(int(2.0 / dt)):
+      ed += (-(Kd_ * ed + Kp_ * e) / I_) * dt
+      e += ed * dt
+      low = min(low, e)
+  assert abs(-low - math.exp(-math.pi * zeta / math.sqrt(1 - zeta ** 2))) < 2e-3
+  Kd_c = 2 * math.sqrt(Kp_ * I_)
+  e, ed, low = 1.0, 0.0, 1.0
+  for _ in range(int(2.0 / dt)):
+      ed += (-(Kd_c * ed + Kp_ * e) / I_) * dt
+      e += ed * dt
+      low = min(low, e)
+  assert low > -1e-6          # critical damping: no overshoot
+  checked += ["ctrl-zeta", "ctrl-overshoot"]
+
+  # control: PD alone under a constant load sags by about load / Kp
+  Gl = 4.9
+  th = 0.0
+  for _ in range(50):
+      th -= (-Kp_ * th - Gl * math.cos(th)) / (-Kp_ + Gl * math.sin(th))
+  assert abs(th - (-Gl / Kp_)) < 1e-3
+  checked.append("ctrl-sag")
+
+  # Grubler
+  def grubler(m, N, f):
+      return m * (N - 1 - len(f)) + sum(f)
+  assert grubler(3, 4, [1] * 4) == 1 and grubler(3, 5, [1] * 5) == 2 and grubler(6, 14, [2, 1, 3] * 6) == 6
+  assert grubler(6, 7, [1] * 6) == 6     # a 6R open-chain arm
+  checked += ["dof-grubler", "dof-examples"]

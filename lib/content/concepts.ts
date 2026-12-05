@@ -80,6 +80,8 @@ const LABELS: Record<string, string> = {
   "exam-inverse-kinematics": "Inverse kinematics by hand (law of cosines, atan2)",
   "exam-potential-fields": "Potential fields on an arm (Jᵀ F)",
   "exam-christoffel": "Christoffel symbols and skew-symmetry",
+  "exam-grubler": "Degrees of freedom with Grübler's formula",
+  "exam-joint-control": "Joint control: PD, gravity compensation, computed torque",
   "exam-forward-dynamics": "Forward dynamics and time stepping",
   // Manipulators · Module 3: velocity kinematics (side floor, opens after Module 2)
   "velocity-kinematics": "Velocity kinematics (numeric differentiation)",

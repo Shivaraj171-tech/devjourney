@@ -1,0 +1,413 @@
+problem: |-
+  A single joint lifts a link in a vertical plane. With θ measured from the horizontal, its model is
+
+  ```text
+  I θ̈ + G cos θ = τ          I = 0.5 kg·m²,  G = m g l_c = 4.9 N·m
+  ```
+
+  **(a)** A PD controller τ = Kp (θd - θ) - Kd θ̇ with Kp = 50 N·m/rad holds θd = 0. Where does the link settle?
+
+  **(b)** How does gravity compensation fix that? For PD with gravity compensation, find the Kd that makes the response critically damped, and the overshoot of a step if Kd = 4 N·m·s/rad instead.
+
+  **(c)** With the computed-torque law τ = I (θ̈d + Kd ė + Kp e) + G cos θ, Kp = 100, Kd = 20, find τ when θd = 30°, θ = 25°, θ̇d = 0.5 rad/s, θ̇ = 0.2 rad/s, θ̈d = 0. What are the error dynamics?
+
+  **(d)** What does adding an integral term (PID) do?
+steps:
+- id: sag
+  title: PD alone sags
+  body: |-
+    At rest θ̇ = θ̈ = 0, so the controller's torque must hold the link up against gravity:
+
+    ```text
+    Kp (0 - θ) = G cos θ
+    ```
+
+    That has no solution at θ = 0 (the left side would be 0, the right side 4.9). Solve it numerically, or use cos θ ≈ 1 for a first guess.
+  ask: Type the angle where the link settles (degrees).
+  answer:
+    kind: number
+    answer: -5.5883
+    tol: 0.05
+  hint: 'First guess: θ ≈ -G/Kp = -0.098 rad. One more iteration barely changes it.'
+  mistakes:
+  - answer: 5.6
+    say: 'Sign: gravity pulls the link DOWN, so it settles below the horizontal (θ < 0).'
+  explain: 'θ ≈ -0.0975 rad ≈ -5.59°. A PD controller only pushes when there is an error, so a constant load leaves a constant error: the steady-state error.'
+  figures:
+  - kind: chart
+    name: pd_sag
+    title: Holding θd = 0, released at rest
+    caption: PD alone settles at -5.59°; with gravity compensation it stays at 0°.
+    x_label: t (s)
+    y_label: θ (°)
+    series:
+    - label: PD
+      xs: [0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.21, 0.22, 0.23, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29, 0.3, 0.31, 0.32, 0.33, 0.34, 0.35, 0.36, 0.37, 0.38, 0.39, 0.4, 0.41, 0.42, 0.43, 0.44, 0.45, 0.46, 0.47, 0.48, 0.49, 0.5, 0.51, 0.52, 0.53, 0.54, 0.55, 0.56, 0.57, 0.58, 0.59, 0.6, 0.61, 0.62, 0.63, 0.64, 0.65, 0.66, 0.67, 0.68, 0.69, 0.7, 0.71, 0.72, 0.73, 0.74, 0.75, 0.76, 0.77, 0.78, 0.79, 0.8, 0.81, 0.82, 0.83, 0.84, 0.85, 0.86, 0.87, 0.88, 0.89, 0.9, 0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 1.0, 1.01, 1.02, 1.03, 1.04, 1.05, 1.06, 1.07, 1.08, 1.09, 1.1, 1.11, 1.12, 1.13, 1.14, 1.15, 1.16, 1.17, 1.18, 1.19, 1.2, 1.21, 1.22, 1.23, 1.24, 1.25, 1.26, 1.27, 1.28, 1.29, 1.3, 1.31, 1.32, 1.33, 1.34, 1.35, 1.36, 1.37, 1.38, 1.39, 1.4, 1.41, 1.42, 1.43, 1.44, 1.45, 1.46, 1.47, 1.48, 1.49, 1.5]
+      ys: [0.0, -0.0266, -0.0989, -0.2082, -0.3466, -0.5077, -0.6858, -0.8763, -1.0752, -1.2791, -1.4854, -1.6916, -1.8959, -2.0969, -2.2932, -2.484, -2.6685, -2.8462, -3.0167, -3.1797, -3.3352, -3.483, -3.6232, -3.756, -3.8813, -3.9996, -4.1109, -4.2155, -4.3137, -4.4057, -4.4919, -4.5724, -4.6476, -4.7178, -4.7831, -4.844, -4.9007, -4.9534, -5.0023, -5.0477, -5.0898, -5.1288, -5.1649, -5.1984, -5.2294, -5.258, -5.2844, -5.3089, -5.3314, -5.3522, -5.3714, -5.3891, -5.4055, -5.4205, -5.4343, -5.447, -5.4588, -5.4695, -5.4794, -5.4885, -5.4969, -5.5046, -5.5116, -5.5181, -5.5241, -5.5295, -5.5345, -5.5391, -5.5433, -5.5472, -5.5507, -5.5539, -5.5569, -5.5596, -5.5621, -5.5644, -5.5664, -5.5683, -5.5701, -5.5717, -5.5731, -5.5745, -5.5757, -5.5768, -5.5778, -5.5787, -5.5796, -5.5803, -5.581, -5.5817, -5.5823, -5.5828, -5.5833, -5.5837, -5.5841, -5.5845, -5.5849, -5.5852, -5.5854, -5.5857, -5.5859, -5.5862, -5.5863, -5.5865, -5.5867, -5.5868, -5.587, -5.5871, -5.5872, -5.5873, -5.5874, -5.5875,
+        -5.5875, -5.5876, -5.5877, -5.5877, -5.5878, -5.5878, -5.5879, -5.5879, -5.5879, -5.588, -5.588, -5.588, -5.5881, -5.5881, -5.5881, -5.5881, -5.5881, -5.5882, -5.5882, -5.5882, -5.5882, -5.5882, -5.5882, -5.5882, -5.5882, -5.5882, -5.5882, -5.5882, -5.5883, -5.5883, -5.5883, -5.5883, -5.5883, -5.5883, -5.5883, -5.5883, -5.5883, -5.5883, -5.5883]
+    - label: PD + gravity comp.
+      xs: [0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.21, 0.22, 0.23, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29, 0.3, 0.31, 0.32, 0.33, 0.34, 0.35, 0.36, 0.37, 0.38, 0.39, 0.4, 0.41, 0.42, 0.43, 0.44, 0.45, 0.46, 0.47, 0.48, 0.49, 0.5, 0.51, 0.52, 0.53, 0.54, 0.55, 0.56, 0.57, 0.58, 0.59, 0.6, 0.61, 0.62, 0.63, 0.64, 0.65, 0.66, 0.67, 0.68, 0.69, 0.7, 0.71, 0.72, 0.73, 0.74, 0.75, 0.76, 0.77, 0.78, 0.79, 0.8, 0.81, 0.82, 0.83, 0.84, 0.85, 0.86, 0.87, 0.88, 0.89, 0.9, 0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 1.0, 1.01, 1.02, 1.03, 1.04, 1.05, 1.06, 1.07, 1.08, 1.09, 1.1, 1.11, 1.12, 1.13, 1.14, 1.15, 1.16, 1.17, 1.18, 1.19, 1.2, 1.21, 1.22, 1.23, 1.24, 1.25, 1.26, 1.27, 1.28, 1.29, 1.3, 1.31, 1.32, 1.33, 1.34, 1.35, 1.36, 1.37, 1.38, 1.39, 1.4, 1.41, 1.42, 1.43, 1.44, 1.45, 1.46, 1.47, 1.48, 1.49, 1.5]
+      ys: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+- id: compensate
+  title: Gravity compensation
+  body: 'Add the model''s gravity torque to the PD law: τ = Kp e - Kd θ̇ + G cos θ.'
+  ask: What does that do?
+  answer:
+    kind: choice
+    choices:
+    - It doubles the stiffness, so the error halves.
+    - It cancels gravity in the closed loop, so the link settles exactly at θd (if the model's G is right).
+    - 'Nothing at rest: it only matters while the link moves.'
+    answer: 1
+  hint: Put the law into I θ̈ + G cos θ = τ.
+  mistakes: []
+  explain: 'I θ̈ + G cos θ = Kp e - Kd θ̇ + G cos θ, so I θ̈ + Kd θ̇ = Kp e: no gravity left, and at rest e = 0. If the model''s G is off, a smaller error stays.'
+- id: kd
+  title: Critical damping
+  body: |-
+    With gravity cancelled and a fixed θd, the error e = θd - θ obeys
+
+    ```text
+    I ë + Kd ė + Kp e = 0      ωn = √(Kp / I),  ζ = Kd / (2 √(Kp I))
+    ```
+
+    Critically damped means ζ = 1: as fast as possible without overshoot.
+  ask: Type the Kd for critical damping (N·m·s/rad).
+  answer:
+    kind: number
+    answer: 10
+    tol: 0.05
+  hint: Kd = 2 √(Kp I) = 2 √(50 × 0.5).
+  mistakes:
+  - answer: 14.1421
+    say: 'That''s 2 √Kp, as if I = 1. Here I = 0.5: Kd = 2 √(50 × 0.5).'
+  - answer: 5
+    say: That's √(Kp I). Critical damping needs twice that.
+  explain: Kd = 2 √25 = 10 N·m·s/rad, and ωn = 10 rad/s.
+- id: overshoot
+  title: Too little damping
+  body: |-
+    For ζ < 1 a step overshoots by
+
+    ```text
+    overshoot = exp(-π ζ / √(1 - ζ²))
+    ```
+  ask: Type the overshoot (%) with Kd = 4.
+  answer:
+    kind: number
+    answer: 25.3827
+    tol: 0.3
+  hint: ζ = 4 / (2 × 5) = 0.4.
+  mistakes: []
+  explain: ζ = 0.4, overshoot = exp(-0.4π/√0.84) ≈ 25.4%. A simulation of the full joint gives the same, because gravity compensation makes it exactly linear.
+  figures:
+  - kind: chart
+    name: pd_step
+    title: A 0.5 rad step, PD + gravity compensation
+    caption: Kd = 4 (ζ = 0.4) peaks at 0.627 rad, 25.4% over. Kd = 10 (ζ = 1) doesn't overshoot.
+    x_label: t (s)
+    y_label: θ (rad)
+    series:
+    - label: Kd = 4
+      xs: [0.0, 0.0133, 0.0266, 0.0399, 0.0532, 0.0665, 0.0798, 0.0931, 0.1064, 0.1197, 0.133, 0.1463, 0.1596, 0.1729, 0.1862, 0.1995, 0.2128, 0.2261, 0.2394, 0.2527, 0.266, 0.2793, 0.2926, 0.3059, 0.3192, 0.3325, 0.3458, 0.3591, 0.3724, 0.3857, 0.399, 0.4123, 0.4256, 0.4389, 0.4522, 0.4655, 0.4788, 0.4921, 0.5054, 0.5187, 0.532, 0.5453, 0.5586, 0.5719, 0.5852, 0.5985, 0.6118, 0.6251, 0.6384, 0.6517, 0.665, 0.6783, 0.6916, 0.7049, 0.7182, 0.7315, 0.7448, 0.7581, 0.7714, 0.7847, 0.798, 0.8113, 0.8246, 0.8379, 0.8512, 0.8645, 0.8778, 0.8911, 0.9044, 0.9177, 0.931, 0.9443, 0.9576, 0.9709, 0.9842, 0.9975, 1.0108, 1.0241, 1.0374, 1.0507, 1.064, 1.0773, 1.0906, 1.1039, 1.1172, 1.1305, 1.1438, 1.1571, 1.1704, 1.1837, 1.197, 1.2103, 1.2236, 1.2369, 1.2502, 1.2635, 1.2768, 1.2901, 1.3034, 1.3167, 1.33, 1.3433, 1.3566, 1.3699, 1.3832, 1.3965, 1.4098, 1.4231, 1.4364, 1.4497, 1.463, 1.4763, 1.4896, 1.5029, 1.5162, 1.5295, 1.5428, 1.5561, 1.5694, 1.5827, 1.596, 1.6093, 1.6226, 1.6359, 1.6492, 1.6625,
+        1.6758, 1.6891, 1.7024, 1.7157, 1.729, 1.7423, 1.7556, 1.7689, 1.7822, 1.7955, 1.8088, 1.8221, 1.8354, 1.8487, 1.862, 1.8753, 1.8886, 1.9019, 1.9152, 1.9285, 1.9418, 1.9551, 1.9684, 1.9817, 1.995]
+      ys: [0.0, 0.0043, 0.0165, 0.0355, 0.0604, 0.0902, 0.1238, 0.1604, 0.1989, 0.2386, 0.2787, 0.3184, 0.3572, 0.3944, 0.4297, 0.4625, 0.4927, 0.52, 0.5441, 0.5651, 0.5829, 0.5975, 0.609, 0.6175, 0.6232, 0.6262, 0.6268, 0.6252, 0.6217, 0.6165, 0.6099, 0.6021, 0.5934, 0.584, 0.5741, 0.564, 0.5538, 0.5438, 0.534, 0.5247, 0.5159, 0.5077, 0.5002, 0.4934, 0.4875, 0.4824, 0.478, 0.4745, 0.4718, 0.4698, 0.4685, 0.4679, 0.4679, 0.4684, 0.4694, 0.4708, 0.4726, 0.4746, 0.4768, 0.4793, 0.4818, 0.4844, 0.4869, 0.4895, 0.4919, 0.4943, 0.4965, 0.4985, 0.5004, 0.502, 0.5035, 0.5047, 0.5058, 0.5066, 0.5073, 0.5078, 0.508, 0.5082, 0.5081, 0.508, 0.5077, 0.5073, 0.5069, 0.5063, 0.5057, 0.5051, 0.5045, 0.5038, 0.5032, 0.5025, 0.5019, 0.5013, 0.5008, 0.5003, 0.4998, 0.4994, 0.499, 0.4987, 0.4985, 0.4983, 0.4981, 0.498, 0.4979, 0.4979, 0.4979, 0.498, 0.4981, 0.4982, 0.4983, 0.4984, 0.4986, 0.4987, 0.4989, 0.4991, 0.4992, 0.4994, 0.4996, 0.4997, 0.4998, 0.5, 0.5001, 0.5002, 0.5003, 0.5003, 0.5004, 0.5004, 0.5005,
+        0.5005, 0.5005, 0.5005, 0.5005, 0.5005, 0.5005, 0.5005, 0.5004, 0.5004, 0.5004, 0.5003, 0.5003, 0.5002, 0.5002, 0.5001, 0.5001, 0.5001, 0.5, 0.5, 0.5, 0.4999, 0.4999, 0.4999, 0.4999]
+    - label: Kd = 10
+      xs: [0.0, 0.0133, 0.0266, 0.0399, 0.0532, 0.0665, 0.0798, 0.0931, 0.1064, 0.1197, 0.133, 0.1463, 0.1596, 0.1729, 0.1862, 0.1995, 0.2128, 0.2261, 0.2394, 0.2527, 0.266, 0.2793, 0.2926, 0.3059, 0.3192, 0.3325, 0.3458, 0.3591, 0.3724, 0.3857, 0.399, 0.4123, 0.4256, 0.4389, 0.4522, 0.4655, 0.4788, 0.4921, 0.5054, 0.5187, 0.532, 0.5453, 0.5586, 0.5719, 0.5852, 0.5985, 0.6118, 0.6251, 0.6384, 0.6517, 0.665, 0.6783, 0.6916, 0.7049, 0.7182, 0.7315, 0.7448, 0.7581, 0.7714, 0.7847, 0.798, 0.8113, 0.8246, 0.8379, 0.8512, 0.8645, 0.8778, 0.8911, 0.9044, 0.9177, 0.931, 0.9443, 0.9576, 0.9709, 0.9842, 0.9975, 1.0108, 1.0241, 1.0374, 1.0507, 1.064, 1.0773, 1.0906, 1.1039, 1.1172, 1.1305, 1.1438, 1.1571, 1.1704, 1.1837, 1.197, 1.2103, 1.2236, 1.2369, 1.2502, 1.2635, 1.2768, 1.2901, 1.3034, 1.3167, 1.33, 1.3433, 1.3566, 1.3699, 1.3832, 1.3965, 1.4098, 1.4231, 1.4364, 1.4497, 1.463, 1.4763, 1.4896, 1.5029, 1.5162, 1.5295, 1.5428, 1.5561, 1.5694, 1.5827, 1.596, 1.6093, 1.6226, 1.6359, 1.6492, 1.6625,
+        1.6758, 1.6891, 1.7024, 1.7157, 1.729, 1.7423, 1.7556, 1.7689, 1.7822, 1.7955, 1.8088, 1.8221, 1.8354, 1.8487, 1.862, 1.8753, 1.8886, 1.9019, 1.9152, 1.9285, 1.9418, 1.9551, 1.9684, 1.9817, 1.995]
+      ys: [0.0, 0.0041, 0.0149, 0.0307, 0.0501, 0.072, 0.0954, 0.1196, 0.144, 0.1683, 0.192, 0.215, 0.237, 0.258, 0.2778, 0.2964, 0.3139, 0.3301, 0.3452, 0.3592, 0.3721, 0.3839, 0.3948, 0.4048, 0.4139, 0.4222, 0.4298, 0.4367, 0.443, 0.4487, 0.4538, 0.4585, 0.4627, 0.4665, 0.47, 0.4731, 0.4759, 0.4784, 0.4807, 0.4827, 0.4845, 0.4862, 0.4876, 0.489, 0.4901, 0.4912, 0.4921, 0.493, 0.4937, 0.4944, 0.495, 0.4956, 0.4961, 0.4965, 0.4969, 0.4972, 0.4975, 0.4978, 0.498, 0.4983, 0.4985, 0.4986, 0.4988, 0.4989, 0.499, 0.4991, 0.4992, 0.4993, 0.4994, 0.4995, 0.4995, 0.4996, 0.4996, 0.4997, 0.4997, 0.4997, 0.4998, 0.4998, 0.4998, 0.4998, 0.4999, 0.4999, 0.4999, 0.4999, 0.4999, 0.4999, 0.4999, 0.4999, 0.4999, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5,
+        0.5, 0.5]
+    hline: 0.5
+    hline_label: target
+  - kind: arm
+    name: pd_arm_under
+    title: 'Kd = 4: overshoots and rings'
+    caption: The link swings past 0.5 rad and back, in real time.
+    lengths: [1.0]
+    frames:
+    - [0.0]
+    - [0.0253]
+    - [0.0904]
+    - [0.1799]
+    - [0.2793]
+    - [0.3767]
+    - [0.4632]
+    - [0.5331]
+    - [0.5834]
+    - [0.6139]
+    - [0.6263]
+    - [0.6236]
+    - [0.6096]
+    - [0.5883]
+    - [0.5634]
+    - [0.5383]
+    - [0.5153]
+    - [0.4963]
+    - [0.482]
+    - [0.4729]
+    - [0.4684]
+    - [0.4681]
+    - [0.4709]
+    - [0.4759]
+    - [0.482]
+    - [0.4885]
+    - [0.4945]
+    - [0.4997]
+    - [0.5036]
+    - [0.5063]
+    - [0.5078]
+    - [0.5082]
+    - [0.5077]
+    - [0.5065]
+    - [0.505]
+    - [0.5034]
+    - [0.5018]
+    - [0.5004]
+    - [0.4993]
+    - [0.4986]
+    - [0.4981]
+    - [0.4979]
+    - [0.498]
+    - [0.4982]
+    - [0.4986]
+    - [0.499]
+    - [0.4994]
+    - [0.4998]
+    - [0.5001]
+    - [0.5003]
+    - [0.5005]
+    - [0.5005]
+    - [0.5005]
+    - [0.5005]
+    - [0.5004]
+    - [0.5003]
+    - [0.5002]
+    - [0.5001]
+    - [0.5]
+    - [0.4999]
+    - [0.4999]
+    - [0.4999]
+    - [0.4999]
+    - [0.4999]
+    - [0.4999]
+    - [0.4999]
+    - [0.4999]
+    - [0.4999]
+    - [0.4999]
+    - [0.4999]
+    - [0.4999]
+    - [0.4999]
+    - [0.4999]
+    - [0.4999]
+    - [0.4999]
+    - [0.4999]
+    target: [0.8776, 0.4794]
+  - kind: arm
+    name: pd_arm_crit
+    title: 'Kd = 10: critically damped'
+    caption: It arrives without passing the target.
+    lengths: [1.0]
+    frames:
+    - [0.0]
+    - [0.0224]
+    - [0.0722]
+    - [0.1321]
+    - [0.1924]
+    - [0.248]
+    - [0.2968]
+    - [0.3382]
+    - [0.3724]
+    - [0.4002]
+    - [0.4225]
+    - [0.4402]
+    - [0.4541]
+    - [0.4649]
+    - [0.4732]
+    - [0.4797]
+    - [0.4846]
+    - [0.4884]
+    - [0.4913]
+    - [0.4934]
+    - [0.4951]
+    - [0.4963]
+    - [0.4972]
+    - [0.4979]
+    - [0.4985]
+    - [0.4989]
+    - [0.4992]
+    - [0.4994]
+    - [0.4995]
+    - [0.4997]
+    - [0.4997]
+    - [0.4998]
+    - [0.4999]
+    - [0.4999]
+    - [0.4999]
+    - [0.4999]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    - [0.5]
+    target: [0.8776, 0.4794]
+- id: ctorque
+  title: Computed torque
+  body: |-
+    Computed torque (inverse dynamics control) feeds forward the model and adds PD on the error:
+
+    ```text
+    τ = I (θ̈d + Kd ė + Kp e) + G cos θ
+    ```
+
+    Use radians: e = 5° = 0.0873 rad.
+  ask: Type τ (N·m).
+  answer:
+    kind: number
+    answer: 11.8042
+    tol: 0.05
+  hint: e = 0.0873, ė = 0.3. τ = 0.5 (20 × 0.3 + 100 × 0.0873) + 4.9 cos 25°.
+  mistakes:
+  - answer: 257.4409
+    say: 'Use radians for e: 5° = 0.0873 rad.'
+  explain: τ = 0.5 × (6 + 8.73) + 4.44 ≈ 11.80 N·m.
+- id: errordyn
+  title: The error dynamics
+  body: Put the computed-torque law into I θ̈ + G cos θ = τ and divide by I.
+  ask: What are the closed-loop error dynamics?
+  answer:
+    kind: choice
+    choices:
+    - 'ë + Kd ė + Kp e = 0: linear, the same everywhere, and set by the gains alone.'
+    - 'I ë + Kd ė + Kp e = G cos θ: gravity is still there.'
+    - 'ė = -Kp e: first order.'
+    answer: 0
+  hint: I θ̈ = I (θ̈d + Kd ė + Kp e), so θ̈d - θ̈ = ...
+  mistakes: []
+  explain: I θ̈ = I (θ̈d + Kd ė + Kp e) gives ë + Kd ė + Kp e = 0. For an n-joint arm the same law with M(q) and C q̇ + g gives n decoupled copies, if the model is exact.
+- id: integral
+  title: The integral term
+  body: PID adds Ki ∫ e dt to the PD law.
+  ask: What does it do?
+  answer:
+    kind: choice
+    choices:
+    - It adds damping.
+    - It makes the response faster with no side effects.
+    - It removes steady-state error from constant loads (like the sag in (a)), but too much Ki causes overshoot and wind-up.
+    answer: 2
+  hint: While any error remains, the integral keeps growing.
+  mistakes: []
+  explain: 'The integral keeps growing while an error persists, until the torque holds the load with e = 0. It also adds lag: large Ki overshoots, and with saturated motors the integral winds up.'
+solution: |-
+  **(a)** At rest, -Kp θ = G cos θ, so θ ≈ -G/Kp = -0.098 rad; one Newton step gives θ ≈ -0.0975 rad ≈ -5.59°. PD alone leaves a steady-state error under a constant load.
+
+  **(b)** Gravity compensation: τ = Kp e - Kd θ̇ + G cos θ cancels gravity, leaving I ë + Kd ė + Kp e = 0 for a fixed target.
+
+  ```text
+  ωn = √(Kp/I) = 10 rad/s      Kd(critical) = 2 √(Kp I) = 10 N·m·s/rad
+  Kd = 4:  ζ = 0.4,  overshoot = exp(-π ζ / √(1 - ζ²)) ≈ 25.4 %
+  ```
+
+  **(c)** e = 0.0873 rad, ė = 0.3 rad/s:
+
+  ```text
+  τ = 0.5 (0 + 20 × 0.3 + 100 × 0.0873) + 4.9 cos 25° ≈ 7.36 + 4.44 = 11.80 N·m
+  ```
+
+  Error dynamics: ë + Kd ė + Kp e = 0 (linear and configuration-independent if the model is exact).
+
+  **(d)** The integral term drives the steady-state error from constant loads to zero, at the cost of extra lag, overshoot and wind-up.
+verify: |
+  import math
+  # One joint carrying a link in a vertical plane (theta = 0: horizontal).
+  #   I theta_dd + G cos(theta) = tau,   I = 0.5 kg m^2,   G = m g lc = 4.9 N m
+  I, G = 0.5, 4.9
+
+  def grav(th):
+      return G * math.cos(th)
+
+  # (1) PD only, holding theta_d = 0 with Kp = 50: at rest, Kp (0 - theta) = G cos(theta).
+  Kp = 50.0
+  th = 0.0
+  for _ in range(100):                       # Newton on f(th) = -Kp th - G cos th
+      f = -Kp * th - G * math.cos(th)
+      df = -Kp + G * math.sin(th)
+      th -= f / df
+  sag = th
+  assert abs(-Kp * sag - grav(sag)) < 1e-12
+
+  # (3) PD + gravity compensation: I e_dd + Kd e_d + Kp e = 0, critically damped when Kd = 2 sqrt(Kp I).
+  Kd_crit = 2 * math.sqrt(Kp * I)
+  wn = math.sqrt(Kp / I)
+
+  # (4) With Kd = 4: damping ratio and overshoot of a step.
+  Kd = 4.0
+  zeta = Kd / (2 * math.sqrt(Kp * I))
+  overshoot = 100 * math.exp(-math.pi * zeta / math.sqrt(1 - zeta ** 2))
+
+  # Check (4) by simulating the nonlinear joint with PD + gravity compensation, step 0 -> 0.5 rad.
+  def simulate(Kp, Kd, comp, target=0.5, T=3.0, dt=1e-4):
+      th, w, peak = 0.0, 0.0, -1e9
+      for _ in range(int(T / dt)):
+          tau = Kp * (target - th) - Kd * w + (grav(th) if comp else 0.0)
+          a = (tau - grav(th)) / I
+          w += a * dt
+          th += w * dt
+          peak = max(peak, th)
+      return th, peak
+  end, peak = simulate(Kp, Kd, True)
+  assert abs(end - 0.5) < 1e-3
+  assert abs(100 * (peak - 0.5) / 0.5 - overshoot) < 0.5
+
+  # (5) Computed torque: tau = I (th_dd_d + Kd e_d + Kp e) + G cos(th)
+  Kp2, Kd2 = 100.0, 20.0
+  thd, th_now = math.radians(30), math.radians(25)
+  thd_dot, th_dot = 0.5, 0.2
+  e, ed = thd - th_now, thd_dot - th_dot
+  tau_ct = I * (0.0 + Kd2 * ed + Kp2 * e) + grav(th_now)
+
+  answers = {
+      "sag": math.degrees(sag),
+      "compensate": 1,
+      "kd": Kd_crit,
+      "overshoot": overshoot,
+      "ctorque": tau_ct,
+      "errordyn": 0,
+      "integral": 2,
+  }

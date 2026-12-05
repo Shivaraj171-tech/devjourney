@@ -49,8 +49,8 @@ async function fakeSpeech(page: Page) {
   });
 }
 
-test("content: every exam walkthrough (all 14) has flashcards and one episode", () => {
-  const tickets = Array.from({ length: 14 }, (_, i) => `s49-t${String(i + 1).padStart(2, "0")}`);
+test("content: every exam walkthrough (all 16) has flashcards and one episode", () => {
+  const tickets = Array.from({ length: 16 }, (_, i) => `s49-t${String(i + 1).padStart(2, "0")}`);
   for (const t of tickets) {
     expect(deck.cards.filter((c) => c.ticket === t).length, t).toBeGreaterThanOrEqual(3);
     expect(show.episodes.filter((e) => e.ticket === t).length, t).toBe(1);

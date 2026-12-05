@@ -115,6 +115,36 @@ episodes:
     say: The determinant of B is minus sine theta. So at theta equal to zero or one eighty degrees, the psi axis lines up with the base z. Two rates spin about the same axis, and you can't recover the rates from omega.
   - who: Maya
     say: That's the gimbal lock story, in one line of algebra.
+- id: dof
+  ticket: s49-t16
+  title: How many motors? Degrees of freedom
+  lines:
+  - who: Maya
+    say: 'Before any maths on an arm, one question decides the hardware: how many motors does this mechanism need?'
+  - who: Dev
+    say: Its degrees of freedom. And for most linkages one formula answers it, Gruebler's formula.
+  - who: Maya
+    say: Say it in words.
+  - who: Dev
+    say: Every moving body starts with m freedoms. Three in the plane, six in space. The ground doesn't move, so take N minus one bodies. Each joint removes m minus its own freedoms. Add it up and you get m times N minus one minus J, plus the sum of the joint freedoms.
+  - who: Maya
+    say: Try a four bar linkage.
+  - who: Dev
+    say: Four links counting the ground, four pin joints. Three times minus one, plus four. One. Turn the crank and everything else follows.
+  - who: Maya
+    say: A five bar?
+  - who: Dev
+    say: Two. It needs two motors, which is why fast pick and place arms use it with both motors on the ground.
+  - who: Maya
+    say: And a Stewart platform, the flight simulator kind?
+  - who: Dev
+    say: Spatial, so m is six. Fourteen links, eighteen joints, joint freedoms adding to thirty six. Six times minus five, plus thirty six. Six. The six leg lengths set the platform's position and orientation.
+  - who: Maya
+    say: Where does the formula fail?
+  - who: Dev
+    say: A parallelogram with an extra middle link, parallel and equal to the sides. The formula says zero, a rigid structure. But it moves. The extra link repeats a constraint that's already there, and the formula assumes every constraint is independent.
+  - who: Maya
+    say: So count with the formula, then look at the geometry.
 - id: dh
   ticket: s49-t05
   title: A DH table with a sliding joint
@@ -336,7 +366,7 @@ episodes:
   title: 'Power cut: how far does it drop?'
   lines:
   - who: Maya
-    say: Last episode. A two link arm, held out straight, and the power fails. How far does it drop before the brakes catch it?
+    say: A two link arm, held out straight, and the power fails. How far does it drop before the brakes catch it?
   - who: Dev
     say: Forward dynamics. At rest with no torque, the velocity terms vanish, so the acceleration is minus M inverse times gravity's torque.
   - who: Maya
@@ -355,5 +385,37 @@ episodes:
     say: And physics engines prefer the second one.
   - who: Dev
     say: Because with a small enough step its energy error stays bounded, while explicit Euler keeps adding energy. But it's not magic. With a ten millisecond step, this arm blows up even with semi implicit Euler. The chart at the end of the walkthrough shows both.
+- id: control
+  ticket: s49-t15
+  title: 'Holding the arm up: PD, gravity and computed torque'
+  lines:
+  - who: Maya
+    say: Last episode. The arm is built and modelled. Now hold it still at a target angle.
+  - who: Dev
+    say: The first try is PD. Torque is K p times the error, minus K d times the speed.
+  - who: Maya
+    say: And the arm sags.
+  - who: Dev
+    say: It does. PD only pushes when there is an error, and gravity pulls all the time. So the arm settles where K p times the error equals the gravity torque. In the walkthrough that's about five point six degrees below the target.
+  - who: Maya
+    say: The fix?
+  - who: Dev
+    say: Gravity compensation. Add the model's gravity torque to the PD law. Gravity cancels, and the arm settles exactly on target, as long as the model is right.
+  - who: Maya
+    say: Then tuning. What does damping do?
+  - who: Dev
+    say: 'With gravity cancelled, the error behaves like a mass on a spring with a damper. The natural frequency is the square root of K p over I. The damping ratio is K d over two times the square root of K p times I. At one, it''s critically damped: fastest with no overshoot.'
+  - who: Maya
+    say: And with too little damping?
+  - who: Dev
+    say: It overshoots. With a damping ratio of zero point four, about twenty five percent. The walkthrough's chart shows both responses side by side.
+  - who: Maya
+    say: Computed torque goes further.
+  - who: Dev
+    say: 'Yes. Feed forward the whole model: the inertia times the desired acceleration plus the PD terms, then add the velocity and gravity terms. If the model is exact, the error obeys the same simple linear equation at every pose, one copy per joint.'
+  - who: Maya
+    say: And the integral term?
+  - who: Dev
+    say: It removes the steady error from constant loads, but too much of it overshoots, and with saturated motors it winds up.
   - who: Maya
     say: That's every topic. Now try a mock paper in the exam room.
