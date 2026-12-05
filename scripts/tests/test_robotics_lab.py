@@ -284,6 +284,16 @@ class SideFloorTests(unittest.TestCase):
         story.write_text(story.read_text() + "opens: start\n")
         self.assertTrue(any("'opens: start' is only for side floors" in e for e in self.report()["s01-a"]))
 
+    def test_any_order_rules(self):
+        self.start_floor(extra="any_order: true\n")
+        self.assertEqual(self.report()["s39-bridge"], [])
+        shutil.rmtree(self.seasons / "s39-bridge")
+        self.start_floor(extra="any_order: yes please\n")
+        self.assertTrue(any("'any_order' must be true" in e for e in self.report()["s39-bridge"]))
+        story = self.seasons / "s01-a" / "season.yaml"
+        story.write_text(story.read_text() + "any_order: true\n")
+        self.assertTrue(any("'any_order' is only for side floors" in e for e in self.report()["s01-a"]))
+
     def test_sequential_floors_never_block_the_story_or_the_final(self):
         self.floor()
         self.next_floor("s40-t02")

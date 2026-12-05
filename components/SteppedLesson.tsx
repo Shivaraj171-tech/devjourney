@@ -158,7 +158,7 @@ export default function SteppedLesson({ ticketId, lesson, onePage }: { ticketId:
               </p>
             )}
             <Markdown text={step.body} />
-            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+            <div className="border-l-2 border-slate-700 py-1 pl-3">
               <Check
                 testId={`step-check-${i}`}
                 seed={`${ticketId}:${step.id}`}

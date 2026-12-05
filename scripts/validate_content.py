@@ -194,6 +194,10 @@ A side floor may instead be open from the first visit (e.g. the Python bridge in
                          # side-floor rules below (concept.md, one after another). Other side
                          # floors may list its tickets in their requires / requires_any.
 
+    any_order: true      # side floors only: every ticket opens with the floor, in any order
+                         # (exam practice: go straight to a weak topic). The listed order is
+                         # still the suggested one.
+
 A side floor may also set
 
     lesson: long     # deep lessons (e.g. s41-manipulators-m1): every concept.md may have
@@ -2143,6 +2147,11 @@ def validate_season(season_dir, prev=None):
             season_errors.append("season.yaml: use 'requires' or 'requires_any', not both")
         else:
             side_floor = True
+    if "any_order" in season:
+        if season["any_order"] is not True:
+            season_errors.append(f"season.yaml: 'any_order' must be true when set, got {season['any_order']!r}")
+        elif chain or final:
+            season_errors.append("season.yaml: 'any_order' is only for side floors (`chain: false`, not final)")
     if "opens" in season:
         if season["opens"] != "start":
             season_errors.append(f"season.yaml: 'opens' must be 'start' (a side floor open from the first visit), "

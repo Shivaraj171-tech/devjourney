@@ -7,6 +7,9 @@ icon: "📝"
 # Open from the first visit, so a student can come straight here before an exam.
 chain: false
 opens: start
+# Every walkthrough is open from the start: a student a week before the exam can go
+# straight to the topic they're weak on. The order below is still the suggested one.
+any_order: true
 short_title: "Exam practice"
 intro: >
   Rosa here. Exams on manipulators ask for the same few derivations by hand:

@@ -354,6 +354,7 @@ export function loadSeasons(): Season[] {
       requires?: string;
       requires_any?: string[];
       opens?: string;
+      any_order?: boolean;
       icon?: string;
       short_title?: string;
       lesson?: string;
@@ -366,6 +367,7 @@ export function loadSeasons(): Season[] {
     if (meta.requires) season.requires = meta.requires;
     if (meta.requires_any?.length) season.requiresAny = meta.requires_any;
     if (meta.opens === "start") season.opensAtStart = true;
+    if (meta.any_order === true) season.anyOrder = true;
     if (meta.icon) season.icon = meta.icon;
     if (meta.short_title) season.shortTitle = meta.short_title;
     if (meta.lesson === "long") for (const t of tickets) t.deepLesson = true;

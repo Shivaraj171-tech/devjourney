@@ -46,7 +46,7 @@ export default function Home() {
     // A floor open from the start (`opens: start`, the Python bridge) has no gate line.
     const gates = sideFloorGates(all, all.findIndex((x) => x.id === s.id));
     if (gates.length === 0 && !s.opensAtStart) return [];
-    return [{ ...summary(s), requires: floorOpeners(s), gateText: floorGateText(gates, floorName), icon: s.icon ?? "", label: s.shortTitle ?? s.title }];
+    return [{ ...summary(s), requires: floorOpeners(s), gateText: floorGateText(gates, floorName), icon: s.icon ?? "", label: s.shortTitle ?? s.title, ...(s.anyOrder ? { anyOrder: true } : {}) }];
   });
   const bounties: BountyCard[] = sideQuestSeasons().flatMap((s) =>
     s.tickets.map((t) => {

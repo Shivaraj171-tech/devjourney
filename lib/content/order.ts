@@ -27,6 +27,8 @@ export type OrderSeason = {
   requiresAny?: string[] | null;
   /** Side floors: open from the first visit (season.yaml `opens: start`). */
   opensAtStart?: boolean;
+  /** A side floor whose tickets all open with the floor (season.yaml `any_order: true`). */
+  anyOrder?: boolean;
   tickets: OrderTicket[];
 };
 
@@ -103,7 +105,7 @@ export function openingTicketIds(seasons: OrderSeason[], ticketId: string): stri
   for (const [s, season] of seasons.entries()) {
     const i = season.tickets.findIndex((t) => t.id === ticketId);
     if (i === -1) continue;
-    if (isSideFloor(season)) return i > 0 ? [season.tickets[i - 1].id] : floorOpeners(season);
+    if (isSideFloor(season)) return i > 0 && !season.anyOrder ? [season.tickets[i - 1].id] : floorOpeners(season);
     if (isSideQuest(season)) return season.tickets[i].requires ? [season.tickets[i].requires as string] : [];
     if (i > 0) return [season.tickets[i - 1].id];
     const prev = previousChainSeasonIndex(seasons, s);

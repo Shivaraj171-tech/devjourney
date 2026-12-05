@@ -287,6 +287,8 @@ export type Season = {
   requiresAny?: string[];
   /** Side floors only (season.yaml `opens: start`): open from the first visit, e.g. the Python bridge. */
   opensAtStart?: boolean;
+  /** Side floors only (season.yaml `any_order: true`): every ticket opens with the floor, in any order (exam practice). */
+  anyOrder?: boolean;
   /** Side floors only: season.yaml `icon`. No longer drawn: the HQ uses the drawn set (FloorBoard sideFloorIcon). */
   icon?: string;
   /** Side floors only (season.yaml `short_title`): the name on the HQ board and the ticket chip, e.g. "Manipulators · M1". */
