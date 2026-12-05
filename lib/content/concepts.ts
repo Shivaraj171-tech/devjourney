@@ -76,6 +76,8 @@ const LABELS: Record<string, string> = {
   "exam-quintic-trajectory": "Quintic trajectories (zero acceleration at the ends)",
   "exam-lspb": "Cruise with parabolic blends (trapezoidal speed)",
   "exam-blend-moving-end": "Blends that end moving",
+  "exam-jacobian": "The Jacobian by hand (J q̇, J⁻¹, Jᵀ F)",
+  "exam-inverse-kinematics": "Inverse kinematics by hand (law of cosines, atan2)",
   "exam-potential-fields": "Potential fields on an arm (Jᵀ F)",
   "exam-christoffel": "Christoffel symbols and skew-symmetry",
   "exam-forward-dynamics": "Forward dynamics and time stepping",

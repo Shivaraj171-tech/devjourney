@@ -1,6 +1,6 @@
 id: manipulators
 title: Exam topics, out loud
-intro: Twelve short episodes, one per exam walkthrough. Two hosts talk it through in plain words. Listen on the bus, then do the walkthrough.
+intro: A short episode for every exam walkthrough. Two hosts talk it through in plain words. Listen on the bus, then do the walkthrough.
 voices:
 - Maya
 - Dev
@@ -143,6 +143,60 @@ episodes:
     say: 'Which here is: x equals q two cosine q one, plus a three cosine of q one plus q three. And y is the same with sines.'
   - who: Dev
     say: At thirty degrees, half a metre, and forty five degrees, that's about zero point five one one, zero point five four zero metres. Always check the table against plain geometry like that.
+- id: jacobian
+  ticket: s49-t13
+  title: 'The Jacobian: speeds, singularities and forces'
+  lines:
+  - who: Maya
+    say: One matrix, three exam questions. The Jacobian.
+  - who: Dev
+    say: 'It answers: if the joints turn this fast, how fast does the tip move? Column one is how the tip moves when only joint one turns. Column two, only joint two.'
+  - who: Maya
+    say: For a two link arm, you just differentiate x and y.
+  - who: Dev
+    say: Yes. With links of half a metre and forty centimetres, at thirty and sixty degrees, link two points straight up. The Jacobian comes out minus zero point six five, minus zero point four on the top row, and zero point four three three, zero, on the bottom.
+  - who: Maya
+    say: Question two is always singularities.
+  - who: Dev
+    say: The determinant of a two link Jacobian is l one times l two times sine q two. It is zero when q two is zero or one eighty degrees, stretched out or folded back. There the tip simply can't move along the line of the arm.
+  - who: Maya
+    say: And if you want the tip to go straight up at ten centimetres per second?
+  - who: Dev
+    say: Invert the Jacobian. Here that gives about zero point two three and minus zero point three eight radians per second. But only for this instant. Hold those speeds for a second and the tip drifts sideways, because the Jacobian changes as the arm moves.
+  - who: Maya
+    say: And forces?
+  - who: Dev
+    say: Use the transpose. Torques equal J transposed times the force. Push up with ten newtons and joint one needs about four point three newton metres, while joint two needs nothing, because the force runs straight through it.
+  - who: Maya
+    say: Speeds use J or its inverse. Forces use the transpose. That line alone saves marks.
+- id: inverse-kinematics
+  ticket: s49-t14
+  title: 'Working backwards: inverse kinematics'
+  lines:
+  - who: Maya
+    say: Now the reverse question. We know where the tip must be. What are the joint angles?
+  - who: Dev
+    say: First check it can reach. The tip lives in a ring around the base, from l one minus l two to l one plus l two. For our arm, ten centimetres to ninety.
+  - who: Maya
+    say: The target is zero point six, zero point three. About sixty seven centimetres away. Inside.
+  - who: Dev
+    say: Then the law of cosines gives q two. Cosine q two equals x squared plus y squared, minus l one squared, minus l two squared, all over two l one l two. Here that's exactly zero point one.
+  - who: Maya
+    say: And cosine has two angles.
+  - who: Dev
+    say: Right, plus or minus about eighty four point three degrees. Two elbows. Then q one is the direction to the target, found with a tan two, minus the angle the elbow adds.
+  - who: Maya
+    say: Why insist on a tan two?
+  - who: Dev
+    say: Because plain arc tangent of y over x can't tell opposite quadrants apart. A tan two looks at both signs.
+  - who: Maya
+    say: So the two answers are?
+  - who: Dev
+    say: About minus nine point eight and plus eighty four point three degrees, or about sixty three and minus eighty four point three. The second puts the elbow above the line to the target. Papers name these differently, so say which one you mean.
+  - who: Maya
+    say: And if the target is a metre away?
+  - who: Dev
+    say: Cosine q two comes out bigger than one. No angle has that cosine, so there's no solution. Always check that before pressing a cos on the calculator.
 - id: cubic
   ticket: s49-t06
   title: 'The cubic: start and stop at rest'
@@ -302,4 +356,4 @@ episodes:
   - who: Dev
     say: Because with a small enough step its energy error stays bounded, while explicit Euler keeps adding energy. But it's not magic. With a ten millisecond step, this arm blows up even with semi implicit Euler. The chart at the end of the walkthrough shows both.
   - who: Maya
-    say: That's the twelve topics. Now try the mock paper in the exam room.
+    say: That's every topic. Now try a mock paper in the exam room.

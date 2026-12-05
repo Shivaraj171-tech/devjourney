@@ -108,16 +108,19 @@ export type TopicRow = {
 
 export type MistakeCount = { say: string; count: number; ticketId: string; title: string };
 
+/** One marked paper: the exam room passes each paper's first (cold) sitting. */
+export type PaperResult = { exam: MockExam; score: MockScore };
+
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /**
  * One row per walkthrough topic. The status combines the walkthroughs (share of finished steps
- * right first time) and the last mock paper (share of marks kept on
- * the questions that practise this topic), taking the weaker of the two.
+ * right first time) and the mock papers (share of marks kept on the questions that practise
+ * this topic, over every paper passed in), taking the weaker of the two.
  */
-export function topicRows(topics: TopicInput[], exam?: MockExam, last?: MockScore): TopicRow[] {
+export function topicRows(topics: TopicInput[], papers: PaperResult[] = []): TopicRow[] {
   const mockFor = new Map<string, { lost: number; total: number }>();
-  if (exam && last) {
+  for (const { exam, score: last } of papers) {
     for (const q of exam.questions) {
       const r = last.byQuestion[q.id];
       if (!r) continue;
@@ -160,9 +163,9 @@ export function nextTopic(rows: TopicRow[]): TopicRow | undefined {
 
 /**
  * The learner's most frequent named mistakes ("That's the transpose..."), from the walkthroughs
- * and the last mock paper, most frequent first.
+ * and the mock papers passed in, most frequent first.
  */
-export function topMistakes(topics: TopicInput[], exam?: MockExam, last?: MockScore, limit = 5): MistakeCount[] {
+export function topMistakes(topics: TopicInput[], papers: PaperResult[] = [], limit = 5): MistakeCount[] {
   const counts = new Map<string, MistakeCount>();
   const add = (say: string, ticketId: string, title: string) => {
     if (!say) return;
@@ -170,7 +173,7 @@ export function topMistakes(topics: TopicInput[], exam?: MockExam, last?: MockSc
     counts.set(say, { ...c, count: c.count + 1 });
   };
   for (const t of topics) for (const list of Object.values(t.saved.slips)) for (const say of list) add(say, t.ticketId, t.title);
-  if (exam && last) {
+  for (const { exam, score: last } of papers) {
     for (const q of exam.questions) {
       for (const p of q.parts) {
         const r = last.parts[partKey(q.id, p.id)];

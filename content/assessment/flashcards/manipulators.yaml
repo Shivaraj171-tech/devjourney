@@ -1,6 +1,6 @@
 id: manipulators
 title: 'Robot manipulators: exam flashcards'
-intro: The facts and formulas behind the twelve exam walkthroughs. Say the answer out loud, then flip. Cards you know come back later; cards you miss come back tomorrow.
+intro: The facts and formulas behind every exam walkthrough. Say the answer out loud, then flip. Cards you know come back later; cards you miss come back tomorrow.
 cards:
 - id: frames-columns
   ticket: s49-t01
@@ -128,6 +128,49 @@ cards:
     y = q2 sin q1 + a3 sin(q1 + q3)
     ```
   checked: true
+- id: jac-2r
+  ticket: s49-t13
+  front: 'Planar 2R arm (relative q2): the Jacobian J(q)?'
+  back: |-
+    ```text
+    J = [ -l1 sin q1 - l2 sin(q1+q2)   -l2 sin(q1+q2) ]
+        [  l1 cos q1 + l2 cos(q1+q2)    l2 cos(q1+q2) ]
+    ```
+
+    Column j: how the tip moves when only joint j turns.
+  checked: true
+- id: jac-det
+  ticket: s49-t13
+  front: det J of a planar 2R arm, and where it is singular?
+  back: 'det J = l1 l2 sin q2. Singular at q2 = 0 or 180°: stretched out or folded back.'
+  checked: true
+- id: jac-uses
+  ticket: s49-t13
+  front: 'Tip velocity, joint speeds, joint torques: which matrix for each?'
+  back: 'Tip velocity: ṗ = J q̇. Joint speeds for a wanted tip velocity: q̇ = J⁻¹ ṗ (only if det J ≠ 0). Torques for a tip force: τ = Jᵀ F.'
+- id: jac-statics
+  ticket: s49-t13
+  front: Why is it Jᵀ for forces?
+  back: 'Virtual work: the power in at the joints equals the power out at the tip, τᵀ q̇ = Fᵀ ṗ = Fᵀ J q̇ for every q̇, so τ = Jᵀ F.'
+  checked: true
+- id: ik-reach
+  ticket: s49-t14
+  front: When can a 2R arm reach a point at distance r from its base?
+  back: When |l1 - l2| ≤ r ≤ l1 + l2. Two solutions inside that ring, one on its edges, none outside.
+- id: ik-cos
+  ticket: s49-t14
+  front: '2R inverse kinematics: cos q2 = ?'
+  back: cos q2 = (x² + y² - l1² - l2²) / (2 l1 l2), then q2 = ± acos(...). If |cos q2| > 1, the point is out of reach.
+  checked: true
+- id: ik-q1
+  ticket: s49-t14
+  front: '2R inverse kinematics: q1 = ?'
+  back: q1 = atan2(y, x) - atan2(l2 sin q2, l1 + l2 cos q2). Use the same sign of q2 you picked.
+  checked: true
+- id: ik-atan2
+  ticket: s49-t14
+  front: Why atan2(y, x) and not atan(y / x)?
+  back: 'atan(y / x) can''t tell (1, 1) from (-1, -1): it loses the quadrant. atan2 uses the signs of both.'
 - id: cubic-count
   ticket: s49-t06
   front: Why a cubic for a rest-to-rest move?
@@ -363,6 +406,35 @@ verify: |
   T3 = mat(mat(dh(q1 + math.pi / 2, 0, 0, math.pi / 2), dh(0, q2, 0, -math.pi / 2)), dh(q3 - math.pi / 2, 0, a3, 0))
   assert close([T3[0][3], T3[1][3]], [q2 * math.cos(q1) + a3 * math.cos(q1 + q3), q2 * math.sin(q1) + a3 * math.sin(q1 + q3)])
   checked.append("dh-planar")
+
+  # jacobian: 2R J, det J = l1 l2 sin q2, statics with J^T
+  l1, l2 = 0.5, 0.4
+  for q in ((0.3, 1.1), (-1.0, 2.5)):
+      a, b = q
+      J = [[-l1 * math.sin(a) - l2 * math.sin(a + b), -l2 * math.sin(a + b)], [l1 * math.cos(a) + l2 * math.cos(a + b), l2 * math.cos(a + b)]]
+      def fk(a, b):
+          return [l1 * math.cos(a) + l2 * math.cos(a + b), l1 * math.sin(a) + l2 * math.sin(a + b)]
+      h = 1e-6
+      for j in range(2):
+          d = [h if j == 0 else 0, h if j == 1 else 0]
+          up, dn = fk(a + d[0], b + d[1]), fk(a - d[0], b - d[1])
+          assert close([(up[i] - dn[i]) / (2 * h) for i in range(2)], [J[0][j], J[1][j]], 1e-6)
+      assert close(J[0][0] * J[1][1] - J[0][1] * J[1][0], l1 * l2 * math.sin(b))
+      # virtual work: tau . qdot = F . pdot for any qdot
+      F = [1.3, -0.7]; qd = [0.4, -0.9]
+      tau = [J[0][0] * F[0] + J[1][0] * F[1], J[0][1] * F[0] + J[1][1] * F[1]]
+      pd = [J[0][0] * qd[0] + J[0][1] * qd[1], J[1][0] * qd[0] + J[1][1] * qd[1]]
+      assert close(tau[0] * qd[0] + tau[1] * qd[1], F[0] * pd[0] + F[1] * pd[1])
+  checked += ["jac-2r", "jac-det", "jac-statics"]
+
+  # ik: law of cosines and atan2 give back the target, both elbows
+  x, y = 0.6, 0.3
+  c2 = (x * x + y * y - l1 * l1 - l2 * l2) / (2 * l1 * l2)
+  for s2 in (1, -1):
+      q2 = s2 * math.acos(c2)
+      q1 = math.atan2(y, x) - math.atan2(l2 * math.sin(q2), l1 + l2 * math.cos(q2))
+      assert close([l1 * math.cos(q1) + l2 * math.cos(q1 + q2), l1 * math.sin(q1) + l2 * math.sin(q1 + q2)], [x, y])
+  checked += ["ik-cos", "ik-q1"]
 
   # cubic: a2 = 3D/tf^2, a3 = -2D/tf^3; peak speed 1.5 D/tf; end acceleration 6 D/tf^2
   D, tf = 60.0, 3.0

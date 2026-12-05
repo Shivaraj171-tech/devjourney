@@ -115,7 +115,7 @@ export default function Flashcards({ deck }: { deck: FlashDeck }) {
               className="mt-1 block w-full rounded-md border border-rule bg-page px-2 py-2 text-sm font-normal text-ink"
               data-testid="cards-topic"
             >
-              <option value="">All twelve topics ({deck.cards.length} cards)</option>
+              <option value="">All topics ({deck.cards.length} cards)</option>
               {topics.map(([id, title]) => (
                 <option key={id} value={id}>
                   {title}

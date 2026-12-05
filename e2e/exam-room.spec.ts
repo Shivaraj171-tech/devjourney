@@ -18,6 +18,9 @@ type Paper = { id: string; title: string; minutes: number; questions: { id: stri
 const paper = load(readFileSync(join(__dirname, "..", "content", "assessment", "mock-exams", "mock-1.yaml"), "utf-8")) as Paper;
 const total = paper.questions.reduce((n, q) => n + q.parts.reduce((k, p) => k + p.marks, 0), 0);
 const floor = sideFloor("s49-exam-practice");
+const paper2 = load(readFileSync(join(__dirname, "..", "content", "assessment", "mock-exams", "mock-2.yaml"), "utf-8")) as Paper;
+/** Mock paper 1's card in the exam room (each paper has its own). */
+const card1 = (page: Page) => page.locator('[data-testid="mock-card"][data-paper="mock-1"]');
 
 const cells = (v: number | number[] | number[][]) => (Array.isArray(v) ? v.flat() : [v]).map(String);
 
@@ -31,10 +34,13 @@ async function answerPart(page: Page, qid: string, part: Part, value: number | n
   for (let k = 0; k < typed.length; k++) await page.getByTestId(`${prefix}-cell-${k}`).fill(typed[k]);
 }
 
-test("content: one 40-mark mock paper whose questions point at real walkthroughs", () => {
+test("content: two 40-mark mock papers whose questions point at real walkthroughs, with no question repeated", () => {
   expect(total).toBe(40);
+  expect(paper2.questions.reduce((n, q) => n + q.parts.reduce((k, p) => k + p.marks, 0), 0)).toBe(40);
   const ids = new Set(floor.tickets.map((t) => t.id));
-  for (const q of paper.questions) expect(ids.has(q.practice), q.practice).toBe(true);
+  for (const q of [...paper.questions, ...paper2.questions]) expect(ids.has(q.practice), q.practice).toBe(true);
+  // Paper 2 also covers the Jacobian and inverse kinematics.
+  expect(paper2.questions.map((q) => q.practice)).toEqual(expect.arrayContaining(["s49-t13", "s49-t14"]));
 });
 
 test("a newcomer: every topic 'Not tried', and the paper's size and time", async ({ page }) => {
@@ -43,7 +49,8 @@ test("a newcomer: every topic 'Not tried', and the paper's size and time", async
   await expect(page.getByTestId("weak-spots")).toBeVisible();
   for (const t of floor.tickets) await expect(page.getByTestId(`topic-${t.id}`)).toHaveAttribute("data-status", "not-started");
   await expect(page.getByTestId("weak-next")).toContainText("Frames on the packing table");
-  await expect(page.getByTestId("mock-card")).toContainText(`${paper.questions.length} questions · 40 marks · ${paper.minutes} minutes`);
+  await expect(card1(page)).toContainText(`${paper.questions.length} questions · 40 marks · ${paper.minutes} minutes`);
+  await expect(page.getByTestId("mock-card")).toHaveCount(2);
   await expect(page.getByTestId("top-mistakes")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -74,7 +81,7 @@ test("a slip in a walkthrough shows up in the report", async ({ page }) => {
 test("the mock paper: answer, reload mid-paper, hand in, see the marks, the named mistake and where to revisit", async ({ page }) => {
   const errors = trackPageErrors(page);
   await page.goto("/exam-room/");
-  await page.getByTestId("mock-start").click();
+  await card1(page).getByTestId("mock-start").click();
   await expect(page.getByTestId("mock-paper")).toBeVisible();
   await expect(page.getByTestId("mock-clock")).toHaveText(/^1:(30:00|29:5\d)$/);
 
@@ -86,7 +93,7 @@ test("the mock paper: answer, reload mid-paper, hand in, see the marks, the name
 
   // A reload keeps what was typed and the same clock.
   await page.reload();
-  await page.getByTestId("mock-resume").click();
+  await card1(page).getByTestId("mock-resume").click();
   await expect(page.getByTestId(`mock-${first.id}-${first.parts[0].id}-cell-0`)).not.toHaveValue("");
 
   for (const q of paper.questions) {
@@ -109,17 +116,28 @@ test("the mock paper: answer, reload mid-paper, hand in, see the marks, the name
   await expect(page.locator('[data-testid^="mock-revisit-"]')).toHaveCount(1);
 
   await page.getByTestId("mock-back").click();
-  await expect(page.getByTestId("mock-last")).toContainText(`${40 - slipP.marks}/40`);
+  await expect(card1(page).getByTestId("mock-last")).toContainText(`First sitting: ${40 - slipP.marks}/40`);
   await expect(page.getByTestId(`topic-${slipQ.practice}`)).toContainText(`${slipP.marks} mark`);
   await expect(page.getByTestId("top-mistakes")).toContainText(slipP.mistakes![0].say.slice(0, 30));
-  await expect(page.getByTestId("mock-start")).toHaveText("Sit it again");
+  await expect(card1(page).getByTestId("mock-start")).toHaveText("Sit it again (practice)");
+  await expect(card1(page).getByTestId("mock-retake-note")).toContainText("partly tests your memory");
+
+  // A retake with every part right: the card shows it, but the report still counts the first sitting.
+  await card1(page).getByTestId("mock-start").click();
+  for (const q of paper.questions) for (const p of q.parts) await answerPart(page, q.id, p, p.answer.answer);
+  await page.getByTestId("mock-submit").click();
+  await page.getByTestId("mock-confirm").click();
+  await expect(page.getByTestId("mock-score")).toHaveText("40/40");
+  await page.getByTestId("mock-back").click();
+  await expect(card1(page).getByTestId("mock-last")).toContainText(`First sitting: ${40 - slipP.marks}/40 · latest of 2 sittings: 40/40`);
+  await expect(page.getByTestId(`topic-${slipQ.practice}`)).toContainText(`${slipP.marks} mark`);
   expect(errors).toEqual([]);
 });
 
 test("when the clock runs out the paper is handed in as it stands", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-12-01T09:00:00") });
   await page.goto("/exam-room/");
-  await page.getByTestId("mock-start").click();
+  await card1(page).getByTestId("mock-start").click();
   const q = paper.questions[1];
   await answerPart(page, q.id, q.parts[0], q.parts[0].answer.answer);
   await page.clock.fastForward(`0${Math.floor(paper.minutes / 60)}:${String(paper.minutes % 60).padStart(2, "0")}:05`);
@@ -131,7 +149,7 @@ test("when the clock runs out the paper is handed in as it stands", async ({ pag
 test("phone: the paper's 3×4 matrix fits a 390px screen and the clock stays in view", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/exam-room/");
-  await page.getByTestId("mock-start").click();
+  await card1(page).getByTestId("mock-start").click();
   const q = paper.questions.find((x) => x.parts.some((p) => p.answer.kind === "matrix"))!;
   const p = q.parts.find((x) => x.answer.kind === "matrix")!;
   const grid = page.getByTestId(`mock-${q.id}-${p.id}-matrix`);
@@ -151,4 +169,16 @@ test("HQ: the exam floor's board links to the exam room", async ({ page }) => {
   await link.click();
   await expect(page).toHaveURL(/\/exam-room\/?$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Get exam ready");
+});
+
+test("mock paper 2: answered from its YAML, it scores 40/40, and the report uses it", async ({ page }) => {
+  await page.goto("/exam-room/");
+  await page.locator('[data-testid="mock-card"][data-paper="mock-2"]').getByTestId("mock-start").click();
+  for (const q of paper2.questions) for (const p of q.parts) await answerPart(page, q.id, p, p.answer.answer);
+  await page.getByTestId("mock-submit").click();
+  await expect(page.getByTestId("mock-submit-box")).toContainText("Every part has an answer.");
+  await page.getByTestId("mock-confirm").click();
+  await expect(page.getByTestId("mock-score")).toHaveText("40/40");
+  await page.getByTestId("mock-back").click();
+  await expect(page.getByTestId("topic-s49-t13")).toContainText("full marks in the mock");
 });

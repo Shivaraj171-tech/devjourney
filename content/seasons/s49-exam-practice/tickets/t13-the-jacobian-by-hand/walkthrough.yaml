@@ -1,0 +1,376 @@
+problem: |-
+  A planar 2R arm has links **l1 = 0.5 m** and **l2 = 0.4 m**. Joint 1 is at the origin; q1 is measured from the x axis and q2 from link 1 (relative angle). At the instant of interest **q = (30°, 60°)**.
+
+  **(a)** Find the tip position and the Jacobian J(q) that maps joint rates to tip velocity, ṗ = J q̇.
+
+  **(b)** Find the tip velocity for q̇ = (1, -0.5) rad/s.
+
+  **(c)** Find det J. For which q2 is the arm singular, and what does that mean physically?
+
+  **(d)** Find the joint rates that move the tip straight up at 0.1 m/s.
+
+  **(e)** The tip must push up on a load with a force F = (0, 10) N. What joint torques hold it (ignore the arm's own weight)?
+figures:
+- kind: arm
+  name: jac_pose
+  title: The arm at q = (30°, 60°)
+  caption: Link 2 points straight up; the tip is at (0.433, 0.650) m.
+  lengths: [0.5, 0.4]
+  frames:
+  - [0.5236, 1.0472]
+  trail: false
+steps:
+- id: tip
+  title: Where the tip is
+  body: |-
+    Forward kinematics of a 2R arm, with absolute angle q1 + q2 for link 2:
+
+    ```text
+    x = l1 cos q1 + l2 cos(q1 + q2)
+    y = l1 sin q1 + l2 sin(q1 + q2)
+    ```
+
+    Here q1 + q2 = 90°, so link 2 points straight up.
+  ask: Type the tip position (x, y) in metres.
+  answer:
+    kind: vector
+    answer: [0.433, 0.65]
+    tol: 0.003
+    labels:
+    - x
+    - y
+  hint: cos 90° = 0 and sin 90° = 1, so link 2 adds (0, 0.4).
+  mistakes:
+  - answer: [0.633, 0.5964]
+    say: 'Link 2''s direction is q1 + q2 = 90°, not q2 = 60° alone: the angles add up along the arm.'
+  explain: p = (0.433, 0.650) m.
+- id: jac
+  title: The Jacobian
+  body: |-
+    Differentiate x and y with respect to q1 (column 1) and q2 (column 2):
+
+    ```text
+    J = [ -l1 sin q1 - l2 sin(q1+q2)    -l2 sin(q1+q2) ]
+        [  l1 cos q1 + l2 cos(q1+q2)     l2 cos(q1+q2) ]
+    ```
+
+    Column j is how the tip moves when only joint j turns.
+  ask: Type J at q = (30°, 60°).
+  answer:
+    kind: matrix
+    answer:
+    - [-0.65, -0.4]
+    - [0.433, 0]
+    tol: 0.003
+  hint: sin 30° = 0.5, cos 30° = 0.866, sin 90° = 1, cos 90° = 0.
+  mistakes:
+  - answer:
+    - [-0.65, 0.433]
+    - [-0.4, 0]
+    say: That's Jᵀ. Rows are x and y; columns are the joints.
+  explain: 'J = [[-0.65, -0.4], [0.433, 0]]. Check: column 2 is l2 times the direction perpendicular to link 2, (-0.4, 0).'
+- id: tipvel
+  title: Tip velocity
+  body: ṗ = J q̇. Multiply row by column.
+  ask: Type ṗ (m/s) for q̇ = (1, -0.5) rad/s.
+  answer:
+    kind: vector
+    answer: [-0.45, 0.433]
+    tol: 0.003
+    labels:
+    - ẋ
+    - ẏ
+  hint: ẋ = -0.65 × 1 + (-0.4)(-0.5).
+  mistakes: []
+  explain: ṗ = (-0.45, 0.433) m/s.
+  figures:
+  - kind: arm
+    name: jac_move
+    title: Moving at q̇ = (1, -0.5) rad/s
+    caption: 0.4 s of motion. The tip sets off along ṗ = (-0.45, 0.433) m/s, then curves as J changes.
+    lengths: [0.5, 0.4]
+    frames:
+    - [0.5236, 1.0472]
+    - [0.5347, 1.0416]
+    - [0.5458, 1.0361]
+    - [0.5569, 1.0305]
+    - [0.568, 1.025]
+    - [0.5792, 1.0194]
+    - [0.5903, 1.0139]
+    - [0.6014, 1.0083]
+    - [0.6125, 1.0028]
+    - [0.6236, 0.9972]
+    - [0.6347, 0.9916]
+    - [0.6458, 0.9861]
+    - [0.6569, 0.9805]
+    - [0.668, 0.975]
+    - [0.6792, 0.9694]
+    - [0.6903, 0.9639]
+    - [0.7014, 0.9583]
+    - [0.7125, 0.9528]
+    - [0.7236, 0.9472]
+    - [0.7347, 0.9416]
+    - [0.7458, 0.9361]
+    - [0.7569, 0.9305]
+    - [0.768, 0.925]
+    - [0.7792, 0.9194]
+    - [0.7903, 0.9139]
+    - [0.8014, 0.9083]
+    - [0.8125, 0.9028]
+    - [0.8236, 0.8972]
+    - [0.8347, 0.8916]
+    - [0.8458, 0.8861]
+    - [0.8569, 0.8805]
+    - [0.868, 0.875]
+    - [0.8792, 0.8694]
+    - [0.8903, 0.8639]
+    - [0.9014, 0.8583]
+    - [0.9125, 0.8528]
+    - [0.9236, 0.8472]
+    - [0.9236, 0.8472]
+    - [0.9236, 0.8472]
+    - [0.9236, 0.8472]
+    - [0.9236, 0.8472]
+    - [0.9236, 0.8472]
+    - [0.9236, 0.8472]
+    - [0.9236, 0.8472]
+    - [0.9236, 0.8472]
+    - [0.9236, 0.8472]
+    - [0.9236, 0.8472]
+    - [0.9236, 0.8472]
+    - [0.9236, 0.8472]
+    - [0.9236, 0.8472]
+    - [0.9236, 0.8472]
+    - [0.9236, 0.8472]
+- id: det
+  title: The determinant
+  body: 'For a 2R arm, det J simplifies to l1 l2 sin q2 (try expanding it: the q1 terms cancel).'
+  ask: Type det J.
+  answer:
+    kind: number
+    answer: 0.1732
+    tol: 0.002
+  hint: 0.5 × 0.4 × sin 60°.
+  mistakes:
+  - answer: 0.1
+    say: 'That''s l1 l2 sin 30°: the determinant depends on q2 only, not q1.'
+  explain: 'det J = 0.2 sin 60° ≈ 0.173. It does not depend on q1: turning the whole arm doesn''t change how well it can move.'
+- id: singular
+  title: Where it is singular
+  body: A singular configuration is one where det J = 0, so J can't be inverted.
+  ask: When is this arm singular, and what does it mean?
+  answer:
+    kind: choice
+    choices:
+    - 'At q1 = 0 or 180°: the arm lies along the x axis and can''t move in x.'
+    - 'At q2 = 0 or 180° (stretched out or folded back): both columns of J point the same way, so the tip can''t move along the arm, whatever the joint speeds.'
+    - 'Never: a 2R arm has no singularities.'
+    answer: 1
+  hint: det J = l1 l2 sin q2. When is sin q2 zero?
+  mistakes: []
+  explain: sin q2 = 0 at q2 = 0 (stretched out, at the edge of reach) or 180° (folded back). The two columns become parallel; near there, small tip speeds need huge joint speeds.
+  figures:
+  - kind: chart
+    name: det_curve
+    title: det J as q2 turns
+    caption: 'det J = l1 l2 sin q2 is zero at q2 = 0 and ±180°: stretched out or folded back.'
+    x_label: q2 (°)
+    y_label: det J (m²)
+    series:
+    - label: det J
+      xs: [-180.0, -178.0, -176.0, -174.0, -172.0, -170.0, -168.0, -166.0, -164.0, -162.0, -160.0, -158.0, -156.0, -154.0, -152.0, -150.0, -148.0, -146.0, -144.0, -142.0, -140.0, -138.0, -136.0, -134.0, -132.0, -130.0, -128.0, -126.0, -124.0, -122.0, -120.0, -118.0, -116.0, -114.0, -112.0, -110.0, -108.0, -106.0, -104.0, -102.0, -100.0, -98.0, -96.0, -94.0, -92.0, -90.0, -88.0, -86.0, -84.0, -82.0, -80.0, -78.0, -76.0, -74.0, -72.0, -70.0, -68.0, -66.0, -64.0, -62.0, -60.0, -58.0, -56.0, -54.0, -52.0, -50.0, -48.0, -46.0, -44.0, -42.0, -40.0, -38.0, -36.0, -34.0, -32.0, -30.0, -28.0, -26.0, -24.0, -22.0, -20.0, -18.0, -16.0, -14.0, -12.0, -10.0, -8.0, -6.0, -4.0, -2.0, 0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 30.0, 32.0, 34.0, 36.0, 38.0, 40.0, 42.0, 44.0, 46.0, 48.0, 50.0, 52.0, 54.0, 56.0, 58.0, 60.0, 62.0, 64.0, 66.0, 68.0, 70.0, 72.0, 74.0, 76.0, 78.0, 80.0, 82.0, 84.0, 86.0, 88.0, 90.0, 92.0, 94.0, 96.0, 98.0, 100.0, 102.0, 104.0, 106.0, 108.0,
+        110.0, 112.0, 114.0, 116.0, 118.0, 120.0, 122.0, 124.0, 126.0, 128.0, 130.0, 132.0, 134.0, 136.0, 138.0, 140.0, 142.0, 144.0, 146.0, 148.0, 150.0, 152.0, 154.0, 156.0, 158.0, 160.0, 162.0, 164.0, 166.0, 168.0, 170.0, 172.0, 174.0, 176.0, 178.0, 180.0]
+      ys: [0.0, -0.007, -0.014, -0.0209, -0.0278, -0.0347, -0.0416, -0.0484, -0.0551, -0.0618, -0.0684, -0.0749, -0.0813, -0.0877, -0.0939, -0.1, -0.106, -0.1118, -0.1176, -0.1231, -0.1286, -0.1338, -0.1389, -0.1439, -0.1486, -0.1532, -0.1576, -0.1618, -0.1658, -0.1696, -0.1732, -0.1766, -0.1798, -0.1827, -0.1854, -0.1879, -0.1902, -0.1923, -0.1941, -0.1956, -0.197, -0.1981, -0.1989, -0.1995, -0.1999, -0.2, -0.1999, -0.1995, -0.1989, -0.1981, -0.197, -0.1956, -0.1941, -0.1923, -0.1902, -0.1879, -0.1854, -0.1827, -0.1798, -0.1766, -0.1732, -0.1696, -0.1658, -0.1618, -0.1576, -0.1532, -0.1486, -0.1439, -0.1389, -0.1338, -0.1286, -0.1231, -0.1176, -0.1118, -0.106, -0.1, -0.0939, -0.0877, -0.0813, -0.0749, -0.0684, -0.0618, -0.0551, -0.0484, -0.0416, -0.0347, -0.0278, -0.0209, -0.014, -0.007, 0.0, 0.007, 0.014, 0.0209, 0.0278, 0.0347, 0.0416, 0.0484, 0.0551, 0.0618, 0.0684, 0.0749, 0.0813, 0.0877, 0.0939, 0.1, 0.106, 0.1118, 0.1176, 0.1231, 0.1286, 0.1338, 0.1389, 0.1439, 0.1486, 0.1532, 0.1576,
+        0.1618, 0.1658, 0.1696, 0.1732, 0.1766, 0.1798, 0.1827, 0.1854, 0.1879, 0.1902, 0.1923, 0.1941, 0.1956, 0.197, 0.1981, 0.1989, 0.1995, 0.1999, 0.2, 0.1999, 0.1995, 0.1989, 0.1981, 0.197, 0.1956, 0.1941, 0.1923, 0.1902, 0.1879, 0.1854, 0.1827, 0.1798, 0.1766, 0.1732, 0.1696, 0.1658, 0.1618, 0.1576, 0.1532, 0.1486, 0.1439, 0.1389, 0.1338, 0.1286, 0.1231, 0.1176, 0.1118, 0.106, 0.1, 0.0939, 0.0877, 0.0813, 0.0749, 0.0684, 0.0618, 0.0551, 0.0484, 0.0416, 0.0347, 0.0278, 0.0209, 0.014, 0.007, 0.0]
+- id: inverse
+  title: Joint speeds for a wanted tip velocity
+  body: |-
+    q̇ = J⁻¹ ṗ. For a 2×2 matrix:
+
+    ```text
+    J⁻¹ = (1/det J) [  J22  -J12 ]
+                    [ -J21   J11 ]
+    ```
+  ask: Type q̇ (rad/s) for ṗ = (0, 0.1) m/s.
+  answer:
+    kind: vector
+    answer: [0.2309, -0.3753]
+    tol: 0.003
+    labels:
+    - q̇1
+    - q̇2
+  hint: Only the second column of J⁻¹ matters here, because ṗ = (0, 0.1).
+  mistakes:
+  - answer: [0.0433, 0]
+    say: That's Jᵀ ṗ, not J⁻¹ ṗ. The transpose maps forces to torques; for speeds you need the inverse.
+  explain: 'q̇ ≈ (0.231, -0.375) rad/s. Check: J q̇ gives back (0, 0.1). This holds at this instant only: as the arm moves, J changes.'
+  figures:
+  - kind: arm
+    name: jac_inverse
+    title: Holding q̇ = J⁻¹ ṗ for 1 s
+    caption: 'The tip rises 8.8 cm but drifts -1.1 cm sideways: J⁻¹ ṗ is right only at this instant.'
+    lengths: [0.5, 0.4]
+    frames:
+    - [0.5236, 1.0472]
+    - [0.5274, 1.0409]
+    - [0.5313, 1.0347]
+    - [0.5351, 1.0284]
+    - [0.539, 1.0222]
+    - [0.5428, 1.0159]
+    - [0.5467, 1.0097]
+    - [0.5505, 1.0034]
+    - [0.5544, 0.9972]
+    - [0.5582, 0.9909]
+    - [0.5621, 0.9847]
+    - [0.5659, 0.9784]
+    - [0.5698, 0.9721]
+    - [0.5736, 0.9659]
+    - [0.5775, 0.9596]
+    - [0.5813, 0.9534]
+    - [0.5852, 0.9471]
+    - [0.589, 0.9409]
+    - [0.5929, 0.9346]
+    - [0.5967, 0.9284]
+    - [0.6006, 0.9221]
+    - [0.6044, 0.9159]
+    - [0.6083, 0.9096]
+    - [0.6121, 0.9033]
+    - [0.616, 0.8971]
+    - [0.6198, 0.8908]
+    - [0.6237, 0.8846]
+    - [0.6275, 0.8783]
+    - [0.6314, 0.8721]
+    - [0.6352, 0.8658]
+    - [0.6391, 0.8596]
+    - [0.6429, 0.8533]
+    - [0.6468, 0.847]
+    - [0.6506, 0.8408]
+    - [0.6545, 0.8345]
+    - [0.6583, 0.8283]
+    - [0.6622, 0.822]
+    - [0.666, 0.8158]
+    - [0.6699, 0.8095]
+    - [0.6737, 0.8033]
+    - [0.6776, 0.797]
+    - [0.6814, 0.7908]
+    - [0.6853, 0.7845]
+    - [0.6891, 0.7782]
+    - [0.693, 0.772]
+    - [0.6968, 0.7657]
+    - [0.7007, 0.7595]
+    - [0.7045, 0.7532]
+    - [0.7084, 0.747]
+    - [0.7122, 0.7407]
+    - [0.716, 0.7345]
+    - [0.7199, 0.7282]
+    - [0.7237, 0.722]
+    - [0.7276, 0.7157]
+    - [0.7314, 0.7094]
+    - [0.7353, 0.7032]
+    - [0.7391, 0.6969]
+    - [0.743, 0.6907]
+    - [0.7468, 0.6844]
+    - [0.7507, 0.6782]
+    - [0.7545, 0.6719]
+    - [0.7545, 0.6719]
+    - [0.7545, 0.6719]
+    - [0.7545, 0.6719]
+    - [0.7545, 0.6719]
+    - [0.7545, 0.6719]
+    - [0.7545, 0.6719]
+    - [0.7545, 0.6719]
+    - [0.7545, 0.6719]
+    - [0.7545, 0.6719]
+    - [0.7545, 0.6719]
+    - [0.7545, 0.6719]
+    - [0.7545, 0.6719]
+    - [0.7545, 0.6719]
+    - [0.7545, 0.6719]
+    - [0.7545, 0.6719]
+    target: [0.433, 0.75]
+- id: statics
+  title: 'Holding a load: τ = Jᵀ F'
+  body: |-
+    By virtual work, the joint torques that make the tip push with force F are
+
+    ```text
+    τ = Jᵀ F
+    ```
+
+    Note the transpose: rows of Jᵀ are the columns of J.
+  ask: Type τ (N·m) for F = (0, 10) N.
+  answer:
+    kind: vector
+    answer: [4.3301, 0]
+    tol: 0.02
+    labels:
+    - τ1
+    - τ2
+  hint: τ1 = column 1 of J · F, τ2 = column 2 of J · F.
+  mistakes:
+  - answer: [-4.0, 0.0]
+    say: That's J F, not Jᵀ F. Torques come from the transpose.
+  explain: 'τ = (4.33, 0) N·m. Joint 2 needs no torque: link 2 points straight up, so the vertical push runs right through joint 2.'
+solution: |-
+  **(a)** q1 + q2 = 90°:
+
+  ```text
+  p = (0.5 cos 30° + 0.4 cos 90°,  0.5 sin 30° + 0.4 sin 90°) = (0.433, 0.650) m
+  J = [ -0.5 sin 30° - 0.4 sin 90°   -0.4 sin 90° ]  =  [ -0.650  -0.400 ]
+      [  0.5 cos 30° + 0.4 cos 90°    0.4 cos 90° ]     [  0.433   0     ]
+  ```
+
+  **(b)** ṗ = J q̇ = (-0.65 + 0.2, 0.433) = (-0.450, 0.433) m/s.
+
+  **(c)** det J = l1 l2 sin q2 = 0.2 sin 60° = 0.173. Singular at q2 = 0 or 180° (arm stretched out or folded): the columns of J are parallel and the tip can't move along the arm's line.
+
+  **(d)** q̇ = J⁻¹ (0, 0.1) = (1/0.173) (0.4 × 0.1, -0.65 × 0.1) = (0.231, -0.375) rad/s.
+
+  **(e)** τ = Jᵀ F = (0.433 × 10, 0 × 10) = (4.33, 0) N·m. Joint 2 carries no torque because the force passes through it.
+verify: |
+  import math
+  # Planar 2R arm: l1 = 0.5 m, l2 = 0.4 m, at q = (30 deg, 60 deg).
+  l1, l2 = 0.5, 0.4
+  q1, q2 = math.radians(30), math.radians(60)
+  s1, c1 = math.sin(q1), math.cos(q1)
+  s12, c12 = math.sin(q1 + q2), math.cos(q1 + q2)
+
+  def tip(a, b):
+      return [l1 * math.cos(a) + l2 * math.cos(a + b), l1 * math.sin(a) + l2 * math.sin(a + b)]
+
+  p = tip(q1, q2)
+  J = [[-l1 * s1 - l2 * s12, -l2 * s12],
+       [ l1 * c1 + l2 * c12,  l2 * c12]]
+
+  # Check J against finite differences of the forward kinematics.
+  h = 1e-6
+  for j in range(2):
+      dq = [0.0, 0.0]; dq[j] = h
+      up, dn = tip(q1 + dq[0], q2 + dq[1]), tip(q1 - dq[0], q2 - dq[1])
+      for i in range(2):
+          assert abs((up[i] - dn[i]) / (2 * h) - J[i][j]) < 1e-6
+
+  qd = [1.0, -0.5]
+  v = [J[0][0] * qd[0] + J[0][1] * qd[1], J[1][0] * qd[0] + J[1][1] * qd[1]]
+
+  det = J[0][0] * J[1][1] - J[0][1] * J[1][0]
+  assert abs(det - l1 * l2 * math.sin(q2)) < 1e-12
+
+  # Joint speeds for a tip velocity of 0.1 m/s straight up.
+  vd = [0.0, 0.1]
+  Jinv = [[J[1][1] / det, -J[0][1] / det], [-J[1][0] / det, J[0][0] / det]]
+  qdot = [Jinv[0][0] * vd[0] + Jinv[0][1] * vd[1], Jinv[1][0] * vd[0] + Jinv[1][1] * vd[1]]
+
+  # The arm pushes UP on a 1 kg-ish load with F = (0, 10) N: tau = J^T F.
+  F = [0.0, 10.0]
+  tau = [J[0][0] * F[0] + J[1][0] * F[1], J[0][1] * F[0] + J[1][1] * F[1]]
+
+  answers = {
+      "tip": p,
+      "jac": J,
+      "tipvel": v,
+      "det": det,
+      "singular": 1,
+      "inverse": qdot,
+      "statics": tau,
+  }

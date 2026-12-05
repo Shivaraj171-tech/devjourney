@@ -5,9 +5,14 @@ import type { PartEntry } from "./examReport.ts";
 
 export type MockRun = { startedAt: number; endsAt: number; entries: Record<string, PartEntry> };
 export type MockAttempt = { startedAt: number; submittedAt: number; entries: Record<string, PartEntry> };
-export type MockSaved = { running: MockRun | null; attempts: MockAttempt[] };
+/**
+ * `first`: the first sitting, kept for good. A paper sat again tests memory of that paper as much
+ * as skill, so the exam room's report counts the first (cold) sitting; retakes are practice.
+ * `sits`: how many times it has been handed in.
+ */
+export type MockSaved = { running: MockRun | null; attempts: MockAttempt[]; first: MockAttempt | null; sits: number };
 
-export const EMPTY_MOCK: MockSaved = { running: null, attempts: [] };
+export const EMPTY_MOCK: MockSaved = { running: null, attempts: [], first: null, sits: 0 };
 const MAX_ATTEMPTS = 5;
 export const mockKey = (paperId: string) => `devjourney.mock.${paperId}`;
 
@@ -28,7 +33,7 @@ const num = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : n
 export function parseMockSaved(raw: string | null): MockSaved {
   if (!raw) return EMPTY_MOCK;
   try {
-    const v = JSON.parse(raw) as { running?: unknown; attempts?: unknown };
+    const v = JSON.parse(raw) as { running?: unknown; attempts?: unknown; first?: unknown; sits?: unknown };
     let running: MockRun | null = null;
     if (v.running && typeof v.running === "object") {
       const r = v.running as Record<string, unknown>;
@@ -36,17 +41,18 @@ export function parseMockSaved(raw: string | null): MockSaved {
       const endsAt = num(r.endsAt);
       if (startedAt !== null && endsAt !== null) running = { startedAt, endsAt, entries: entries(r.entries) };
     }
-    const attempts: MockAttempt[] = [];
-    if (Array.isArray(v.attempts)) {
-      for (const a of v.attempts) {
-        if (!a || typeof a !== "object") continue;
-        const r = a as Record<string, unknown>;
-        const startedAt = num(r.startedAt);
-        const submittedAt = num(r.submittedAt);
-        if (startedAt !== null && submittedAt !== null) attempts.push({ startedAt, submittedAt, entries: entries(r.entries) });
-      }
-    }
-    return { running, attempts: attempts.slice(-MAX_ATTEMPTS) };
+    const attempt = (a: unknown): MockAttempt | null => {
+      if (!a || typeof a !== "object") return null;
+      const r = a as Record<string, unknown>;
+      const startedAt = num(r.startedAt);
+      const submittedAt = num(r.submittedAt);
+      return startedAt !== null && submittedAt !== null ? { startedAt, submittedAt, entries: entries(r.entries) } : null;
+    };
+    const attempts = (Array.isArray(v.attempts) ? v.attempts.map(attempt) : []).filter((a): a is MockAttempt => a !== null).slice(-MAX_ATTEMPTS);
+    // Saves from before `first` existed: the oldest attempt kept is the best guess.
+    const first = attempt(v.first) ?? attempts[0] ?? null;
+    const sits = Math.max(num(v.sits) ?? 0, attempts.length);
+    return { running, attempts, first, sits };
   } catch {
     return EMPTY_MOCK;
   }
@@ -76,5 +82,5 @@ export function startRun(s: MockSaved, now: number, minutes: number): MockSaved 
 export function submitRun(s: MockSaved, now: number): MockSaved {
   if (!s.running) return s;
   const attempt: MockAttempt = { startedAt: s.running.startedAt, submittedAt: Math.min(now, s.running.endsAt), entries: s.running.entries };
-  return { running: null, attempts: [...s.attempts, attempt].slice(-MAX_ATTEMPTS) };
+  return { running: null, attempts: [...s.attempts, attempt].slice(-MAX_ATTEMPTS), first: s.first ?? attempt, sits: s.sits + 1 };
 }

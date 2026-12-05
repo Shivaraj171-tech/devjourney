@@ -1,0 +1,10 @@
+id: s49-t14
+title: "Inverse kinematics by hand"
+type: read
+level: mid
+track: robotics
+concepts: [exam-inverse-kinematics]
+new_concept: exam-inverse-kinematics
+estimated_minutes: 25
+tests_visible: false
+files_editable: []

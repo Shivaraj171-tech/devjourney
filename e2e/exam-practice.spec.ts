@@ -46,8 +46,8 @@ test("content: every walkthrough has pictures, and step pictures come after the 
   }
 });
 
-test("content: twelve walkthroughs, s49-t01 to s49-t12, open from the start", () => {
-  expect(floor.tickets.map((t) => t.id)).toEqual(["s49-t01", "s49-t02", "s49-t03", "s49-t04", "s49-t05", "s49-t06", "s49-t07", "s49-t08", "s49-t09", "s49-t10", "s49-t11", "s49-t12"]);
+test("content: fourteen walkthroughs (Jacobian and IK after DH), open from the start", () => {
+  expect(floor.tickets.map((t) => t.id)).toEqual(["s49-t01", "s49-t02", "s49-t03", "s49-t04", "s49-t05", "s49-t13", "s49-t14", "s49-t06", "s49-t07", "s49-t08", "s49-t09", "s49-t10", "s49-t11", "s49-t12"]);
   expect(floor.requires ?? "").toBe("");
   expect(floor.requiresAny).toEqual([]);
   for (const t of floor.tickets) {

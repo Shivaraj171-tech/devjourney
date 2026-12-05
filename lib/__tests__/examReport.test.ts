@@ -74,7 +74,7 @@ test("topic rows: no data means no rating; the weaker of walkthrough and mock wi
     { ticketId: "s49-t05", title: "DH", topic: "DH", stepCount: 3, solved: false, saved: EMPTY_WALK },
   ];
   const last = scoreMock(paper, { "q1.a": { typed: ["0", "-1", "1", "0"], picked: null }, "q1.b": { typed: [], picked: 1 }, "q2.a": { typed: ["0.5"], picked: null } });
-  const rows = topicRows(topics, paper, last);
+  const rows = topicRows(topics, [{ exam: paper, score: last }]);
   // Walkthrough perfect, but 2 of 3 marks dropped in the mock: weak.
   assert.equal(rows[0].status, "weak");
   assert.equal(rows[0].mockLost, 2);
@@ -86,7 +86,7 @@ test("topic rows: no data means no rating; the weaker of walkthrough and mock wi
   assert.equal(rows[2].why, "not tried yet");
   assert.equal(topicRows(topics)[0].status, "strong");
   assert.equal(nextTopic(rows)?.ticketId, "s49-t01");
-  const top = topMistakes(topics, paper, last);
+  const top = topMistakes(topics, [{ exam: paper, score: last }]);
   assert.deepEqual(top.map((m) => [m.say, m.count]), [[TRANSPOSE, 2]]);
 });
 
@@ -106,5 +106,18 @@ test("saved notes survive junk and older saves", () => {
   // Handed in late (the tab was closed): the time stops at the end of the clock.
   assert.equal(done.attempts[0].submittedAt, 1_000 + 30 * 60_000);
   assert.deepEqual(parseMockSaved(JSON.stringify(done)), done);
-  assert.deepEqual(parseMockSaved(JSON.stringify({ running: { startedAt: "x" }, attempts: [null, 3] })), { running: null, attempts: [] });
+  assert.deepEqual(parseMockSaved(JSON.stringify({ running: { startedAt: "x" }, attempts: [null, 3] })), { running: null, attempts: [], first: null, sits: 0 });
+
+  // The first sitting is kept for good, however many retakes push it out of the list.
+  assert.equal(done.sits, 1);
+  assert.deepEqual(done.first, done.attempts[0]);
+  let s2 = done;
+  for (let k = 0; k < 7; k++) s2 = submitRun(startRun(s2, 20_000_000 + k, 30), 20_000_100 + k);
+  assert.equal(s2.sits, 8);
+  assert.equal(s2.attempts.length, 5);
+  assert.deepEqual(s2.first, done.attempts[0]);
+  // A save from before `first` existed: its oldest attempt stands in.
+  const legacy = parseMockSaved(JSON.stringify({ running: null, attempts: done.attempts }));
+  assert.deepEqual(legacy.first, done.attempts[0]);
+  assert.equal(legacy.sits, 1);
 });

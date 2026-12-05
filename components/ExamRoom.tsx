@@ -10,7 +10,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { MockExam, MockPart } from "@/lib/content/types";
-import { clockText, nextTopic, partKey, scoreMock, secondsLeft, topicRows, topMistakes, type MockScore, type PartEntry, type TopicInput, type TopicRow } from "@/lib/game/examReport";
+import { clockText, nextTopic, partKey, scoreMock, secondsLeft, topicRows, topMistakes, type MockScore, type PaperResult, type PartEntry, type TopicInput, type TopicRow } from "@/lib/game/examReport";
 import { EMPTY_MOCK, readMockSaved, startRun, submitRun, writeMockSaved, type MockSaved } from "@/lib/game/mockSaved";
 import { answerText, cellCount } from "@/lib/game/walkthrough";
 import { readWalkSaved } from "@/lib/game/walkthroughSaved";
@@ -35,34 +35,44 @@ const STATUS: Record<TopicRow["status"], { label: string; cls: string }> = {
 export default function ExamRoom({ topics, mocks }: Props) {
   const isClient = useIsClient();
   const progress = useProgress();
-  const paper = mocks[0];
-  const [saved, setSaved] = useState<MockSaved>(EMPTY_MOCK);
+  const [all, setAll] = useState<Record<string, MockSaved>>({});
+  const [paperId, setPaperId] = useState<string | null>(null);
   const [view, setView] = useState<"room" | "paper" | "results">("room");
   // When the room was opened: for the "Resume (12:34 left)" label.
   const [openedAt, setOpenedAt] = useState(0);
   useEffect(() => {
-    if (!paper) return;
     const id = requestAnimationFrame(() => {
-      let s = readMockSaved(paper.id);
-      // A paper whose clock ran out while the tab was closed is handed in as it stood.
-      if (s.running && s.running.endsAt <= Date.now()) {
-        s = submitRun(s, Date.now());
-        writeMockSaved(paper.id, s);
+      const next: Record<string, MockSaved> = {};
+      for (const m of mocks) {
+        let s = readMockSaved(m.id);
+        // A paper whose clock ran out while the tab was closed is handed in as it stood.
+        if (s.running && s.running.endsAt <= Date.now()) {
+          s = submitRun(s, Date.now());
+          writeMockSaved(m.id, s);
+        }
+        next[m.id] = s;
       }
-      setSaved(s);
+      setAll(next);
       setOpenedAt(Date.now());
     });
     return () => cancelAnimationFrame(id);
-  }, [paper]);
+  }, [mocks]);
 
+  const paper = mocks.find((m) => m.id === paperId);
+  const saved = (paper && all[paper.id]) || EMPTY_MOCK;
   const update = (s: MockSaved) => {
-    setSaved(s);
-    if (paper) writeMockSaved(paper.id, s);
+    if (!paper) return;
+    setAll((a) => ({ ...a, [paper.id]: s }));
+    writeMockSaved(paper.id, s);
   };
 
   const last = saved.attempts.at(-1);
   const lastScore = useMemo(() => (paper && last ? scoreMock(paper, last.entries) : undefined), [paper, last]);
-
+  // The report counts each paper's first, cold sitting: a retake partly tests memory of the paper.
+  const cold: PaperResult[] = useMemo(
+    () => mocks.flatMap((m) => (all[m.id]?.first ? [{ exam: m, score: scoreMock(m, all[m.id].first!.entries) }] : [])),
+    [mocks, all],
+  );
   if (!isClient) return <div className="p-8 text-center text-slate-400">Opening the exam room…</div>;
 
   if (paper && view === "paper" && saved.running) {
@@ -84,9 +94,9 @@ export default function ExamRoom({ topics, mocks }: Props) {
   }
 
   const inputs: TopicInput[] = topics.map((t) => ({ ...t, solved: ticketProgress(progress, t.ticketId).solved, saved: readWalkSaved(t.ticketId) }));
-  const rows = topicRows(inputs, paper, lastScore);
+  const rows = topicRows(inputs, cold);
   const next = nextTopic(rows);
-  const mistakes = topMistakes(inputs, paper, lastScore);
+  const mistakes = topMistakes(inputs, cold);
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:py-8" data-testid="exam-room">
@@ -94,7 +104,7 @@ export default function ExamRoom({ topics, mocks }: Props) {
         <p className="text-sm text-slate-300">Manipulators · Exam room</p>
         <h1 className="mt-1 font-display text-3xl font-bold text-ink">Get exam ready</h1>
         <p className="mt-2 max-w-2xl text-slate-300">
-          Your weak spots come from what you actually did in the exam walkthroughs and your last mock paper. Then sit a mock paper against the clock, with marks per part, like the real thing.
+          Your weak spots come from what you actually did in the exam walkthroughs and your first sitting of each mock paper. Then sit a mock paper against the clock, with marks per part, like the real thing.
         </p>
       </header>
 
@@ -159,51 +169,75 @@ export default function ExamRoom({ topics, mocks }: Props) {
             <Icon name="speech" className="mr-1.5" />
             Listen
           </span>
-          <span className="mt-1 block text-sm text-slate-300">Twelve short episodes, one per topic, read aloud by your browser. With the transcript.</span>
+          <span className="mt-1 block text-sm text-slate-300">A short episode for every topic, read aloud by your browser. With the transcript.</span>
         </Link>
       </section>
 
-      {paper && (
-        <section aria-labelledby="mock-title" className="rounded-xl border border-rule bg-panel p-4 sm:p-5" data-testid="mock-card">
-          <h2 id="mock-title" className="font-display text-xl font-bold text-ink">
-            {paper.title}
-          </h2>
-          <p className="mt-1 text-sm text-slate-300">
-            {paper.questions.length} questions · {paper.total} marks · {paper.minutes} minutes
-          </p>
-          <div className="mt-3 max-w-3xl text-[15px] text-slate-200">
-            <Markdown text={paper.intro} />
-          </div>
-          {lastScore && last && (
-            <p className="mt-3 text-slate-200" data-testid="mock-last">
-              Last attempt: <strong className="text-ink">{lastScore.score}/{lastScore.total}</strong>.{" "}
-              <button type="button" className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4" onClick={() => setView("results")} data-testid="mock-review">
-                See the marked paper
-              </button>
+      {mocks.map((m) => {
+        const s = all[m.id] ?? EMPTY_MOCK;
+        const first = s.first ? scoreMock(m, s.first.entries) : null;
+        const latest = s.attempts.at(-1);
+        const latestScore = latest ? scoreMock(m, latest.entries) : null;
+        const open = (v: "paper" | "results") => {
+          setPaperId(m.id);
+          setView(v);
+          window.scrollTo({ top: 0 });
+        };
+        return (
+          <section key={m.id} aria-labelledby={`mock-title-${m.id}`} className="rounded-xl border border-rule bg-panel p-4 sm:p-5" data-testid="mock-card" data-paper={m.id}>
+            <h2 id={`mock-title-${m.id}`} className="font-display text-xl font-bold text-ink">
+              {m.title}
+            </h2>
+            <p className="mt-1 text-sm text-slate-300">
+              {m.questions.length} questions · {m.total} marks · {m.minutes} minutes
             </p>
-          )}
-          <div className="mt-4 flex flex-wrap gap-2">
-            {saved.running ? (
-              <button type="button" className="btn-signal rounded-lg px-4 py-2" onClick={() => setView("paper")} data-testid="mock-resume">
-                Resume the paper ({clockText(secondsLeft(saved.running.endsAt, openedAt))} left)
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="btn-signal rounded-lg px-4 py-2"
-                onClick={() => {
-                  update(startRun(saved, Date.now(), paper.minutes));
-                  setView("paper");
-                  window.scrollTo({ top: 0 });
-                }}
-                data-testid="mock-start"
-              >
-                {last ? "Sit it again" : "Start the paper"}
-              </button>
+            <div className="mt-3 max-w-3xl text-[15px] text-slate-200">
+              <Markdown text={m.intro} />
+            </div>
+            {first && latestScore && (
+              <p className="mt-3 text-slate-200" data-testid="mock-last">
+                First sitting: <strong className="text-ink">{first.score}/{first.total}</strong>
+                {s.sits > 1 && (
+                  <>
+                    {" "}
+                    · latest of {s.sits} sittings: <strong className="text-ink">{latestScore.score}/{latestScore.total}</strong>
+                  </>
+                )}
+                .{" "}
+                <button type="button" className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4" onClick={() => open("results")} data-testid="mock-review">
+                  See the marked paper
+                </button>
+              </p>
             )}
-          </div>
-        </section>
-      )}
+            {s.sits > 0 && !s.running && (
+              <p className="mt-2 text-sm text-slate-300" data-testid="mock-retake-note">
+                You&apos;ve seen this paper, so a retake partly tests your memory of it. Your weak spots use the first sitting{mocks.some((o) => !all[o.id]?.first) ? "; sit a paper you haven't seen for a fresh measure." : "."}
+              </p>
+            )}
+            <div className="mt-4 flex flex-wrap gap-2">
+              {s.running ? (
+                <button type="button" className="btn-signal rounded-lg px-4 py-2" onClick={() => open("paper")} data-testid="mock-resume">
+                  Resume the paper ({clockText(secondsLeft(s.running.endsAt, openedAt))} left)
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn-signal rounded-lg px-4 py-2"
+                  onClick={() => {
+                    const next = startRun(s, Date.now(), m.minutes);
+                    setAll((a) => ({ ...a, [m.id]: next }));
+                    writeMockSaved(m.id, next);
+                    open("paper");
+                  }}
+                  data-testid="mock-start"
+                >
+                  {s.sits > 0 ? "Sit it again (practice)" : "Start the paper"}
+                </button>
+              )}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

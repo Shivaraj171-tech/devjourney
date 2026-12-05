@@ -1,0 +1,10 @@
+id: s49-t13
+title: "The Jacobian by hand"
+type: read
+level: mid
+track: robotics
+concepts: [exam-jacobian]
+new_concept: exam-jacobian
+estimated_minutes: 25
+tests_visible: false
+files_editable: []
