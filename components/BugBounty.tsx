@@ -1,7 +1,7 @@
 "use client";
 // The Bug Bounty board on the HQ: short "mystery bug" side quests with no concept
-// label (lib/game/bounty.ts). A card opens once the ticket that taught its
-// concept is solved; never blocks anything. After solving, the card reveals the
+// label (lib/game/bounty.ts). Every card is open; the ones whose teaching ticket is
+// solved are pinned up first, the rest are listed after them. Never blocks anything. After solving, the card reveals the
 // kind of bug and links back to the lesson.
 import Link from "next/link";
 import { withBase } from "@/lib/basePath";
@@ -15,7 +15,7 @@ type Props = {
   xpFor: (ticketId: string) => number;
   /** Open bounties matching the learner's focus areas (coding profile), best first: shown first, marked "Recommended for you". */
   recommended?: string[];
-  /** Phone: locked cards fold into one line ("6 more open as you learn"), open and solved ones stay. */
+  /** Phone: the "later" cards fold into one line, ready and solved ones stay. */
   foldLocked?: boolean;
 };
 
@@ -31,7 +31,7 @@ export default function BugBounty({ bounties, isSolved, xpFor, recommended = [],
     .sort((a, b) => rank(a) - rank(b) || a.i - b.i);
   const { solved, open, total } = bountyProgress(cards.map((c) => c.state));
   const foldSolved = solved >= 4;
-  const lockedCards = cards.filter((c) => c.state === "locked");
+  const lockedCards = cards.filter((c) => c.state === "later");
   const foldingLocked = foldLocked && lockedCards.length > 0;
   const openCards = cards.filter((c) => c.state === "open");
   const doneCards = cards.filter((c) => c.state === "done");
@@ -51,7 +51,7 @@ export default function BugBounty({ bounties, isSolved, xpFor, recommended = [],
         Mystery bugs from all over Orbit Orders. No lesson, no label: working out <i>what kind</i> of bug it is is part of the job.
         <span className={foldLocked ? "sr-only" : undefined}> Optional, and they never block your next ticket.</span>
       </p>
-      {/* Open bounties are the notices pinned up: big, and first. Solved and locked ones are a plain list. */}
+      {/* Ready bounties are the notices pinned up: big, and first. Solved and later ones are a plain list. */}
       {openCards.length > 0 && (
         <ul className="mt-4 flex flex-wrap gap-3 sm:gap-4">
           {openCards.map(({ card, recommended: rec }, i) => (
@@ -64,7 +64,7 @@ export default function BugBounty({ bounties, isSolved, xpFor, recommended = [],
       {foldingLocked && (
         <details className="mt-3" data-testid="bounty-locked-fold">
           <summary className="min-h-8 cursor-pointer py-1 text-sm font-semibold text-slate-200">
-            {lockedCards.length} more open as you learn. See what opens them
+            {lockedCards.length} more, best after the ticket each one names
           </summary>
           <ul className="mt-2 divide-y divide-rule border-y border-rule">{lockedCards.map(row)}</ul>
         </details>
@@ -116,7 +116,7 @@ function OpenNotice({ card, recommended, tilt }: { card: BountyCard; recommended
   );
 }
 
-/** A solved or locked bounty: one row of the list. */
+/** A solved or later bounty: one row of the list (both open). */
 function BountyRow({ card, state, xp }: { card: BountyCard; state: BountyState; xp: number }) {
   if (state === "done") {
     return (
@@ -142,16 +142,18 @@ function BountyRow({ card, state, xp }: { card: BountyCard; state: BountyState; 
     );
   }
   return (
-    <li data-testid={`bounty-${card.id}`} data-state="locked" className="flex items-start gap-3 py-3">
-      <Icon name="lock" className="mt-0.5 h-5 w-5 text-slate-300" />
+    <li data-testid={`bounty-${card.id}`} data-state="later" className="flex items-start gap-3 py-3">
+      <Icon name="posted" className="mt-0.5 h-5 w-5 text-slate-300" />
       <div className="min-w-0">
-        <div className="font-semibold text-slate-200">{card.title}</div>
+        <Link href={`/ticket/${card.id}`} className="font-semibold text-slate-100 hover:underline">
+          {card.title}
+        </Link>
         <div>
           <Facts card={card} state={state} xp={xp} />
         </div>
         <p className="text-sm text-slate-300">
           {/* Not the ticket's title: that would name the concept, and the bug is a mystery. */}
-          Opens after ticket #{card.requires?.number} of {card.requires?.seasonTitle}
+          Open now. Easiest after ticket #{card.requires?.number} of {card.requires?.seasonTitle}
         </p>
       </div>
     </li>

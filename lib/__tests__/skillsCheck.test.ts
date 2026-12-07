@@ -15,7 +15,7 @@ import {
   type SkillsCheckProgress,
   type SkillsCheckResult,
 } from "../game/skillsCheck.ts";
-import { finalSeasonIndex, previousChainSeasonIndex, previousTicketId, seasonGate, seasonOpen } from "../content/order.ts";
+import { finalSeasonIndex, previousChainSeasonIndex, previousTicketId, seasonGate, seasonReached } from "../content/order.ts";
 
 const items = Array.from({ length: 12 }, (_, i) => ({ id: `q${i}`, answer: i % 3 }));
 const result = (score: number, takenAt = "2026-11-01T10:00:00.000Z"): SkillsCheckResult => ({
@@ -121,11 +121,11 @@ const seasons = [
 test("a season opens when the nearest on-chain season before it is complete", () => {
   const solved = new Set(["a1", "a2"]);
   const isSolved = (id: string) => solved.has(id);
-  assert.equal(seasonOpen(seasons, 0, isSolved), true);
-  assert.equal(seasonOpen(seasons, 1, isSolved), true);
-  assert.equal(seasonOpen(seasons, 2, isSolved), false);
+  assert.equal(seasonReached(seasons, 0, isSolved), true);
+  assert.equal(seasonReached(seasons, 1, isSolved), true);
+  assert.equal(seasonReached(seasons, 2, isSolved), false);
   solved.add("b1");
-  assert.equal(seasonOpen(seasons, 2, isSolved), true);
+  assert.equal(seasonReached(seasons, 2, isSolved), true);
   assert.deepEqual(seasonGate(seasons, 2), ["b1"]);
 });
 

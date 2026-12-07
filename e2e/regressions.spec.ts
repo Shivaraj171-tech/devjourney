@@ -58,15 +58,10 @@ test("static HTML doesn't flash the locked message or progress-dependent HQ cont
   expect(hqHtml).not.toContain("Welcome back");
 });
 
-test("a locked ticket page doesn't download Python", async ({ page }) => {
-  const pyodideRequests: string[] = [];
-  page.on("request", (r) => {
-    if (/pyodide\.asm\.wasm|runner-worker\.js/.test(r.url())) pyodideRequests.push(r.url());
-  });
+test("a ticket further down the order opens straight away, with no backlog message", async ({ page }) => {
   await page.goto(ticketUrl(tickets[4].id));
-  await expect(page.getByRole("heading", { name: /still in the backlog/ })).toBeVisible();
-  await page.waitForTimeout(2_000);
-  expect(pyodideRequests).toEqual([]);
+  await expect(page.getByTestId("run-tests")).toBeVisible();
+  await expect(page.getByText(/still in the backlog/)).toHaveCount(0);
 });
 
 test.describe("phone viewport", () => {

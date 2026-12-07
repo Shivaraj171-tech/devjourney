@@ -110,7 +110,7 @@ test.describe("slow network", () => {
   });
 });
 
-test("newcomers see the side floors as locked floors, with what's inside and what opens them", async ({ page }) => {
+test("newcomers see the side floors as open floors, with what's inside each", async ({ page }) => {
   const errors = trackPageErrors(page);
   await page.goto("/");
   await page.getByTestId("onboarding").getByRole("button", { name: /Let's go/ }).click();
@@ -118,15 +118,14 @@ test("newcomers see the side floors as locked floors, with what's inside and wha
   await expect(locked).toBeVisible();
   for (const id of ["s40", "manipulators", "bounty"]) {
     const row = page.getByTestId(`locked-floor-${id}`);
-    await expect(row).toHaveAttribute("data-state", "locked");
-    await expect(row.locator('[data-icon="lock"]')).toHaveCount(1);
-    await expect(row).toContainText(/[Oo]pens/);
+    await expect(row).toHaveAttribute("data-state", "open");
+    await expect(row.locator('[data-icon="lock"]')).toHaveCount(0);
+    await expect(row).toContainText("Open now");
   }
   await expect(page.getByTestId("locked-floor-s40")).toContainText("Robotics Lab");
-  await expect(page.getByTestId("locked-floor-s40")).toContainText("Opens after Floor 1");
   await expect(page.getByTestId("locked-floor-manipulators")).toContainText("UR7e");
   await expect(page.getByTestId("locked-floor-bounty")).toContainText("Bug Bounty");
-  // Locked rows are not links.
+  // A preview list, not links: the floors themselves are below, after onboarding.
   await expect(locked.locator("a")).toHaveCount(0);
   // One primary action: one "continue" button, and no skills check in minute one.
   await expect(page.getByTestId("continue")).toHaveCount(1);

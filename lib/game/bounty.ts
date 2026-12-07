@@ -1,10 +1,11 @@
 // The Bug Bounty board: a side quest of short "mystery bug" tickets with no concept
 // label and no lesson (interleaved practice: the learner has to work out which kind
-// of bug it is). Each one opens once the ticket that taught its concept is solved,
-// and after solving it reveals the kind of bug and links back to that lesson
+// of bug it is). Every card is open from the first visit; each names the ticket that
+// teaches its concept (the suggested one to do first), and after solving it reveals the kind of bug and links back to that lesson
 // (spaced retrieval). Pure functions only (no imports), so node can unit-test them.
 
-export type BountyState = "open" | "locked" | "done";
+/** "later": open too, but the ticket that teaches what it needs isn't solved yet (the board lists it after the ready ones). */
+export type BountyState = "open" | "later" | "done";
 
 /** One card on the board, as the HQ sees it (no code, no answer until solved). */
 export type BountyCard = {
@@ -20,10 +21,10 @@ export type BountyCard = {
   requires: { id: string; title: string; number: number; seasonTitle: string } | null;
 };
 
-/** open once the required ticket is solved (or straight away without one); done once solved. */
+/** Every card is open from the first visit: "open" once its teaching ticket is solved (or without one), else "later"; "done" once solved. */
 export function bountyState(card: { id: string; requires: { id: string } | null }, isSolved: (id: string) => boolean): BountyState {
   if (isSolved(card.id)) return "done";
-  return !card.requires || isSolved(card.requires.id) ? "open" : "locked";
+  return !card.requires || isSolved(card.requires.id) ? "open" : "later";
 }
 
 /** "off-by-one" -> "an off-by-one", "None" -> "a None" (by the first letter, good enough for our bug names). */
@@ -45,7 +46,7 @@ export function lessonHref(ticketId: string): string {
 export function bountyProgress(states: BountyState[]): { solved: number; open: number; total: number } {
   return {
     solved: states.filter((s) => s === "done").length,
-    open: states.filter((s) => s === "open").length,
+    open: states.filter((s) => s !== "done").length,
     total: states.length,
   };
 }

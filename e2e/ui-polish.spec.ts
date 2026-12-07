@@ -204,14 +204,14 @@ test.describe("phone", () => {
     // 4,900 leaves room for that while still failing a real regression (the
     // "merged since your last visit" unfold measured 4,986).
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(4900);
-    // The side floors are still listed, each with what opens it.
+    // The side floors are still listed, all open.
     await expect(page.getByTestId("side-floors")).toContainText("Robotics Lab");
-    await expect(page.getByTestId("side-floors")).toContainText(/Opens after/);
-    // Locked bounties fold into one line that opens.
+    await expect(page.getByTestId("side-floors").locator('[data-state="locked"]')).toHaveCount(0);
+    // Bounties that are best done later fold into one line that opens.
     const fold = page.getByTestId("bounty-locked-fold");
     if (await fold.count()) {
       await fold.locator("summary").click();
-      await expect(fold.locator('[data-state="locked"]').first()).toBeVisible();
+      await expect(fold.locator('[data-state="later"]').first()).toBeVisible();
     }
   });
 });

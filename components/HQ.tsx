@@ -12,7 +12,7 @@
 // "Open now" list of every ticket you can start, across tracks.
 import Link from "next/link";
 import { Fragment, useState, type ReactNode } from "react";
-import FloorBoard, { sideFloorIcon, TICKET_TYPE, type Room } from "./FloorBoard";
+import FloorBoard, { sideFloorIcon, TICKET_TYPE, type Room, type RoomState } from "./FloorBoard";
 import Icon from "./icons/Icon";
 import NameTag from "./icons/NameTag";
 import type { IconName } from "@/lib/icons";
@@ -32,7 +32,7 @@ import { BADGES, currentStreak, FICTIONAL_NOTE, incidentBonus, leaderboard, type
 import { ticketProgress, totalXp, useProgress, actions } from "@/lib/progress/store";
 import type { TicketType, Warmup } from "@/lib/content/types";
 import { correctSeen, hitlScore, wrongSeen } from "@/lib/game/byte";
-import { finalSeasonIndex, previousChainSeasonIndex, seasonOpen } from "@/lib/content/order";
+import { finalSeasonIndex, previousChainSeasonIndex, seasonReached } from "@/lib/content/order";
 import { homeSections, leadTicket, openNow, roboticsOrder, trackOf, type HomeSection, type Lane } from "@/lib/game/tracks";
 import { bountyState } from "@/lib/game/bounty";
 import { RL_BLURB } from "./TrackChoice";
@@ -130,16 +130,17 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
   const solved = allTickets.filter((t) => ticketProgress(progress, t.id).solved);
   const current = allTickets.find((t) => !ticketProgress(progress, t.id).solved);
 
-  // Rooms merged or unlocked since the last visit animate once (lib/game/rooms.ts).
-  // A floor opens once the nearest on-chain floor before it is finished (lib/content/order.ts).
+  // Rooms merged since the last visit animate once (lib/game/rooms.ts).
+  // Every floor and ticket is open from the first visit: the content order is a suggestion.
   const isSolved = (id: string) => ticketProgress(progress, id).solved;
-  const openIds = seasons.flatMap((s, floor) =>
-    s.tickets.filter((t, i) => {
-      if (isSolved(t.id)) return false;
-      if (i > 0) return isSolved(s.tickets[i - 1].id);
-      return seasonOpen(seasons, floor, isSolved);
-    }).map((t) => t.id),
-  );
+  const openIds = allTickets.filter((t) => !isSolved(t.id)).map((t) => t.id);
+  /**
+   * A room's state on its floor: merged ("done"), the suggested next one ("open": the first
+   * unmerged ticket in the floor's order, or every one on an any-order floor), or "later":
+   * further down the suggested order, but open now like the rest.
+   */
+  const roomState = (ids: string[], i: number, anyOrder = false): RoomState =>
+    isSolved(ids[i]) ? "done" : anyOrder || ids.findIndex((id) => !isSolved(id)) === i ? "open" : "later";
   const fresh = useRoomChanges({ solved: solved.map((t) => t.id), open: openIds }, isClient);
   const personal = usePersonalization(progress, profileContent, now, warmups); // coding profile
 
@@ -196,10 +197,11 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
   const currentFloor = current ? seasons.findIndex((s) => s.id === current.seasonId) : seasons.length - 1;
   const hitlHasData = wrongSeen(hitl) + correctSeen(hitl) + hitl.promptsTried + hitl.pending > 0;
 
-  // The final exam: open once the floor before it is done; the certificate needs it all.
+  // The final exam is open like everything else. The final skills check is offered once the
+  // story before it is done (seasonReached), and the certificate needs it all.
   const finalIndex = finalSeasonIndex(seasons);
   const finalSeason = finalIndex === -1 ? undefined : seasons[finalIndex];
-  const finalUnlocked = !!finalSeason && seasonOpen(seasons, finalIndex, isSolved);
+  const finalReached = !!finalSeason && seasonReached(seasons, finalIndex, isSolved);
   const certificate = certificateStatus(
     (finalSeason?.tickets ?? []).map((t) => ({ id: t.id, title: t.title, solved: solvedIds.has(t.id) })),
     progress.skillsCheck,
@@ -208,12 +210,12 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
   // Side floors: rooms and state. Only ONE side floor starts unfolded: the first open one with
   // work left that you've started (or, once the story is done, the first open one with work left).
   const labs = sideFloors.map((lab) => {
-    // No tickets to wait for: open from the first visit (`opens: start`, the Python bridge).
-    const labOpen = lab.requires.length === 0 || lab.requires.some(isSolved);
+    // Every side floor is open from the first visit.
+    const labOpen = true;
+    const ids = lab.tickets.map((t) => t.id);
     const rooms: Room[] = lab.tickets.map((t, i) => {
       const tp = ticketProgress(progress, t.id);
-      const prevSolved = i === 0 || lab.anyOrder ? labOpen : isSolved(lab.tickets[i - 1].id);
-      return { ticket: t, state: tp.solved ? "done" : prevSolved ? "open" : "locked", xp: tp.solveXp + tp.quizXp, quizWaiting: t.hasQuiz && !tp.quizDone };
+      return { ticket: t, state: roomState(ids, i, lab.anyOrder), xp: tp.solveXp + tp.quizXp, quizWaiting: t.hasQuiz && !tp.quizDone };
     });
     const started = rooms.some((r) => r.state === "done");
     const workLeft = rooms.some((r) => r.state !== "done");
@@ -234,12 +236,8 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
   const storyLane: Lane = {
     id: "story",
     kind: "chain",
-    rooms: seasons.flatMap((s, floor) =>
-      s.tickets.map((t, i) => ({
-        id: t.id,
-        state: isSolved(t.id) ? "done" : (i === 0 ? seasonOpen(seasons, floor, isSolved) : isSolved(s.tickets[i - 1].id)) ? "open" : "locked",
-      })),
-    ),
+    // One suggested next ticket for the whole story: the first unmerged one in order.
+    rooms: allTickets.map((t, i) => ({ id: t.id, state: roomState(allTickets.map((x) => x.id), i) })),
   };
   // An any-order floor still lists one ticket (the suggested next) in "Open now", not all of them.
   const labLanes: Lane[] = roboticsLabs.map((l) => ({ id: l.id, kind: "chain", rooms: l.rooms.map((r) => ({ id: r.ticket.id, state: r.state })) }));
@@ -304,17 +302,17 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
   const buildingSection = (
     <section aria-labelledby="building-title">
       <SectionHead id="building-title" title="The building" link={linkOn === "building" ? trackLink : null} />
-      <p className="mt-1 max-w-prose text-slate-300">Each floor is a few weeks at Orbit Orders. Finish one and the next opens.</p>
+      <p className="mt-1 max-w-prose text-slate-300">Each floor is a few weeks at Orbit Orders. Every floor is open: go in order, or start wherever you like.</p>
       <div className="mt-4 divide-y divide-rule overflow-hidden rounded-xl border border-rule">
         {seasons.map((season, floor) => {
-          // A floor opens once the nearest on-chain floor below it is finished.
-          const floorOpen = seasonOpen(seasons, floor, isSolved);
+          // Every floor is open; its first unmerged ticket is the suggested next one.
+          const floorOpen = true;
+          const ids = season.tickets.map((t) => t.id);
           const rooms: Room[] = season.tickets.map((t, i) => {
             const tp = ticketProgress(progress, t.id);
-            const prevSolved = i === 0 ? floorOpen : solvedIds.has(season.tickets[i - 1].id);
             return {
               ticket: t,
-              state: tp.solved ? "done" : prevSolved ? "open" : "locked",
+              state: roomState(ids, i),
               xp: tp.solveXp + tp.quizXp,
               quizWaiting: t.hasQuiz && !tp.quizDone,
               fresh: fresh[t.id],
@@ -350,7 +348,7 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
     <section aria-labelledby="side-floors-title" data-testid="side-floors">
       <SectionHead id="side-floors-title" title="Side floors" link={linkOn === "side-floors" ? trackLink : null} />
       <p className="mt-1 max-w-prose text-slate-300">
-        Optional extras. They never block the story, and each opens when you have learned what it needs.
+        Optional extras, all open now. They never block the story.
         {bridgeInline && (
           <>
             {" "}
@@ -376,7 +374,7 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
           />
         </div>
       ) : (
-        <LockedSideFloors sideFloors={sideLabs.map((l) => l.lab)} bounties={bounties} ticketIndex={(id) => { const i = allTickets.findIndex((t) => t.id === id); return i === -1 ? Infinity : i; }} />
+        <LockedSideFloors sideFloors={sideLabs.map((l) => l.lab)} bounties={bounties} />
       )}
       <RlComingSoonRow pythonNext={track === "python" ? undefined : current} short={compact} />
     </section>
@@ -388,7 +386,7 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
       <p className="mt-1 max-w-prose text-slate-300">
         {season1Done || !bridge
           ? "Grabby the packing arm, then the maths of real robot arms in 3D. The Python story is below."
-          : `Start with ${labs.find((l) => l.id === bridge.id)?.lab.label ?? "the Python bridge"}, or finish Floor 1. Either one opens the Robotics Lab. The Python story is below.`}
+          : `Every floor here is open. New to Python? ${labs.find((l) => l.id === bridge.id)?.lab.label ?? "The Python bridge"} is the gentlest first stop. The Python story is below.`}
       </p>
       <div className="mt-4 divide-y divide-rule overflow-hidden rounded-xl border border-rule">{roboticsLabs.map(labBoard)}</div>
     </section>
@@ -447,7 +445,7 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
         {/* Today's warm-up, near the top for returning players (it was at the very bottom). */}
         {now && warmupAvailable && <DailyWarmup warmups={warmups} progress={progress} solvedTicketIds={solvedIds} ticketConcepts={ticketConcepts} now={now} mastery={personal.mastery} />}
 
-        {showSkillsCard && <SkillsCheckCard skillsCheck={progress.skillsCheck} finalUnlocked={finalUnlocked} certificateReady={certificate.eligible} />}
+        {showSkillsCard && <SkillsCheckCard skillsCheck={progress.skillsCheck} finalUnlocked={finalReached} certificateReady={certificate.eligible} />}
 
         {sections.map((name) => (
           <Fragment key={name}>
@@ -528,19 +526,13 @@ function Pitch({ current, where }: { current: TicketSummary | undefined; where?:
   );
 }
 
-/** Newcomers: the side floors exist, are locked, and say what's inside and what opens them. */
-function LockedSideFloors({ sideFloors, bounties, ticketIndex }: { sideFloors: SideFloorSummary[]; bounties: BountyCard[]; ticketIndex: (id: string) => number }) {
-  const lab = sideFloors.find((s) => s.id === "s40");
-  const openFromStart = sideFloors.filter((s) => s.requires.length === 0);
+/** Newcomers: the side floors, what's inside each, and that every one is open now. */
+function LockedSideFloors({ sideFloors, bounties }: { sideFloors: SideFloorSummary[]; bounties: BountyCard[] }) {
   const modules = sideFloors.filter((s) => s.id !== "s40" && s.requires.length > 0);
-  // The bounty that opens first: the one whose required ticket comes earliest in the story.
-  const firstBounty = bounties.filter((b) => b.requires).sort((a, b) => ticketIndex(a.requires!.id) - ticketIndex(b.requires!.id))[0];
   const rows: { id: string; icon: IconName; name: string; inside: string; opens: string; size: string; open?: boolean }[] = [];
-  for (const f of openFromStart) {
+  for (const f of sideFloors) {
+    if (modules.includes(f)) continue;
     rows.push({ id: f.id, icon: sideFloorIcon(f.id), name: f.label, inside: SIDE_PREVIEW[f.id] ?? "", opens: "Open now.", size: `${f.tickets.length} tickets`, open: true });
-  }
-  if (lab) {
-    rows.push({ id: lab.id, icon: sideFloorIcon(lab.id), name: lab.label, inside: SIDE_PREVIEW[lab.id] ?? "", opens: `Opens after ${lab.gateText}.`, size: `${lab.tickets.length} tickets` });
   }
   if (modules.length > 0) {
     const n = modules.reduce((sum, m) => sum + m.tickets.length, 0);
@@ -549,8 +541,9 @@ function LockedSideFloors({ sideFloors, bounties, ticketIndex }: { sideFloors: S
       icon: sideFloorIcon(modules[0].id),
       name: modules.length > 1 ? `Manipulators, modules 1 to ${modules.length}` : modules[0].label,
       inside: "A real robot arm (the UR7e) in a 3D viewer: rotations, forward and inverse kinematics, Jacobians. Deep lessons with the maths step by step.",
-      opens: `Module 1 opens after ${modules[0].gateText}; each module opens the next.`,
+      opens: modules.length > 1 ? "Open now. Module 1 first is the suggested order." : "Open now.",
       size: `${n} tickets`,
+      open: true,
     });
   }
   if (bounties.length > 0) {
@@ -559,8 +552,9 @@ function LockedSideFloors({ sideFloors, bounties, ticketIndex }: { sideFloors: S
       icon: "posted",
       name: "Bug Bounty",
       inside: "Short mystery bugs from all over the app. No lesson and no label: part of the job is working out what kind of bug it is.",
-      opens: firstBounty?.requires ? `The first opens after ticket #${firstBounty.requires.number} of ${firstBounty.requires.seasonTitle}; the rest open as you learn.` : "Each opens once you've learned what it needs.",
+      opens: "Open now. Each card names the ticket that teaches what it needs.",
       size: `${bounties.length} bounties`,
+      open: true,
     });
   }
   return (
@@ -601,7 +595,7 @@ function SectionHead({ id, title, link }: { id: string; title: string; link: Rea
 
 type OpenRow = { number: number; title: string; minutes: number; type: TicketType | null; where: string };
 
-/** Mix freely: every ticket you can start right now, one row each, and what is still locked. */
+/** Mix freely: each floor's suggested next ticket, one row each, and every ready bounty. */
 function OpenNowList({
   lanes,
   ticket,
@@ -621,7 +615,7 @@ function OpenNowList({
   return (
     <section aria-labelledby="open-now-title" data-testid="open-now">
       <SectionHead id="open-now-title" title="Open now" link={link} />
-      <p className="mt-1 max-w-prose text-slate-300">Every ticket you can start right now, across tracks. Pick any.</p>
+      <p className="mt-1 max-w-prose text-slate-300">The suggested next ticket on each floor, and every bounty you are ready for. Everything else is open too: pick any.</p>
       <ul className="mt-4 divide-y divide-rule overflow-hidden rounded-xl border border-rule">
         {open.map(({ ticketId }) => {
           const t = ticket(ticketId);

@@ -77,13 +77,13 @@ test("later floors are one-line rows that expand on demand", async ({ page }) =>
   await seedSolved(page, []);
   const floor2 = page.getByTestId("floor-2");
   await expect(floor2).toHaveAttribute("data-expanded", "false");
-  await expect(floor2).toHaveAttribute("data-state", "locked");
+  await expect(floor2).toHaveAttribute("data-state", "open");
   const toggle = floor2.getByRole("button", { name: /Floor 2/ });
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await expect(toggle).toContainText(`${season2.length} tickets`);
-  await expect(toggle.locator('[data-icon="lock"]')).toHaveCount(1);
+  await expect(toggle).toContainText(`0/${season2.length} merged`);
+  await expect(toggle.locator('[data-icon="lock"]')).toHaveCount(0);
   // Rooms are still in the page (with their state), just not shown.
-  await expect(page.getByTestId(`room-${season2[0].id}`)).toHaveAttribute("data-state", "locked");
+  await expect(page.getByTestId(`room-${season2[0].id}`)).toHaveAttribute("data-state", "open");
   await expect(page.getByTestId(`room-${season2[0].id}`)).toBeHidden();
 
   await toggle.click();

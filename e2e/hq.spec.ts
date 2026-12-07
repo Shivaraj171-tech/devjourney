@@ -4,7 +4,7 @@ import { allSeasonTickets, seasonTickets, trackPageErrors } from "./helpers";
 const tickets = seasonTickets();
 const season2 = seasonTickets("s02-week-two");
 
-test("HQ shows every room with only room 1 open (Floor 2 locked)", async ({ page }) => {
+test("HQ: every room is open; each floor suggests its first ticket and lists the rest as open backlog", async ({ page }) => {
   const errors = trackPageErrors(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /teaching a robot arm/ })).toBeVisible();
@@ -12,16 +12,18 @@ test("HQ shows every room with only room 1 open (Floor 2 locked)", async ({ page
   const rooms = page.locator("[data-testid^=room-]");
   await expect(rooms).toHaveCount(allSeasonTickets().length);
   expect(tickets).toHaveLength(10);
-  for (const t of season2) {
-    await expect(page.getByTestId(`room-${t.id}`)).toHaveAttribute("data-state", "locked");
+  for (const [i, t] of season2.entries()) {
+    await expect(page.getByTestId(`room-${t.id}`)).toHaveAttribute("data-state", i === 0 ? "open" : "later");
   }
-
   for (const [i, t] of tickets.entries()) {
-    await expect(page.getByTestId(`room-${t.id}`)).toHaveAttribute("data-state", i === 0 ? "open" : "locked");
+    await expect(page.getByTestId(`room-${t.id}`)).toHaveAttribute("data-state", i === 0 ? "open" : "later");
   }
-  // Locked rooms are not links; the open room is.
+  // Nothing is locked: every room is a link, and no floor shows a padlock.
+  await expect(page.locator('[data-testid^=room-][data-state="locked"]')).toHaveCount(0);
   await expect(page.getByTestId(`room-${tickets[0].id}`).locator("a")).toHaveCount(1);
-  await expect(page.getByTestId(`room-${tickets[1].id}`).locator("a")).toHaveCount(0);
+  await expect(page.getByTestId(`room-${tickets[1].id}`).locator("a")).toHaveCount(1);
+  await expect(page.getByTestId(`room-${season2[3].id}`).locator("a")).toHaveCount(1);
+  await expect(page.locator('[data-testid^=floor-][data-state="locked"]')).toHaveCount(0);
 
   // First visit: onboarding modal and the (mostly greyed-out) app preview.
   await expect(page.getByTestId("onboarding")).toBeVisible();
@@ -43,16 +45,10 @@ test("leaderboard renders and includes the player", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("locked ticket page shows the backlog message", async ({ page }) => {
-  await page.goto(`/ticket/${tickets[1].id}/`);
-  await expect(page.getByRole("heading", { name: /still in the backlog/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Go to previous ticket" })).toHaveAttribute(
-    "href",
-    new RegExp(`/ticket/${tickets[0].id}/?$`),
-  );
-  await expect(page.getByTestId("run-tests")).toHaveCount(0);
-
-  // The last ticket is locked too, and following the link lands on ticket 1.
-  await page.goto(`/ticket/${tickets[9].id}/`);
-  await expect(page.getByRole("heading", { name: /still in the backlog/ })).toBeVisible();
+test("any ticket opens on a first visit, with nothing merged before it", async ({ page }) => {
+  for (const id of [tickets[1].id, tickets[9].id, season2[1].id]) {
+    await page.goto(`/ticket/${id}/`);
+    await expect(page.getByTestId("run-tests")).toBeVisible();
+    await expect(page.getByText(/still in the backlog/)).toHaveCount(0);
+  }
 });

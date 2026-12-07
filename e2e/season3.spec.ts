@@ -16,7 +16,7 @@ test("every Season 3 ticket can be played in the browser", async ({ page }) => {
 
   await expect(page.getByTestId(`room-${season3[0].id}`)).toHaveAttribute("data-state", "open");
   for (const t of season3.slice(1)) {
-    await expect(page.getByTestId(`room-${t.id}`)).toHaveAttribute("data-state", "locked");
+    await expect(page.getByTestId(`room-${t.id}`)).toHaveAttribute("data-state", "later"); // open now, further down the suggested order
   }
 
   for (const t of season3) {

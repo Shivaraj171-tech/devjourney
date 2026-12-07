@@ -82,9 +82,10 @@ test("final exam: baseline, three no-hint tickets, final check, certificate", as
   await seedSolved(page, [onChain[0]]);
   const card = page.getByTestId("skills-card");
   await expect(card).toHaveAttribute("data-state", "offer-baseline");
-  await expect(page.getByTestId("final-exam")).toHaveAttribute("data-state", "locked");
+  // The exam is open from the start (nothing is locked); its first ticket is the suggested one.
+  await expect(page.getByTestId("final-exam")).toHaveAttribute("data-state", "open");
   await expect(page.getByTestId("final-exam")).toContainText("Final exam");
-  for (const t of finals) await expect(page.getByTestId(`exam-room-${t.id}`)).toHaveAttribute("data-state", "locked");
+  for (const [i, t] of finals.entries()) await expect(page.getByTestId(`exam-room-${t.id}`)).toHaveAttribute("data-state", i === 0 ? "open" : "later");
   await shot(page, "01-hq-baseline-offer.png", false);
 
   await card.getByTestId("skills-card-start").click();
@@ -110,7 +111,7 @@ test("final exam: baseline, three no-hint tickets, final check, certificate", as
   await expect(card).toHaveAttribute("data-state", "baseline-done");
   await expect(page.getByTestId("skills-card-score")).toHaveText("Baseline 5/12");
 
-  // ---------- the whole main story is done: the final exam opens ----------
+  // ---------- the whole main story is done: the final check is offered ----------
   await addSolved(page, onChain);
   for (const t of onChain) await expect(page.getByTestId(`room-${t.id}`)).toHaveAttribute("data-state", "done");
   const exam = page.getByTestId("final-exam");
@@ -118,7 +119,7 @@ test("final exam: baseline, three no-hint tickets, final check, certificate", as
   await expect(exam).toHaveAttribute("data-expanded", "true");
   await expect(page.getByTestId(`exam-room-${finals[0].id}`)).toHaveAttribute("data-state", "open");
   await expect(page.getByTestId(`exam-room-${finals[0].id}`)).toContainText("No hints");
-  await expect(page.getByTestId(`exam-room-${finals[1].id}`)).toHaveAttribute("data-state", "locked");
+  await expect(page.getByTestId(`exam-room-${finals[1].id}`)).toHaveAttribute("data-state", "later");
   await expect(page.getByTestId("today-card")).toContainText("Final exam");
   await expect(page.getByTestId("continue")).toHaveAttribute("href", new RegExp(`/ticket/${finals[0].id}/?$`));
   await expect(card).toHaveAttribute("data-state", "offer-final");
@@ -199,19 +200,15 @@ test("final exam: baseline, three no-hint tickets, final check, certificate", as
   expect(errors).toEqual([]);
 });
 
-test("the baseline can be skipped, and the exam is locked until the main story is done", async ({ page }) => {
+test("the baseline can be skipped; the exam opens any time, the certificate still needs the work", async ({ page }) => {
   await seedSolved(page, [onChain[0]]); // the baseline is offered after ticket 1
   await page.getByTestId("skills-card-skip").click();
   await expect(page.getByTestId("skills-card")).toHaveCount(0);
   expect((await readProgress(page)).skillsCheck.baselineSkipped).toBe(true);
 
-  // The final exam's first ticket waits for the last on-chain ticket.
+  // The final exam's first ticket opens straight away.
   await page.goto(ticketUrl(finals[0].id));
-  await expect(page.getByRole("heading", { name: /still in the backlog/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Go to previous ticket" })).toHaveAttribute(
-    "href",
-    new RegExp(`/ticket/${onChain[onChain.length - 1].id}/?$`),
-  );
+  await expect(page.getByText(/still in the backlog/)).toHaveCount(0);
   await page.goto("/certificate/");
   await expect(page.getByTestId("certificate-locked")).toBeVisible();
 

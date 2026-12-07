@@ -1,5 +1,9 @@
-// What unlocks what. Tickets open one after another inside a season; a season
-// (an office floor) opens once the nearest ON-CHAIN season before it is complete.
+// The suggested order. Every floor and ticket is OPEN from the first visit (the HQ, the
+// ticket page and the bounty board lock nothing): a serious learner goes where they need.
+// What follows describes the order the content suggests, which the HQ still uses to pick
+// each floor's "Up next" ticket, and which seasonReached uses to offer the final skills check.
+// Tickets follow one another inside a season; a season (an office floor) follows the
+// nearest ON-CHAIN season before it.
 // Off-chain seasons (season.yaml `chain: false`, e.g. the final exam) never gate
 // anything themselves, so adding a season before the final needs no code change.
 // A side quest (off-chain and not the final, e.g. the Bug Bounty board) is never
@@ -68,7 +72,7 @@ export function previousChainSeasonIndex(seasons: OrderSeason[], index: number):
 
 /**
  * The tickets that must all be solved before season `index` opens ([] = open from the start).
- * For a side floor: its openers, any ONE of which opens it (seasonOpen knows the difference).
+ * For a side floor: its openers, any ONE of which opens it (seasonReached knows the difference).
  */
 export function seasonGate(seasons: OrderSeason[], index: number): string[] {
   const season: Flags = seasons[index] ?? {};
@@ -78,8 +82,11 @@ export function seasonGate(seasons: OrderSeason[], index: number): string[] {
   return prev === -1 ? [] : seasons[prev].tickets.map((t) => t.id);
 }
 
-/** Is season `index` open? A side floor: any of its openers solved; anything else: its whole gate. */
-export function seasonOpen(seasons: OrderSeason[], index: number, isSolved: (ticketId: string) => boolean): boolean {
+/**
+ * Has the learner reached season `index` in the suggested order? A side floor: any of its
+ * openers solved; anything else: its whole gate. (Not a lock: every season is open.)
+ */
+export function seasonReached(seasons: OrderSeason[], index: number, isSolved: (ticketId: string) => boolean): boolean {
   const season: Flags = seasons[index] ?? {};
   if (isSideFloor(season) && season.opensAtStart) return true;
   const gate = seasonGate(seasons, index);

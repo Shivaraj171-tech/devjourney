@@ -69,29 +69,28 @@ test("content: 8 lesson tickets on a side floor opened by the end of Season 1", 
   for (const t of lab.tickets) expect(t.questions.length).toBeGreaterThanOrEqual(2);
 });
 
-test("HQ: the lab is locked until Season 1 is done, then opens; it never blocks the final exam", async ({ page }) => {
+test("HQ: the lab is open from the first visit; it never blocks the final exam", async ({ page }) => {
   const errors = trackPageErrors(page);
   await seedSolved(page, season1.slice(0, 9));
   await page.goto("/");
   const floor = page.getByTestId("side-floor-s40");
   await expect(floor).toBeVisible();
-  await expect(floor).toHaveAttribute("data-state", "locked");
+  await expect(floor).toHaveAttribute("data-state", "open");
   await expect(floor.getByRole("heading").first()).toContainText("Robotics Lab");
-  await expect(floor).toContainText("8 tickets. Opens after Floor 1");
+  await expect(floor).toContainText("0/8 merged");
   await expect(floor.locator("[data-testid^=lab-room-]")).toHaveCount(8);
   // The story floors are unchanged: rooms only for on-chain tickets.
   await expect(page.locator("[data-testid^=room-]")).toHaveCount(onChain.length);
-  // A locked lab ticket says why.
+  // A lab ticket opens before Season 1 is done.
   await page.goto(ticketUrl("s40-t01"));
-  await expect(page.getByText(/still in the backlog/)).toBeVisible();
-  await expect(page.getByTestId("locked-reason")).toContainText("The Robotics Lab opens once you've merged ticket #");
+  await expect(page.getByText(/still in the backlog/)).toHaveCount(0);
 
   await seedSolved(page, season1);
   await page.goto("/");
   await expect(floor).toHaveAttribute("data-state", "open");
   await expect(page.getByTestId("lab-room-s40-t01")).toHaveAttribute("data-state", "open");
-  await expect(page.getByTestId("lab-room-s40-t02")).toHaveAttribute("data-state", "locked");
-  await expect(page.getByTestId("final-exam")).toHaveAttribute("data-state", "locked");
+  await expect(page.getByTestId("lab-room-s40-t02")).toHaveAttribute("data-state", "later");
+  await expect(page.getByTestId("final-exam")).toHaveAttribute("data-state", "open");
   await floor.getByRole("button", { name: /Robotics Lab/ }).click(); // unfold it
   await expect(floor).toHaveAttribute("data-expanded", "true");
   await floor.screenshot({ path: join(SHOTS, "robotics-hq-floor.png") });

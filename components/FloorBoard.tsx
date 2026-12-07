@@ -22,7 +22,8 @@ export const TICKET_TYPE: Record<TicketType, { icon: IconName; label: string }> 
   read: { icon: "recipe", label: "Read the code" },
 };
 
-export type RoomState = "done" | "open" | "locked";
+/** "later": open now, but further down the suggested order (listed in the floor's backlog). */
+export type RoomState = "done" | "open" | "later" | "locked";
 export type Room = {
   ticket: TicketSummary;
   state: RoomState;
@@ -67,7 +68,7 @@ export default function FloorBoard({ floor, season, rooms, floorOpen, expanded, 
   const exam = season.final;
   const done = rooms.filter((r) => r.state === "done");
   const next = rooms.filter((r) => r.state === "open");
-  const backlog = rooms.filter((r) => r.state === "locked");
+  const backlog = rooms.filter((r) => r.state === "later" || r.state === "locked");
   const allDone = done.length === rooms.length;
   const boardId = `${testId ?? `floor-${floor}`}-board`;
   const gate = gateText ?? `Floor ${gateFloor}`;
@@ -219,7 +220,7 @@ function RoomRow({ room, big = false, exam = false, prefix, hidden = false }: { 
   const idea = exam ? "No hints, no lesson" : conceptLabel(room.ticket.newConcept);
   const { ticket: t, state, fresh } = room;
   const type = TICKET_TYPE[t.type];
-  const stateText = state === "done" ? "Merged" : state === "open" ? "Up next" : "Locked";
+  const stateText = state === "done" ? "Merged" : state === "open" ? "Up next" : state === "later" ? "Open, later in the suggested order" : "Locked";
 
   const body = big ? (
     <div className="relative border-l-4 border-signal py-2 pr-2 pl-4 transition-colors hover:bg-slate-800/40">
@@ -257,7 +258,7 @@ function RoomRow({ room, big = false, exam = false, prefix, hidden = false }: { 
           )}
         </div>
       </div>
-      {state !== "open" && <Icon name={state === "done" ? "spike" : "lock"} className={`h-5 w-5 ${state === "done" ? "text-pass" : "text-slate-300"}`} />}
+      {(state === "done" || state === "locked") && <Icon name={state === "done" ? "spike" : "lock"} className={`h-5 w-5 ${state === "done" ? "text-pass" : "text-slate-300"}`} />}
       <span className="sr-only">({stateText})</span>
     </div>
   );
