@@ -221,12 +221,28 @@ function buildStatic(arm: Arm2R, proj: Projection): Static {
   };
 }
 
-export default function Arm2RExplorer({ item }: { item: Explore2RItem }) {
+/** A spot on the floor the learner is asked to reach (position mode). */
+export type Arm2RGoal = { id: string; at: V2; label: string; reached?: boolean };
+
+type Props = {
+  item: Explore2RItem;
+  /** "jacobian" (default) draws J, the ellipse and det J; "position" shows only where the elbow and hand are. */
+  mode?: "jacobian" | "position";
+  /** When this changes, the arm moves to it (radians). */
+  pose?: V2;
+  /** Called with each pose the learner sets (radians). */
+  onPose?: (q: V2) => void;
+  /** Floor targets drawn as rings (position mode). */
+  goals?: Arm2RGoal[];
+};
+
+export default function Arm2RExplorer({ item, mode = "jacobian", pose, onPose, goals = [] }: Props) {
+  const positionOnly = mode === "position";
   const arm = useMemo<Arm2R>(() => ({ l1: item.lengths[0], l2: item.lengths[1] }), [item.lengths]);
   const reduced = useReducedMotion();
   const ids = useId();
-  const [shown, setQ] = useState<V2>(item.start);
-  const [target, setTarget] = useState<V2>(item.start);
+  const [shown, setQ] = useState<V2>(pose ?? item.start);
+  const [target, setTarget] = useState<V2>(pose ?? item.start);
   const dragging = useRef(false);
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -240,6 +256,21 @@ export default function Arm2RExplorer({ item }: { item: Explore2RItem }) {
     return fitProjection(pts, W, H, { pad: 10 });
   }, [arm]);
   const still = useMemo(() => buildStatic(arm, proj), [arm, proj]);
+
+  // A pose from outside (a parent moving the arm) replaces the learner's.
+  const poseKey = pose ? `${pose[0]},${pose[1]}` : "";
+  const [seenPose, setSeenPose] = useState(poseKey);
+  if (poseKey !== seenPose) {
+    setSeenPose(poseKey);
+    if (pose) setTarget(pose);
+  }
+  const onPoseRef = useRef(onPose);
+  useEffect(() => {
+    onPoseRef.current = onPose;
+  });
+  useEffect(() => {
+    onPoseRef.current?.(target);
+  }, [target]);
 
   // Calm follow towards the target; reduced motion jumps straight there.
   useEffect(() => {
@@ -268,7 +299,12 @@ export default function Arm2RExplorer({ item }: { item: Explore2RItem }) {
   const j = jacobian(arm, q);
   const d = det2(j);
   const [s1, s2] = singularValues(j);
-  const { tip } = fk(arm, q);
+  const { tip, elbow } = fk(arm, q);
+  const goalRings = goals.map((g) => ({
+    ...g,
+    ring: floor(circleRing(g.at[0], g.at[1], 0.035, 32) as V2[], 0, proj, true),
+    labelAt: iso(K([g.at[0], g.at[1] + 0.07, 0]), proj),
+  }));
   const cond = conditionOf(arm, q);
   const moving = Math.abs(wrap(target[0] - q[0])) + Math.abs(target[1] - q[1]) >= 1e-4;
   const scene = buildScene(arm, q, j, item.speed, proj);
@@ -283,7 +319,9 @@ export default function Arm2RExplorer({ item }: { item: Explore2RItem }) {
     setTarget(ik(arm, want, target[1] < 0 ? -1 : 1));
   };
 
-  const summary = `Arm at q1 ${f0(deg(q[0]))}°, q2 ${f0(deg(q[1]))}°. Tip at (${f3(tip[0])}, ${f3(tip[1])}) m. det J ${f3(d)} m². ${
+  const summary = positionOnly
+    ? `Arm at q1 ${f0(deg(q[0]))}°, q2 ${f0(deg(q[1]))}°. Elbow at (${f3(elbow[0])}, ${f3(elbow[1])}) m. Hand at (${f3(tip[0])}, ${f3(tip[1])}) m.`
+    : `Arm at q1 ${f0(deg(q[0]))}°, q2 ${f0(deg(q[1]))}°. Tip at (${f3(tip[0])}, ${f3(tip[1])}) m. det J ${f3(d)} m². ${
     cond === "singular" ? "Singular: the tip cannot move along the arm." : cond === "near" ? "Close to a singularity: the ellipse is thin." : ""
   }`;
 
@@ -292,7 +330,9 @@ export default function Arm2RExplorer({ item }: { item: Explore2RItem }) {
     { label: "q2 (joint 2, from link 1)", idx: 1 },
   ];
 
-  const poses: { label: string; q: V2 }[] = [
+  const poses: { label: string; q: V2 }[] = positionOnly
+    ? [{ label: "Back to the start", q: item.start }]
+    : [
     { label: "This problem (30°, 60°)", q: [rad(30), rad(60)] },
     { label: "Best elbow (q2 = 90°)", q: [target[0], rad(90) * (target[1] < 0 ? -1 : 1)] },
     { label: "Nearly straight (q2 = 4°)", q: [target[0], rad(4) * (target[1] < 0 ? -1 : 1)] },
@@ -333,10 +373,22 @@ export default function Arm2RExplorer({ item }: { item: Explore2RItem }) {
         <text className="iso-label" x={scene.q1Label[0]} y={scene.q1Label[1]} textAnchor="middle" dominantBaseline="middle">
           q1
         </text>
-        {/* On the floor, under the tip: the velocity ellipse and J's two columns. */}
-        <path className="iso-line iso-ellipse" data-testid="explore2r-ellipse" d={scene.ellipse} />
-        <path className="iso-line iso-col1" d={scene.col1} />
-        <path className="iso-line iso-col2" d={scene.col2} />
+        {goalRings.map((g) => (
+          <g key={g.id} data-testid={`explore2r-goal-${g.id}`} data-reached={g.reached ? "" : undefined}>
+            <path className="iso-line" data-tone={g.reached ? "hi" : "mid"} data-dashed={g.reached ? undefined : ""} d={g.ring} />
+            <text className="iso-label" x={g.labelAt[0]} y={g.labelAt[1]} textAnchor="middle" dominantBaseline="middle">
+              {g.reached ? `${g.label} ✓` : g.label}
+            </text>
+          </g>
+        ))}
+        {!positionOnly && (
+          <>
+            {/* On the floor, under the tip: the velocity ellipse and J's two columns. */}
+            <path className="iso-line iso-ellipse" data-testid="explore2r-ellipse" d={scene.ellipse} />
+            <path className="iso-line iso-col1" d={scene.col1} />
+            <path className="iso-line iso-col2" d={scene.col2} />
+          </>
+        )}
         <path className="iso-line" data-tone="mid" data-dotted="" d={scene.plumb} />
         <circle className="iso-dot" cx={scene.tipDot[0]} cy={scene.tipDot[1]} r={2.2} />
         <Solid paths={scene.base} tone="hi" />
@@ -355,6 +407,10 @@ export default function Arm2RExplorer({ item }: { item: Explore2RItem }) {
         </text>
       </svg>
 
+      {positionOnly ? (
+        <p className="mt-1 text-xs text-slate-400">Drag the hand, or use the sliders.</p>
+      ) : (
+        <>
       <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-300" aria-label="What the floor drawings mean">
         <li className="flex items-center gap-1.5">
           <svg className="h-2.5 w-4" viewBox="0 0 16 10" aria-hidden="true">
@@ -376,6 +432,8 @@ export default function Arm2RExplorer({ item }: { item: Explore2RItem }) {
         </li>
       </ul>
       <p className="mt-1 text-xs text-slate-400">All drawn for joint speeds of {item.speed} rad/s. Drag the tool tip, or use the sliders.</p>
+        </>
+      )}
 
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <div className="space-y-2">
@@ -395,7 +453,7 @@ export default function Arm2RExplorer({ item }: { item: Explore2RItem }) {
                   max={180}
                   step={1}
                   value={value}
-                  aria-valuetext={`${value} degrees. det J ${f3(det2(jacobian(arm, target)))}`}
+                  aria-valuetext={positionOnly ? `${value} degrees` : `${value} degrees. det J ${f3(det2(jacobian(arm, target)))}`}
                   data-testid={`explore2r-q${idx + 1}`}
                   onChange={(e) => {
                     const v = rad(Number(e.currentTarget.value));
@@ -428,6 +486,18 @@ export default function Arm2RExplorer({ item }: { item: Explore2RItem }) {
           </div>
         </div>
 
+        {positionOnly ? (
+          <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1 text-sm" data-testid="explore2r-readout">
+            <dt className="text-slate-400">Elbow</dt>
+            <dd className="num text-slate-100" data-testid="explore2r-elbow">
+              ({f3(elbow[0])}, {f3(elbow[1])}) m
+            </dd>
+            <dt className="text-slate-400">Hand</dt>
+            <dd className="num text-slate-100" data-testid="explore2r-tip">
+              ({f3(tip[0])}, {f3(tip[1])}) m
+            </dd>
+          </dl>
+        ) : (
         <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1 text-sm" data-testid="explore2r-readout">
           <dt className="text-slate-400">Tip</dt>
           <dd className="num text-slate-100">
@@ -451,7 +521,9 @@ export default function Arm2RExplorer({ item }: { item: Explore2RItem }) {
             half-axes {f3(s1 * item.speed)} and {f3(s2 * item.speed)} m/s
           </dd>
         </dl>
+        )}
       </div>
+      {!positionOnly && (
       <p className="mt-2 text-sm text-slate-200" data-testid="explore2r-note">
         {cond === "singular"
           ? "Singular: the two columns line up, the ellipse is a line, and no joint speeds can move the tip along the arm."
@@ -459,6 +531,7 @@ export default function Arm2RExplorer({ item }: { item: Explore2RItem }) {
             ? "Close to a singularity: the ellipse is thin. Moving the tip across its short axis needs very fast joints."
             : "Well away from a singularity: the tip can move in any direction. Turn q1 and watch det J: it doesn't change."}
       </p>
+      )}
     </div>
   );
 }

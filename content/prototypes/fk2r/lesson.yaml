@@ -1,0 +1,164 @@
+# Phase 0 prototype: one idea (two-link forward kinematics) in the five-step shape
+# Touch, Predict, Explain, Code, Recall, with two dials (explanation depth, task size).
+# Numbers here are checked against solution/ by scripts/tests/test_prototype.py.
+id: fk2r
+title: "Where is Grabby's hand?"
+idea: "Forward kinematics of a two-link arm"
+lengths: [0.5, 0.4]
+
+intro: >
+  Grabby is a robot arm with two links: an upper arm 0.5 m long and a forearm
+  0.4 m long. Two motors turn the joints. Today's question: if you know both
+  joint angles, where exactly is Grabby's hand?
+
+touch:
+  prompt: >
+    Drag Grabby's hand, or use the two sliders. Watch the numbers under the arm.
+    Then try the two goals below. There is nothing to read yet.
+  tolerance: 0.03
+  goals:
+    - id: up
+      text: "Point the whole arm straight up."
+      tip: [0.0, 0.9]
+    - id: ell
+      text: "Make an L: upper arm flat along x, forearm pointing straight up."
+      tip: [0.5, 0.4]
+
+predict:
+  prompt: >
+    Before any code runs: where will the hand be? Pick an answer, then watch
+    Grabby move there.
+  questions:
+    - id: p1
+      q: [90, 0]
+      ask: "q1 = 90°, q2 = 0°. Where is the hand?"
+      choices: ["(0, 0.9)", "(0.9, 0)", "(0.5, 0.4)"]
+      answer: 0
+      tip: [0.0, 0.9]
+      explain: "Both links point the same way, straight up, so the hand is 0.5 + 0.4 = 0.9 m above the base."
+    - id: p2
+      q: [0, 90]
+      ask: "q1 = 0°, q2 = 90°. Where is the hand?"
+      choices: ["(0.9, 0)", "(0.5, 0.4)", "(0.4, 0.5)"]
+      answer: 1
+      tip: [0.5, 0.4]
+      explain: "The upper arm lies along x and ends at (0.5, 0). The forearm turns 90° from it and points up, adding 0.4 to y."
+    - id: p3
+      q: [90, 90]
+      ask: "q1 = 90°, q2 = 90°. Where is the hand?"
+      choices: ["(0.5, 0.4)", "(0, 0.9)", "(-0.4, 0.5)"]
+      answer: 2
+      tip: [-0.4, 0.5]
+      explain: "q2 is measured from the upper arm, not from the x axis. The upper arm points up, so the forearm points 90 + 90 = 180°: straight back to the left."
+
+explain:
+  idea: |
+    **Walk the arm like a path.**
+
+    Stand at the base. Face the direction of angle **q1** and walk 0.5 m: you are at the elbow.
+
+    Now turn by **q2** more (q2 is measured from the upper arm, not from the floor) and walk 0.4 m: you are at the hand.
+
+    So the forearm's direction is **q1 + q2**. That one fact is what most people get wrong the first time.
+  maths: |
+    Walking a length L in direction θ moves you L cos θ along x and L sin θ along y.
+
+    The elbow is one walk from the base:
+
+    ```
+    elbow = (L1 cos q1,  L1 sin q1)
+    ```
+
+    The hand is one more walk from the elbow, in direction q1 + q2:
+
+    ```
+    x = L1 cos q1 + L2 cos(q1 + q2)
+    y = L1 sin q1 + L2 sin(q1 + q2)
+    ```
+
+    Check it on q1 = 90°, q2 = 90°: x = 0.5·0 + 0.4·cos 180° = -0.4 and y = 0.5·1 + 0.4·sin 180° = 0.5.
+
+    Angles go into Python's `math.cos` in **radians**: use `math.radians(90)`, not `90`.
+  proof: |
+    Give each joint its own frame. Frame 1 turns by q1 about the base; frame 2 sits L1 along frame 1's x axis and turns by q2 more. As 3x3 homogeneous transforms in the plane:
+
+    ```
+    T01 = Rot(q1)          T12 = Trans(L1, 0) · Rot(q2)          T2h = Trans(L2, 0)
+    ```
+
+    The hand in base coordinates is the last column of T01 · T12 · T2h. Two rotations in a row add their angles, Rot(q1) · Rot(q2) = Rot(q1 + q2), which follows from the angle-sum identities:
+
+    ```
+    cos q1 cos q2 - sin q1 sin q2 = cos(q1 + q2)
+    sin q1 cos q2 + cos q1 sin q2 = sin(q1 + q2)
+    ```
+
+    Multiplying out, the translation column is
+
+    ```
+    x = L1 cos q1 + L2 cos(q1 + q2)
+    y = L1 sin q1 + L2 sin(q1 + q2)
+    ```
+
+    which is the walking picture written as matrices. The same product, one transform per joint, gives forward kinematics for any number of joints: it is how Module 2 handles the six-joint UR arm.
+  primer: |
+    **Sine and cosine in one minute.** Picture a stick of length 1 turned by angle θ from the x axis. Its shadow on the x axis is **cos θ** long; its shadow on the y axis is **sin θ** long. A stick of length L casts shadows L cos θ and L sin θ.
+
+    | θ | cos θ | sin θ |
+    | --- | --- | --- |
+    | 0° | 1 | 0 |
+    | 90° | 0 | 1 |
+    | 180° | -1 | 0 |
+
+    Drag Grabby's upper arm round and watch the elbow's x and y: they trace out exactly these shadows.
+
+code:
+  file: grabby/arm.py
+  tasks:
+    change:
+      label: "Change a number"
+      brief: >
+        Rosa fitted Grabby with a new forearm this morning, and now every pick
+        lands short. The code is right except for one number that still describes
+        the old forearm. Find it and change it.
+    fix:
+      label: "Fix a function"
+      brief: >
+        Byte wrote `forward()`. It is right whenever the shoulder is at 0°, and
+        wrong everywhere else. Find the line and fix it.
+    write:
+      label: "Write it yourself"
+      brief: >
+        `elbow()` and `forward()` are empty. Write both so Grabby knows where its
+        hand is for any two joint angles (in radians).
+
+recall:
+  delay_days: 2
+  intro: >
+    Two days ago you worked out where Grabby's hand is. Four quick questions,
+    no notes. Not sure is a fine answer.
+  questions:
+    - id: r1
+      kind: number
+      ask: "Grabby's links are 0.5 m and 0.4 m. q1 = 90°, q2 = -90°. What is the hand's x, in metres?"
+      answer: 0.4
+    - id: r2
+      kind: choice
+      ask: "Why does the forearm use cos(q1 + q2) and not cos(q2)?"
+      choices:
+        - "q2 is measured from the upper arm, so the forearm's direction is q1 + q2"
+        - "Python's cos needs both angles added together"
+        - "q1 + q2 is the length of the forearm"
+      answer: 0
+    - id: r3
+      kind: choice
+      ask: "What does `math.cos(90)` give in Python?"
+      choices:
+        - "About -0.448, because 90 is read as radians"
+        - "0, the cosine of 90 degrees"
+        - "An error, because 90 has no units"
+      answer: 0
+    - id: r4
+      kind: number
+      ask: "Same arm. q1 = 30°, q2 = 60°. What is the hand's y, in metres?"
+      answer: 0.65
