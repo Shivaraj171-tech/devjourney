@@ -12,6 +12,7 @@ function mean(xs: number[]): string {
 
 export default function PrototypeResults() {
   const [text, setText] = useState("");
+  const [only, setOnly] = useState("all");
   const sessions = decodeMany(text);
   // The same tester may send a code twice (after Code, after Recall): keep the latest of each.
   const latest = new Map<string, (typeof sessions)[number]>();
@@ -20,7 +21,9 @@ export default function PrototypeResults() {
     const prev = latest.get(key);
     if (!prev || prev.events.length <= s.events.length) latest.set(key, s);
   }
-  const rows: Summary[] = [...latest.values()].map(summarise);
+  const all: Summary[] = [...latest.values()].map(summarise);
+  const lessons = [...new Set(all.map((r) => r.lesson))].sort();
+  const rows = only === "all" ? all : all.filter((r) => r.lesson === only);
   const byOrder = (o: "touch" | "read") => rows.filter((r) => r.order === o);
 
   return (
@@ -40,6 +43,19 @@ export default function PrototypeResults() {
         data-testid="results-input"
         className="num mt-3 w-full rounded border border-slate-600 bg-transparent p-2 text-xs text-slate-200"
       />
+      {lessons.length > 1 && (
+        <label className="mt-2 block text-sm text-slate-300">
+          Lesson{" "}
+          <select value={only} onChange={(e) => setOnly(e.currentTarget.value)} data-testid="results-lesson" className="rounded border border-slate-600 bg-transparent px-2 py-1 text-slate-100">
+            <option value="all">All lessons</option>
+            {lessons.map((l) => (
+              <option key={l} value={l}>
+                {l}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <p className="mt-2 text-sm text-slate-300" data-testid="results-count">
         {rows.length} tester{rows.length === 1 ? "" : "s"} ({byOrder("touch").length} touch first, {byOrder("read").length} read first).
       </p>
@@ -51,6 +67,7 @@ export default function PrototypeResults() {
               <thead className="text-xs text-slate-400">
                 <tr>
                   <th className="py-1 pr-3">Tester</th>
+                  <th className="pr-3">Lesson</th>
                   <th className="pr-3">Group</th>
                   <th className="pr-3">Order</th>
                   {STEPS.map((s) => (
@@ -74,6 +91,7 @@ export default function PrototypeResults() {
                 {rows.map((r, i) => (
                   <tr key={i} className="border-t border-rule">
                     <td className="py-1 pr-3">{r.nickname}</td>
+                    <td className="pr-3">{r.lesson}</td>
                     <td className="pr-3">{r.group}</td>
                     <td className="pr-3">{r.order}</td>
                     {STEPS.map((s) => (

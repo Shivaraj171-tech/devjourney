@@ -5,6 +5,8 @@ id: fk2r
 title: "Where is Grabby's hand?"
 idea: "Forward kinematics of a two-link arm"
 lengths: [0.5, 0.4]
+# A step-by-step maths figure in the Explain step (components/prototype/FkMathExplainer.tsx).
+explainer: fk
 
 intro: >
   Grabby is a robot arm with two links: an upper arm 0.5 m long and a forearm

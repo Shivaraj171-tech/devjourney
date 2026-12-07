@@ -37,6 +37,8 @@ export type ProtoSession = {
 
 export const STORAGE_KEY = "devjourney:prototype:v1";
 export const CODE_PREFIX = "DJP0.";
+/** Where one lesson's session is kept. The first lesson keeps the original key, so testers who started it keep their progress. */
+export const storageKey = (lesson: string) => (lesson === "fk2r" ? STORAGE_KEY : `${STORAGE_KEY}:${lesson}`);
 const DAY = 86_400_000;
 
 /** Step order for each arm of the comparison: touch first (the bet) or read first. */
@@ -79,6 +81,7 @@ export function recallOpen(s: ProtoSession, delayDays: number, now: number, test
 }
 
 export type Summary = {
+  lesson: string;
   nickname: string;
   group: Group;
   order: Order;
@@ -120,6 +123,7 @@ export function summarise(s: ProtoSession): Summary {
   for (const e of s.events) if (e.k === "recall" && !recall.has(e.id)) recall.set(e.id, e);
   const lastTask = tasks.at(-1);
   return {
+    lesson: s.lesson,
     nickname: s.nickname,
     group: s.group,
     order: s.order,

@@ -117,3 +117,12 @@ If the result is unclear, which is likely with this few people, run a second rou
 - [ ] Check the page on the device type most testers will use.
 - [ ] Decide how testers send you their code (a message is fine).
 - [ ] Print or copy the "What to watch" list for your notes.
+
+## Lesson 2 and the Level 1 page
+
+Level 1 now has a second lesson in the same shape, inverse kinematics
+(`/prototype/ik2r/`), and a page listing both (`/prototype/`). Lesson 2 keeps its
+own progress, so a tester can do both. If you test it, use the same order links
+(`?order=touch` or `?order=read`) and the same results page: it has a Lesson column
+and a filter. Treat lesson 2 as a second, separate small test, not more data for
+lesson 1.

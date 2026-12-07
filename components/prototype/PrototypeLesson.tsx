@@ -4,10 +4,12 @@
 // and how big the coding task is. Everything a tester does is logged in this browser
 // only (lib/prototype/session.ts); at the end they copy a results code and send it back.
 // Hosts can fix the step order with ?order=touch|read; ?tester=1 opens Recall early.
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Arm2RExplorer, { type Arm2RGoal } from "@/components/Arm2RExplorer";
 import CodeEditor from "@/components/CodeEditor";
 import FkMathExplainer from "@/components/prototype/FkMathExplainer";
+import IkMathExplainer from "@/components/prototype/IkMathExplainer";
 import LabViewer from "@/components/LabViewer";
 import Markdown from "@/components/Markdown";
 import TestResults from "@/components/TestResults";
@@ -17,7 +19,6 @@ import { fk, rad, type V2 } from "@/lib/lab/arm2r";
 import type { Explore2RItem } from "@/lib/lab/viz";
 import type { ProtoLesson } from "@/lib/prototype/load";
 import {
-  STORAGE_KEY,
   addEvent,
   defaultDials,
   encodeSession,
@@ -26,6 +27,7 @@ import {
   recallDueAt,
   recallOpen,
   stepOrder,
+  storageKey,
   type Depth,
   type Group,
   type ProtoEvent,
@@ -63,30 +65,32 @@ const btnMain = "rounded-lg bg-signal px-4 py-2 text-sm font-bold text-slate-950
 
 function readSaved(lessonId: string): ProtoSession | null {
   try {
-    const s = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as ProtoSession | null;
+    const s = JSON.parse(localStorage.getItem(storageKey(lessonId)) ?? "null") as ProtoSession | null;
     return s && s.v === 1 && s.lesson === lessonId ? s : null;
   } catch {
     return null;
   }
 }
 
-export default function Fk2rLesson({ lesson }: { lesson: ProtoLesson }) {
+type NextLesson = { id: string; title: string } | null;
+
+export default function PrototypeLesson({ lesson, next = null }: { lesson: ProtoLesson; next?: NextLesson }) {
   const isClient = useIsClient();
   // Everything below reads localStorage and the URL, so it renders in the browser only.
   if (!isClient) return <p className="mx-auto max-w-3xl px-4 py-6 text-slate-300">Loading the prototype…</p>;
-  return <Lesson lesson={lesson} />;
+  return <Lesson lesson={lesson} nextLesson={next} />;
 }
 
-function Lesson({ lesson }: { lesson: ProtoLesson }) {
+function Lesson({ lesson, nextLesson }: { lesson: ProtoLesson; nextLesson: NextLesson }) {
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
   const tester = params.get("tester") === "1";
   const [session, setSession] = useState<ProtoSession | null>(() => readSaved(lesson.id));
 
   const save = useCallback((s: ProtoSession | null) => {
     setSession(s);
-    if (s) localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
-    else localStorage.removeItem(STORAGE_KEY);
-  }, []);
+    if (s) localStorage.setItem(storageKey(lesson.id), JSON.stringify(s));
+    else localStorage.removeItem(storageKey(lesson.id));
+  }, [lesson.id]);
 
   if (!session) {
     const start = (nickname: string, group: Group) => {
@@ -96,7 +100,7 @@ function Lesson({ lesson }: { lesson: ProtoLesson }) {
     };
     return <Setup lesson={lesson} onStart={start} />;
   }
-  return <Steps lesson={lesson} session={session} save={save} tester={tester} />;
+  return <Steps lesson={lesson} session={session} save={save} tester={tester} nextLesson={nextLesson} />;
 }
 
 function Setup({ lesson, onStart }: { lesson: ProtoLesson; onStart: (nickname: string, group: Group) => void }) {
@@ -150,7 +154,19 @@ function Setup({ lesson, onStart }: { lesson: ProtoLesson; onStart: (nickname: s
   );
 }
 
-function Steps({ lesson, session, save, tester }: { lesson: ProtoLesson; session: ProtoSession; save: (s: ProtoSession | null) => void; tester: boolean }) {
+function Steps({
+  lesson,
+  session,
+  save,
+  tester,
+  nextLesson,
+}: {
+  lesson: ProtoLesson;
+  session: ProtoSession;
+  save: (s: ProtoSession | null) => void;
+  tester: boolean;
+  nextLesson: NextLesson;
+}) {
   const order = stepOrder(session.order);
   const lastOpened = [...session.events].reverse().find((e): e is Extract<ProtoEvent, { k: "step" }> => e.k === "step");
   const [step, setStep] = useState<Step>(lastOpened?.step ?? order[0]);
@@ -217,6 +233,14 @@ function Steps({ lesson, session, save, tester }: { lesson: ProtoLesson; session
       {step === "code" && (
         <p className="mt-6 text-sm text-slate-300">
           {session.solvedAt ? "Done for today. " : ""}The last step, Recall, opens two days after you get every check green. Come back to this page then, in the same browser.
+        </p>
+      )}
+      {session.solvedAt && nextLesson && (
+        <p className="mt-3 text-sm text-slate-200" data-testid="proto-next-lesson">
+          Ready for more?{" "}
+          <Link href={`/prototype/${nextLesson.id}/`} className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4">
+            Next lesson: {nextLesson.title}
+          </Link>
         </p>
       )}
 
@@ -350,9 +374,13 @@ function Explain({ lesson, session, log }: StepProps) {
           ))}
         </div>
       </fieldset>
-      {depth !== "idea" && (
+      {lesson.explainer && depth !== "idea" && (
         <div className="mt-4">
-          <FkMathExplainer lengths={lesson.lengths} onStep={(step) => log({ k: "explainer", step })} />
+          {lesson.explainer === "fk" ? (
+            <FkMathExplainer lengths={lesson.lengths} onStep={(step) => log({ k: "explainer", step })} />
+          ) : (
+            <IkMathExplainer lengths={lesson.lengths} onStep={(step) => log({ k: "explainer", step })} />
+          )}
         </div>
       )}
       <div className="mt-4 text-slate-200" data-testid="proto-explain-body">
