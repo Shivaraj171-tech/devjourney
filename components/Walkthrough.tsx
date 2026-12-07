@@ -94,13 +94,6 @@ export default function Walkthrough({ ticketId, walk, solved, onComplete }: Prop
           />
         )}
         <p className="text-sm text-slate-300">
-          New to this topic?{" "}
-          <Link href={`/exam-room/listen/#${ticketId}`} className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4" data-testid="walk-listen-first">
-            Listen to its two-minute episode
-          </Link>{" "}
-          first.
-        </p>
-        <p className="text-sm text-slate-300">
           Work each step out on paper first, then type the result. Numbers can be decimals or exact forms like <code>sqrt(3)/2</code> or <code>pi/4</code>.
         </p>
 
@@ -154,10 +147,6 @@ export default function Walkthrough({ ticketId, walk, solved, onComplete }: Prop
               Lock it in:{" "}
               <Link href={`/exam-room/cards/#${ticketId}`} className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4" data-testid="walk-cards">
                 this topic&apos;s flashcards
-              </Link>{" "}
-              or{" "}
-              <Link href={`/exam-room/listen/#${ticketId}`} className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4" data-testid="walk-listen">
-                listen to it
               </Link>
               .
             </p>
