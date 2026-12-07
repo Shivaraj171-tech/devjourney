@@ -476,3 +476,78 @@ p, li {
 @media (prefers-reduced-motion: reduce) {
   .gb * { animation: none !important; }
 }
+
+/* ---------- Isometric "how it works" figures (components/Arm2RExplorer.tsx) ----------
+   Classes after the Anatomy kit's iso.css (github.com/wheresryan22/anatomy, MIT),
+   recoloured to the steel tokens. Hairlines, flat paper faces, four side shades. */
+.iso {
+  --iso-paper: oklch(19% 0.013 235);
+  --iso-top: oklch(23% 0.014 235);
+  --iso-shade-0: oklch(14% 0.012 235);
+  --iso-shade-1: oklch(16% 0.012 235);
+  --iso-shade-2: oklch(18% 0.012 235);
+  --iso-shade-3: oklch(20.5% 0.013 235);
+  --iso-hi: oklch(86% 0.012 230);
+  --iso-mid: oklch(60% 0.016 232);
+  --iso-lo: oklch(42% 0.016 234);
+  --iso-faint: oklch(32% 0.015 235);
+  --iso-ellipse: var(--dj-signal);
+  --iso-col1: var(--color-cyan-400);
+  --iso-col2: oklch(80% 0.13 75);
+  --iso-q: oklch(80% 0.1 300);
+}
+:root[data-theme="light"] .iso {
+  --iso-paper: oklch(99.4% 0.002 230);
+  --iso-top: oklch(100% 0 0);
+  --iso-shade-0: oklch(84% 0.008 235);
+  --iso-shade-1: oklch(88% 0.007 235);
+  --iso-shade-2: oklch(92% 0.006 235);
+  --iso-shade-3: oklch(95.5% 0.005 235);
+  --iso-hi: oklch(26% 0.02 240);
+  --iso-mid: oklch(52% 0.02 235);
+  --iso-lo: oklch(70% 0.014 235);
+  --iso-faint: oklch(84% 0.01 235);
+  --iso-ellipse: oklch(52% 0.15 135);
+  --iso-col1: oklch(50% 0.1 230);
+  --iso-col2: oklch(55% 0.14 60);
+  --iso-q: oklch(48% 0.14 300);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .iso {
+    --iso-paper: oklch(99.4% 0.002 230);
+    --iso-top: oklch(100% 0 0);
+    --iso-shade-0: oklch(84% 0.008 235);
+    --iso-shade-1: oklch(88% 0.007 235);
+    --iso-shade-2: oklch(92% 0.006 235);
+    --iso-shade-3: oklch(95.5% 0.005 235);
+    --iso-hi: oklch(26% 0.02 240);
+    --iso-mid: oklch(52% 0.02 235);
+    --iso-lo: oklch(70% 0.014 235);
+    --iso-faint: oklch(84% 0.01 235);
+    --iso-ellipse: oklch(52% 0.15 135);
+    --iso-col1: oklch(50% 0.1 230);
+    --iso-col2: oklch(55% 0.14 60);
+    --iso-q: oklch(48% 0.14 300);
+  }
+}
+.iso-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.iso-svg path, .iso-svg circle { vector-effect: non-scaling-stroke; }
+.iso-fill { fill: var(--iso-paper); stroke: none; }
+.iso-shade, .iso-top { stroke: none; }
+.iso-shade[data-shade="0"] { fill: var(--iso-shade-0); }
+.iso-shade[data-shade="1"] { fill: var(--iso-shade-1); }
+.iso-shade[data-shade="2"] { fill: var(--iso-shade-2); }
+.iso-shade[data-shade="3"] { fill: var(--iso-shade-3); }
+.iso-top { fill: var(--iso-top); }
+.iso-line { fill: none; stroke: var(--iso-lo); stroke-width: 0.8px; stroke-linecap: round; stroke-linejoin: round; }
+.iso-line[data-tone="hi"] { stroke: var(--iso-hi); }
+.iso-line[data-tone="mid"] { stroke: var(--iso-mid); }
+.iso-line[data-tone="faint"] { stroke: var(--iso-faint); }
+.iso-line[data-dotted] { stroke-dasharray: 0.01 3.5; stroke-width: 1.1px; }
+.iso-line[data-dashed] { stroke-dasharray: 3 3; }
+.iso-ellipse { stroke: var(--iso-ellipse); stroke-width: 1.4px; }
+.iso-col1 { stroke: var(--iso-col1); stroke-width: 1.6px; }
+.iso-col2 { stroke: var(--iso-col2); stroke-width: 1.6px; }
+.iso-q { stroke: var(--iso-q); stroke-width: 1.2px; }
+.iso-dot { fill: var(--iso-hi); }
+.iso-label { fill: var(--iso-mid); font-size: 12px; }

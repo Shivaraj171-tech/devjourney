@@ -171,6 +171,13 @@ steps:
   mistakes: []
   explain: sin q2 = 0 at q2 = 0 (stretched out, at the edge of reach) or 180° (folded back). The two columns become parallel; near there, small tip speeds need huge joint speeds.
   figures:
+  - kind: explore2r
+    name: jac_explore
+    title: Move the arm and watch J
+    caption: The same arm (l1 = 0.5 m, l2 = 0.4 m). Straighten it and the ellipse collapses to a line.
+    lengths: [0.5, 0.4]
+    start: [0.5236, 1.0472]
+    speed: 0.5
   - kind: chart
     name: det_curve
     title: det J as q2 turns

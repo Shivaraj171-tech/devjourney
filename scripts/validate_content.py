@@ -1064,7 +1064,7 @@ def check_walkthrough(ticket_dir):
 
         problem: |                     # the problem as on the paper (Markdown)
         figures:                       # optional pictures shown with the problem (lib/lab/viz.ts):
-          - {kind: frames3d, ...}      #   arm, chart, frames3d, grid or points, as `from lab import viz` draws
+          - {kind: frames3d, ...}      #   arm, chart, frames3d, grid or points, as `from lab import viz` draws (or explore2r: a 2R arm to move by hand)
         steps:
           - id: rot01                  # unique, [a-z0-9_]
             title: "..."
@@ -1136,7 +1136,7 @@ def check_walkthrough(ticket_dir):
 
 # The Lab viewer's limits (lib/lab/viz.ts VIZ_LIMITS): over them, the browser drops or cuts.
 FIG_LIMITS = {"items": 12, "frames": 400, "points": 600, "series": 6, "links": 6, "text": 120, "transforms": 12, "lines": 24, "arrows": 8}
-FIG_KINDS = {"arm", "chart", "frames3d", "grid", "points"}
+FIG_KINDS = {"arm", "chart", "explore2r", "frames3d", "grid", "points"}
 
 
 def _finite(v):
@@ -1177,6 +1177,14 @@ def _check_figures(where, figs):
                 errors.append(f"{w}: an arm needs 1 to {FIG_LIMITS['links']} link lengths")
             elif not (isinstance(frames, list) and 1 <= len(frames) <= FIG_LIMITS["frames"] and all(isinstance(p, list) and len(p) == n and all(map(_finite, p)) for p in frames)):
                 errors.append(f"{w}: an arm needs 1 to {FIG_LIMITS['frames']} frames of {n} joint angles")
+        elif k == "explore2r":
+            lengths, start, speed = f.get("lengths"), f.get("start"), f.get("speed", 0.3)
+            if not (isinstance(lengths, list) and len(lengths) == 2 and all(map(_finite, lengths)) and min(lengths) > 0):
+                errors.append(f"{w}: explore2r needs two positive link lengths")
+            if start is not None and not (isinstance(start, list) and len(start) == 2 and all(map(_finite, start))):
+                errors.append(f"{w}: explore2r 'start' must be two joint angles (radians)")
+            if not (_finite(speed) and 0 < speed <= 2):
+                errors.append(f"{w}: explore2r 'speed' must be in (0, 2] rad/s")
         elif k == "frames3d":
             frames = f.get("frames")
             if not (isinstance(frames, list) and 1 <= len(frames) <= FIG_LIMITS["frames"]):
