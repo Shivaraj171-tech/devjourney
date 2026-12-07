@@ -324,9 +324,9 @@ export type SkillsCheck = { title: string; intro: string; items: SkillsCheckItem
  */
 export type WalkAnswer =
   | { kind: "choice"; choices: string[]; answer: number }
-  | { kind: "number"; answer: number; tol: number; unit?: string }
-  | { kind: "vector"; answer: number[]; tol: number; labels?: string[] }
-  | { kind: "matrix"; answer: number[][]; tol: number };
+  | { kind: "number"; answer: number; tol: number; unit?: string; also?: number[] }
+  | { kind: "vector"; answer: number[]; tol: number; labels?: string[]; also?: number[][] }
+  | { kind: "matrix"; answer: number[][]; tol: number; also?: number[][][] };
 
 /** A typical wrong answer for a step and what it usually means (shown when the learner types it). */
 export type WalkMistake = { answer: number | number[] | number[][]; say: string };

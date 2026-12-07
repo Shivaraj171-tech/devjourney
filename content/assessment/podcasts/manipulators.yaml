@@ -462,7 +462,7 @@ episodes:
   - who: Maya
     say: And physics engines prefer the second one.
   - who: Dev
-    say: Because with a small enough step its energy error stays bounded, while explicit Euler keeps adding energy. But it's not magic. With a ten millisecond step, this arm blows up even with semi implicit Euler. The chart at the end of the walkthrough shows both.
+    say: Because with a small enough step its energy error usually stays small instead of growing, while explicit Euler keeps adding energy. But it's not magic. With a ten millisecond step, this arm blows up even with semi implicit Euler. The last chart in the walkthrough shows that.
 - id: control
   ticket: s49-t15
   title: 'Holding the arm up: PD, gravity and computed torque'

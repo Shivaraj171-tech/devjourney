@@ -219,7 +219,7 @@ questions:
   problem: 'A joint moves 60° in 3 s, from rest to rest, with zero acceleration at both ends: q(t) = q0 + a3 t³ + a4 t⁴ + a5 t⁵.'
   parts:
   - id: a
-    ask: a3, a4, a5.
+    ask: a3, a4, a5, working in degrees (units °/s³, °/s⁴, °/s⁵).
     marks: 2
     answer:
       kind: vector

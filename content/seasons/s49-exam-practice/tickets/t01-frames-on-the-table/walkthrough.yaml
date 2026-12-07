@@ -13,6 +13,7 @@ problem: |-
 figures:
 - kind: frames3d
   name: table_frames
+  hide_answers: true  # the problem's own picture: no positions in its text summary
   title: The four frames
   caption: Base 0 on the floor, 1 on the table corner, 2 in the box, 3 in the camera (looking down).
   frames:

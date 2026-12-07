@@ -13,8 +13,9 @@ problem: |-
 figures:
 - kind: arm
   name: jac_pose
+  hide_answers: true  # the problem's own picture: no positions in its text summary
   title: The arm at q = (30°, 60°)
-  caption: Link 2 points straight up; the tip is at (0.433, 0.650) m.
+  caption: Link 1 at 30°, link 2 another 60° on, so it points straight up.
   lengths: [0.5, 0.4]
   frames:
   - [0.5236, 1.0472]

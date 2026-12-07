@@ -16,6 +16,16 @@ test("parseNumber reads numbers and paper-style expressions", () => {
   assert.equal(parseNumber("0,5"), 0.5);
   assert.equal(parseNumber("(1+2)*3"), 9);
   assert.equal(parseNumber("−0.25"), -0.25);
+  // Written-out products, degree signs and thousands separators, as students type them.
+  assert.ok(Math.abs(parseNumber("2pi")! - 2 * Math.PI) < 1e-12);
+  assert.ok(Math.abs(parseNumber("3sqrt(2)")! - 3 * Math.SQRT2) < 1e-12);
+  assert.equal(parseNumber("2(1+1)"), 4);
+  assert.equal(parseNumber("30°"), 30);
+  assert.equal(parseNumber("-90 °"), -90);
+  assert.equal(parseNumber("1,000"), 1000);
+  assert.equal(parseNumber("12,500.5"), 12500.5);
+  assert.equal(parseNumber("1,5"), 1.5);
+  assert.equal(parseNumber("2-3"), -1);
 });
 
 test("parseNumber refuses anything else (and never evaluates code)", () => {
@@ -28,6 +38,13 @@ test("checkStep: numbers within tolerance pass; each wrong box is named", () => 
   assert.deepEqual(checkStep(vec, ["0", "1.005", "0.5"], null), { ok: true });
   assert.deepEqual(checkStep(vec, ["0", "-1", "0.5"], null), { ok: false, reason: "wrong", cells: [1] });
   assert.deepEqual(checkStep(vec, ["0", "x", ""], null), { ok: false, reason: "unreadable", cells: [1, 2] });
+});
+
+test("checkStep: an answer listed under 'also' is right too", () => {
+  const dh = { kind: "vector" as const, answer: [90, 90], tol: 0.5, also: [[-90, -90]] };
+  assert.deepEqual(checkStep(dh, ["90", "90"], null), { ok: true });
+  assert.deepEqual(checkStep(dh, ["-90", "-90"], null), { ok: true });
+  assert.deepEqual(checkStep(dh, ["90", "-90"], null), { ok: false, reason: "wrong", cells: [1] });
 });
 
 test("checkStep: a matrix is checked row by row, and a known mistake is explained", () => {

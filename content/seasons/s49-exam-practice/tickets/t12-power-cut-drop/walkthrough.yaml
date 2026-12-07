@@ -310,7 +310,7 @@ steps:
   - kind: chart
     name: energy_big_step
     title: Same arm, Δt = 10 ms
-    caption: 'Too big a step: even semi-implicit Euler gains energy and blows up after about 17 s.'
+    caption: 'Too big a step: semi-implicit Euler (the only line here) gains energy and blows up after about 17 s.'
     x_label: t (s)
     y_label: energy error (J)
     series:

@@ -61,7 +61,7 @@ questions:
     explain: "v is the velocity of the body point at the base origin; carrying it over to p adds the lever w × p."
   - prompt: "Why is a central difference preferred for the numeric Jacobian?"
     choices:
-      - "Its error shrinks like h², so h = 1e-6 gives about 12 good digits"
+      - "Its error shrinks like h², so h = 1e-6 gives about 10 good digits"
       - "It needs fewer forward-kinematics calls than a forward difference"
       - "It never has rounding errors"
     answer: 0

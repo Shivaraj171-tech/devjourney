@@ -1213,12 +1213,24 @@ def _check_walk_answer(where, ans, mistakes):
     if not isinstance(tol, (int, float)) or isinstance(tol, bool) or tol <= 0:
         return [f"{where}: 'tol' must be a positive number"]
     errors = []
+    # `also`: other answers that are equally right (a second valid DH table, say), same shape.
+    rights = [flat]
+    also = ans.get("also", [])
+    if not isinstance(also, list):
+        errors.append(f"{where}: 'also' must be a list of other right answers")
+        also = []
+    for alt in also:
+        aflat = _walk_flat(alt)
+        if aflat is None or len(aflat) != len(flat):
+            errors.append(f"{where}: each 'also' answer needs the same shape as 'answer'")
+        else:
+            rights.append(aflat)
     for m in mistakes or []:
         mflat = _walk_flat(m.get("answer")) if isinstance(m, dict) else None
         if mflat is None or len(mflat) != len(flat) or not isinstance(m.get("say"), str):
             errors.append(f"{where}: each mistake needs an answer of the same shape and a 'say' note")
-        elif all(abs(x - y) <= tol for x, y in zip(mflat, flat)):
-            errors.append(f"{where}: a mistake is within tol of the right answer")
+        elif any(all(abs(x - y) <= tol for x, y in zip(mflat, r)) for r in rights):
+            errors.append(f"{where}: a mistake is within tol of a right answer")
     return errors
 
 

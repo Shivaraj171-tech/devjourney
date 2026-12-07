@@ -309,7 +309,7 @@ cards:
 - id: dyn-engines
   ticket: s49-t12
   front: Why do physics engines like semi-implicit Euler?
-  back: With a small enough step its energy error stays bounded instead of growing, so long runs stay stable. With too big a step it can still blow up.
+  back: With a small enough step its energy error usually stays small instead of growing, so long runs stay stable (strictly guaranteed only for simpler systems than an arm). With too big a step it can still blow up.
 - id: ctrl-sag
   ticket: s49-t15
   front: Why does a PD controller holding an arm against gravity settle with an error?
