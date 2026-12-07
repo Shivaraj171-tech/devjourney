@@ -80,3 +80,36 @@ class PodcastTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def sheet(marks=3, rubric=((2, "K"), (1, "P")), checked="['q1']", verify_extra=""):
+    lines = "".join(f"      - {{text: {t}, marks: {m}}}\n" for m, t in rubric)
+    return (
+        "id: sheet\ntitle: Sheet\nintro: Derive.\nquestions:\n"
+        f"  - id: q1\n    ticket: s49-t01\n    title: One\n    marks: {marks}\n    problem: Derive it.\n"
+        f"    rubric:\n{lines}    answer: Like this.\n    checked: true\n"
+        f"verify: |\n  {verify_extra}checked = {checked}\n"
+    )
+
+
+class DerivationTests(unittest.TestCase):
+    def check(self, text):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "sheet.yaml"
+            p.write_text(text, encoding="utf-8")
+            return vc.check_derivations(p, IDS)
+
+    def test_a_good_sheet_passes(self):
+        self.assertEqual(self.check(sheet()), [])
+
+    def test_marks_must_equal_the_rubric(self):
+        errs = self.check(sheet(marks=5))
+        self.assertTrue(any("rubric's total" in e for e in errs), errs)
+
+    def test_every_question_must_be_verified(self):
+        errs = self.check(sheet(checked="[]"))
+        self.assertTrue(any("doesn't check" in e for e in errs), errs)
+
+    def test_a_failing_verify_fails(self):
+        errs = self.check(sheet(verify_extra="assert 1 == 2\n  "))
+        self.assertTrue(any("verify failed" in e for e in errs), errs)

@@ -381,6 +381,11 @@ export type Walkthrough = {
 export type FlashCard = { id: string; ticket: string; ticketTitle: string; front: string; back: string };
 export type FlashDeck = { id: string; title: string; intro: string; cards: FlashCard[] };
 
+/** A write-it-out derivation (content/assessment/derivations/*.yaml): solved on paper, self-marked. */
+export type RubricLine = { text: string; marks: number };
+export type Derivation = { id: string; ticket: string; ticketTitle: string; title: string; marks: number; problem: string; rubric: RubricLine[]; answer: string };
+export type DerivationSheet = { id: string; title: string; intro: string; questions: Derivation[] };
+
 /** One line of a listen-along episode, spoken by one of the show's voices. */
 export type PodcastLine = { who: string; say: string };
 export type PodcastEpisode = { id: string; ticket: string; ticketTitle: string; title: string; lines: PodcastLine[] };

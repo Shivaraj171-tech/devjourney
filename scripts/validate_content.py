@@ -1331,6 +1331,86 @@ def check_flashcards(path, ticket_ids):
 SPEAKABLE = re.compile(r"[A-Za-z0-9 ,.'?!:;\-]+")
 
 
+def check_derivations(path, ticket_ids):
+    """Write-it-out derivations (content/assessment/derivations/*.yaml, components/Derivations.tsx).
+
+        id: manipulators               # the file's stem
+        title: "..."
+        intro: "..."
+        questions:
+          - id: lagrange-rr            # unique, [a-z0-9-]
+            ticket: s49-t11            # the walkthrough on the same topic (must exist)
+            title: "..."
+            marks: 10                  # = the rubric's marks added up
+            problem: "..."             # Markdown
+            rubric:                    # the mark scheme the learner ticks after writing it out
+              - {text: "...", marks: 2}
+            answer: "..."              # the model answer (Markdown)
+            checked: true              # required: `verify` checks this question's results
+        verify: |                      # Python (stdlib only); must set `checked` = [question ids]
+
+    Every question must be in verify's `checked` list: a model answer is never on trust.
+    """
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        return [f"not valid YAML: {exc}"]
+    if not isinstance(data, dict):
+        return ["must be a mapping"]
+    errors = []
+    if data.get("id") != path.stem:
+        errors.append(f"id must be the file name ({path.stem!r})")
+    for field in ("title", "intro", "verify"):
+        if not isinstance(data.get(field), str) or not data[field].strip():
+            errors.append(f"'{field}' must be non-empty text")
+    qs = data.get("questions")
+    if not isinstance(qs, list) or not qs:
+        return errors + ["'questions' must be a non-empty list"]
+    seen = set()
+    for i, q in enumerate(qs):
+        where = f"question {i + 1}"
+        if not isinstance(q, dict):
+            errors.append(f"{where}: must be a mapping")
+            continue
+        qid = q.get("id")
+        if not isinstance(qid, str) or not re.fullmatch(r"[a-z0-9-]+", qid) or qid in seen:
+            errors.append(f"{where}: 'id' must be a unique [a-z0-9-] name, got {qid!r}")
+        seen.add(qid)
+        if q.get("ticket") not in ticket_ids:
+            errors.append(f"{where} ({qid}): ticket {q.get('ticket')!r} is not a known ticket")
+        for field in ("title", "problem", "answer"):
+            if not isinstance(q.get(field), str) or not q[field].strip():
+                errors.append(f"{where} ({qid}): '{field}' must be non-empty text")
+        if q.get("checked") is not True:
+            errors.append(f"{where} ({qid}): must be 'checked: true' (verified by verify)")
+        rubric = q.get("rubric")
+        if not isinstance(rubric, list) or len(rubric) < 2:
+            errors.append(f"{where} ({qid}): 'rubric' needs at least 2 lines")
+            continue
+        total = 0
+        for j, line in enumerate(rubric):
+            ok = isinstance(line, dict) and isinstance(line.get("text"), str) and line["text"].strip() and isinstance(line.get("marks"), int) and not isinstance(line.get("marks"), bool) and line["marks"] > 0
+            if not ok:
+                errors.append(f"{where} ({qid}): rubric line {j + 1} needs text and positive whole marks")
+            else:
+                total += line["marks"]
+        if q.get("marks") != total:
+            errors.append(f"{where} ({qid}): marks {q.get('marks')!r} must equal the rubric's total {total}")
+    if errors:
+        return errors
+    scope = {}
+    try:
+        exec(compile(data["verify"], str(path) + ":verify", "exec"), scope)
+    except Exception as exc:  # noqa: BLE001
+        return [f"verify failed: {type(exc).__name__}: {exc}"]
+    done = set(scope.get("checked") or [])
+    if seen - done:
+        errors.append(f"questions verify doesn't check: {sorted(seen - done)}")
+    if done - seen:
+        errors.append(f"verify checks unknown questions: {sorted(done - seen)}")
+    return errors
+
+
 def check_podcast(path, ticket_ids):
     """Listen-along episodes (content/assessment/podcasts/*.yaml, components/Podcast.tsx).
 
@@ -2575,7 +2655,7 @@ def slop_sources(content_dir, chat_file=None):
             if path.name == "story.md":  # the header lines are a form, not voice
                 text = SLOP_STORY_HEADER.sub("", text)
             out.append((label, slop_prose_md(text)))
-        elif path.name in SLOP_YAML_FILES or rel.parts[0] == "warmups" or path.name == "skills-check.yaml" or rel.parts[:2] in (("assessment", "mock-exams"), ("assessment", "flashcards"), ("assessment", "podcasts")):
+        elif path.name in SLOP_YAML_FILES or rel.parts[0] == "warmups" or path.name == "skills-check.yaml" or rel.parts[:2] in (("assessment", "mock-exams"), ("assessment", "flashcards"), ("assessment", "podcasts"), ("assessment", "derivations")):
             if path.suffix not in (".yaml", ".yml"):
                 continue
             try:
@@ -2729,6 +2809,8 @@ def validate_content(content_dir):
         report[f"assessment/mock-exams/{mock.stem}"] = check_mock(mock, ids)
     for deck in sorted((Path(content_dir) / "assessment" / "flashcards").glob("*.yaml")):
         report[f"assessment/flashcards/{deck.stem}"] = check_flashcards(deck, ids)
+    for sheet in sorted((Path(content_dir) / "assessment" / "derivations").glob("*.yaml")):
+        report[f"assessment/derivations/{sheet.stem}"] = check_derivations(sheet, ids)
     for show in sorted((Path(content_dir) / "assessment" / "podcasts").glob("*.yaml")):
         report[f"assessment/podcasts/{show.stem}"] = check_podcast(show, ids)
     skills_check = Path(content_dir) / "assessment" / "skills-check.yaml"

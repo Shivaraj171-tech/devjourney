@@ -20,6 +20,8 @@ import type {
   WalkMistake,
   Walkthrough,
   MockExam,
+  Derivation,
+  DerivationSheet,
   FlashDeck,
   PodcastLine,
   PodcastShow,
@@ -479,6 +481,27 @@ export function loadFlashDecks(): FlashDeck[] {
     .map((f) => {
       const d = readYaml<DeckYaml>(join(dir, f));
       return { id: d.id, title: d.title, intro: d.intro, cards: d.cards.map((c) => ({ id: c.id, ticket: c.ticket, ticketTitle: titles.get(c.ticket) ?? c.ticket, front: c.front, back: c.back })) };
+    });
+}
+
+type SheetYaml = { id: string; title: string; intro: string; questions: Omit<Derivation, "ticketTitle">[] };
+
+/** Write-it-out derivations (content/assessment/derivations/*.yaml; format in scripts/validate_content.py). */
+export function loadDerivations(): DerivationSheet[] {
+  const dir = join(process.cwd(), "content", "assessment", "derivations");
+  if (!existsSync(dir)) return [];
+  const titles = ticketTitles();
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".yaml"))
+    .sort()
+    .map((f) => {
+      const d = readYaml<SheetYaml>(join(dir, f));
+      return {
+        id: d.id,
+        title: d.title,
+        intro: d.intro,
+        questions: d.questions.map((q) => ({ id: q.id, ticket: q.ticket, ticketTitle: titles.get(q.ticket) ?? q.ticket, title: q.title, marks: q.marks, problem: q.problem, rubric: q.rubric.map((r) => ({ text: r.text, marks: r.marks })), answer: q.answer })),
+      };
     });
 }
 
