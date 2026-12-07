@@ -31,6 +31,7 @@ import {
   type VizItem,
 } from "@/lib/lab/viz";
 import Frames3DView from "./Frames3DView";
+import Arm2RExplorer from "./Arm2RExplorer";
 import { ReplayBar, useReplay } from "./LabReplay";
 import Icon from "@/components/icons/Icon";
 
@@ -70,7 +71,7 @@ export default function LabViewer({ items, heading, testId = "lab-viewer", layou
             key={`${item.kind}-${item.name}-${i}`}
             data-testid={`lab-${item.kind}`}
             data-name={item.name}
-            className={`min-w-0 rounded-lg border border-slate-800 bg-slate-900/70 p-2 ${item.kind === "frames3d" ? "col-span-full" : ""}`}
+            className={`min-w-0 rounded-lg border border-slate-800 bg-slate-900/70 p-2 ${item.kind === "frames3d" || item.kind === "explore2r" ? "col-span-full" : ""}`}
           >
             <figcaption className="mb-1 text-sm font-semibold text-white">{item.title || item.name}</figcaption>
             {item.kind === "arm" && <ArmView item={item} />}
@@ -80,6 +81,8 @@ export default function LabViewer({ items, heading, testId = "lab-viewer", layou
             {item.kind === "points" && <PointsView item={item} />}
             {(item.kind === "grid" || item.kind === "points") && item.caption && <p className="mt-1 text-xs text-slate-400">{item.caption}</p>}
             {item.kind === "frames3d" && <Frames3DView item={item} />}
+            {item.kind === "explore2r" && <Arm2RExplorer item={item} />}
+            {item.kind === "explore2r" && item.caption && <p className="mt-1 text-xs text-slate-400">{item.caption}</p>}
             {item.truncated && <p className="mt-1 text-[11px] text-slate-400">Long recording: thinned to fit the viewer.</p>}
           </figure>
         ))}

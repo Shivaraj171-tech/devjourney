@@ -113,3 +113,17 @@ class DerivationTests(unittest.TestCase):
     def test_a_failing_verify_fails(self):
         errs = self.check(sheet(verify_extra="assert 1 == 2\n  "))
         self.assertTrue(any("verify failed" in e for e in errs), errs)
+
+
+class Explore2RFigureTests(unittest.TestCase):
+    """The hands-on 2R arm (kind: explore2r) in walkthrough figures."""
+
+    def test_good_item_passes(self):
+        fig = {"kind": "explore2r", "title": "Move the arm", "lengths": [0.5, 0.4], "start": [0.52, 1.05], "speed": 0.5}
+        self.assertEqual(vc._check_figures("w", [fig]), [])
+
+    def test_bad_lengths_start_and_speed_are_named(self):
+        errs = vc._check_figures("w", [{"kind": "explore2r", "title": "t", "lengths": [0.5, 0], "start": [1], "speed": 5}])
+        self.assertTrue(any("two positive link lengths" in e for e in errs), errs)
+        self.assertTrue(any("'start'" in e for e in errs), errs)
+        self.assertTrue(any("'speed'" in e for e in errs), errs)

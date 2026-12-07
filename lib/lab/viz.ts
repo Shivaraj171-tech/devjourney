@@ -138,7 +138,24 @@ export type Frames3DItem = {
   truncated: boolean;
 };
 
-export type VizItem = ArmItem | ChartItem | GridItem | PointsItem | Frames3DItem;
+/**
+ * A 2R arm the learner moves by hand (walkthrough figures only: components/Arm2RExplorer.tsx).
+ * Its Jacobian, det J and velocity ellipse update as it moves (lib/lab/arm2r.ts).
+ */
+export type Explore2RItem = {
+  kind: "explore2r";
+  name: string;
+  title: string;
+  caption: string;
+  lengths: [number, number];
+  /** The pose it starts in (radians, q2 relative to link 1). */
+  start: [number, number];
+  /** Joint speed (rad/s) the velocity arrows and ellipse are drawn for. */
+  speed: number;
+  truncated: false;
+};
+
+export type VizItem = ArmItem | ChartItem | GridItem | PointsItem | Frames3DItem | Explore2RItem;
 
 type Raw = Record<string, unknown>;
 const isObj = (v: unknown): v is Raw => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -354,6 +371,23 @@ function parseFrames3d(r: Raw): Frames3DItem | null {
   };
 }
 
+function parseExplore2r(r: Raw): Explore2RItem | null {
+  const lengths = pt(r.lengths);
+  if (!lengths || lengths[0] <= 0 || lengths[1] <= 0) return null;
+  const start = pt(r.start) ?? [0.5236, 1.0472];
+  const speed = num(r.speed);
+  return {
+    kind: "explore2r",
+    name: text(r.name),
+    title: text(r.title) || "Move the arm",
+    caption: text(r.caption),
+    lengths,
+    start,
+    speed: speed !== null && speed > 0 && speed <= 2 ? speed : 0.3,
+    truncated: false,
+  };
+}
+
 /** The run's "viz" list, cleaned. Never throws; unknown or broken items are dropped. */
 export function parseViz(raw: unknown): VizItem[] {
   if (!Array.isArray(raw)) return [];
@@ -362,7 +396,7 @@ export function parseViz(raw: unknown): VizItem[] {
     if (out.length >= VIZ_LIMITS.items) break;
     if (!isObj(r)) continue;
     const item =
-      r.kind === "arm" ? parseArm(r) : r.kind === "chart" ? parseChart(r) : r.kind === "grid" ? parseGrid(r) : r.kind === "points" ? parsePoints(r) : r.kind === "frames3d" ? parseFrames3d(r) : null;
+      r.kind === "arm" ? parseArm(r) : r.kind === "chart" ? parseChart(r) : r.kind === "grid" ? parseGrid(r) : r.kind === "points" ? parsePoints(r) : r.kind === "frames3d" ? parseFrames3d(r) : r.kind === "explore2r" ? parseExplore2r(r) : null;
     if (item) out.push(item);
   }
   return out;
