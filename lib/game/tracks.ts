@@ -68,7 +68,7 @@ export function roboticsOrder<T extends { id: string }>(floors: T[], season1Done
  * A line of tickets on the home screen. "chain": they open one after another (the story,
  * a side floor); "loose": each opens on its own (the Bug Bounty board).
  */
-export type Lane = { id: string; kind: "chain" | "loose"; rooms: { id: string; state: "done" | "open" | "locked" }[] };
+export type Lane = { id: string; kind: "chain" | "loose"; rooms: { id: string; state: "done" | "open" | "later" | "locked" }[] };
 
 export type OpenNow = {
   /** Every ticket you can start right now: each chain's next one, every open loose one. */

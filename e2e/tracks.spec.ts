@@ -166,12 +166,12 @@ test("python track: today's layout, side floors after the story", async ({ page 
 });
 
 test("robotics track: robotics floors first, the story below; the slip leads into robotics once it opens", async ({ page }) => {
-  // Season 1 not done: every robotics floor is locked and says what opens it; the slip is the story ticket that leads there.
+  // Season 1 not done: every robotics floor is open anyway; the slip still suggests where to start.
   await seed(page, season1.slice(0, 3), { track: "robotics" });
   expect(await sectionOrder(page)).toEqual(["robotics-title", "building-title", "side-floors-title"]);
   const robotics = page.getByTestId("robotics-floors");
-  await expect(robotics.getByTestId("side-floor-s40")).toHaveAttribute("data-state", "locked");
-  await expect(robotics.getByTestId("side-floor-s40")).toContainText(/Opens after Floor 1/);
+  await expect(robotics.getByTestId("side-floor-s40")).toHaveAttribute("data-state", "open");
+  await expect(robotics.locator('[data-testid^="side-floor-"][data-state="locked"]')).toHaveCount(0);
   // With the bridge, robotics starts there; without it, at the story ticket that opens the lab.
   await expect(page.getByTestId("continue")).toHaveAttribute("href", new RegExp(`/ticket/${bridge ? bridge.tickets[0].id : season1[3].id}/?$`));
   if (bridge) {
@@ -191,7 +191,7 @@ test("robotics track: robotics floors first, the story below; the slip leads int
   await expect(first).toHaveAttribute("data-expanded", "true");
 });
 
-test("mix track: Open now lists every ticket you can start, one row each, and the locked ones apart", async ({ page }) => {
+test("mix track: Open now lists each floor's suggested ticket and every ready bounty, and nothing is locked", async ({ page }) => {
   await seed(page, season1, { track: "mix" });
   expect(await sectionOrder(page)).toEqual(["open-now-title", "building-title", "side-floors-title"]);
   const list = page.getByTestId("open-now");
@@ -199,14 +199,14 @@ test("mix track: Open now lists every ticket you can start, one row each, and th
   const s1 = new Set(season1.map((t) => t.id));
   const openBounties = bounties.filter((b) => !b.requires || s1.has(b.requires));
   // Season 1 done: the bridge moves to the end of the robotics floors.
-  const expected = [season2[0].id, lab.tickets[0].id, m1.tickets[0].id, exam.tickets[0].id, ...(bridge ? [bridge.tickets[0].id] : []), ...openBounties.map((b) => b.id)];
+  const modules = ["s42-manipulators-m2", "s43-manipulators-m3", "s44-manipulators-m4"].map((slug) => sideFloor(slug).tickets[0].id);
+  const expected = [season2[0].id, lab.tickets[0].id, m1.tickets[0].id, ...modules, exam.tickets[0].id, ...(bridge ? [bridge.tickets[0].id] : []), ...openBounties.map((b) => b.id)];
   const rows = list.locator('a[data-testid^="open-now-"]');
   await expect(rows).toHaveCount(expected.length);
   expect(await rows.evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")!.replace("open-now-", "")))).toEqual(expected);
   await expect(list.getByTestId(`open-now-${lab.tickets[0].id}`)).toContainText("Robotics Lab");
-  // Honest locks: the next module, and the bounties still waiting on a lesson.
-  await expect(list.getByTestId("open-now-locked-s42")).toContainText("Opens after Manipulators · M1.");
-  if (openBounties.length < bounties.length) await expect(list.getByTestId("open-now-locked-bounty")).toContainText(`${bounties.length - openBounties.length} more open`);
+  // Nothing is locked, so there is no "Not open yet" list.
+  await expect(list.getByTestId("open-now-locked")).toHaveCount(0);
   // A row is a real start.
   await list.getByTestId(`open-now-${m1.tickets[0].id}`).click();
   await expect(page).toHaveURL(new RegExp(`/ticket/${m1.tickets[0].id}/?$`));

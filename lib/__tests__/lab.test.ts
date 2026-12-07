@@ -14,7 +14,7 @@ import {
   openingTicketIds,
   previousTicketId,
   seasonGate,
-  seasonOpen,
+  seasonReached,
   sideFloorGate,
   sideFloorGates,
   type OrderSeason,
@@ -56,8 +56,8 @@ test("a side floor is a side quest with a season-level `requires`; the bounty bo
 
 test("the whole lab opens once its `requires` is solved, then its tickets open in order", () => {
   assert.deepEqual(seasonGate(SEASONS, 2), ["s01-t10"]);
-  assert.equal(seasonOpen(SEASONS, 2, () => false), false);
-  assert.equal(seasonOpen(SEASONS, 2, (id) => id === "s01-t10"), true);
+  assert.equal(seasonReached(SEASONS, 2, () => false), false);
+  assert.equal(seasonReached(SEASONS, 2, (id) => id === "s01-t10"), true);
   assert.equal(previousTicketId(SEASONS, "s40-t01"), "s01-t10");
   assert.equal(previousTicketId(SEASONS, "s40-t02"), "s40-t01");
   assert.equal(previousTicketId(SEASONS, "s40-t03"), "s40-t02");
@@ -67,7 +67,7 @@ test("the lab never blocks anything: the final exam stays gated on the last on-c
   const index = finalSeasonIndex(SEASONS);
   assert.deepEqual(seasonGate(SEASONS, index), ["s05-t01", "s05-t06"]);
   const solved = new Set(["s01-t01", "s01-t10", "s05-t01", "s05-t06"]); // no lab ticket solved
-  assert.equal(seasonOpen(SEASONS, index, (id) => solved.has(id)), true);
+  assert.equal(seasonReached(SEASONS, index, (id) => solved.has(id)), true);
   assert.equal(previousTicketId(SEASONS, "s99-t01"), "s05-t06");
   // The bounty board's own gating is unchanged.
   assert.equal(previousTicketId(SEASONS, "s50-t01"), "s01-t01");
@@ -99,10 +99,10 @@ test("a side floor may require another side floor's ticket: M2 opens only once M
   assert.equal(isSideFloor(MODULES[4]), true);
   assert.deepEqual(seasonGate(MODULES, 4), ["s41-t11"]);
   const season1 = new Set(["s01-t01", "s01-t10"]);
-  assert.equal(seasonOpen(MODULES, 3, (id) => season1.has(id)), true); // M1 opens after Season 1
-  assert.equal(seasonOpen(MODULES, 4, (id) => season1.has(id)), false); // M2 doesn't
-  assert.equal(seasonOpen(MODULES, 4, (id) => season1.has(id) || id === "s41-t01"), false);
-  assert.equal(seasonOpen(MODULES, 4, (id) => season1.has(id) || id.startsWith("s41-")), true);
+  assert.equal(seasonReached(MODULES, 3, (id) => season1.has(id)), true); // M1 opens after Season 1
+  assert.equal(seasonReached(MODULES, 4, (id) => season1.has(id)), false); // M2 doesn't
+  assert.equal(seasonReached(MODULES, 4, (id) => season1.has(id) || id === "s41-t01"), false);
+  assert.equal(seasonReached(MODULES, 4, (id) => season1.has(id) || id.startsWith("s41-")), true);
   assert.equal(previousTicketId(MODULES, "s42-t01"), "s41-t11");
   assert.equal(previousTicketId(MODULES, "s42-t02"), "s42-t01");
   assert.equal(nextStoryTicketId(MODULES, "s41-t11"), null); // M1's "next" doesn't jump floors
@@ -128,7 +128,7 @@ test("sequential floors never block anything: the final exam, the bounty board a
   const index = finalSeasonIndex(MODULES);
   assert.deepEqual(seasonGate(MODULES, index), ["s05-t01", "s05-t06"]);
   const story = new Set(["s01-t01", "s01-t10", "s05-t01", "s05-t06"]); // no module ticket solved
-  assert.equal(seasonOpen(MODULES, index, (id) => story.has(id)), true);
+  assert.equal(seasonReached(MODULES, index, (id) => story.has(id)), true);
   assert.equal(previousTicketId(MODULES, "s99-t01"), "s05-t06");
   assert.equal(nextStoryTicketId(MODULES, "s05-t06"), "s99-t01");
   assert.deepEqual(seasonGate(MODULES, 2), ["s01-t10"]);
@@ -156,13 +156,13 @@ test("requires_any makes a side floor; it opens once ANY of its tickets is solve
   assert.deepEqual(ANY_OF.map(isSideFloor), [false, false, true, true, true, true, true, false, false]);
   assert.deepEqual(ANY_OF.map(isBountyBoard), [false, false, false, false, false, false, false, true, false]);
   assert.deepEqual(seasonGate(ANY_OF, 4), ["s01-t10", "s39-t06"]);
-  assert.equal(seasonOpen(ANY_OF, 4, () => false), false);
-  assert.equal(seasonOpen(ANY_OF, 4, (id) => id === "s01-t10"), true); // Season 1 done
-  assert.equal(seasonOpen(ANY_OF, 4, (id) => id === "s39-t06"), true); // or the bridge
-  assert.equal(seasonOpen(ANY_OF, 4, (id) => id === "s39-t01"), false); // half the bridge isn't enough
+  assert.equal(seasonReached(ANY_OF, 4, () => false), false);
+  assert.equal(seasonReached(ANY_OF, 4, (id) => id === "s01-t10"), true); // Season 1 done
+  assert.equal(seasonReached(ANY_OF, 4, (id) => id === "s39-t06"), true); // or the bridge
+  assert.equal(seasonReached(ANY_OF, 4, (id) => id === "s39-t01"), false); // half the bridge isn't enough
   // `requires` still means that one ticket.
-  assert.equal(seasonOpen(ANY_OF, 6, (id) => id === "s01-t10"), false);
-  assert.equal(seasonOpen(ANY_OF, 6, (id) => id === "s41-t11"), true);
+  assert.equal(seasonReached(ANY_OF, 6, (id) => id === "s01-t10"), false);
+  assert.equal(seasonReached(ANY_OF, 6, (id) => id === "s41-t11"), true);
   // An empty list is no gate at all: not a side floor (a bounty board).
   assert.equal(isSideFloor({ chain: false, requiresAny: [] }), false);
 });
@@ -234,7 +234,7 @@ test("opens: start is a side floor open from the first visit, never a bounty boa
   assert.deepEqual(OPEN_START.map(isSideFloor), [false, true, true, false, false]);
   assert.deepEqual(OPEN_START.map(isBountyBoard), [false, false, false, true, false]);
   assert.deepEqual(seasonGate(OPEN_START, 1), []);
-  assert.equal(seasonOpen(OPEN_START, 1, () => false), true);
+  assert.equal(seasonReached(OPEN_START, 1, () => false), true);
   // Its first ticket is open; inside, tickets open one after another.
   assert.deepEqual(openingTicketIds(OPEN_START, "s39-t01"), []);
   assert.equal(previousTicketId(OPEN_START, "s39-t06"), "s39-t01");

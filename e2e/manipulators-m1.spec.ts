@@ -78,30 +78,31 @@ test("content: 10 lesson tickets and a concept check on a deep side floor opened
   for (const t of m1.tickets) expect(t.questions.length).toBeGreaterThanOrEqual(3);
 });
 
-test("HQ: '🦾 Manipulators · M1' is locked until Season 1 is done, then opens; it never blocks the final exam", async ({ page }) => {
+test("HQ: 'Manipulators · M1' is open from the first visit; its first room is the suggested one", async ({ page }) => {
   const errors = trackPageErrors(page);
-  await seedSolved(page, season1.slice(0, 9));
+  // One story ticket merged, nothing in robotics: the module is open anyway (nothing is locked).
+  await seedSolved(page, season1.slice(0, 1));
   await page.goto("/");
   const floor = page.getByTestId("side-floor-s41");
-  await expect(floor).toHaveAttribute("data-state", "locked");
+  await expect(floor).toHaveAttribute("data-state", "open");
   await expect(floor.getByRole("heading").first()).toContainText("Manipulators · M1");
-  await expect(floor).toContainText("11 tickets. Opens after Floor 1");
+  await expect(floor).toContainText("0/11 merged");
   await expect(floor.locator("[data-testid^=lab-room-]")).toHaveCount(11);
+  await expect(page.getByTestId("lab-room-s41-t01")).toHaveAttribute("data-state", "open");
+  await expect(page.getByTestId("lab-room-s41-t02")).toHaveAttribute("data-state", "later");
+  await expect(page.getByTestId("lab-room-s41-t02").locator("a")).toHaveCount(1);
   // The Robotics Lab is still there, unchanged.
-  await expect(page.getByTestId("side-floor-s40")).toContainText("8 tickets");
-  await page.goto(ticketUrl("s41-t01"));
-  await expect(page.getByTestId("locked-reason")).toContainText("The Manipulators · M1 opens once you've merged ticket #");
+  await expect(page.getByTestId("side-floor-s40")).toContainText("0/8 merged");
+  await page.goto(ticketUrl("s41-t02"));
+  await expect(page.getByText(/still in the backlog/)).toHaveCount(0);
 
+  // Further along the suggested order, the same floor as before.
   await seedSolved(page, season1);
   await page.goto("/");
-  await expect(floor).toHaveAttribute("data-state", "open");
-  await expect(page.getByTestId("lab-room-s41-t01")).toHaveAttribute("data-state", "open");
-  await expect(page.getByTestId("lab-room-s41-t02")).toHaveAttribute("data-state", "locked");
   await floor.getByRole("button", { name: /Manipulators · M1/ }).click();
   await expect(floor).toHaveAttribute("data-expanded", "true");
   await expect(floor).toContainText("Module 1 of 8: Rigid-body motion.");
   await floor.screenshot({ path: join(SHOTS, "m1-hq-floor.png") });
-
   await seedSolved(page, onChain);
   await page.goto("/");
   await expect(page.getByTestId("final-exam")).toHaveAttribute("data-state", "open");

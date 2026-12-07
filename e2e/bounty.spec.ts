@@ -40,7 +40,7 @@ test("content: 8 mystery bugs, off the story, each opened by an on-chain ticket"
   expect(new Set(bounties.map((b) => b.bugKind)).size).toBe(8);
 });
 
-test("HQ: the board shows locked cards with what opens them; floors are unchanged", async ({ page }) => {
+test("HQ: every card is open; the ready ones are pinned first, the rest name their teaching ticket", async ({ page }) => {
   const errors = trackPageErrors(page);
   await seedSolved(page, upTo("s01-t04"));
   await page.goto("/");
@@ -52,28 +52,29 @@ test("HQ: the board shows locked cards with what opens them; floors are unchange
   for (const b of bounties) {
     const card = page.getByTestId(`bounty-${b.id}`);
     const open = onChain.indexOf(byId(b.requires!)) <= onChain.indexOf(byId("s01-t04"));
-    await expect(card).toHaveAttribute("data-state", open ? "open" : "locked");
+    await expect(card).toHaveAttribute("data-state", open ? "open" : "later");
+    await expect(card.locator("a").first()).toHaveAttribute("href", new RegExp(`/ticket/${b.id}/?$`));
     await expect(card).toContainText("Mystery bug, about 5 min");
     await expect(card.getByTestId("bounty-xp")).toContainText("XP");
     // No concept label anywhere on the card, and no reveal before it's solved.
     await expect(card).not.toContainText(b.bugKind!);
     await expect(card.getByTestId("bounty-reveal")).toHaveCount(0);
     if (!open) {
-      // What opens it, without the required ticket's title (it would name the concept).
-      await expect(card).toContainText(/Opens after ticket #\d+ of /);
+      // Which ticket teaches what it needs, without that ticket's title (it would name the concept).
+      await expect(card).toContainText(/Open now\. Easiest after ticket #\d+ of /);
       const required = load(readFileSync(join(byId(b.requires!).dir, "ticket.yaml"), "utf-8")) as { title: string };
       await expect(card).not.toContainText(required.title);
     }
   }
   const first = bounties.find((b) => b.requires === "s01-t04")!;
   await expect(page.getByTestId(`bounty-${first.id}`).locator("a")).toHaveAttribute("href", new RegExp(`/ticket/${first.id}/?$`));
-  await expect(board.getByTestId("bounty-progress")).toContainText(`0 of ${bounties.length} solved, 1 open`);
+  await expect(board.getByTestId("bounty-progress")).toContainText(`0 of ${bounties.length} solved, ${bounties.length} open`);
 
   // The floors are still the story: rooms only for on-chain tickets, and no extra floor.
   await expect(page.locator("[data-testid^=room-]")).toHaveCount(onChain.length);
   for (let floor = 1; floor <= 5; floor++) await expect(page.getByTestId(`floor-${floor}`)).toBeVisible();
   await expect(page.getByTestId("floor-6")).toHaveCount(0);
-  await expect(page.getByTestId("final-exam")).toHaveAttribute("data-state", "locked");
+  await expect(page.getByTestId("final-exam")).toHaveAttribute("data-state", "open");
   await board.scrollIntoViewIfNeeded();
   await page.screenshot({ path: join(SHOTS, "bounty-board-hq.png"), fullPage: true });
   expect(errors).toEqual([]);
@@ -135,14 +136,12 @@ test("the solved modal reveals the bug and goes back to the office", async ({ pa
   await page.screenshot({ path: join(SHOTS, "bounty-solved-modal.png") });
 });
 
-test("a locked bounty says what opens it", async ({ page }) => {
+test("a bounty opens even before its teaching ticket is solved", async ({ page }) => {
   const b = bounties.find((x) => x.requires && x.requires.startsWith("s05"))!;
   await seedSolved(page, upTo("s01-t04"));
   await page.goto(ticketUrl(b.id));
-  await expect(page.getByRole("heading", { name: /still in the backlog/ })).toBeVisible();
-  await expect(page.getByTestId("locked-reason")).toContainText(/This bounty opens once you've solved ticket #\d+/);
-  await expect(page.getByRole("link", { name: "Go to previous ticket" })).toHaveAttribute("href", new RegExp(`/ticket/${b.requires}/?$`));
-  await expect(page.getByTestId("run-tests")).toHaveCount(0);
+  await expect(page.getByText(/still in the backlog/)).toHaveCount(0);
+  await expect(page.getByTestId("run-tests")).toBeVisible();
 });
 
 test("the bounty board never blocks the story: the final exam opens with no bounty solved", async ({ page }) => {

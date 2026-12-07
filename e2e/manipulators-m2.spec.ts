@@ -83,43 +83,32 @@ test("content: 10 lesson tickets and a concept check, a side floor opened by Mod
   for (const t of m2.tickets) expect(t.questions.length).toBeGreaterThanOrEqual(3);
 });
 
-test("HQ: 'Manipulators · M2' stays locked until Module 1 is done ('opens after Manipulators · M1'), and never blocks the final exam", async ({ page }) => {
+test("HQ: 'Manipulators · M2' is open from the first visit; its first room is the suggested one", async ({ page }) => {
   const errors = trackPageErrors(page);
-  // Season 1 done, Module 1 open but unfinished: M2 is locked and says what opens it.
-  await seedSolved(page, [...season1, ...m1.tickets.slice(0, 10)]);
+  // One story ticket merged, nothing in robotics: the module is open anyway (nothing is locked).
+  await seedSolved(page, season1.slice(0, 1));
   await page.goto("/");
-  const m1Floor = page.getByTestId("side-floor-s41");
   const floor = page.getByTestId("side-floor-s42");
-  await expect(m1Floor).toHaveAttribute("data-state", "open");
-  await expect(floor).toHaveAttribute("data-state", "locked");
+  await expect(floor).toHaveAttribute("data-state", "open");
   await expect(floor.getByRole("heading").first()).toContainText("Manipulators · M2");
-  await expect(floor).toContainText("11 tickets. Opens after Manipulators · M1");
+  await expect(floor).toContainText("0/11 merged");
   await expect(floor.locator("[data-testid^=lab-room-]")).toHaveCount(11);
-  await expect(page.getByTestId("lab-room-s42-t01")).toHaveAttribute("data-state", "locked");
-  // Module 1 and the Robotics Lab are unchanged.
-  await expect(m1Floor).toContainText("10/11 merged");
-  await expect(page.getByTestId("side-floor-s40")).toHaveAttribute("data-state", "open");
-  await expect(page.getByTestId("side-floor-s40")).toContainText("0/8 merged");
-  await page.goto(ticketUrl("s42-t01"));
-  await expect(page.getByTestId("locked-reason")).toContainText("The Manipulators · M2 opens once you've merged ticket #");
+  await expect(page.getByTestId("lab-room-s42-t01")).toHaveAttribute("data-state", "open");
+  await expect(page.getByTestId("lab-room-s42-t02")).toHaveAttribute("data-state", "later");
+  await expect(page.getByTestId("lab-room-s42-t02").locator("a")).toHaveCount(1);
+  await page.goto(ticketUrl("s42-t02"));
+  await expect(page.getByText(/still in the backlog/)).toHaveCount(0);
 
-  // Module 1's last ticket merged: M2 opens, its first room first.
+  // Further along the suggested order, the same floor as before.
   await seedSolved(page, [...season1, ...m1.tickets]);
   await page.goto("/");
-  await expect(floor).toHaveAttribute("data-state", "open");
-  await expect(page.getByTestId("lab-room-s42-t01")).toHaveAttribute("data-state", "open");
-  await expect(page.getByTestId("lab-room-s42-t02")).toHaveAttribute("data-state", "locked");
   await floor.getByRole("button", { name: /Manipulators · M2/ }).click();
   await expect(floor).toHaveAttribute("data-expanded", "true");
   await expect(floor).toContainText("Module 2 of 8: Forward kinematics.");
   await floor.screenshot({ path: join(SHOTS, "m2-hq-floor.png") });
-
-  // The story alone opens the final exam: neither module is needed.
   await seedSolved(page, onChain);
   await page.goto("/");
   await expect(page.getByTestId("final-exam")).toHaveAttribute("data-state", "open");
-  await expect(page.getByTestId("side-floor-s42")).toHaveAttribute("data-state", "locked");
-  await expect(page.getByTestId("side-floor-s42")).toContainText("Opens after Manipulators · M1");
   expect(errors).toEqual([]);
 });
 

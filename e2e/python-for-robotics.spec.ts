@@ -45,7 +45,7 @@ test("content: 6 lesson tickets, s39-t01 to s39-t06, on their own side floor", (
   for (const t of bridge.tickets) expect(t.questions.length).toBeGreaterThanOrEqual(3);
 });
 
-test("HQ: 'Python for Robotics' is on the home page with its 6 rooms, opening one after another", async ({ page }) => {
+test("HQ: 'Python for Robotics' is on the home page with its 6 rooms, suggested in order, all open", async ({ page }) => {
   const errors = trackPageErrors(page);
   await seedSolved(page, opener);
   await page.goto("/");
@@ -55,7 +55,7 @@ test("HQ: 'Python for Robotics' is on the home page with its 6 rooms, opening on
   await expect(floor.getByRole("heading").first()).toContainText("Python for Robotics");
   await expect(floor.locator("[data-testid^=lab-room-]")).toHaveCount(6);
   await expect(page.getByTestId("lab-room-s39-t01")).toHaveAttribute("data-state", "open");
-  await expect(page.getByTestId("lab-room-s39-t02")).toHaveAttribute("data-state", "locked");
+  await expect(page.getByTestId("lab-room-s39-t02")).toHaveAttribute("data-state", "later");
   // The other side floors are still there.
   await expect(page.getByTestId("side-floor-s40")).toBeVisible();
   await expect(page.getByTestId("side-floor-s41")).toBeVisible();
