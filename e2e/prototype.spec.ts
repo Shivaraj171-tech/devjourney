@@ -52,6 +52,14 @@ test("a tester goes through all five steps and the results code reads back", asy
   await expect(page.getByTestId("proto-depth-idea")).toHaveAttribute("aria-checked", "true");
   await page.getByTestId("proto-depth-maths").click();
   await expect(page.getByTestId("proto-explain-body")).toContainText("math.radians");
+  // The maths explainer fills the formula in with the arm's live numbers.
+  const explainer = page.getByTestId("fk-explainer");
+  await expect(explainer).toBeVisible();
+  await explainer.getByTestId("fk-explainer-q1").fill("30");
+  await explainer.getByTestId("fk-explainer-q2").fill("60");
+  await explainer.getByTestId("fk-explainer-step-3").click();
+  await expect(explainer.getByTestId("fk-explainer-formula")).toContainText("= 0.433");
+  await expect(explainer.getByTestId("fk-explainer-formula")).toContainText("= 0.650");
   await page.getByTestId("proto-primer").click();
 
   // Code: the school default is "change a number". The starter fails, the fix passes.
@@ -87,6 +95,7 @@ test("a tester goes through all five steps and the results code reads back", asy
   const row = page.getByTestId("results-table").locator("tbody tr");
   await expect(row).toContainText("Kiwi");
   await expect(row).toContainText("2/3");
+  await expect(row.locator("td").nth(11)).toHaveText("1");
   await expect(row).toContainText("3/4 (1 unsure)");
   expect(errors).toEqual([]);
 });

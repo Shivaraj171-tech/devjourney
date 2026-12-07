@@ -17,6 +17,7 @@ export type ProtoEvent =
   | { t: number; k: "predict"; id: string; picked: number; right: boolean }
   | { t: number; k: "depth"; depth: Depth }
   | { t: number; k: "primer" }
+  | { t: number; k: "explainer"; step: number }
   | { t: number; k: "task"; task: Task }
   | { t: number; k: "run"; passed: number; total: number }
   | { t: number; k: "solved"; task: Task }
@@ -88,6 +89,8 @@ export type Summary = {
   predictionsTotal: number;
   depths: Depth[];
   primer: boolean;
+  /** Distinct maths-explainer steps the tester clicked to (0 if never used). */
+  explainerSteps: number;
   task: Task | null;
   runs: number;
   solved: boolean;
@@ -126,6 +129,7 @@ export function summarise(s: ProtoSession): Summary {
     predictionsTotal: firstPick.size,
     depths,
     primer: s.events.some((e) => e.k === "primer"),
+    explainerSteps: new Set(s.events.flatMap((e) => (e.k === "explainer" ? [e.step] : []))).size,
     task: lastTask && lastTask.k === "task" ? lastTask.task : null,
     runs: s.events.filter((e) => e.k === "run").length,
     solved: s.solvedAt !== null,

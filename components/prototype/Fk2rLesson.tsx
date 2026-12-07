@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Arm2RExplorer, { type Arm2RGoal } from "@/components/Arm2RExplorer";
 import CodeEditor from "@/components/CodeEditor";
+import FkMathExplainer from "@/components/prototype/FkMathExplainer";
 import LabViewer from "@/components/LabViewer";
 import Markdown from "@/components/Markdown";
 import TestResults from "@/components/TestResults";
@@ -349,6 +350,11 @@ function Explain({ lesson, session, log }: StepProps) {
           ))}
         </div>
       </fieldset>
+      {depth !== "idea" && (
+        <div className="mt-4">
+          <FkMathExplainer lengths={lesson.lengths} onStep={(step) => log({ k: "explainer", step })} />
+        </div>
+      )}
       <div className="mt-4 text-slate-200" data-testid="proto-explain-body">
         <Markdown text={lesson.explain[depth]} />
       </div>

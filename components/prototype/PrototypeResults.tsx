@@ -62,6 +62,7 @@ export default function PrototypeResults() {
                   <th className="pr-3">Predictions</th>
                   <th className="pr-3">Depths</th>
                   <th className="pr-3">Primer</th>
+                  <th className="pr-3">Explainer steps</th>
                   <th className="pr-3">Task</th>
                   <th className="pr-3">Runs</th>
                   <th className="pr-3">Solved</th>
@@ -86,6 +87,7 @@ export default function PrototypeResults() {
                     </td>
                     <td className="pr-3">{r.depths.join(", ") || "–"}</td>
                     <td className="pr-3">{r.primer ? "yes" : "no"}</td>
+                    <td className="pr-3">{r.explainerSteps}</td>
                     <td className="pr-3">{r.task ?? "–"}</td>
                     <td className="pr-3">{r.runs}</td>
                     <td className="pr-3">{r.solved ? "yes" : "no"}</td>
