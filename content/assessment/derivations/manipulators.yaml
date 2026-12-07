@@ -1,0 +1,311 @@
+id: manipulators
+title: 'Write it out: derivations'
+intro: The exam gives marks for the method, not only the answer. Each question here is a full derivation. Start the clock, work it on paper, then open the model answer and tick each line of the mark scheme you really earned. Be strict with yourself; the score is only for you.
+questions:
+- id: lagrange-rr
+  ticket: s49-t11
+  title: Lagrange equations of a planar RR arm
+  marks: 10
+  problem: |-
+    A planar RR arm moves in a **vertical** plane, gravity g acting along -y. Joint angles q1 (from the x axis) and q2 (relative to link 1). Link 1 has mass m1, length l1, centre of mass lc1 from joint 1 and inertia I1 about its centre. Link 2 has mass m2, centre of mass lc2 from joint 2 and inertia I2 about its centre.
+
+    **(a)** Find the velocity of each centre of mass and the kinetic energy K.
+    **(b)** Find the potential energy P.
+    **(c)** Use the Euler-Lagrange equations to find τ1 and τ2, and write them as M(q) q̈ + C(q, q̇) q̇ + G(q) = τ.
+    **(d)** Numeric check: m1 = 2 kg, m2 = 1.5 kg, l1 = 0.6 m, lc1 = 0.3 m, lc2 = 0.25 m, I1 = 0.06 kg·m², I2 = 0.03 kg·m², g = 9.81 m/s². At q = (30°, 45°), q̇ = (1, -0.5) rad/s, q̈ = (0.5, 1) rad/s², find τ.
+  rubric:
+  - {text: 'Centre-of-mass positions written, and both velocities (v_c1 has size lc1 q̇1; v_c2 includes the l1 q̇1 term from link 1).', marks: 2}
+  - {text: 'K = ½ m1 v_c1² + ½ I1 q̇1² + ½ m2 v_c2² + ½ I2 (q̇1 + q̇2)², with the cross term 2 l1 lc2 cos q2 q̇1 (q̇1 + q̇2).', marks: 2}
+  - {text: 'P = m1 g lc1 sin q1 + m2 g (l1 sin q1 + lc2 sin(q1 + q2)).', marks: 1}
+  - {text: 'd/dt(∂L/∂q̇i) and ∂L/∂qi both written for each joint before simplifying.', marks: 2}
+  - {text: 'M(q) correct, including M12 = M21 = m2 (lc2² + l1 lc2 cos q2) + I2.', marks: 1}
+  - {text: 'Velocity terms correct: h q̇2² + 2h q̇1 q̇2 in τ1 and -h q̇1² in τ2, with h = -m2 l1 lc2 sin q2.', marks: 1}
+  - {text: 'G(q) correct and the numeric check gives τ ≈ (14.71, 1.38) N·m.', marks: 1}
+  answer: |-
+    **(a)** c1 = lc1 (cos q1, sin q1), c2 = l1 (cos q1, sin q1) + lc2 (cos q12, sin q12), with q12 = q1 + q2.
+
+    ```text
+    |v_c1|² = lc1² q̇1²
+    |v_c2|² = l1² q̇1² + lc2² (q̇1 + q̇2)² + 2 l1 lc2 cos q2 q̇1 (q̇1 + q̇2)
+    K = ½ (m1 lc1² + I1) q̇1² + ½ m2 |v_c2|² + ½ I2 (q̇1 + q̇2)²
+    ```
+
+    **(b)** P = (m1 lc1 + m2 l1) g sin q1 + m2 lc2 g sin q12.
+
+    **(c)** With L = K - P and τi = d/dt(∂L/∂q̇i) - ∂L/∂qi:
+
+    ```text
+    M11 = m1 lc1² + m2 (l1² + lc2² + 2 l1 lc2 cos q2) + I1 + I2
+    M12 = M21 = m2 (lc2² + l1 lc2 cos q2) + I2
+    M22 = m2 lc2² + I2
+    h   = -m2 l1 lc2 sin q2
+
+    τ1 = M11 q̈1 + M12 q̈2 + h q̇2² + 2 h q̇1 q̇2 + (m1 lc1 + m2 l1) g cos q1 + m2 lc2 g cos q12
+    τ2 = M21 q̈1 + M22 q̈2 - h q̇1²            + m2 lc2 g cos q12
+    ```
+
+    So C = [h q̇2, h (q̇1 + q̇2); -h q̇1, 0] and G = ((m1 lc1 + m2 l1) g cos q1 + m2 lc2 g cos q12, m2 lc2 g cos q12).
+
+    **(d)** M11 ≈ 1.2219, M12 ≈ 0.2828, M22 = 0.1238, h ≈ -0.1591, G ≈ (13.696, 0.952): **τ ≈ (14.71, 1.38) N·m**. Gravity is almost all of τ1 here.
+  checked: true
+- id: lagrange-rp
+  ticket: s49-t11
+  title: Lagrange equations of an RP arm
+  marks: 8
+  problem: |-
+    An RP arm in a **vertical** plane, gravity along -y. Joint 1 is revolute: q1 is the angle of the arm from the x axis. Joint 2 is prismatic along the arm: the centre of link 2 is q2 from joint 1. Link 1 has mass m1, centre of mass lc1 from joint 1, inertia I1. Link 2 has mass m2 and inertia I2 about its centre.
+
+    **(a)** Find K and P. **(b)** Derive τ1 (a torque) and τ2 (a force). Name the Coriolis and centrifugal terms. **(c)** Numeric check: m1 = 2 kg, m2 = 1 kg, lc1 = 0.3 m, I1 = 0.06, I2 = 0.02 kg·m², g = 9.81. At q = (30°, 0.5 m), q̇ = (1 rad/s, 0.2 m/s), q̈ = (0.5 rad/s², 0.1 m/s²), find τ1 and τ2.
+  rubric:
+  - {text: 'v_c2 split into the sliding part q̇2 and the turning part q2 q̇1 (perpendicular), so |v_c2|² = q̇2² + q2² q̇1².', marks: 2}
+  - {text: 'K = ½ (m1 lc1² + I1 + I2 + m2 q2²) q̇1² + ½ m2 q̇2², and P = (m1 lc1 + m2 q2) g sin q1.', marks: 2}
+  - {text: 'τ1 = (m1 lc1² + I1 + I2 + m2 q2²) q̈1 + 2 m2 q2 q̇1 q̇2 + (m1 lc1 + m2 q2) g cos q1, with d/dt of the q2-dependent inertia giving the 2 m2 q2 q̇1 q̇2 term.', marks: 2}
+  - {text: 'τ2 = m2 q̈2 - m2 q2 q̇1² + m2 g sin q1, and 2 m2 q2 q̇1 q̇2 named Coriolis, -m2 q2 q̇1² named centrifugal.', marks: 1}
+  - {text: 'Numeric check: τ1 ≈ 9.80 N·m and τ2 ≈ 4.50 N.', marks: 1}
+  answer: |-
+    **(a)**
+
+    ```text
+    K = ½ (m1 lc1² + I1 + I2 + m2 q2²) q̇1² + ½ m2 q̇2²
+    P = (m1 lc1 + m2 q2) g sin q1
+    ```
+
+    **(b)** ∂L/∂q̇1 = (m1 lc1² + I1 + I2 + m2 q2²) q̇1, whose time derivative brings in 2 m2 q2 q̇2 q̇1:
+
+    ```text
+    τ1 = (m1 lc1² + I1 + I2 + m2 q2²) q̈1 + 2 m2 q2 q̇1 q̇2 + (m1 lc1 + m2 q2) g cos q1
+    τ2 = m2 q̈2 - m2 q2 q̇1² + m2 g sin q1
+    ```
+
+    2 m2 q2 q̇1 q̇2 is the Coriolis term (a product of two different joint rates). The term -m2 q2 q̇1² is centrifugal: the slider is flung outward as the arm turns.
+
+    **(c)** Inertia about joint 1: 0.18 + 0.06 + 0.02 + 0.25 = 0.51 kg·m². **τ1 ≈ 0.255 + 0.2 + 9.345 ≈ 9.80 N·m**, **τ2 = 0.1 - 0.5 + 4.905 ≈ 4.50 N**.
+  checked: true
+- id: lagrange-pr
+  ticket: s49-t11
+  title: Lagrange equations of a PR arm
+  marks: 8
+  problem: |-
+    A carriage of mass m1 slides along the horizontal x axis: q1 is its position. A link hangs from a revolute joint on the carriage, at angle q2 from the x axis, with mass m2, centre of mass lc2 from the joint and inertia I2 about its centre. The plane is vertical, gravity along -y.
+
+    **(a)** Find K and P. **(b)** Derive τ1 (a force) and τ2 (a torque) and write M(q). **(c)** Numeric check: m1 = 3 kg, m2 = 1 kg, lc2 = 0.4 m, I2 = 0.05 kg·m², g = 9.81. At q = (0.2 m, 60°), q̇ = (0.3 m/s, 1 rad/s), q̈ = (0.5 m/s², -1 rad/s²), find τ.
+  rubric:
+  - {text: 'c2 = (q1 + lc2 cos q2, lc2 sin q2), so v_c2 = (q̇1 - lc2 sin q2 q̇2, lc2 cos q2 q̇2).', marks: 2}
+  - {text: 'K = ½ (m1 + m2) q̇1² - m2 lc2 sin q2 q̇1 q̇2 + ½ (m2 lc2² + I2) q̇2², and P = m2 g lc2 sin q2 (the carriage height is constant).', marks: 2}
+  - {text: 'M = [m1 + m2, -m2 lc2 sin q2; -m2 lc2 sin q2, m2 lc2² + I2]: the off-diagonal couples the carriage and the swing.', marks: 1}
+  - {text: 'τ1 = (m1 + m2) q̈1 - m2 lc2 sin q2 q̈2 - m2 lc2 cos q2 q̇2², and τ2 = -m2 lc2 sin q2 q̈1 + (m2 lc2² + I2) q̈2 + m2 g lc2 cos q2 (the q̇1 q̇2 terms cancel).', marks: 2}
+  - {text: 'Numeric check: τ ≈ (2.15 N, 1.58 N·m).', marks: 1}
+  answer: |-
+    **(a)**
+
+    ```text
+    K = ½ (m1 + m2) q̇1² - m2 lc2 sin q2 q̇1 q̇2 + ½ (m2 lc2² + I2) q̇2²
+    P = m2 g lc2 sin q2
+    ```
+
+    **(b)**
+
+    ```text
+    M  = [ m1 + m2            -m2 lc2 sin q2 ]
+         [ -m2 lc2 sin q2      m2 lc2² + I2  ]
+    τ1 = (m1 + m2) q̈1 - m2 lc2 sin q2 q̈2 - m2 lc2 cos q2 q̇2²
+    τ2 = -m2 lc2 sin q2 q̈1 + (m2 lc2² + I2) q̈2 + m2 g lc2 cos q2
+    ```
+
+    In τ2, d/dt(∂L/∂q̇2) gives -m2 lc2 cos q2 q̇1 q̇2 and ∂L/∂q2 gives the same term, so it cancels. Gravity never reaches the carriage's equation: it moves horizontally.
+
+    **(c)** **τ1 ≈ 2.0 + 0.346 - 0.2 ≈ 2.15 N** and **τ2 ≈ -0.173 - 0.21 + 1.962 ≈ 1.58 N·m**.
+  checked: true
+- id: newton-euler-rr
+  ticket: s49-t12
+  title: Newton-Euler for the RR arm
+  marks: 10
+  problem: |-
+    Take the RR arm of the first question (same symbols, vertical plane). Work in the base frame, with k the unit vector out of the plane.
+
+    **(a)** Forward recursion: find ω and α of each link, and the accelerations of joint 2 and of both centres of mass. Put gravity in by giving the base an upward acceleration g. **(b)** Backward recursion: find the force at joint 2 and τ2, then the force at joint 1 and τ1. **(c)** Show that τ2 matches the Lagrange result, and give one reason Newton-Euler is preferred in a robot's controller.
+  rubric:
+  - {text: 'ω1 = q̇1 k, ω2 = (q̇1 + q̇2) k, α1 = q̈1 k, α2 = (q̈1 + q̈2) k.', marks: 1}
+  - {text: 'a = a_prev + α × r - ω² r (planar rigid body), applied to c1, joint 2 and c2 in that order, starting from a0 = (0, g).', marks: 2}
+  - {text: 'Link 2: f2 = m2 a_c2, and τ2 = I2 α2 + (r_c2 × m2 a_c2)·k about joint 2.', marks: 2}
+  - {text: 'Link 1: f1 = f2 + m1 a_c1, and τ1 = I1 α1 + (r_c1 × m1 a_c1)·k + (l1 × f2)·k + τ2 about joint 1.', marks: 2}
+  - {text: 'τ2 expanded and shown equal to M21 q̈1 + M22 q̈2 - h q̇1² + m2 lc2 g cos q12.', marks: 2}
+  - {text: 'A reason: the recursion costs O(n) per step and needs no symbolic M, C, G, so it runs every control cycle.', marks: 1}
+  answer: |-
+    **(a)** With r_c1 = lc1 e1, r_12 = l1 e1, r_c2 = lc2 e12 (e1, e12 the unit vectors along each link):
+
+    ```text
+    a0   = (0, g)                                   gravity as an upward base acceleration
+    a_c1 = a0 + α1 × r_c1 - q̇1² r_c1
+    a_2  = a0 + α1 × r_12 - q̇1² r_12               joint 2
+    a_c2 = a_2 + α2 × r_c2 - (q̇1 + q̇2)² r_c2
+    ```
+
+    **(b)** Link 2 first, then link 1:
+
+    ```text
+    f2 = m2 a_c2                     τ2 = I2 (q̈1 + q̈2) + (r_c2 × m2 a_c2)·k
+    f1 = f2 + m1 a_c1                τ1 = I1 q̈1 + (r_c1 × m1 a_c1)·k + (r_12 × f2)·k + τ2
+    ```
+
+    **(c)** r_c2 × a_2 brings in l1 lc2 (cos q2 q̈1 + sin q2 q̇1²) and g lc2 cos q12; r_c2 × (α2 × r_c2) gives lc2² (q̈1 + q̈2); the -ω² r_c2 term is parallel to r_c2 and drops out. Collecting: τ2 = (m2 lc2² + I2)(q̈1 + q̈2) + m2 l1 lc2 (cos q2 q̈1 + sin q2 q̇1²) + m2 g lc2 cos q12, which is the Lagrange τ2 since -h = m2 l1 lc2 sin q2. With the first question's numbers it again gives τ ≈ (14.71, 1.38) N·m.
+
+    Newton-Euler is used in controllers because it is a fixed O(n) loop over the links each cycle, with no symbolic M, C and G to derive or store.
+  checked: true
+- id: skew-rr
+  ticket: s49-t11
+  title: Why Ṁ - 2C is skew-symmetric (RR arm)
+  marks: 5
+  problem: |-
+    For the RR arm of the first question, with h = -m2 l1 lc2 sin q2:
+
+    **(a)** Find C(q, q̇) from the Christoffel symbols c_ijk = ½ (∂Mkj/∂qi + ∂Mki/∂qj - ∂Mij/∂qk). **(b)** Find Ṁ. **(c)** Show N = Ṁ - 2C is skew-symmetric, and say what this means for energy.
+  rubric:
+  - {text: 'Only ∂/∂q2 of M is non-zero: ∂M11/∂q2 = 2h, ∂M12/∂q2 = h, so the non-zero symbols are c121 = c211 = h, c221 = h, c112 = -h.', marks: 2}
+  - {text: 'C = [h q̇2, h (q̇1 + q̇2); -h q̇1, 0].', marks: 1}
+  - {text: 'Ṁ = [2h q̇2, h q̇2; h q̇2, 0] and N = [0, -h (2q̇1 + q̇2); h (2q̇1 + q̇2), 0], which is skew.', marks: 1}
+  - {text: 'Meaning: q̇ᵀ N q̇ = 0, so dK/dt = q̇ᵀ (τ - G): the velocity terms do no work (used in passivity proofs of PD control).', marks: 1}
+  answer: |-
+    **(a)** M depends only on q2, with ∂M11/∂q2 = 2h, ∂M12/∂q2 = h and ∂M22/∂q2 = 0. The symbols that survive:
+
+    ```text
+    c121 = c211 = ½ ∂M11/∂q2 = h        c221 = ∂M12/∂q2 - ½ ∂M22/∂q1 = h
+    c112 = -½ ∂M11/∂q2 = -h             (the others are 0)
+
+    C = [ h q̇2     h (q̇1 + q̇2) ]
+        [ -h q̇1    0            ]
+    ```
+
+    **(b)** By the chain rule, Ṁ = (∂M/∂q2) q̇2: Ṁ11 = 2h q̇2, Ṁ12 = Ṁ21 = h q̇2, Ṁ22 = 0.
+
+    **(c)**
+
+    ```text
+    N = Ṁ - 2C = [ 0                 -h (2 q̇1 + q̇2) ]
+                 [ h (2 q̇1 + q̇2)     0              ]
+    ```
+
+    So Nᵀ = -N and q̇ᵀ N q̇ = 0 for every q̇. Then dK/dt = q̇ᵀ M q̈ + ½ q̇ᵀ Ṁ q̇ = q̇ᵀ (τ - G): the C terms only move energy between joints, never add any.
+  checked: true
+verify: |
+  import math
+
+  g = 9.81
+
+  def num_tau(K, P, q, qd, qdd, e=1e-5):
+      # tau_i = d/dt(dL/dqd_i) - dL/dq_i, all by central differences on L = K - P
+      n = len(q)
+      def L(qq, vv):
+          return K(qq, vv) - P(qq)
+      def dL_dv(i, qq, vv):
+          vp = list(vv); vm = list(vv); vp[i] += e; vm[i] -= e
+          return (L(qq, vp) - L(qq, vm)) / (2 * e)
+      def dL_dq(i, qq, vv):
+          qp = list(qq); qm = list(qq); qp[i] += e; qm[i] -= e
+          return (L(qp, vv) - L(qm, vv)) / (2 * e)
+      out = []
+      dt = 1e-5
+      for i in range(n):
+          qa = [q[k] + qd[k] * dt for k in range(n)]; va = [qd[k] + qdd[k] * dt for k in range(n)]
+          qb = [q[k] - qd[k] * dt for k in range(n)]; vb = [qd[k] - qdd[k] * dt for k in range(n)]
+          ddt = (dL_dv(i, qa, va) - dL_dv(i, qb, vb)) / (2 * dt)
+          out.append(ddt - dL_dq(i, q, qd))
+      return out
+
+  def close(a, b, tol=1e-3):
+      assert all(abs(x - y) < tol for x, y in zip(a, b)), (a, b)
+
+  checked = []
+  r = math.radians
+
+  # ---- RR ----
+  m1, m2, l1, lc1, lc2, I1, I2 = 2.0, 1.5, 0.6, 0.3, 0.25, 0.06, 0.03
+  def K_rr(q, v):
+      c2 = math.cos(q[1])
+      vc2 = l1 ** 2 * v[0] ** 2 + lc2 ** 2 * (v[0] + v[1]) ** 2 + 2 * l1 * lc2 * c2 * v[0] * (v[0] + v[1])
+      return 0.5 * (m1 * lc1 ** 2 + I1) * v[0] ** 2 + 0.5 * m2 * vc2 + 0.5 * I2 * (v[0] + v[1]) ** 2
+  def P_rr(q):
+      return (m1 * lc1 + m2 * l1) * g * math.sin(q[0]) + m2 * lc2 * g * math.sin(q[0] + q[1])
+  def tau_rr(q, v, a):
+      c2, s2, c12 = math.cos(q[1]), math.sin(q[1]), math.cos(q[0] + q[1])
+      M11 = m1 * lc1 ** 2 + m2 * (l1 ** 2 + lc2 ** 2 + 2 * l1 * lc2 * c2) + I1 + I2
+      M12 = m2 * (lc2 ** 2 + l1 * lc2 * c2) + I2
+      M22 = m2 * lc2 ** 2 + I2
+      h = -m2 * l1 * lc2 * s2
+      G1 = (m1 * lc1 + m2 * l1) * g * math.cos(q[0]) + m2 * lc2 * g * c12
+      G2 = m2 * lc2 * g * c12
+      return [M11 * a[0] + M12 * a[1] + h * v[1] ** 2 + 2 * h * v[0] * v[1] + G1, M12 * a[0] + M22 * a[1] - h * v[0] ** 2 + G2]
+  for q, v, a in [((r(30), r(45)), (1.0, -0.5), (0.5, 1.0)), ((r(-70), r(120)), (-0.3, 2.0), (-1.0, 0.4))]:
+      close(tau_rr(q, v, a), num_tau(K_rr, P_rr, q, v, a))
+  t = tau_rr((r(30), r(45)), (1.0, -0.5), (0.5, 1.0))
+  assert round(t[0], 2) == 14.71 and round(t[1], 2) == 1.38, t
+  checked.append("lagrange-rr")
+
+  # ---- Newton-Euler, same arm: must equal Lagrange ----
+  def cross_z(a, b):
+      return a[0] * b[1] - a[1] * b[0]
+  def ne_rr(q, v, a):
+      e1 = (math.cos(q[0]), math.sin(q[0])); e12 = (math.cos(q[0] + q[1]), math.sin(q[0] + q[1]))
+      w1, w2, al1, al2 = v[0], v[0] + v[1], a[0], a[0] + a[1]
+      def acc(base, al, w, rr):  # base + al k x r - w^2 r
+          return (base[0] - al * rr[1] - w * w * rr[0], base[1] + al * rr[0] - w * w * rr[1])
+      a0 = (0.0, g)
+      rc1 = (lc1 * e1[0], lc1 * e1[1]); r12 = (l1 * e1[0], l1 * e1[1]); rc2 = (lc2 * e12[0], lc2 * e12[1])
+      ac1 = acc(a0, al1, w1, rc1); a2 = acc(a0, al1, w1, r12); ac2 = acc(a2, al2, w2, rc2)
+      f2 = (m2 * ac2[0], m2 * ac2[1])
+      t2 = I2 * al2 + cross_z(rc2, f2)
+      t1 = I1 * al1 + cross_z(rc1, (m1 * ac1[0], m1 * ac1[1])) + cross_z(r12, f2) + t2
+      return [t1, t2]
+  for q, v, a in [((r(30), r(45)), (1.0, -0.5), (0.5, 1.0)), ((r(-70), r(120)), (-0.3, 2.0), (-1.0, 0.4))]:
+      close(ne_rr(q, v, a), tau_rr(q, v, a), 1e-9)
+  checked.append("newton-euler-rr")
+
+  # ---- skew: N = Mdot - 2C ----
+  def M_rr(q):
+      c2 = math.cos(q[1])
+      return [[m1 * lc1 ** 2 + m2 * (l1 ** 2 + lc2 ** 2 + 2 * l1 * lc2 * c2) + I1 + I2, m2 * (lc2 ** 2 + l1 * lc2 * c2) + I2],
+              [m2 * (lc2 ** 2 + l1 * lc2 * c2) + I2, m2 * lc2 ** 2 + I2]]
+  q, v, dt = (r(20), r(70)), (0.8, -1.3), 1e-6
+  h = -m2 * l1 * lc2 * math.sin(q[1])
+  C = [[h * v[1], h * (v[0] + v[1])], [-h * v[0], 0.0]]
+  Mp = M_rr((q[0] + v[0] * dt, q[1] + v[1] * dt)); Mm = M_rr((q[0] - v[0] * dt, q[1] - v[1] * dt))
+  Md = [[(Mp[i][j] - Mm[i][j]) / (2 * dt) for j in range(2)] for i in range(2)]
+  N = [[Md[i][j] - 2 * C[i][j] for j in range(2)] for i in range(2)]
+  assert all(abs(N[i][j] + N[j][i]) < 1e-6 for i in range(2) for j in range(2))
+  assert abs(N[1][0] - h * (2 * v[0] + v[1])) < 1e-6
+  # C q̇ from these C entries equals the velocity terms of tau_rr
+  cq = [C[0][0] * v[0] + C[0][1] * v[1], C[1][0] * v[0] + C[1][1] * v[1]]
+  close(cq, [h * v[1] ** 2 + 2 * h * v[0] * v[1], -h * v[0] ** 2], 1e-12)
+  checked.append("skew-rr")
+
+  # ---- RP ----
+  m1, m2, lc1, I1, I2 = 2.0, 1.0, 0.3, 0.06, 0.02
+  def K_rp(q, v):
+      return 0.5 * (m1 * lc1 ** 2 + I1 + I2 + m2 * q[1] ** 2) * v[0] ** 2 + 0.5 * m2 * v[1] ** 2
+  def P_rp(q):
+      return (m1 * lc1 + m2 * q[1]) * g * math.sin(q[0])
+  def tau_rp(q, v, a):
+      return [(m1 * lc1 ** 2 + I1 + I2 + m2 * q[1] ** 2) * a[0] + 2 * m2 * q[1] * v[0] * v[1] + (m1 * lc1 + m2 * q[1]) * g * math.cos(q[0]),
+              m2 * a[1] - m2 * q[1] * v[0] ** 2 + m2 * g * math.sin(q[0])]
+  for q, v, a in [((r(30), 0.5), (1.0, 0.2), (0.5, 0.1)), ((r(-40), 0.8), (-2.0, 0.5), (1.0, -0.3))]:
+      close(tau_rp(q, v, a), num_tau(K_rp, P_rp, q, v, a))
+  t = tau_rp((r(30), 0.5), (1.0, 0.2), (0.5, 0.1))
+  assert round(t[0], 2) == 9.80 and round(t[1], 2) == 4.50, t
+  checked.append("lagrange-rp")
+
+  # ---- PR ----
+  m1, m2, lc2, I2 = 3.0, 1.0, 0.4, 0.05
+  def K_pr(q, v):
+      vx = v[0] - lc2 * math.sin(q[1]) * v[1]; vy = lc2 * math.cos(q[1]) * v[1]
+      return 0.5 * m1 * v[0] ** 2 + 0.5 * m2 * (vx * vx + vy * vy) + 0.5 * I2 * v[1] ** 2
+  def P_pr(q):
+      return m2 * g * lc2 * math.sin(q[1])
+  def tau_pr(q, v, a):
+      s2, c2 = math.sin(q[1]), math.cos(q[1])
+      return [(m1 + m2) * a[0] - m2 * lc2 * s2 * a[1] - m2 * lc2 * c2 * v[1] ** 2,
+              -m2 * lc2 * s2 * a[0] + (m2 * lc2 ** 2 + I2) * a[1] + m2 * g * lc2 * c2]
+  for q, v, a in [((0.2, r(60)), (0.3, 1.0), (0.5, -1.0)), ((-0.5, r(200)), (1.0, -2.0), (-0.2, 0.7))]:
+      close(tau_pr(q, v, a), num_tau(K_pr, P_pr, q, v, a))
+  t = tau_pr((0.2, r(60)), (0.3, 1.0), (0.5, -1.0))
+  assert round(t[0], 2) == 2.15 and round(t[1], 2) == 1.58, t
+  checked.append("lagrange-pr")

@@ -153,7 +153,7 @@ export default function ExamRoom({ topics, mocks }: Props) {
         )}
       </section>
 
-      <section aria-labelledby="study-title" className="grid gap-3 sm:grid-cols-2" data-testid="study-tools">
+      <section aria-labelledby="study-title" className="grid gap-3 sm:grid-cols-3" data-testid="study-tools">
         <h2 id="study-title" className="sr-only">
           Study tools
         </h2>
@@ -170,6 +170,13 @@ export default function ExamRoom({ topics, mocks }: Props) {
             Listen
           </span>
           <span className="mt-1 block text-sm text-slate-300">A short episode for every topic, read aloud by your browser. With the transcript.</span>
+        </Link>
+        <Link href="/exam-room/derive/" className="rounded-xl border border-rule bg-panel p-4 hover:border-signal" data-testid="derive-link">
+          <span className="font-display text-lg font-bold text-ink">
+            <Icon name="pencil" className="mr-1.5" />
+            Write it out
+          </span>
+          <span className="mt-1 block text-sm text-slate-300">Full derivations on paper, against the clock, marked with a mark scheme. Lagrange and Newton-Euler.</span>
         </Link>
       </section>
 
