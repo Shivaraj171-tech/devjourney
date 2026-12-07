@@ -23,7 +23,7 @@ forward difference:  v ≈ (p(q + h q̇) - p(q)) / h                error ~ h
 central difference:  v ≈ (p(q + h q̇) - p(q - h q̇)) / (2h)       error ~ h²
 ```
 
-The central difference steps both ways, so the first error terms cancel: with h = 1e-6 it is accurate to about 12 digits, while the forward one only gets about 6. The distance between the two probe points is 2h, so that's what you divide by.
+The central difference steps both ways, so the first error terms cancel: with h = 1e-6 it is accurate to about 10 digits (rounding error, not the formula, sets the limit), while the forward one gets about 6 to 8. The distance between the two probe points is 2h, so that's what you divide by.
 
 Step 3: the numeric Jacobian is the same trick one joint at a time: column i uses the direction e_i (1 for joint i, 0 for the others). It needs 2n forward-kinematics calls, it works for ANY arm whose FK you can run, and it is the reference every hand-derived Jacobian in this module is tested against.
 

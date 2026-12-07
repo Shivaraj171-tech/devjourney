@@ -47,7 +47,7 @@ print([round(x, 3) for x in newton], [round(x, 3) for x in dls])
 # [1.0, 100.0] [0.99, 0.99]
 ```
 
-Newton asks joint 2 for 100 rad to fix 1 cm. DLS barely changes the easy direction and refuses the impossible one.
+To remove that 1 m of error (J in m/rad), Newton asks joint 2 for 100 rad. DLS barely changes the easy direction and refuses the impossible one.
 
 **λ squared, in the right place**
 

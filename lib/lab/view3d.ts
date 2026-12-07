@@ -370,6 +370,10 @@ export function frames3dSummary(item: Frames3DItem, i: number): string {
   if (k === -1) return `${parts[0]} · nothing drawable in this frame`;
   const m = scene[k] as Mat34;
   const name = item.labels[k] || `frame ${k + 1}`;
+  if (item.hideAnswers) {
+    const names = scene.flatMap((t, j) => (t ? [item.labels[j] || `frame ${j + 1}`] : []));
+    return `${parts[0]} · frames ${names.join(", ")} (positions are for you to work out)`;
+  }
   const others = scene
     .map((t, j) => ({ t, j }))
     .filter(({ t, j }) => t && j !== k && item.labels[j])

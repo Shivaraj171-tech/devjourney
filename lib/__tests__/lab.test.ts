@@ -378,6 +378,9 @@ test("summaries say where the arm is and how far from the target", () => {
   const arm = parseViz([{ ...ARM, ghost: [null, [0.1, 1.7]] }])[0] as ArmItem;
   assert.equal(armFrameSummary(arm, 0), "Frame 1 of 2 · joints 0°, 0° · gripper at (1.80, 0.00) · target (0.00, 1.80), 2.546 away");
   assert.equal(armFrameSummary(arm, 99), "Frame 2 of 2 · joints 90°, 0° · gripper at (0.00, 1.80) · target (0.00, 1.80), 0.000 away · your code says (0.10, 1.70)");
+  // A problem's own picture: no gripper position in the summary (it's an answer).
+  const quiet = parseViz([{ ...ARM, hide_answers: true }])[0] as ArmItem;
+  assert.equal(armFrameSummary(quiet, 0), "Frame 1 of 2 · joints 0°, 0° · target (0.00, 1.80), 2.546 away");
   const b = armBounds(arm);
   close(b.max, 1.98);
   const grid = parseViz([{ kind: "grid", title: "Policy", values: [[0, 0], [0, 0]], path: [[0, 0], [1, 1]], goal: [1, 1] }])[0] as GridItem;

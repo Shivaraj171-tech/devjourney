@@ -40,6 +40,8 @@ export type ArmItem = {
   limits?: [number, number][];
   /** Draw the gripper's path so far (default true). */
   trail: boolean;
+  /** A problem's own picture: the text summary leaves out the gripper's position (it's an answer). */
+  hideAnswers?: boolean;
   truncated: boolean;
 };
 
@@ -127,6 +129,8 @@ export type Frames3DItem = {
   scale: number | null;
   /** Some transform's bottom row was not [0, 0, 0, 1]. */
   badBottom: boolean;
+  /** A problem's own picture: the text summary names the frames but gives no positions or axes (those are answers). */
+  hideAnswers?: boolean;
   /** One list per animation frame (empty: none drawn). */
   ellipsoids: Ellipsoid3[][];
   /** One list per animation frame (empty: none drawn). */
@@ -175,6 +179,7 @@ function parseArm(r: Raw): ArmItem | null {
     trail: r.trail !== false,
     truncated: r.truncated === true,
   };
+  if (r.hide_answers === true) item.hideAnswers = true;
   const targets = perFrame(r.targets);
   const ghost = perFrame(r.ghost);
   if (targets) item.targets = targets;
@@ -342,6 +347,7 @@ function parseFrames3d(r: Raw): Frames3DItem | null {
     trail: inRange(r.trail) ? r.trail : null,
     scale: scale !== null && scale > 0 ? scale : null,
     badBottom: r.bad_bottom === true,
+    ...(r.hide_answers === true ? { hideAnswers: true } : {}),
     ellipsoids: perFrame(r.ellipsoids, VIZ_LIMITS.frames, VIZ_LIMITS.ellipsoids, parseEllipsoid),
     arrows: perFrame(r.arrows, VIZ_LIMITS.frames, VIZ_LIMITS.arrows, parseArrow),
     truncated: r.truncated === true,
@@ -434,7 +440,8 @@ export function armFrameSummary(item: ArmItem, i: number): string {
   const pose = item.frames[f];
   const g = gripper(item.lengths, pose);
   const target = item.targets?.[f] ?? item.target;
-  const parts = [`Frame ${f + 1} of ${item.frames.length}`, `joints ${pose.map(deg).join(", ")}`, `gripper at ${fmtPt(g)}`];
+  const parts = [`Frame ${f + 1} of ${item.frames.length}`, `joints ${pose.map(deg).join(", ")}`];
+  if (!item.hideAnswers) parts.push(`gripper at ${fmtPt(g)}`);
   if (target) parts.push(`target ${fmtPt(target)}, ${Math.hypot(g[0] - target[0], g[1] - target[1]).toFixed(3)} away`);
   const ghost = item.ghost?.[f];
   if (ghost) parts.push(`your code says ${fmtPt(ghost)}`);

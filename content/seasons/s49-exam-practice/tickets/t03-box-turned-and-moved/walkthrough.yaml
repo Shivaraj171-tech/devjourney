@@ -12,6 +12,7 @@ problem: |-
 figures:
 - kind: frames3d
   name: box_before
+  hide_answers: true  # the problem's own picture: no positions in its text summary
   title: Before the move
   caption: The cube (frame 2) in the table's centre, the camera (3) above it.
   frames:

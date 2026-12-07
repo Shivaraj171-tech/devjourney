@@ -198,6 +198,8 @@ test("text summary: where the focus frame is, its axes, the target, stretched ax
   assert.match(frames3dSummary(it, 0), /^Frame 1 of 2 .* turned 90° from the target's orientation$/);
   const stretched = item({ frames: [[I34, [1.1, 0, 0, 0, 0, 1.1, 0, 0, 0, 0, 1.1, 0]]], target: null, trail: null });
   assert.match(frames3dSummary(stretched, 0), /axis lengths 1\.10, 1\.10, 1\.10 \(not a pure rotation\)/);
+  // A problem's own picture names the frames but gives away no positions.
+  assert.equal(frames3dSummary(item({ hide_answers: true }), 1), "Frame 2 of 2 · frames world, box (positions are for you to work out)");
   assert.ok(Math.abs(angleBetween(I34, rz(0.5)) - 0.5) < 1e-9);
 });
 
