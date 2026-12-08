@@ -100,7 +100,7 @@ test("a tester goes through all five steps and the results code reads back", asy
   expect(errors).toEqual([]);
 });
 
-test("without tester mode, Recall waits two days", async ({ page }) => {
+test("without tester mode, Recall opens straight after Code for now (RECALL_OPEN_NOW)", async ({ page }) => {
   await page.goto("/prototype/fk2r/?order=read");
   await page.getByTestId("proto-group-working").check({ force: true });
   await page.getByTestId("proto-start").click();
@@ -116,8 +116,8 @@ test("without tester mode, Recall waits two days", async ({ page }) => {
   });
   await page.reload();
   await page.getByTestId("proto-tab-recall").click();
-  await expect(page.getByTestId("proto-recall-wait")).toBeVisible();
-  await expect(page.getByTestId("proto-recall-r1")).toHaveCount(0);
+  await expect(page.getByTestId("proto-recall-wait")).toHaveCount(0);
+  await expect(page.getByTestId("proto-recall-r1")).toBeVisible();
 });
 
 const IK_SOLUTION = readFileSync(join(process.cwd(), "content/prototypes/ik2r/solution/grabby/arm.py"), "utf-8");
