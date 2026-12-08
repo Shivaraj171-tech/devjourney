@@ -2,15 +2,15 @@ import { notFound } from "next/navigation";
 import PrototypeLesson from "@/components/prototype/PrototypeLesson";
 import { loadPrototype, prototypeIds } from "@/lib/prototype/load";
 
-// Prototype lessons in the new five-step shape. Not linked from the course; testers get the link.
+// Level 1 lessons in the five-step shape, linked from the home page. ?tester=1 adds the tester extras (nickname, results code).
 export function generateStaticParams() {
   return prototypeIds().map((id) => ({ id }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/prototype/[id]">) {
   const { id } = await params;
-  if (!prototypeIds().includes(id)) return { title: "Prototype not found" };
-  return { title: `Prototype: ${loadPrototype(id).title}`, robots: { index: false } };
+  if (!prototypeIds().includes(id)) return { title: "Lesson not found" };
+  return { title: `Level 1: ${loadPrototype(id).title}` };
 }
 
 export default async function PrototypeLessonPage({ params }: PageProps<"/prototype/[id]">) {

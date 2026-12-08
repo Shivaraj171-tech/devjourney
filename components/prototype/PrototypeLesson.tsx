@@ -77,7 +77,7 @@ type NextLesson = { id: string; title: string } | null;
 export default function PrototypeLesson({ lesson, next = null }: { lesson: ProtoLesson; next?: NextLesson }) {
   const isClient = useIsClient();
   // Everything below reads localStorage and the URL, so it renders in the browser only.
-  if (!isClient) return <p className="mx-auto max-w-3xl px-4 py-6 text-slate-300">Loading the prototype…</p>;
+  if (!isClient) return <p className="mx-auto max-w-3xl px-4 py-6 text-slate-300">Loading the lesson…</p>;
   return <Lesson lesson={lesson} nextLesson={next} />;
 }
 
@@ -98,25 +98,32 @@ function Lesson({ lesson, nextLesson }: { lesson: ProtoLesson; nextLesson: NextL
       const order = pickOrder(params.get("order"), Math.random());
       save(addEvent(newSession(lesson.id, nickname, group, order, now), { t: now, k: "step", step: stepOrder(order)[0] }));
     };
-    return <Setup lesson={lesson} onStart={start} />;
+    return <Setup lesson={lesson} onStart={start} tester={tester} />;
   }
   return <Steps lesson={lesson} session={session} save={save} tester={tester} nextLesson={nextLesson} />;
 }
 
-function Setup({ lesson, onStart }: { lesson: ProtoLesson; onStart: (nickname: string, group: Group) => void }) {
-  const [nick, setNick] = useState("");
+function Setup({ lesson, onStart, tester }: { lesson: ProtoLesson; onStart: (nickname: string, group: Group) => void; tester: boolean }) {
+  // Learners only pick where they are starting from; testers also give a nickname for their results code.
+  const [nick, setNick] = useState(tester ? "" : "learner");
   const [group, setGroup] = useState<Group | null>(null);
   return (
     <div className="mx-auto max-w-3xl px-4 py-6" data-testid="proto-setup">
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Prototype · not part of the course yet</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Level 1 · Robot thinking</p>
       <h1 className="font-display text-3xl font-bold text-ink">{lesson.title}</h1>
       <p className="mt-3 text-slate-300">{lesson.intro}</p>
       <div className="mt-5 rounded-lg border border-rule p-4 text-sm text-slate-300">
-        <p>
-          You are helping test a new way to learn. It takes about 20 to 30 minutes now, and 5 minutes in two days. Everything you do stays in this browser.
-          At the end you copy a short code and send it to the person who invited you. It holds what you clicked and how long each part took, never the code you
-          type.
-        </p>
+        {tester ? (
+          <p>
+            You are helping test a new way to learn. It takes about 20 to 30 minutes now, and 5 minutes in two days. Everything you do stays in this browser.
+            At the end you copy a short code and send it to the person who invited you. It holds what you clicked and how long each part took, never the code you
+            type.
+          </p>
+        ) : (
+          <p>
+            About 20 to 30 minutes now, and a 5 minute check in two days to see what stuck. No account needed: your progress stays in this browser.
+          </p>
+        )}
       </div>
       <form
         className="mt-5 space-y-4"
@@ -125,6 +132,7 @@ function Setup({ lesson, onStart }: { lesson: ProtoLesson; onStart: (nickname: s
           if (nick.trim() && group) onStart(nick, group);
         }}
       >
+        {tester && (
         <label className="block text-sm text-slate-200">
           A nickname (not your real name)
           <input
@@ -135,8 +143,9 @@ function Setup({ lesson, onStart }: { lesson: ProtoLesson; onStart: (nickname: s
             className="mt-1 block w-full max-w-xs rounded border border-slate-600 bg-transparent px-2 py-1.5 text-slate-100"
           />
         </label>
+        )}
         <fieldset>
-          <legend className="text-sm text-slate-200">Right now you are…</legend>
+          <legend className="text-sm text-slate-200">Where are you starting from?</legend>
           <div className="mt-1 flex flex-wrap gap-2">
             {GROUPS.map((g) => (
               <label key={g.id} className={`${btn} cursor-pointer ${group === g.id ? "border-signal" : ""}`}>
@@ -193,7 +202,7 @@ function Steps({
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6" data-testid="proto-lesson" data-order={session.order} data-step={step}>
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Prototype · {lesson.idea}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Level 1 · {lesson.idea}</p>
       <h1 className="font-display text-3xl font-bold text-ink">{lesson.title}</h1>
 
       <nav aria-label="Steps" className="mt-4">
@@ -244,7 +253,7 @@ function Steps({
         </p>
       )}
 
-      <ResultsCode session={session} onReset={() => save(null)} />
+      <ResultsCode session={session} onReset={() => save(null)} tester={tester} />
     </div>
   );
 }
@@ -549,7 +558,7 @@ function Recall({ lesson, session, log, tester }: StepProps & { tester: boolean 
       </ol>
       {answered.size === lesson.recall.questions.length && (
         <p className="mt-4 font-semibold text-pass" data-testid="proto-recall-done">
-          All done. Thank you! Copy your results code below and send it back.
+          {tester ? "All done. Thank you! Copy your results code below and send it back." : "All done. That idea is yours now."}
         </p>
       )}
     </div>
@@ -607,9 +616,17 @@ function RecallQuestion({ n, q, done, onAnswer }: { n: number; q: ProtoLesson["r
   );
 }
 
-function ResultsCode({ session, onReset }: { session: ProtoSession; onReset: () => void }) {
+function ResultsCode({ session, onReset, tester }: { session: ProtoSession; onReset: () => void; tester: boolean }) {
   const [copied, setCopied] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  if (!tester)
+    return (
+      <div className="mt-10">
+        <button type="button" className={`${btn} text-slate-300`} onClick={() => (confirmReset ? onReset() : setConfirmReset(true))} data-testid="proto-reset">
+          {confirmReset ? "Really start over? This deletes your progress" : "Start this lesson over"}
+        </button>
+      </div>
+    );
   const code = encodeSession(session);
   return (
     <details className="mt-10 rounded-lg border border-rule p-3 text-sm" data-testid="proto-results-code">

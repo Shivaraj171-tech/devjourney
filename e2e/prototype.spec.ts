@@ -102,7 +102,6 @@ test("a tester goes through all five steps and the results code reads back", asy
 
 test("without tester mode, Recall waits two days", async ({ page }) => {
   await page.goto("/prototype/fk2r/?order=read");
-  await page.getByTestId("proto-nick").fill("Fern");
   await page.getByTestId("proto-group-working").check({ force: true });
   await page.getByTestId("proto-start").click();
   // Read first: the explanation opens before the arm.
@@ -128,7 +127,7 @@ test("lesson 2, inverse kinematics: the index links it, the explainer works, and
   const errors = trackPageErrors(page);
   await page.goto("/prototype/");
   await expect(page.getByTestId("proto-index").locator("li")).toHaveCount(2);
-  await page.goto("/prototype/ik2r/?order=touch");
+  await page.goto("/prototype/ik2r/?order=touch&tester=1");
   await page.getByTestId("proto-nick").fill("Moss");
   await page.getByTestId("proto-group-college").check({ force: true });
   await page.getByTestId("proto-start").click();
@@ -160,4 +159,18 @@ test("lesson 2, inverse kinematics: the index links it, the explainer works, and
   expect(await page.evaluate(() => localStorage.getItem("devjourney:prototype:v1:ik2r"))).toContain("Moss");
   expect(await page.evaluate(() => localStorage.getItem("devjourney:prototype:v1"))).toBeNull();
   expect(errors).toEqual([]);
+});
+
+test("a learner starts Level 1 from the home page with no tester extras", async ({ page }) => {
+  await page.goto("/");
+  // The first-visit welcome sits on top; the card is under it, pointing at Level 1.
+  await expect(page.getByTestId("start-level1")).toHaveAttribute("href", /\/prototype\/$/);
+  await page.goto("/prototype/");
+  await expect(page.getByTestId("proto-index")).toBeVisible();
+  await page.goto("/prototype/fk2r/?order=touch");
+  await expect(page.getByTestId("proto-nick")).toHaveCount(0);
+  await page.getByTestId("proto-group-school").check({ force: true });
+  await page.getByTestId("proto-start").click();
+  await expect(page.getByTestId("proto-results-code")).toHaveCount(0);
+  await expect(page.getByTestId("proto-reset")).toBeVisible();
 });
