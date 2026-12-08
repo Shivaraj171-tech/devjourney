@@ -529,10 +529,12 @@ function Pitch({ current, where }: { current: TicketSummary | undefined; where?:
 /** Newcomers: the side floors, what's inside each, and that every one is open now. */
 function LockedSideFloors({ sideFloors, bounties }: { sideFloors: SideFloorSummary[]; bounties: BountyCard[] }) {
   const modules = sideFloors.filter((s) => s.id !== "s40" && s.requires.length > 0);
-  const rows: { id: string; icon: IconName; name: string; inside: string; opens: string; size: string; open?: boolean }[] = [];
+  const rows: { id: string; icon: IconName; name: string; inside: string; opens: string; size: string; open?: boolean; links: { href: string; label: string }[] }[] = [];
+  // Every row links straight into its floor, so a newcomer on any track can open it from here.
+  const first = (f: SideFloorSummary) => (f.tickets[0] ? `/ticket/${f.tickets[0].id}/` : null);
   for (const f of sideFloors) {
     if (modules.includes(f)) continue;
-    rows.push({ id: f.id, icon: sideFloorIcon(f.id), name: f.label, inside: SIDE_PREVIEW[f.id] ?? "", opens: "Open now.", size: `${f.tickets.length} tickets`, open: true });
+    rows.push({ id: f.id, icon: sideFloorIcon(f.id), name: f.label, inside: SIDE_PREVIEW[f.id] ?? "", opens: "Open now.", size: `${f.tickets.length} tickets`, open: true, links: first(f) ? [{ href: first(f)!, label: "Start" }] : [] });
   }
   if (modules.length > 0) {
     const n = modules.reduce((sum, m) => sum + m.tickets.length, 0);
@@ -544,6 +546,7 @@ function LockedSideFloors({ sideFloors, bounties }: { sideFloors: SideFloorSumma
       opens: modules.length > 1 ? "Open now. Module 1 first is the suggested order." : "Open now.",
       size: `${n} tickets`,
       open: true,
+      links: modules.flatMap((m, i) => (first(m) ? [{ href: first(m)!, label: `Module ${i + 1}` }] : [])),
     });
   }
   if (bounties.length > 0) {
@@ -555,6 +558,7 @@ function LockedSideFloors({ sideFloors, bounties }: { sideFloors: SideFloorSumma
       opens: "Open now. Each card names the ticket that teaches what it needs.",
       size: `${bounties.length} bounties`,
       open: true,
+      links: [{ href: `/ticket/${bounties[0].id}/`, label: "First bounty" }],
     });
   }
   return (
@@ -567,6 +571,15 @@ function LockedSideFloors({ sideFloors, bounties }: { sideFloors: SideFloorSumma
               {r.name} {!r.open && <span className="sr-only">(locked)</span>}
             </h3>
             <p className="mt-1 max-w-prose text-[15px] text-slate-300">{r.inside}</p>
+            {r.links.length > 0 && (
+              <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                {r.links.map((l) => (
+                  <Link key={l.href} href={l.href} data-testid={`side-floor-link-${r.id}`} className="py-1 text-sm font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4">
+                    {l.label}
+                  </Link>
+                ))}
+              </p>
+            )}
           </div>
           <div className="text-sm sm:text-right">
             <p className="font-semibold text-slate-100">
