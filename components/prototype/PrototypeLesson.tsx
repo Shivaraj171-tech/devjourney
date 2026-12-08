@@ -533,6 +533,10 @@ function Code({ lesson, session, log }: StepProps) {
   );
 }
 
+// For now every learner can take Recall right after Code, so the whole lesson can be seen in one
+// sitting. Set to false to bring back the two-day wait (spaced recall, the point of the step).
+const RECALL_OPEN_NOW = true;
+
 function Recall({ lesson, session, log, tester }: StepProps & { tester: boolean }) {
   const [now] = useState(() => Date.now());
   const due = recallDueAt(session, lesson.recall.delayDays);
@@ -540,7 +544,7 @@ function Recall({ lesson, session, log, tester }: StepProps & { tester: boolean 
   for (const e of session.events) if (e.k === "recall" && !answered.has(e.id)) answered.set(e.id, e);
 
   if (due === null) return <p className="text-slate-200">Recall opens two days after you finish the Code step. Get every check green first.</p>;
-  if (!recallOpen(session, lesson.recall.delayDays, now, tester)) {
+  if (!recallOpen(session, lesson.recall.delayDays, now, tester || RECALL_OPEN_NOW)) {
     return (
       <p className="text-slate-200" data-testid="proto-recall-wait">
         Recall opens on <strong>{new Date(due).toLocaleString(undefined, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}</strong>. Come
