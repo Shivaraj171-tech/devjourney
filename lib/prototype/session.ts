@@ -17,6 +17,7 @@ export type ProtoEvent =
   | { t: number; k: "predict"; id: string; picked: number; right: boolean }
   | { t: number; k: "depth"; depth: Depth }
   | { t: number; k: "primer" }
+  | { t: number; k: "explainer"; step: number }
   | { t: number; k: "task"; task: Task }
   | { t: number; k: "run"; passed: number; total: number }
   | { t: number; k: "solved"; task: Task }
@@ -36,6 +37,8 @@ export type ProtoSession = {
 
 export const STORAGE_KEY = "devjourney:prototype:v1";
 export const CODE_PREFIX = "DJP0.";
+/** Where one lesson's session is kept. The first lesson keeps the original key, so testers who started it keep their progress. */
+export const storageKey = (lesson: string) => (lesson === "fk2r" ? STORAGE_KEY : `${STORAGE_KEY}:${lesson}`);
 const DAY = 86_400_000;
 
 /** Step order for each arm of the comparison: touch first (the bet) or read first. */
@@ -78,6 +81,7 @@ export function recallOpen(s: ProtoSession, delayDays: number, now: number, test
 }
 
 export type Summary = {
+  lesson: string;
   nickname: string;
   group: Group;
   order: Order;
@@ -88,6 +92,8 @@ export type Summary = {
   predictionsTotal: number;
   depths: Depth[];
   primer: boolean;
+  /** Distinct maths-explainer steps the tester clicked to (0 if never used). */
+  explainerSteps: number;
   task: Task | null;
   runs: number;
   solved: boolean;
@@ -117,6 +123,7 @@ export function summarise(s: ProtoSession): Summary {
   for (const e of s.events) if (e.k === "recall" && !recall.has(e.id)) recall.set(e.id, e);
   const lastTask = tasks.at(-1);
   return {
+    lesson: s.lesson,
     nickname: s.nickname,
     group: s.group,
     order: s.order,
@@ -126,6 +133,7 @@ export function summarise(s: ProtoSession): Summary {
     predictionsTotal: firstPick.size,
     depths,
     primer: s.events.some((e) => e.k === "primer"),
+    explainerSteps: new Set(s.events.flatMap((e) => (e.k === "explainer" ? [e.step] : []))).size,
     task: lastTask && lastTask.k === "task" ? lastTask.task : null,
     runs: s.events.filter((e) => e.k === "run").length,
     solved: s.solvedAt !== null,

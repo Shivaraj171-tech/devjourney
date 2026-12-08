@@ -33,6 +33,7 @@ test("a whole session summarises, and recall opens only after the delay", () => 
   s = addEvent(s, { t: 5 * MIN, k: "step", step: "explain" });
   s = addEvent(s, { t: 5.5 * MIN, k: "depth", depth: "idea" });
   s = addEvent(s, { t: 6 * MIN, k: "depth", depth: "maths" });
+  for (const step of [1, 2, 3, 2]) s = addEvent(s, { t: 7 * MIN, k: "explainer", step });
   s = addEvent(s, { t: 8 * MIN, k: "step", step: "code" });
   s = addEvent(s, { t: 8 * MIN, k: "task", task: "change" });
   s = addEvent(s, { t: 9 * MIN, k: "run", passed: 2, total: 7 });
@@ -48,6 +49,7 @@ test("a whole session summarises, and recall opens only after the delay", () => 
   assert.equal(sum.predictionsRight, 1, "first pick counts");
   assert.equal(sum.predictionsTotal, 2);
   assert.deepEqual(sum.depths, ["idea", "maths"]);
+  assert.equal(sum.explainerSteps, 3, "distinct steps");
   assert.equal(sum.runs, 2);
   assert.equal(sum.solved, true);
   assert.equal(sum.recallRight, 3);

@@ -52,6 +52,14 @@ test("a tester goes through all five steps and the results code reads back", asy
   await expect(page.getByTestId("proto-depth-idea")).toHaveAttribute("aria-checked", "true");
   await page.getByTestId("proto-depth-maths").click();
   await expect(page.getByTestId("proto-explain-body")).toContainText("math.radians");
+  // The maths explainer fills the formula in with the arm's live numbers.
+  const explainer = page.getByTestId("fk-explainer");
+  await expect(explainer).toBeVisible();
+  await explainer.getByTestId("fk-explainer-q1").fill("30");
+  await explainer.getByTestId("fk-explainer-q2").fill("60");
+  await explainer.getByTestId("fk-explainer-step-3").click();
+  await expect(explainer.getByTestId("fk-explainer-formula")).toContainText("= 0.433");
+  await expect(explainer.getByTestId("fk-explainer-formula")).toContainText("= 0.650");
   await page.getByTestId("proto-primer").click();
 
   // Code: the school default is "change a number". The starter fails, the fix passes.
@@ -87,13 +95,13 @@ test("a tester goes through all five steps and the results code reads back", asy
   const row = page.getByTestId("results-table").locator("tbody tr");
   await expect(row).toContainText("Kiwi");
   await expect(row).toContainText("2/3");
+  await expect(row.locator("td").nth(12)).toHaveText("1");
   await expect(row).toContainText("3/4 (1 unsure)");
   expect(errors).toEqual([]);
 });
 
 test("without tester mode, Recall waits two days", async ({ page }) => {
   await page.goto("/prototype/fk2r/?order=read");
-  await page.getByTestId("proto-nick").fill("Fern");
   await page.getByTestId("proto-group-working").check({ force: true });
   await page.getByTestId("proto-start").click();
   // Read first: the explanation opens before the arm.
@@ -110,4 +118,59 @@ test("without tester mode, Recall waits two days", async ({ page }) => {
   await page.getByTestId("proto-tab-recall").click();
   await expect(page.getByTestId("proto-recall-wait")).toBeVisible();
   await expect(page.getByTestId("proto-recall-r1")).toHaveCount(0);
+});
+
+const IK_SOLUTION = readFileSync(join(process.cwd(), "content/prototypes/ik2r/solution/grabby/arm.py"), "utf-8");
+
+test("lesson 2, inverse kinematics: the index links it, the explainer works, and the fix passes", async ({ page }) => {
+  test.setTimeout(150_000);
+  const errors = trackPageErrors(page);
+  await page.goto("/prototype/");
+  await expect(page.getByTestId("proto-index").locator("li")).toHaveCount(2);
+  await page.goto("/prototype/ik2r/?order=touch&tester=1");
+  await page.getByTestId("proto-nick").fill("Moss");
+  await page.getByTestId("proto-group-college").check({ force: true });
+  await page.getByTestId("proto-start").click();
+
+  // Touch: box A, then box B on the left.
+  await slide(page, 1, -10);
+  await slide(page, 2, 84);
+  await expect(page.getByTestId("proto-goal-right")).toHaveAttribute("data-reached", "");
+
+  // Explain at the maths depth: the box at (0.6, 0.3) gives cos q2 = 0.1 and q2 = ±84.3°.
+  await page.getByTestId("proto-tab-explain").click();
+  const ex = page.getByTestId("ik-explainer");
+  await expect(ex).toBeVisible();
+  await ex.getByTestId("ik-explainer-step-2").click();
+  await expect(ex.getByTestId("ik-explainer-formula")).toContainText("0.100");
+  await expect(ex.getByTestId("ik-explainer-formula")).toContainText("±84.3°");
+  await ex.getByTestId("ik-explainer-x").fill("1");
+  await expect(ex).not.toHaveAttribute("data-reachable", "");
+  await expect(ex.getByTestId("ik-explainer-formula")).toContainText("out of reach");
+
+  // Code: the college default is "write it"; the solution passes every check.
+  await page.getByTestId("proto-tab-code").click();
+  await expect(page.getByTestId("proto-task-write")).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByTestId("proto-run")).toBeEnabled({ timeout: 60_000 });
+  await setCode(page, "/proto/write/grabby/arm.py", IK_SOLUTION);
+  await page.getByTestId("proto-run").click();
+  await expect(page.getByTestId("run-summary")).toContainText("All", { timeout: 30_000 });
+  // Its own session: the first lesson's stays untouched.
+  expect(await page.evaluate(() => localStorage.getItem("devjourney:prototype:v1:ik2r"))).toContain("Moss");
+  expect(await page.evaluate(() => localStorage.getItem("devjourney:prototype:v1"))).toBeNull();
+  expect(errors).toEqual([]);
+});
+
+test("a learner starts Level 1 from the home page with no tester extras", async ({ page }) => {
+  await page.goto("/");
+  // The first-visit welcome sits on top; the card is under it, pointing at Level 1.
+  await expect(page.getByTestId("start-level1")).toHaveAttribute("href", /\/prototype\/$/);
+  await page.goto("/prototype/");
+  await expect(page.getByTestId("proto-index")).toBeVisible();
+  await page.goto("/prototype/fk2r/?order=touch");
+  await expect(page.getByTestId("proto-nick")).toHaveCount(0);
+  await page.getByTestId("proto-group-school").check({ force: true });
+  await page.getByTestId("proto-start").click();
+  await expect(page.getByTestId("proto-results-code")).toHaveCount(0);
+  await expect(page.getByTestId("proto-reset")).toBeVisible();
 });

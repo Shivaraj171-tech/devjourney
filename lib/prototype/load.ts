@@ -18,6 +18,8 @@ export type ProtoLesson = {
   title: string;
   idea: string;
   lengths: [number, number];
+  /** A maths figure for the Explain step, if the lesson has one. */
+  explainer: "fk" | "ik" | null;
   intro: string;
   touch: { prompt: string; tolerance: number; goals: ProtoGoal[] };
   predict: { prompt: string; questions: ProtoPredict[] };
@@ -45,10 +47,19 @@ function readTree(dir: string): Record<string, string> {
   return out;
 }
 
-type Raw = Omit<ProtoLesson, "code" | "tests" | "recall"> & {
+type Raw = Omit<ProtoLesson, "code" | "tests" | "recall" | "explainer"> & {
+  explainer?: "fk" | "ik";
   code: { file: string; tasks: Record<Task, { label: string; brief: string }> };
   recall: { delay_days: number; intro: string; questions: ProtoRecall[] };
 };
+
+/** Every prototype lesson, in course order (the order of LEVEL_1 below, then any others). */
+export const LEVEL_1 = ["fk2r", "ik2r"];
+
+export function prototypeIds(): string[] {
+  const all = readdirSync(DIR).filter((d) => existsSync(join(DIR, d, "lesson.yaml")));
+  return [...LEVEL_1.filter((id) => all.includes(id)), ...all.filter((id) => !LEVEL_1.includes(id)).sort()];
+}
 
 export function loadPrototype(id: string): ProtoLesson {
   const dir = join(DIR, id);
@@ -64,6 +75,7 @@ export function loadPrototype(id: string): ProtoLesson {
     title: raw.title,
     idea: raw.idea,
     lengths: raw.lengths,
+    explainer: raw.explainer ?? null,
     intro: raw.intro.trim(),
     touch: raw.touch,
     predict: raw.predict,

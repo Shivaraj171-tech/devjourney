@@ -1,0 +1,166 @@
+# Level 1, idea 2: inverse kinematics of a two-link arm, in the five-step shape.
+# Numbers here are checked against solution/ by scripts/tests/test_prototype.py.
+id: ik2r
+title: "Send Grabby's hand to a box"
+idea: "Inverse kinematics of a two-link arm"
+lengths: [0.5, 0.4]
+# A step-by-step maths figure in the Explain step (components/prototype/IkMathExplainer.tsx).
+explainer: ik
+
+intro: >
+  Last time you worked out where Grabby's hand is from its two joint angles. Real
+  jobs ask the opposite question: the box is at (0.6, 0.3), so which joint angles
+  put the hand there? Going backwards like this is called inverse kinematics.
+
+touch:
+  prompt: >
+    Put Grabby's hand on each box below, by dragging the hand or using the sliders.
+    Then press "Flip the elbow" and watch: the hand stays where it is, but the arm
+    changes shape. Nothing to read yet.
+  tolerance: 0.03
+  goals:
+    - id: right
+      text: "Put the hand on box A, at (0.6, 0.3)."
+      tip: [0.6, 0.3]
+    - id: left
+      text: "Put the hand on box B, at (-0.3, 0.5), on the left of the base."
+      tip: [-0.3, 0.5]
+
+predict:
+  prompt: >
+    Before any maths: pick an answer, then watch Grabby try.
+  questions:
+    - id: p1
+      q: [-9.83, 84.26]
+      ask: "How many different arm shapes put the hand on (0.6, 0.3)?"
+      choices: ["One", "Two", "Infinitely many"]
+      answer: 1
+      tip: [0.6, 0.3]
+      explain: "Two: the elbow can bend one way or the other, like a mirror image across the line from the base to the box. Here is one of them; Flip the elbow in Touch shows the other."
+    - id: p2
+      q: [0, 0]
+      ask: "Can Grabby put its hand on (1.0, 0)?"
+      choices: ["Yes, by pointing straight out", "No, it is further than 0.5 + 0.4 = 0.9 m", "Only with the elbow bent"]
+      answer: 1
+      tip: [0.9, 0.0]
+      explain: "Stretched out straight, the hand is 0.9 m from the base. (1.0, 0) is 1.0 m away, so no shape of the arm gets there."
+    - id: p3
+      q: [0, 180]
+      ask: "Can Grabby put its hand on (0.05, 0), right next to its base?"
+      choices: ["Yes, it is the easiest point", "No, folded flat the hand is still 0.5 - 0.4 = 0.1 m away", "Only if q1 is 0"]
+      answer: 1
+      tip: [0.1, 0.0]
+      explain: "Folding the forearm all the way back leaves the hand 0.1 m from the base. Grabby can reach a ring between 0.1 m and 0.9 m, and nothing inside or outside it."
+
+explain:
+  idea: |
+    **Find the elbow first.**
+
+    The elbow is always 0.5 m from the base, so it sits somewhere on a circle of radius 0.5 around the base.
+
+    It is also 0.4 m from the hand, so it sits on a circle of radius 0.4 around the box.
+
+    The elbow has to be on **both** circles, so it is where they cross. Two circles usually cross at **two** points: those are the two arm shapes. If the circles only touch, there is one shape (the arm is straight or folded flat). If they miss each other, the box is out of reach.
+
+    Once you know where the elbow is, the two joint angles are just the directions of the two links.
+  maths: |
+    Call the distance from the base to the box r, so r² = x² + y².
+
+    The base, the elbow and the hand make a triangle with sides L1, L2 and r. The law of cosines gives the elbow angle:
+
+    ```
+    cos q2 = (x² + y² - L1² - L2²) / (2 L1 L2)
+    ```
+
+    If this comes out above 1 or below -1, no angle has that cosine: the box is out of reach. Otherwise `q2 = ±acos(...)`, one sign for each elbow.
+
+    Then q1 is the direction to the box, minus the angle the bent forearm adds:
+
+    ```
+    q1 = atan2(y, x) - atan2(L2 sin q2, L1 + L2 cos q2)
+    ```
+
+    Check it on box A, (0.6, 0.3): cos q2 = (0.45 - 0.25 - 0.16) / 0.4 = 0.1, so q2 = 84.26°. Then q1 = 26.57° - 36.39° = -9.83°.
+
+    Use `math.atan2(y, x)`, not `math.atan(y / x)`: atan cannot tell a box on the left from one on the right, and fails when x is 0.
+  proof: |
+    Start from forward kinematics:
+
+    ```
+    x = L1 cos q1 + L2 cos(q1 + q2)
+    y = L1 sin q1 + L2 sin(q1 + q2)
+    ```
+
+    Square both and add. The cross terms are 2 L1 L2 (cos q1 cos(q1+q2) + sin q1 sin(q1+q2)) = 2 L1 L2 cos q2, by the angle-difference identity, so
+
+    ```
+    x² + y² = L1² + L2² + 2 L1 L2 cos q2
+    ```
+
+    which is the law of cosines, and gives q2 up to its sign.
+
+    For q1, look at the hand from a frame that turns with the upper arm. In that frame the hand is at (L1 + L2 cos q2, L2 sin q2), at angle β = atan2(L2 sin q2, L1 + L2 cos q2). Turning the frame back by q1 adds q1 to every angle, so the world angle of the hand, atan2(y, x), equals q1 + β. Hence q1 = atan2(y, x) - β.
+
+    Both signs of q2 give valid solutions, and |cos q2| ≤ 1 exactly when |L1 - L2| ≤ r ≤ L1 + L2: the reachable ring.
+  primer: |
+    **atan2 in one minute.** `math.atan(t)` takes one number, a slope, and returns an angle between -90° and 90°. A box at (1, 1) and one at (-1, -1) have the same slope, so atan gives the same angle for both, and one of them is wrong.
+
+    `math.atan2(y, x)` takes the two numbers separately, so it knows which quarter the point is in, and returns the full angle from -180° to 180°:
+
+    | point | atan(y / x) | atan2(y, x) |
+    | --- | --- | --- |
+    | (1, 1) | 45° | 45° |
+    | (-1, -1) | 45° | -135° |
+    | (0, 1) | error | 90° |
+
+code:
+  file: grabby/arm.py
+  tasks:
+    change:
+      label: "Change a number"
+      brief: >
+        Rosa wants Grabby's elbow to bend the positive way unless she asks
+        otherwise, so its default must be elbow = +1. Right now every reach
+        bends the elbow the wrong way. One number decides it: find it and change it.
+    fix:
+      label: "Fix a function"
+      brief: >
+        Byte wrote `inverse()`. It reaches every box on the right of the base,
+        and misses, or crashes, on the left and straight up. Find the line and fix it.
+    write:
+      label: "Write it yourself"
+      brief: >
+        `inverse()` is empty. Write it: given a box at (x, y), return the joint
+        angles (q1, q2) in radians that put Grabby's hand on it, with the elbow
+        sign chosen by `elbow`. Raise ValueError if the box is out of reach.
+
+recall:
+  delay_days: 2
+  intro: >
+    Two days ago you sent Grabby's hand to a box. Four quick questions, no notes.
+    Not sure is a fine answer.
+  questions:
+    - id: r1
+      kind: number
+      ask: "Grabby's links are 0.5 m and 0.4 m. What is the furthest from the base its hand can reach, in metres?"
+      answer: 0.9
+    - id: r2
+      kind: choice
+      ask: "Why use `math.atan2(y, x)` and not `math.atan(y / x)`?"
+      choices:
+        - "atan2 knows which side of the base the point is on; atan(y / x) mixes up opposite points"
+        - "atan2 is faster"
+        - "atan needs degrees and atan2 needs radians"
+      answer: 0
+    - id: r3
+      kind: number
+      ask: "Same arm. For the box at (0.6, 0.3), what is cos q2?"
+      answer: 0.1
+    - id: r4
+      kind: choice
+      ask: "How many arm shapes put the hand exactly 0.9 m from the base?"
+      choices:
+        - "One: the arm must be straight"
+        - "Two, as for any reachable point"
+        - "None"
+      answer: 0

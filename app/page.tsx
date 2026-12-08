@@ -1,3 +1,4 @@
+import Link from "next/link";
 import HQ, { type SeasonSummary, type SideFloorSummary } from "@/components/HQ";
 import PythonPrefetch from "@/components/PythonPrefetch";
 import { loadSeasons, loadSkillsCheck, loadWarmups, sideFloorSeasons, sideQuestSeasons, storySeasons } from "@/lib/content/load";
@@ -66,6 +67,14 @@ export default function Home() {
   );
   return (
     <>
+      {/* New learners start with Level 1 in the five-step shape. */}
+      <div className="mx-auto max-w-6xl px-4 pt-6 sm:pt-10">
+        <Link href="/prototype/" data-testid="start-level1" className="block rounded-lg border border-signal p-4 hover:bg-white/5">
+          <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">New here? Start here</span>
+          <span className="mt-1 block font-display text-xl font-bold text-ink">Level 1: Robot thinking</span>
+          <span className="mt-1 block text-sm text-slate-300">Move the arm, guess, see the maths, then write the code. Two lessons, about 30 minutes each.</span>
+        </Link>
+      </div>
       <HQ seasons={seasons} sideFloors={sideFloors} bridge={bridgeFloor(all) ? { id: bridgeFloor(all)!.id, tickets: bridgeFloor(all)!.tickets.length } : null} bounties={bounties} warmups={loadWarmups()} hasSkillsCheck={loadSkillsCheck() !== null} profileContent={profileContent()} />
       <PythonPrefetch />
     </>
