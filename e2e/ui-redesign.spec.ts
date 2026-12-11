@@ -125,8 +125,9 @@ test("newcomers see the side floors as open floors, with what's inside each", as
   await expect(page.getByTestId("locked-floor-s40")).toContainText("Robotics Lab");
   await expect(page.getByTestId("locked-floor-manipulators")).toContainText("UR7e");
   await expect(page.getByTestId("locked-floor-bounty")).toContainText("Bug Bounty");
-  // A preview list, not links: the floors themselves are below, after onboarding.
-  await expect(locked.locator("a")).toHaveCount(0);
+  // Each row links into its floor (the Python track shows no side-floor boards on home):
+  // Python for Robotics, Robotics Lab, Exam practice, Manipulators M1 to M4, Bug Bounty.
+  await expect(locked.locator("a")).toHaveCount(8);
   // One primary action: one "continue" button, and no skills check in minute one.
   await expect(page.getByTestId("continue")).toHaveCount(1);
   await expect(page.getByTestId("continue")).toHaveText(`Start ticket #1`);
@@ -204,4 +205,12 @@ test.describe("light theme", () => {
     await page.goto("/");
     expect(await lightness()).toBeGreaterThan(90);
   });
+});
+
+test("newcomers can open every side floor from its row, including each Manipulators module", async ({ page }) => {
+  await page.goto("/");
+  await page.getByText("Let's go").click();
+  await expect(page.getByTestId("side-floor-link-manipulators")).toHaveCount(4);
+  await page.getByTestId("side-floor-link-manipulators").first().click();
+  await expect(page).toHaveURL(/\/ticket\/s41-t01\/$/);
 });
