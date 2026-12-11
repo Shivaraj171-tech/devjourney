@@ -11,7 +11,7 @@ requires_any: [s01-t10, s39-t06]
 lesson: long
 short_title: "Manipulators · M1"
 intro: >
-  **Module 1 of 8: Rigid-body motion.** Grabby is moving up from the flat packing
+  **Module 1 of 8: Rigid-body motion.** (Modules 5 to 8 are still being built.) Grabby is moving up from the flat packing
   table to the 3D shelves, and boxes now have to arrive the right way up and
   turned the right way round. Rosa teaches it (and you) how robots describe
   orientation and position: rotation matrices, Euler angles and their gimbal

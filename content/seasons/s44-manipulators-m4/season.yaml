@@ -11,7 +11,7 @@ requires: s43-t10
 lesson: long
 short_title: "Manipulators · M4"
 intro: >
-  **Module 4 of 8: Inverse kinematics.** The planner knows where the box is.
+  **Module 4 of 8: Inverse kinematics.** (Modules 5 to 8 are still being built.) The planner knows where the box is.
   Grabby needs the joint angles that put the gripper there. That's forward
   kinematics run backwards, and it's harder: a target can have no solution, one,
   two, four, eight. Rosa takes you from counting solutions to the law of cosines,

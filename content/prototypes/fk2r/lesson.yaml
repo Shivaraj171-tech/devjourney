@@ -137,7 +137,7 @@ code:
 recall:
   delay_days: 2
   intro: >
-    Two days ago you worked out where Grabby's hand is. Four quick questions,
+    A few minutes ago you worked out where Grabby's hand is. Four quick questions,
     no notes. Not sure is a fine answer.
   questions:
     - id: r1

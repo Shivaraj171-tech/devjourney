@@ -124,7 +124,7 @@ export default function IkMathExplainer({ lengths, start = [0.6, 0.3], onStep }:
 
   const notes: { note: string; text: ReactNode }[] = [
     {
-      note: "The elbow is always 0.5 m from the base, so it is somewhere on the blue circle. It is also 0.4 m from the box, so it is on the orange circle too. It must be where they cross.",
+      note: `The elbow is always ${L1} m from the base, so it is somewhere on the blue circle. It is also ${L2} m from the box, so it is on the orange circle too. It must be where they cross.`,
       text: reachable ? (
         <>The circles cross at {elbows.length === 1 ? "one point" : "two points"}.</>
       ) : (

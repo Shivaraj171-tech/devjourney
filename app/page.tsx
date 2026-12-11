@@ -1,4 +1,5 @@
-import Link from "next/link";
+import Level1StartCard from "@/components/prototype/Level1StartCard";
+import { prototypeIds } from "@/lib/prototype/load";
 import HQ, { type SeasonSummary, type SideFloorSummary } from "@/components/HQ";
 import PythonPrefetch from "@/components/PythonPrefetch";
 import { loadSeasons, loadSkillsCheck, loadWarmups, sideFloorSeasons, sideQuestSeasons, storySeasons } from "@/lib/content/load";
@@ -70,13 +71,7 @@ export default function Home() {
       {/* New learners start with Level 1 in the five-step shape. One short line on phones, so the
           first screen still holds the primary action (e2e/ui-redesign.spec.ts). */}
       <div className="mx-auto max-w-6xl px-4 pt-3 sm:pt-10">
-        <Link href="/prototype/" data-testid="start-level1" className="block rounded-lg border border-signal px-3 py-2 hover:bg-white/5 sm:p-4">
-          <span className="hidden text-xs font-semibold uppercase tracking-wide text-slate-400 sm:block">New here? Start here</span>
-          <span className="block font-display text-base font-bold text-ink sm:mt-1 sm:text-xl">
-            <span className="sm:hidden">New here? </span>Level 1: Robot thinking
-          </span>
-          <span className="mt-1 hidden text-sm text-slate-300 sm:block">Move the arm, guess, see the maths, then write the code. Two lessons, about 30 minutes each.</span>
-        </Link>
+        <Level1StartCard ids={prototypeIds()} />
       </div>
       <HQ seasons={seasons} sideFloors={sideFloors} bridge={bridgeFloor(all) ? { id: bridgeFloor(all)!.id, tickets: bridgeFloor(all)!.tickets.length } : null} bounties={bounties} warmups={loadWarmups()} hasSkillsCheck={loadSkillsCheck() !== null} profileContent={profileContent()} />
       <PythonPrefetch />

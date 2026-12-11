@@ -20,6 +20,8 @@ export type ProtoLesson = {
   lengths: [number, number];
   /** A maths figure for the Explain step, if the lesson has one. */
   explainer: "fk" | "ik" | null;
+  /** The Explain step's refresher button. */
+  primerLabel: string;
   intro: string;
   touch: { prompt: string; tolerance: number; goals: ProtoGoal[] };
   predict: { prompt: string; questions: ProtoPredict[] };
@@ -47,8 +49,9 @@ function readTree(dir: string): Record<string, string> {
   return out;
 }
 
-type Raw = Omit<ProtoLesson, "code" | "tests" | "recall" | "explainer"> & {
+type Raw = Omit<ProtoLesson, "code" | "tests" | "recall" | "explainer" | "primerLabel"> & {
   explainer?: "fk" | "ik";
+  primer_label?: string;
   code: { file: string; tasks: Record<Task, { label: string; brief: string }> };
   recall: { delay_days: number; intro: string; questions: ProtoRecall[] };
 };
@@ -76,6 +79,7 @@ export function loadPrototype(id: string): ProtoLesson {
     idea: raw.idea,
     lengths: raw.lengths,
     explainer: raw.explainer ?? null,
+    primerLabel: raw.primer_label ?? "Need a refresher on sine and cosine?",
     intro: raw.intro.trim(),
     touch: raw.touch,
     predict: raw.predict,

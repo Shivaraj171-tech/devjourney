@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addEvent, decodeMany, decodeSession, defaultDials, encodeSession, newSession, pickOrder, recallOpen, stepOrder, summarise } from "../prototype/session.ts";
+import { addEvent, decodeMany, decodeSession, defaultDials, encodeSession, newSession, pickOrder, recallOpen, stepOrder, summarise, lessonStatus } from "../prototype/session.ts";
 
 const MIN = 60_000;
 const DAY = 86_400_000;
@@ -65,4 +65,15 @@ test("results codes round-trip, even with non-ASCII nicknames, and junk is ignor
   assert.equal(decodeSession("DJP0.!!!"), null);
   assert.equal(decodeSession("hello"), null);
   assert.equal(decodeMany(`notes\n${code}\nmore ${code}`).length, 2);
+});
+
+test("lessonStatus tells new, started, code-done and finished lessons apart", () => {
+  const base = newSession("ik2r", "learner", "school", "touch", 0);
+  assert.equal(lessonStatus(null), "new");
+  assert.equal(lessonStatus(base), "started");
+  const solved = addEvent(base, { t: 5, k: "solved", task: "fix" });
+  assert.equal(lessonStatus(solved), "solved");
+  let s = solved;
+  for (const id of ["r1", "r2", "r3", "r4"]) s = addEvent(s, { t: 9, k: "recall", id, right: true, unsure: false });
+  assert.equal(lessonStatus(s), "done");
 });

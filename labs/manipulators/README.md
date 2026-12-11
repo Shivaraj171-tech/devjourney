@@ -9,7 +9,7 @@ the same rhythm: **intuition → key maths derived step by step → you implemen
 (and from Module 2 on, a real simulator checks it too).
 
 This folder stands alone. It doesn't use or change the DevJourney web app, and the
-app doesn't need it. The browser track covers the same modules in plain Python. These
+app doesn't need it. The browser track covers Modules 1 to 4 so far (5 to 8 are still being built there) in plain Python. These
 labs are the "real tools" version: numpy, pytest and the
 [MuJoCo](https://mujoco.org) physics engine, running on your machine.
 
