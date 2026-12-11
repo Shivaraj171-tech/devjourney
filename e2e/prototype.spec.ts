@@ -126,7 +126,7 @@ test("lesson 2, inverse kinematics: the index links it, the explainer works, and
   test.setTimeout(150_000);
   const errors = trackPageErrors(page);
   await page.goto("/prototype/");
-  await expect(page.getByTestId("proto-index").locator("li")).toHaveCount(2);
+  await expect(page.getByTestId("proto-index").locator("li")).toHaveCount(3);
   await page.goto("/prototype/ik2r/?order=touch&tester=1");
   await page.getByTestId("proto-nick").fill("Moss");
   await page.getByTestId("proto-group-college").check({ force: true });
@@ -158,6 +158,40 @@ test("lesson 2, inverse kinematics: the index links it, the explainer works, and
   // Its own session: the first lesson's stays untouched.
   expect(await page.evaluate(() => localStorage.getItem("devjourney:prototype:v1:ik2r"))).toContain("Moss");
   expect(await page.evaluate(() => localStorage.getItem("devjourney:prototype:v1"))).toBeNull();
+  expect(errors).toEqual([]);
+});
+
+const LINE_SOLUTION = readFileSync(join(process.cwd(), "content/prototypes/line2r/solution/grabby/arm.py"), "utf-8");
+
+test("lesson 3, straight lines: the explainer shows the arc and the waypoints, and the solution passes", async ({ page }) => {
+  test.setTimeout(150_000);
+  const errors = trackPageErrors(page);
+  await page.goto("/prototype/line2r/?order=read");
+  await page.getByTestId("proto-group-college").check({ force: true });
+  await page.getByTestId("proto-start").click();
+
+  // Explain at the maths depth: halfway in the angles the hand is 141 mm off the line;
+  // 4 pieces leave about 12 mm, 20 pieces under a millimetre.
+  await expect(page.getByTestId("proto-lesson")).toHaveAttribute("data-step", "explain");
+  await page.getByTestId("proto-depth-maths").click();
+  const ex = page.getByTestId("line-explainer");
+  await expect(ex).toBeVisible();
+  await expect(ex.getByTestId("line-explainer-formula")).toContainText("141 mm");
+  await ex.getByTestId("line-explainer-step-1").click();
+  await expect(ex.getByTestId("line-explainer-formula")).toContainText("103.0°");
+  await ex.getByTestId("line-explainer-step-2").click();
+  await expect(ex.getByTestId("line-explainer-formula")).toContainText("12 mm");
+  await ex.getByTestId("line-explainer-n").fill("20");
+  await expect(ex.getByTestId("line-explainer-formula")).toContainText("0.5 mm");
+  await expect(page.getByTestId("proto-primer")).toContainText("splitting a line");
+
+  // Code: the solution passes every check.
+  await page.getByTestId("proto-tab-code").click();
+  await expect(page.getByTestId("proto-task-write")).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByTestId("proto-run")).toBeEnabled({ timeout: 60_000 });
+  await setCode(page, "/proto/write/grabby/arm.py", LINE_SOLUTION);
+  await page.getByTestId("proto-run").click();
+  await expect(page.getByTestId("run-summary")).toContainText("All", { timeout: 30_000 });
   expect(errors).toEqual([]);
 });
 

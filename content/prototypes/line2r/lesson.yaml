@@ -1,0 +1,160 @@
+# Level 1, idea 3: straight-line moves of a two-link arm, in the five-step shape.
+# Numbers here are checked against solution/ by scripts/tests/test_prototype.py.
+id: line2r
+title: "Draw a straight line with Grabby"
+idea: "Straight-line moves: split the line, not the angles"
+lengths: [0.5, 0.4]
+# A step-by-step maths figure in the Explain step (components/prototype/LineMathExplainer.tsx).
+explainer: line
+primer_label: "Need a refresher on splitting a line evenly?"
+
+intro: >
+  Grabby can now put its hand on any point it can reach. Rosa has a new job for it:
+  run a bead of glue along the edge of a box lid, from A at (0.7, 0.1) to B at
+  (0.1, 0.7). The glue must land on the edge, so the hand has to travel in a
+  straight line, not just start at A and finish at B.
+
+touch:
+  prompt: >
+    Put Grabby's hand on A, then on B. Then try to put it halfway between them,
+    on M. Watch the elbow as you go: is it bent the same at M as at A and B?
+  tolerance: 0.03
+  goals:
+    - id: a
+      text: "Put the hand on A, at (0.7, 0.1)."
+      tip: [0.7, 0.1]
+    - id: b
+      text: "Put the hand on B, at (0.1, 0.7)."
+      tip: [0.1, 0.7]
+    - id: m
+      text: "Put the hand on M, halfway along the line, at (0.4, 0.4)."
+      tip: [0.4, 0.4]
+
+predict:
+  prompt: >
+    Before any maths: pick an answer, then watch Grabby try.
+  questions:
+    - id: p1
+      q: [11.55, 77.0]
+      ask: "At A the joints are at (-25.32°, 77.00°) and at B at (48.42°, 77.00°). Grabby turns both joints evenly from one to the other. Halfway through, where is the hand?"
+      choices: ["(0.4, 0.4), on the line", "(0.5, 0.5), bulging out past the line", "(0.3, 0.3), cutting inside the line"]
+      answer: 1
+      tip: [0.5, 0.5]
+      explain: "Halfway in the angles is (11.55°, 77.00°). The elbow never changes, so the hand stays 0.8 m from the base and sweeps round an arc of a circle. The arc bulges out past the line, to (0.5, 0.5): 14 cm away from M."
+    - id: p2
+      q: [1.45, 103.0]
+      ask: "To put the hand on M at (0.4, 0.4), how bent must the elbow be?"
+      choices: ["77°, the same as at A and B", "103°, more bent", "51°, straighter"]
+      answer: 1
+      tip: [0.4, 0.4]
+      explain: "M is only 0.57 m from the base, closer than A and B (0.71 m), so the arm has to fold more: q2 = 103.00°. Going straight means changing the elbow on the way, which turning the joints evenly never does."
+    - id: p3
+      q: [-21.01, 86.73]
+      ask: "Now Grabby works out 5 points on the line (A, three between, B) and turns its joints evenly from each one to the next. Halfway between the first two points, how far is the hand from the line?"
+      choices: ["Exactly on it", "About 1 cm off", "About 14 cm off, as before"]
+      answer: 1
+      tip: [0.631, 0.185]
+      explain: "Each short hop still curves a little, but a short arc stays close to its chord. Here the hand is 12 mm off the line. Cut the line into more pieces and the gap shrinks fast: 2 mm with 10 pieces, half a millimetre with 20."
+
+explain:
+  idea: |
+    **Split the line, not the angles.**
+
+    Turning both joints evenly from A's angles to B's angles does start at A and finish at B, but the hand swings round a curve in between. Here, where the elbow stays at 77°, the curve is a circle arc that bulges 14 cm past the line.
+
+    To go straight, choose the points first: cut the line from A to B into equal pieces, and work out the joint angles for **each point** with inverse kinematics, from the last lesson. Those points are called **waypoints**.
+
+    Between two waypoints the controller still turns the joints evenly, so the hand still curves a little. With more waypoints each curve is shorter, and it hugs the line more closely.
+  maths: |
+    A point a fraction s of the way from A to B is
+
+    ```
+    P(s) = A + s (B - A),    s from 0 to 1
+    ```
+
+    For n pieces, take s = 0, 1/n, 2/n, ..., 1. That is n + 1 waypoints, both ends included. Check: with n = 4 the second waypoint is s = 1/4:
+
+    ```
+    x = 0.7 + 0.25 × (0.1 - 0.7) = 0.55
+    y = 0.1 + 0.25 × (0.7 - 0.1) = 0.25
+    ```
+
+    Then each waypoint goes through `inverse(x, y)` to get its (q1, q2).
+
+    Why the angles alone go wrong: forward kinematics uses cos and sin, which are not straight lines. Halfway in the angles is not halfway in space. At A and B the hand is 0.71 m from the base, but at M it is only 0.57 m away, so q2 has to grow from 77° to 103° and back.
+
+    How close is close enough: for this line, the most the hand wanders between waypoints is about 141 mm with 1 piece, 12 mm with 4, 2 mm with 10 and 0.5 mm with 20. The glue needs 1 mm, so 20 pieces will do.
+  proof: |
+    **Turning both joints evenly gives a circle here.** At A and B the hand is the same distance from the base, r = √(0.7² + 0.1²) = √0.5 ≈ 0.707 m. By the law of cosines, r² = L1² + L2² + 2 L1 L2 cos q2, so the same r means the same q2 (77.00°) at both ends. Turning the joints evenly keeps q2 at 77° the whole way, so r stays 0.707 m: the hand moves on a circle round the base. Its halfway point is in the direction halfway between A and B, at 45°, so it is (0.707 cos 45°, 0.707 sin 45°) = (0.5, 0.5). The line's halfway point, M = (0.4, 0.4), is only 0.566 m out. The gap is 0.707 - 0.566 ≈ 0.141 m.
+
+    **Waypoints land exactly on the line.** Each waypoint is P(s) for some s, and inverse() returns angles whose forward() is exactly that point. So every waypoint is on the line, whatever n is.
+
+    **More waypoints, smaller gaps.** Between two waypoints the hand follows a smooth curve with both ends on the line. When the hop gets shorter, the curve has less room to bend away. For a smooth curve the gap shrinks roughly with the square of the hop length, so doubling n cuts the gap to about a quarter. The numbers bear it out: 8 mm at n = 5, then 2 mm at n = 10, then 0.5 mm at n = 20.
+  primer: |
+    **Splitting a line evenly in one minute.** To go a fraction s of the way from a number a to a number b, start at a and add that fraction of the gap:
+
+    ```
+    a + s (b - a)
+    ```
+
+    s = 0 gives a, s = 1 gives b, and s = 0.5 gives the midpoint. For a point (x, y), do the same to x and to y separately.
+
+    | s | from 0.7 to 0.1 | from 0.1 to 0.7 |
+    | --- | --- | --- |
+    | 0 | 0.7 | 0.1 |
+    | 0.25 | 0.55 | 0.25 |
+    | 0.5 | 0.4 | 0.4 |
+    | 1 | 0.1 | 0.7 |
+
+code:
+  file: grabby/arm.py
+  tasks:
+    change:
+      label: "Change a number"
+      brief: >
+        line() is right, but it cuts the line into too few pieces. Between its
+        waypoints the hand wanders 12 mm off the edge, and the glue must stay
+        within 1 mm. One number decides how many pieces: find it and change it.
+    fix:
+      label: "Fix a function"
+      brief: >
+        Byte wrote line(). It starts on A and ends on B, but in between the hand
+        swings out in an arc. Byte split the wrong thing. Fix it so every waypoint
+        is on the line.
+    write:
+      label: "Write it yourself"
+      brief: >
+        line() is empty. Write it: return steps + 1 joint-angle pairs that move
+        the hand from a to b along a straight line, evenly spaced. inverse() is
+        there for you, and it raises ValueError for points Grabby cannot reach.
+
+recall:
+  delay_days: 2
+  intro: >
+    Two days ago Grabby drew a straight line. Four quick questions, no notes.
+    Not sure is a fine answer.
+  questions:
+    - id: r1
+      kind: choice
+      ask: "Grabby turns both joints evenly from one pose to another. In general, the hand moves…"
+      choices:
+        - "along a straight line"
+        - "along a curve"
+        - "only at the end"
+      answer: 1
+    - id: r2
+      kind: number
+      ask: "What is the x of the point halfway from (0.2, 0.0) to (0.6, 0.4)?"
+      answer: 0.4
+    - id: r3
+      kind: number
+      ask: "line(a, b, steps=4): how many waypoints does it return?"
+      answer: 5
+    - id: r4
+      kind: choice
+      ask: "Cutting the line into more pieces makes the hand…"
+      choices:
+        - "stay closer to the line between waypoints"
+        - "move faster"
+        - "reach further from the base"
+      answer: 0
