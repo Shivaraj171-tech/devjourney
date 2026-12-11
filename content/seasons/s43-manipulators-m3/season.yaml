@@ -10,7 +10,7 @@ requires: s42-t11
 lesson: long
 short_title: "Manipulators · M3"
 intro: >
-  **Module 3 of 8: Velocity kinematics.** Forward kinematics says where the gripper
+  **Module 3 of 8: Velocity kinematics.** (Modules 5 to 8 are still being built.) Forward kinematics says where the gripper
   is. This module asks how FAST it moves when the joints turn, and in which
   directions it can't move at all. Rosa takes you from differentiating a two-link
   arm numerically to the Jacobian by hand, the geometric Jacobian of any arm, the

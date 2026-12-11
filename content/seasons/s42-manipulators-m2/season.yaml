@@ -11,7 +11,7 @@ requires: s41-t11
 lesson: long
 short_title: "Manipulators · M2"
 intro: >
-  **Module 2 of 8: Forward kinematics.** Grabby is getting a real six-joint arm.
+  **Module 2 of 8: Forward kinematics.** (Modules 5 to 8 are still being built.) Grabby is getting a real six-joint arm.
   Given the joint angles, where exactly is the gripper, and which way does it
   face? That's forward kinematics: one 4x4 transform per joint, multiplied from
   the base outwards. Rosa takes you from a single joint to a two-link arm, a

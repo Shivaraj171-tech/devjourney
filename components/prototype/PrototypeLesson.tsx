@@ -46,7 +46,7 @@ const STEP_HINT: Record<Step, string> = {
   predict: "Guess, then watch.",
   explain: "Why it works, at your depth.",
   code: "Make Grabby's code right.",
-  recall: "Two days later, from memory.",
+  recall: "Four quick questions, from memory.",
 };
 const DEPTHS: { id: Depth; label: string; hint: string }[] = [
   { id: "idea", label: "The idea", hint: "a picture, no formulas" },
@@ -62,6 +62,23 @@ const GROUPS: { id: Group; label: string }[] = [
 
 const btn = "rounded-lg border border-slate-600 px-3 py-1.5 text-sm text-slate-100 hover:border-slate-400 disabled:opacity-50";
 const btnMain = "rounded-lg bg-signal px-4 py-2 text-sm font-bold text-slate-950 hover:brightness-110 disabled:opacity-50";
+
+const GROUP_KEY = "devjourney:prototype:group";
+function readGroup(): Group | null {
+  try {
+    const g = localStorage.getItem(GROUP_KEY);
+    return GROUPS.some((x) => x.id === g) ? (g as Group) : null;
+  } catch {
+    return null;
+  }
+}
+function saveGroup(g: Group) {
+  try {
+    localStorage.setItem(GROUP_KEY, g);
+  } catch {
+    /* private mode: the learner just picks again next time */
+  }
+}
 
 function readSaved(lessonId: string): ProtoSession | null {
   try {
@@ -95,7 +112,8 @@ function Lesson({ lesson, nextLesson }: { lesson: ProtoLesson; nextLesson: NextL
   if (!session) {
     const start = (nickname: string, group: Group) => {
       const now = Date.now();
-      const order = pickOrder(params.get("order"), Math.random());
+      // Real learners always get the touch-first shape; the coin toss is only for testers comparing the two orders.
+      const order = pickOrder(params.get("order"), tester ? Math.random() : 0);
       save(addEvent(newSession(lesson.id, nickname, group, order, now), { t: now, k: "step", step: stepOrder(order)[0] }));
     };
     return <Setup lesson={lesson} onStart={start} tester={tester} />;
@@ -106,7 +124,8 @@ function Lesson({ lesson, nextLesson }: { lesson: ProtoLesson; nextLesson: NextL
 function Setup({ lesson, onStart, tester }: { lesson: ProtoLesson; onStart: (nickname: string, group: Group) => void; tester: boolean }) {
   // Learners only pick where they are starting from; testers also give a nickname for their results code.
   const [nick, setNick] = useState(tester ? "" : "learner");
-  const [group, setGroup] = useState<Group | null>(null);
+  // The answer is remembered from the last lesson, so each new lesson only needs a press of Start.
+  const [group, setGroup] = useState<Group | null>(() => readGroup());
   return (
     <div className="mx-auto max-w-3xl px-4 py-6" data-testid="proto-setup">
       <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Level 1 · Robot thinking</p>
@@ -115,13 +134,13 @@ function Setup({ lesson, onStart, tester }: { lesson: ProtoLesson; onStart: (nic
       <div className="mt-5 rounded-lg border border-rule p-4 text-sm text-slate-300">
         {tester ? (
           <p>
-            You are helping test a new way to learn. It takes about 20 to 30 minutes now, and 5 minutes in two days. Everything you do stays in this browser.
+            You are helping test a new way to learn. It takes about 20 to 30 minutes, with a short recall check at the end. Everything you do stays in this browser.
             At the end you copy a short code and send it to the person who invited you. It holds what you clicked and how long each part took, never the code you
             type.
           </p>
         ) : (
           <p>
-            About 20 to 30 minutes now, and a 5 minute check in two days to see what stuck. No account needed: your progress stays in this browser.
+            About 20 to 30 minutes, ending with four quick questions to see what stuck. No account needed: your progress stays in this browser.
           </p>
         )}
       </div>
@@ -129,7 +148,10 @@ function Setup({ lesson, onStart, tester }: { lesson: ProtoLesson; onStart: (nic
         className="mt-5 space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
-          if (nick.trim() && group) onStart(nick, group);
+          if (nick.trim() && group) {
+            saveGroup(group);
+            onStart(nick, group);
+          }
         }}
       >
         {tester && (
@@ -199,6 +221,12 @@ function Steps({
   };
   const idx = order.indexOf(step);
   const next = order[idx + 1];
+  // The editor text lives here, not in the Code step, so peeking at Explain and coming back keeps it.
+  const [code, setCode] = useState<Record<Task, string>>(() => ({
+    change: lesson.code.tasks.change.starter[lesson.code.file],
+    fix: lesson.code.tasks.fix.starter[lesson.code.file],
+    write: lesson.code.tasks.write.starter[lesson.code.file],
+  }));
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6" data-testid="proto-lesson" data-order={session.order} data-step={step}>
@@ -228,11 +256,11 @@ function Steps({
         {step === "touch" && <Touch lesson={lesson} session={session} log={log} />}
         {step === "predict" && <Predict lesson={lesson} session={session} log={log} />}
         {step === "explain" && <Explain lesson={lesson} session={session} log={log} />}
-        {step === "code" && <Code lesson={lesson} session={session} log={log} />}
+        {step === "code" && <Code lesson={lesson} session={session} log={log} code={code} setCode={setCode} />}
         {step === "recall" && <Recall lesson={lesson} session={session} log={log} tester={tester} />}
       </section>
 
-      {next && next !== "recall" && (
+      {next && (next !== "recall" || (step === "code" && session.solvedAt !== null)) && (
         <div className="mt-6">
           <button type="button" className={btnMain} onClick={() => open(next)} data-testid="proto-next">
             Next: {STEP_LABEL[next]}
@@ -241,7 +269,12 @@ function Steps({
       )}
       {step === "code" && (
         <p className="mt-6 text-sm text-slate-300">
-          {session.solvedAt ? "Done for today. " : ""}The last step, Recall, opens two days after you get every check green. Come back to this page then, in the same browser.
+          {session.solvedAt ? "" : "The last step, Recall, opens once every check is green."}
+        </p>
+      )}
+      {step === "code" && session.solvedAt !== null && !session.events.some((e) => e.k === "solved" && e.task !== "change") && (
+        <p className="mt-3 text-sm text-slate-300" data-testid="proto-go-further">
+          You fixed the one number. To really own the idea, try the next size up: <strong>Fix a function</strong> or <strong>Write it yourself</strong>.
         </p>
       )}
       {session.solvedAt && nextLesson && (
@@ -298,7 +331,7 @@ function Touch({ lesson, session, log }: StepProps) {
       <div className="mt-4">
         <Arm2RExplorer item={item} mode="position" goals={goals} onPose={onPose} />
       </div>
-      {reached.size === lesson.touch.goals.length && <p className="mt-3 text-sm text-pass">Both goals done. You already know more than you think: keep it in mind for the next step.</p>}
+      {reached.size === lesson.touch.goals.length && <p className="mt-3 text-sm text-pass">{lesson.touch.goals.length === 2 ? "Both goals done." : "All goals done."} You already know more than you think: keep it in mind for the next step.</p>}
     </div>
   );
 }
@@ -406,7 +439,7 @@ function Explain({ lesson, session, log }: StepProps) {
             setPrimer(!primer);
           }}
         >
-          {primer ? "Hide" : "Need a refresher on sine and cosine?"}
+          {primer ? "Hide" : lesson.primerLabel}
         </button>
         {primer && (
           <div className="mt-3 rounded-lg border border-rule p-3 text-slate-200">
@@ -418,15 +451,11 @@ function Explain({ lesson, session, log }: StepProps) {
   );
 }
 
-function Code({ lesson, session, log }: StepProps) {
+type CodeState = Record<Task, string>;
+function Code({ lesson, session, log, code, setCode }: StepProps & { code: CodeState; setCode: React.Dispatch<React.SetStateAction<CodeState>> }) {
   const lastTask = [...session.events].reverse().find((e): e is Extract<ProtoEvent, { k: "task" }> => e.k === "task");
   const [task, setTask] = useState<Task>(lastTask?.task ?? defaultDials(session.group).task);
-  // Code is kept in this tab only: never stored, never in the results code.
-  const [code, setCode] = useState<Record<Task, string>>(() => ({
-    change: lesson.code.tasks.change.starter[lesson.code.file],
-    fix: lesson.code.tasks.fix.starter[lesson.code.file],
-    write: lesson.code.tasks.write.starter[lesson.code.file],
-  }));
+  // Code is kept in this tab only (held by Steps): never stored, never in the results code.
   const total = listChecks(lesson.tests).length;
 
   const runnerRef = useRef<PythonRunner | null>(null);
@@ -543,7 +572,7 @@ function Recall({ lesson, session, log, tester }: StepProps & { tester: boolean 
   const answered = new Map<string, Extract<ProtoEvent, { k: "recall" }>>();
   for (const e of session.events) if (e.k === "recall" && !answered.has(e.id)) answered.set(e.id, e);
 
-  if (due === null) return <p className="text-slate-200">Recall opens two days after you finish the Code step. Get every check green first.</p>;
+  if (due === null) return <p className="text-slate-200">Recall opens once every check in the Code step is green.</p>;
   if (!recallOpen(session, lesson.recall.delayDays, now, tester || RECALL_OPEN_NOW)) {
     return (
       <p className="text-slate-200" data-testid="proto-recall-wait">
