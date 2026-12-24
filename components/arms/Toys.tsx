@@ -19,8 +19,11 @@ import {
   handSpeeds,
   holdTorque,
   jac,
+  framed,
   labelUp,
   leastAir,
+  LOOK,
+  lookAt,
   onBox,
   POST,
   rad,
@@ -468,7 +471,41 @@ function DodgeToy() {
   );
 }
 
-const TOYS: Record<ToyId, () => ReactNode> = { turn: TurnToy, hand: HandToy, speed: SpeedToy, reach: ReachToy, time: TimeToy, weight: WeightToy, spring: SpringToy, grip: GripToy, dodge: DodgeToy };
+function LookToy() {
+  const [x, setX] = useState(0);
+  const [y, setY] = useState(0);
+  const [up, setUp] = useState(90);
+  const p = lookAt(x / 100, y / 100, up / 100);
+  const gap = Math.hypot(p.u - LOOK.w / 2, p.v - LOOK.h / 2);
+  const done = framed(p);
+  const half = LOOK.want / 2;
+  return (
+    <Toy
+      id="look"
+      goal="This is what the camera on the wrist sees. Move the camera until the box fills the dashed square. You don't need to know where the box is."
+      done={done}
+      meaning="You steered by the picture alone. The box always slid the other way, and the closer you were, the faster it slid. Module 10 writes that down as a rule, and then the arm does it by itself."
+      reading={
+        <>
+          The box is {num(gap, 0)} pixels from the middle and {num(p.side, 0)} pixels wide. The square is {LOOK.want} wide.
+        </>
+      }
+      picture={
+        <Scene box={[0, 0, LOOK.w, LOOK.h]} label={done ? "The box fills the dashed square" : "The camera's picture, with the box outside the dashed square"}>
+          <rect x={p.u - p.side / 2} y={p.v - p.side / 2} width={p.side} height={p.side} style={{ fill: "var(--iso-top)", stroke: HI }} strokeWidth={6} />
+          <rect x={LOOK.w / 2 - half} y={LOOK.h / 2 - half} width={LOOK.want} height={LOOK.want} style={{ stroke: SIGNAL }} fill="none" strokeWidth={5} strokeDasharray="18 12" />
+          <rect x={3} y={3} width={LOOK.w - 6} height={LOOK.h - 6} style={{ stroke: MID }} fill="none" strokeWidth={6} />
+        </Scene>
+      }
+    >
+      <Slider label="Camera left and right" value={x} min={-40} max={40} show={`${num(x, 0)} cm`} onChange={setX} testId="toy-look-x" />
+      <Slider label="Camera back and forth" value={y} min={-30} max={30} show={`${num(y, 0)} cm`} onChange={setY} testId="toy-look-y" />
+      <Slider label="Height above the box" value={up} min={30} max={100} show={`${num(up, 0)} cm`} onChange={setUp} testId="toy-look-z" />
+    </Toy>
+  );
+}
+
+const TOYS: Record<ToyId, () => ReactNode> = { turn: TurnToy, hand: HandToy, speed: SpeedToy, reach: ReachToy, time: TimeToy, weight: WeightToy, spring: SpringToy, grip: GripToy, dodge: DodgeToy, look: LookToy };
 
 export default function PlayFirst({ toy }: { toy: ToyId }) {
   const T = TOYS[toy];

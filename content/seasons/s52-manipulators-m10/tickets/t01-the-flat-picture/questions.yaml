@@ -1,0 +1,22 @@
+questions:
+- prompt: A box moves from 1 m to 3 m away, straight along its line of sight. What happens to its pixel?
+  choices:
+  - It stays the same
+  - It moves towards the middle
+  - It moves outwards
+  answer: 0
+  explain: Along the line of sight x and z grow by the same factor, so x / z doesn't change.
+- prompt: A 10 cm box is 1 m away, with f = 600. How wide is it in the picture?
+  choices:
+  - 60 pixels
+  - 600 pixels
+  - 6 pixels
+  answer: 0
+  explain: 600 · 0.1 / 1.
+- prompt: Where does a point straight ahead of the lens land, at any distance?
+  choices:
+  - In the middle of the picture
+  - At pixel (0, 0)
+  - It depends on the distance
+  answer: 0
+  explain: x and y are 0, so only (cx, cy) is left.

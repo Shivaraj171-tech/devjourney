@@ -2,7 +2,7 @@
 # taken again. After a try the page names the modules to look at, and shows the answers once
 # it is passed. `check` is Python that must run without an error: it recomputes the fact behind
 # the right answer (scripts/tests/test_arms_exam.py). It is never sent to the browser.
-pass: 14
+pass: 15
 items:
 - id: m1-a
   stop: m1
@@ -205,3 +205,30 @@ items:
             for m,c in G[n].items(): P(q,(g+c+w[m],g+c,m))
     assert run(R)==3
     assert run({'S':6,'A':0,'B':6,'T':0})>3
+- id: m10-a
+  stop: m10
+  prompt: The camera looks down from 1.2 m. The code forgets that a box is 20 cm tall. The box stands 50 cm from the middle
+    of the picture. Where does the gripper go?
+  choices:
+  - 10 cm too far out
+  - 10 cm too far in
+  - To the right place
+  answer: 0
+  explain: The code uses z = 1.2 m and the top is only 1.0 m from the lens, so 50 cm becomes 60 cm.
+  check: |-
+    u = 600*0.5/1.0
+    assert abs(u*1.2/600 - 0.6) < 1e-9
+- id: m10-b
+  stop: m10
+  prompt: You want to find out where the camera sits on the wrist. You look at one fixed mark from several poses. What has
+    to change between the looks?
+  choices:
+  - Only the height of the hand
+  - The angle of the wrist
+  - The brightness of the mark
+  answer: 1
+  explain: With one wrist angle the offset drops out of every pair of looks.
+  check: |-
+    import math
+    det = lambda a, b: (math.cos(a)-math.cos(b))**2 + (math.sin(a)-math.sin(b))**2
+    assert det(0.5, 0.5) == 0 and det(0, math.pi/2) > 1.9

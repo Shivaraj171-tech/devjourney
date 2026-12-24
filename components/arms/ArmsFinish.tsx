@@ -176,7 +176,7 @@ function Certificate({ day, exam, name }: { day: string; exam: { score: number; 
           <p className="mt-5 text-sm text-paper-muted">This says that</p>
           <p className="mt-1 font-display text-2xl font-bold text-paper-ink">{named ? name : "Your name here"}</p>
           <p className="mt-3 text-paper-ink">
-            wrote a whole pick and place and a planner that finds its way past posts, both from an empty file, and got {exam.score} of {exam.total} in an exam on kinematics, trajectories, dynamics, control, grasping and planning.
+            wrote a whole pick and place and a planner that finds its way past posts, both from an empty file, and got {exam.score} of {exam.total} in an exam on kinematics, trajectories, dynamics, control, grasping, planning and cameras.
           </p>
           <div className="slip-rule mt-6" />
           <p className="mt-4 text-sm text-paper-muted">

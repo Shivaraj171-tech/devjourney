@@ -13,6 +13,7 @@ import { cubic, nearest, profile, twoWays, viaLegs } from "../figures/m5.ts";
 import { hold, inertia, slowed, swing } from "../figures/m6.ts";
 import { lidForces, lift, rest, step } from "../figures/m7.ts";
 import { growTree, poseMap, roll, search } from "../figures/m9.ts";
+import { lateOffset, pixel, seemsAt, servoRun } from "../figures/m10.ts";
 import { coneEdges, ENOUGH, epsilon, gripForce, hull, liftHeight, wedge, widestGap } from "../figures/m8.ts";
 
 const near = (a: number, b: number, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} is not ${b}`);
@@ -159,4 +160,18 @@ test("m9: the map, both searches and the tree give the numbers the lessons quote
   assert.ok(growTree(640).goal > 0);
   const stuck = (y: number) => !roll([0.05, 0], [0.7, 0], [0.4, y]).arrived;
   assert.ok(stuck(0) && !stuck(0.01) && !stuck(-0.01));
+});
+
+test("m10: pixels, the parallax miss, the late offset and the servo match the tickets", () => {
+  same([pixel(0.2, 1), pixel(0.2, 2), pixel(0.2, 4)], [440, 380, 350]);
+  near(seemsAt(0.5, 0.2), 0.6);
+  const [x, y] = lateOffset([0, 0], Math.PI / 2);
+  near(Math.hypot(x, y), 0.08 * Math.SQRT2);
+  same(lateOffset([0.3, 0.1], 0), [0.3, 0.1]);
+  // Five steps of 0.1 s at k = 2 leave the 32.8 % the lesson prints.
+  near(servoRun(2, 0, 0.5, 0.1)[5] / 200, 0.32768);
+  // With an old picture: calm below k · age = 1/e, growing swings above pi/2.
+  assert.ok(Math.min(...servoRun(1.5, 0.2)) >= 0);
+  assert.ok(Math.min(...servoRun(5, 0.2)) < -20);
+  assert.ok(Math.max(...servoRun(10, 0.2).slice(-100).map(Math.abs)) > 200);
 });

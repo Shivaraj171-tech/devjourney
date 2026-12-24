@@ -1,0 +1,80 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: Arrow (0.4, 0.2) times 0.5 is...
+    choices:
+    - (0.2, 0.1)
+    - (0.9, 0.7)
+    - (0.2, 0.2)
+    answer: 0
+    explain: Both parts are scaled.
+    review: s38-t03
+steps:
+- id: hole
+  title: A picture is a shadow through a hole
+  figure: pinhole
+  body: |
+    Light from a point goes straight through the lens and lands on the picture. This simple model is the **pinhole camera**. The camera has its own axes: x to the right, y down, and z straight out of the lens.
+
+    Move the box below and watch its place in the picture.
+  check:
+    prompt: Which of a box's three numbers says how far away it is?
+    choices:
+    - z
+    - x
+    - y
+    answer: 0
+    explain: z points out of the lens.
+- id: half
+  title: Twice as far, half the size
+  builds_on:
+  - step: hole
+  body: |
+    The point, the hole and the picture make two triangles of the same shape. So what counts is x divided by z:
+
+    ```text
+    u = cx + f · x / z        v = cy + f · y / z
+    ```
+
+    f is the **focal length** in pixels, here 600. (cx, cy) is the middle of the picture, here (320, 240).
+
+    ```python
+    f, cx = 600, 320
+    for z in (1.0, 2.0, 4.0):
+        print(cx + f * 0.2 / z)
+    # 440.0
+    # 380.0
+    # 350.0
+    ```
+  check:
+    prompt: x = 0.3, z = 1.5, f = 600, cx = 320. What is u?
+    choices:
+    - '440'
+    - '500'
+    - '120'
+    answer: 0
+    explain: 320 + 600 · 0.2.
+- id: lost
+  title: What gets lost
+  builds_on:
+  - step: half
+  body: |
+    A point at (0.1, 0, 1) and one at (0.2, 0, 2) land on the same pixel. A single picture doesn't say how far away things are.
+
+    Test at two distances. At z = 1 dividing by z changes nothing.
+  check:
+    prompt: Two boxes look equally wide. One is twice as far away. What do you know?
+    choices:
+    - It is twice as wide
+    - They are the same size
+    - It is half as wide
+    answer: 0
+    explain: Its size divided by its distance is the same.
+challenge:
+  prompt: You swap the lens for one with twice the focal length. What happens to the picture?
+  choices:
+  - Everything is twice as big, and less fits in
+  - Everything is half as big
+  - Only far things get bigger
+  answer: 0
+  explain: f multiplies every x / z.

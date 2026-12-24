@@ -66,8 +66,8 @@ for (const scheme of ["dark", "light"] as const) {
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto("/robot-arms/");
     await page.getByTestId("road-notes").click();
-    await expect(page.getByTestId("notes-list").locator("li")).toHaveCount(9);
-    for (let m = 1; m <= 9; m++) {
+    await expect(page.getByTestId("notes-list").locator("li")).toHaveCount(10);
+    for (let m = 1; m <= 10; m++) {
       await page.goto(`/notes/m${m}/`);
       await expect(page.locator("figure").first()).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `m${m} overflow`).toBeLessThanOrEqual(0);

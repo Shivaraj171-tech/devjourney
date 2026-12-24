@@ -1,0 +1,22 @@
+questions:
+- prompt: One dot has a = 0.5 and b = 305. Which f does it ask for?
+  choices:
+  - '610'
+  - '152'
+  - '305'
+  answer: 0
+  explain: 305 / 0.5.
+- prompt: All your dots are near the middle of the picture. What is the trouble?
+  choices:
+  - a is small, so half a pixel changes f a lot
+  - The dots overlap
+  - f is different in the middle
+  answer: 0
+  explain: With a = 0.01 half a pixel is worth 50 in f.
+- prompt: The reprojection error is 14 pixels. What do you do?
+  choices:
+  - Look for a wrong dot or a bent lens before you trust f
+  - Use f anyway, it's the best one
+  - Add 14 to f
+  answer: 0
+  explain: The best fit of a wrong model is still wrong. The error tells you so.

@@ -1,0 +1,10 @@
+id: s52-t06
+title: "Right until the wrist turns"
+type: bug
+level: mid
+track: robotics
+concepts: [homogeneous-transforms, pixel-to-point, hand-eye]
+new_concept: hand-eye
+estimated_minutes: 20
+tests_visible: true
+files_editable: [see/handeye.py]

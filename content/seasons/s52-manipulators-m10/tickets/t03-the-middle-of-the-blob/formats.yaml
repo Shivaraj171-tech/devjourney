@@ -1,0 +1,12 @@
+predict:
+- code: |
+    image = [[0, 200, 0], [0, 200, 200]]
+    bright = [(u, v) for v, row in enumerate(image) for u, value in enumerate(row) if value > 128]
+    print(bright)
+  question: What does this print?
+  answer: '[(1, 0), (1, 1), (2, 1)]'
+  choices:
+  - '[(1, 0), (1, 1), (2, 1)]'
+  - '[(0, 1), (1, 1), (1, 2)]'
+  - '[200, 200, 200]'
+  explain: 'Each pair is (u, v): the column first, then the row.'

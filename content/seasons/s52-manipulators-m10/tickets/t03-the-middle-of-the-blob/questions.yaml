@@ -1,0 +1,22 @@
+questions:
+- prompt: '`image[3][10]` is bright. Which u and v is that?'
+  choices:
+  - u = 10, v = 3
+  - u = 3, v = 10
+  - u = 13, v = 0
+  answer: 0
+  explain: The first index is the row, and v counts rows.
+- prompt: Why average all bright pixels instead of taking the brightest one?
+  choices:
+  - The average is steadier, and finer than one pixel
+  - The brightest pixel is always at the edge
+  - An average needs less code
+  answer: 0
+  explain: One noisy pixel can be the brightest. A hundred of them hardly move the average.
+- prompt: There are two boxes in the picture. Where does the average point?
+  choices:
+  - Between the two
+  - At the larger one
+  - At the one on the left
+  answer: 0
+  explain: It averages over both, so the gripper would close on nothing.

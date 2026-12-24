@@ -1,0 +1,23 @@
+questions:
+- prompt: The camera sits 10 cm in front of the hand. The wrist is at 180°. Where is the camera, seen from the hand,
+    in the base's axes?
+  choices:
+  - 10 cm to the back, along -x
+  - 10 cm to the front, along +x
+  - At the hand
+  answer: 0
+  explain: The offset has turned with the hand by half a turn.
+- prompt: Which of these changes while the arm moves?
+  choices:
+  - The hand's pose in the base frame
+  - The camera's place on the hand
+  - The focal length
+  answer: 0
+  explain: The camera is screwed on. That fixed way is what the next ticket measures.
+- prompt: Which test shows an offset added after the turn?
+  choices:
+  - Any point, with the wrist at 90°
+  - Any point, with the wrist at 0°
+  - A point straight below the hand, wrist at 0°
+  answer: 0
+  explain: At 0° the turn changes nothing.

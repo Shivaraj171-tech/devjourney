@@ -1,0 +1,10 @@
+id: s52-t07
+title: "Nobody measured the bracket"
+type: feature
+level: mid
+track: robotics
+concepts: [hand-eye, camera-calibration, hand-eye-calibration]
+new_concept: hand-eye-calibration
+estimated_minutes: 30
+tests_visible: true
+files_editable: [see/find_offset.py]

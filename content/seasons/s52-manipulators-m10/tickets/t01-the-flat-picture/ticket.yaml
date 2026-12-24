@@ -1,0 +1,10 @@
+id: s52-t01
+title: "Near and far look the same"
+type: bug
+level: mid
+track: robotics
+concepts: [vectors, pinhole-camera]
+new_concept: pinhole-camera
+estimated_minutes: 20
+tests_visible: true
+files_editable: [see/project.py]

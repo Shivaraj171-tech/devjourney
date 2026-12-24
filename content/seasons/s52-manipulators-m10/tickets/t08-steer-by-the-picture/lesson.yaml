@@ -1,0 +1,86 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: 60 pixels from the middle, f = 600, z = 0.5 m. How many centimetres is that?
+    choices:
+    - 5 cm
+    - 10 cm
+    - 30 cm
+    answer: 0
+    explain: 60 · 0.5 / 600 = 0.05 m.
+    review: s52-t02
+steps:
+- id: look
+  title: Look while you move
+  body: |
+    Every picture shows how far the box is from where it should be in the picture. Turn that gap into a speed, move a little, and look again. This is **visual servoing**.
+  check:
+    prompt: What is the goal of the servo, in the picture?
+    choices:
+    - A gap of zero
+    - The sharpest picture
+    - The largest box
+    answer: 0
+    explain: Gap zero means the camera is right above the box.
+- id: sign
+  title: The box moves the other way
+  builds_on:
+  - step: look
+  - ticket: s52-t01
+    fact: u = cx + f · x / z
+  figure: servo
+  body: |
+    The camera moves right, and in the picture everything slides left:
+
+    ```text
+    change of u per second = - f · vx / z
+    ```
+
+    We want the gap u - cx to shrink by the share k per second. Solve for vx:
+
+    ```text
+    vx = k · (u - cx) · z / f
+    ```
+
+    Box on the right, go right. Try the gain below, with pictures that arrive late.
+  check:
+    prompt: u - cx = 60, z = 1, f = 600, k = 2. What is vx?
+    choices:
+    - 0.2 m/s
+    - -0.2 m/s
+    - 0.1 m/s
+    answer: 0
+    explain: 2 · 60 / 600.
+- id: heal
+  title: Small errors heal
+  builds_on:
+  - step: sign
+  body: |
+    Suppose f is 5 % off. Going there in one jump leaves you 5 % beside it. Steering by the picture only makes the approach a bit slower or faster.
+
+    ```python
+    gap, k, dt = 100.0, 2.0, 0.1
+    for _ in range(5):
+        gap -= k * gap * dt
+    print(round(gap, 1))   # 32.8
+    ```
+
+    A picture is always a little old. If k is too large the arm corrects a gap that is already gone, and it swings.
+  check:
+    prompt: Which mistake does the servo not forgive?
+    choices:
+    - A wrong sign
+    - f 5 % off
+    - z 10 % off
+    answer: 0
+    explain: With the wrong sign every correction makes the gap larger.
+challenge:
+  prompt: The servo centres the box in the camera, and the camera sits 8 cm in front of the fingers. What is still
+    missing before you grip?
+  choices:
+  - The known way from camera to fingers
+  - A higher gain
+  - A second box
+  answer: 0
+  explain: That is the offset from tickets 6 and 7. Or you choose the target pixel so that the fingers end up over
+    the box.

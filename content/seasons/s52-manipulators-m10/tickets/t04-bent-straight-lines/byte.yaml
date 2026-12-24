@@ -1,0 +1,19 @@
+suggestion:
+  file: see/lens.py
+  find: |2
+        r2 = a * a + b * b
+        a, b = bent[0] / (1 + k1 * r2), bent[1] / (1 + k1 * r2)
+  replace: |2
+        for _ in range(20):
+            r2 = a * a + b * b
+            a, b = a / (1 + k1 * r2), b / (1 + k1 * r2)
+  correct: false
+  says: One round isn't enough, so loop. Twenty rounds will do.
+  explain: The loop is right, but look at what it divides. It takes the last guess and stretches it again, twenty
+    times over. The bent measurement has to stay in the numerator.
+  why:
+    choices:
+    - 'Accept: more rounds always come closer'
+    - 'Reject: each round must start from the bent point, not from the last guess'
+    - 'Reject: the loop needs exactly four rounds'
+    answer: 1

@@ -137,3 +137,13 @@ export function air(q1: number, q2: number): number {
 }
 /** The least air on the whole move. */
 export const leastAir = (fold: number) => Math.min(...Array.from({ length: 201 }, (_, i) => air(...dodgePose(fold, i / 200))));
+
+// ---------- module 10: steer by the picture ----------
+/** The box on the table (m, from the middle) and its side. The camera looks straight down. */
+export const LOOK = { box: [0.22, -0.12] as Pt, side: 0.16, f: 600, w: 640, h: 480, want: 240 };
+/** The box in the picture: its middle in pixels (v counts down) and its side. */
+export function lookAt(x: number, y: number, z: number) {
+  return { u: LOOK.w / 2 + (LOOK.f * (LOOK.box[0] - x)) / z, v: LOOK.h / 2 - (LOOK.f * (LOOK.box[1] - y)) / z, side: (LOOK.f * LOOK.side) / z };
+}
+/** The box fills the marked square. */
+export const framed = (p: ReturnType<typeof lookAt>) => Math.hypot(p.u - LOOK.w / 2, p.v - LOOK.h / 2) <= 16 && Math.abs(p.side - LOOK.want) <= 16;

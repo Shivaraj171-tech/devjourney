@@ -1,0 +1,16 @@
+suggestion:
+  file: see/table.py
+  find: |2
+        z = CAMERA_HEIGHT
+  replace: |2
+        z = CAMERA_HEIGHT + box_height
+  correct: false
+  says: The box height is missing. Add it to the camera height and tall boxes come out right.
+  explain: It belongs in there, with a minus. The top of a box is nearer to the lens than the table is. With a plus
+    the miss doubles.
+  why:
+    choices:
+    - 'Accept: a taller box means a longer distance'
+    - 'Reject: the box top is nearer to the lens, so the height is subtracted'
+    - 'Reject: the height of a box doesn''t change where it stands'
+    answer: 1
