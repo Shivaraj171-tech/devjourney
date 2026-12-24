@@ -1,0 +1,22 @@
+questions:
+- prompt: r = (0.5, 0) and f = (0, 10). What is the torque?
+  choices:
+  - 5, anticlockwise
+  - -5, clockwise
+  - '0'
+  answer: 0
+  explain: 0.5 × 10 - 0 × 0 = 5, and plus means anticlockwise.
+- prompt: You pull along the spanner, straight away from the bolt. What is the torque?
+  choices:
+  - '0'
+  - As big as it gets
+  - It depends on the bolt
+  answer: 0
+  explain: r and f lie in one line, so the cross product is 0.
+- prompt: You want the same torque with half the push. What do you need?
+  choices:
+  - A spanner twice as long
+  - A spanner half as long
+  - The same spanner, pulled along its length
+  answer: 0
+  explain: Torque is distance times push, so doubling one makes up for halving the other.

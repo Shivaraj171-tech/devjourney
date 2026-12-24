@@ -39,6 +39,15 @@ export const ROAD: StopCopy[] = [
     optional: true,
   },
   {
+    id: "maths",
+    floor: "s38",
+    title: "The maths that arms run on",
+    subject: "Maths for robot arms",
+    can: "use sine and cosine, arrows, small matrices and slopes, the sums inside every module.",
+    needs: "School maths is enough. Skip it if dot products and derivatives are easy for you.",
+    optional: true,
+  },
+  {
     id: "m1",
     floor: "s41",
     title: "Say which way a thing is facing",

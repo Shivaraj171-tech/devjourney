@@ -1,0 +1,23 @@
+id: s38
+title: "Maths for robot arms"
+# A side floor before Manipulators Module 1: the school maths that every module leans on
+# (sin and cos, length, vectors, dot product, matrix times vector, slopes, cross product).
+# Its own small codebase (the basics/ package), never gating anything.
+chain: false
+opens: start
+short_title: "Maths for robot arms"
+intro: >
+  Rosa here. Robot arms run on a handful of sums, and most of them are school maths
+  that nobody showed you a use for. This floor has eight of them, one per ticket, on
+  files so short that you can read every line. You don't need to remember anything
+  from school. If you can add, multiply and read a small Python function, begin with
+  the first one. If a ticket feels easy, skip ahead to Module 1.
+tickets:
+  - t01-two-shadows
+  - t02-how-far-is-it
+  - t03-step-towards-the-box
+  - t04-how-much-along
+  - t05-rows-and-columns
+  - t06-how-steep
+  - t07-two-knobs
+  - t08-the-longer-spanner

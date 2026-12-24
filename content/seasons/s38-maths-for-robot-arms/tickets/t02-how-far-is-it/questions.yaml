@@ -1,0 +1,22 @@
+questions:
+- prompt: How long is the straight line that goes 0.3 m across and 0.4 m up?
+  choices:
+  - 0.7 m
+  - 0.5 m
+  - 0.25 m
+  answer: 1
+  explain: √(0.09 + 0.16) = √0.25 = 0.5. Without the square root you would get 0.25.
+- prompt: What is the distance from (2, 1) to (2, 4)?
+  choices:
+  - '3'
+  - '5'
+  - '4.5'
+  answer: 0
+  explain: The x difference is 0, so only the y difference counts.
+- prompt: Which box catches the bug in this ticket?
+  choices:
+  - One straight ahead at (0.8, 0)
+  - One straight up at (0, 0.8)
+  - One at (0.6, 0.8)
+  answer: 2
+  explain: On an axis one difference is 0, and the plain sum is right by luck.

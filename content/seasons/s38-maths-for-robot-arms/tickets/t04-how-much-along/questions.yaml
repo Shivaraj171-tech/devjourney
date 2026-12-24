@@ -1,0 +1,22 @@
+questions:
+- prompt: (1, 2) · (3, -1) is...
+  choices:
+  - '1'
+  - '5'
+  - (3, -2)
+  answer: 0
+  explain: 1 × 3 + 2 × (-1) = 1. A dot product is one number, not an arrow.
+- prompt: Two arrows have dot product 0, and neither has length 0. What do you know?
+  choices:
+  - They are at right angles
+  - They point the same way
+  - They have the same length
+  answer: 0
+  explain: cos 90° = 0, whatever the lengths are.
+- prompt: Both arrows get twice as long. What happens to their dot product?
+  choices:
+  - It stays the same
+  - It doubles
+  - It becomes four times as big
+  answer: 2
+  explain: Each length is a factor, so 2 × 2. The angle hasn't changed, which is why you divide the lengths away.

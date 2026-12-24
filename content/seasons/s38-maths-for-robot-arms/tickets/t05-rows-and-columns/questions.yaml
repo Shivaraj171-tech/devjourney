@@ -1,0 +1,22 @@
+questions:
+- prompt: '[[1, 2], [3, 4]] times the point (1, 1) is...'
+  choices:
+  - (3, 7)
+  - (4, 6)
+  - (1, 4)
+  answer: 0
+  explain: Row 1 gives 1 + 2, row 2 gives 3 + 4. (4, 6) comes from using the columns.
+- prompt: A matrix has the columns (0, 1) and (-1, 0). Where does it send the point (1, 0)?
+  choices:
+  - (0, 1)
+  - (-1, 0)
+  - (1, 0)
+  answer: 0
+  explain: (1, 0) always lands on the first column.
+- prompt: Why did the stretch [[2, 0], [0, 3]] not show the bug?
+  choices:
+  - Rows and columns are the same for it, so reading it sideways changes nothing
+  - Stretching doesn't use multiplication
+  - Its numbers are all positive
+  answer: 0
+  explain: It is symmetric about its diagonal. Only a matrix that isn't can tell rows from columns.

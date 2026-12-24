@@ -1,0 +1,16 @@
+suggestion:
+  file: basics/vectors.py
+  find: |2
+        way = box
+  replace: |2
+        way = subtract(gripper, box)
+  correct: false
+  says: You need the way between them, so subtract. One line, and the helper is already there.
+  explain: Subtracting is right, but the order isn't. gripper minus box points from the box to the gripper, so the
+    gripper backs away. End minus start gives box minus gripper.
+  why:
+    choices:
+    - 'Accept: the way between two points is one minus the other, in any order'
+    - 'Reject: this arrow points from the box back to the gripper'
+    - 'Reject: vectors have to be scaled before they can be subtracted'
+    answer: 1

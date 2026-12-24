@@ -1,0 +1,10 @@
+id: s38-t02
+title: "Every box is out of reach"
+type: bug
+level: intern
+track: robotics
+concepts: [functions, numbers, length-of-a-vector]
+new_concept: length-of-a-vector
+estimated_minutes: 12
+tests_visible: true
+files_editable: [basics/length.py]

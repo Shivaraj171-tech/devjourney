@@ -13,6 +13,8 @@ export const DEFAULT_TRACK: Track = "python";
 
 /** The Python bridge into robotics (a side floor of its own; may not exist on every build). */
 export const BRIDGE_FLOOR_ID = "s39";
+/** Maths for robot arms: listed right before Manipulators Module 1, which it prepares for. */
+export const MATHS_FLOOR_ID = "s38";
 
 /** Short names, for Settings, the teacher view and the CSV. */
 export const TRACK_LABEL: Record<Track, string> = { python: "Python", robotics: "Robot arms", mix: "Mix freely" };
@@ -57,10 +59,15 @@ export function homeSections(track: Track): HomeSection[] {
   return ["building", "side-floors"];
 }
 
-/** Robotics floors as the robotics track lists them: the bridge first until Season 1 is done, then last. */
+/**
+ * Robotics floors as the robotics track lists them: the bridge first until Season 1 is done,
+ * then last. The maths floor stands right before Module 1, after the lab.
+ */
 export function roboticsOrder<T extends { id: string }>(floors: T[], season1Done: boolean, bridgeId: string = BRIDGE_FLOOR_ID): T[] {
   const bridge = floors.filter((f) => f.id === bridgeId);
-  const rest = floors.filter((f) => f.id !== bridgeId);
+  const rest = floors.filter((f) => f.id !== bridgeId && f.id !== MATHS_FLOOR_ID);
+  const module1 = rest.findIndex((f) => f.id === "s41");
+  rest.splice(module1 < 0 ? rest.length : module1, 0, ...floors.filter((f) => f.id === MATHS_FLOOR_ID));
   return season1Done ? [...rest, ...bridge] : [...bridge, ...rest];
 }
 

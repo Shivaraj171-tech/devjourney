@@ -1,0 +1,61 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+steps:
+- id: shadows
+  title: A stick and its two shadows
+  figure: two-shadows
+  body: |
+    Take a stick of length 1 and turn it by an angle θ from the x axis. Its shadow on the x axis has length **cos θ**. Its shadow on the y axis has length **sin θ**.
+
+    Move the slider and watch both shadows.
+  check:
+    prompt: The stick stands straight up, at 90°. How long is its shadow on the x axis?
+    choices:
+    - '0'
+    - '1'
+    - '90'
+    answer: 0
+    explain: Straight up, it covers no ground along x. cos 90° = 0.
+- id: longer
+  title: A longer stick has longer shadows
+  builds_on:
+  - step: shadows
+  body: |
+    A stick of length L ends at x = L cos θ, y = L sin θ. The upper arm is 0.5 m long. At 30°:
+
+    ```python
+    import math
+    a = math.radians(30)
+    print(round(0.5 * math.cos(a), 3), round(0.5 * math.sin(a), 3))   # 0.433 0.25
+    ```
+
+    Python wants radians, so convert first.
+  check:
+    prompt: sin 30° is 0.5. How high is the end of a 0.8 m stick at 30°?
+    choices:
+    - 0.4 m
+    - 0.8 m
+    - 1.3 m
+    answer: 0
+    explain: The height is L sin θ = 0.8 × 0.5.
+- id: mixup
+  title: Two angles that catch a mix-up
+  builds_on:
+  - step: longer
+  body: |
+    At 45° both shadows are equally long, so swapped formulas look right. At 0° the stick lies along x, and all of its length must be in x. Test 0° and 90° whenever you write sin and cos.
+  check:
+    prompt: Which test catches sin and cos swapped?
+    choices:
+    - The stick at 0°
+    - The stick at 45°
+    - Neither can catch it
+    answer: 0
+    explain: At 0° the swap puts the end on the y axis.
+challenge:
+  prompt: A 1 m stick is at 120°. Which signs do x and y have?
+  choices:
+  - x negative, y positive
+  - x positive, y negative
+  - Both negative
+  answer: 0
+  explain: Past 90° the stick leans back over the negative x side, and it is still above the axis. cos 120° = -0.5.

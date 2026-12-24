@@ -1,0 +1,10 @@
+id: s38-t03
+title: "Grabby walks past the box"
+type: bug
+level: intern
+track: robotics
+concepts: [functions, tuples, vectors]
+new_concept: vectors
+estimated_minutes: 15
+tests_visible: true
+files_editable: [basics/vectors.py]

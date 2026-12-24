@@ -1,0 +1,75 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: (1, 2) · (3, 4) is...
+    choices:
+    - '11'
+    - (3, 8)
+    - '10'
+    answer: 0
+    explain: 1 × 3 + 2 × 4.
+    review: s38-t04
+steps:
+- id: rows
+  title: Each row makes one part of the answer
+  builds_on:
+  - ticket: s38-t04
+    fact: multiply matching parts and add
+  body: |
+    A matrix takes a point in and gives a new point out. Each **row** makes one part.
+
+    ```text
+    [a, b]   [x]   [a x + b y]     row 1 with (x, y): the new across
+    [c, d] · [y] = [c x + d y]     row 2 with (x, y): the new up
+    ```
+
+    Each line is a dot product of a row with the point.
+  check:
+    prompt: '[[2, 1], [0, 3]] times (1, 2) is...'
+    choices:
+    - (4, 6)
+    - (2, 7)
+    - (3, 3)
+    answer: 0
+    explain: 'Row 1: 2 + 2. Row 2: 0 + 6.'
+- id: columns
+  title: The columns show where the axes go
+  builds_on:
+  - step: rows
+  figure: matrix-moves-a-square
+  body: |
+    Put in (1, 0) and out comes the first column. Put in (0, 1) and out comes the second. So you can read what a matrix does without any sums.
+
+    Change the four numbers below and watch the two arrows: they always end on the columns.
+  check:
+    prompt: Which matrix sends (1, 0) to (0, 1)?
+    choices:
+    - '[[0, -1], [1, 0]]'
+    - '[[0, 1], [-1, 0]]'
+    - '[[1, 0], [0, 1]]'
+    answer: 0
+    explain: Its first column, read downwards, is 0 then 1.
+- id: index
+  title: The first index is the row
+  builds_on:
+  - step: rows
+  body: |
+    In Python, `M[row][column]`. Swap the two and you use the matrix flipped over its diagonal.
+
+    A pure stretch, [[2, 0], [0, 3]], looks the same flipped, so it can't catch the mistake. Test a matrix that isn't symmetric.
+  check:
+    prompt: M = [[1, 2], [3, 4]]. What is `M[1][0]`?
+    choices:
+    - '3'
+    - '2'
+    - '1'
+    answer: 0
+    explain: Row 1 is [3, 4], and its entry 0 is 3.
+challenge:
+  prompt: A matrix sends (1, 0) to (2, 0) and (0, 1) to (1, 1). Where does it send (1, 1)?
+  choices:
+  - (3, 1)
+  - (2, 1)
+  - (3, 0)
+  answer: 0
+  explain: '(1, 1) is one of each arrow, so add the two columns: (2, 0) + (1, 1).'
