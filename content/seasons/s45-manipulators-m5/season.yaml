@@ -1,7 +1,7 @@
 id: s45
 title: "Manipulators · Module 5: Trajectories"
 icon: "🦾"
-# A deep side floor: module 5 of 8 of the manipulator track (see README). Its codebase
+# A deep side floor: module 5 of the manipulator track (see README). Its codebase
 # starts from Module 4's final ik/ + vel/ + kin/ + rigid/ packages and adds traj/ (timings,
 # cubic and quintic polynomials, the shortest duration, trapezoidal profiles, joint
 # synchronisation, straight gripper lines, pacing, continuous joint angles). It opens once
@@ -11,7 +11,7 @@ requires: s44-t10
 lesson: long
 short_title: "Manipulators · M5"
 intro: >
-  **Module 5 of 8: Trajectories.** Inverse kinematics says where the joints should
+  **Module 5: Trajectories.** Inverse kinematics says where the joints should
   end up. This module is about the way there. Rosa starts with an arm that drives
   straight past the box, and separates where it goes from when. Then come timings that
   don't jolt, waypoints passed at full swing, plans that change mid-move, the shortest

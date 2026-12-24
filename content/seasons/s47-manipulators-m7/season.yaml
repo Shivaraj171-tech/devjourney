@@ -1,7 +1,7 @@
 id: s47
 title: "Manipulators · Module 7: Control"
 icon: "🦾"
-# A deep side floor: module 7 of 8 of the manipulator track (see README). Its codebase
+# A deep side floor: module 7 of the manipulator track (see README). Its codebase
 # starts from Module 6's final dyn/ + traj/ + ik/ + vel/ + kin/ + rigid/ packages and adds
 # ctrl/ (PD gains, steady-state error, gravity compensation, an energy monitor, integral
 # action, computed torque, task-space and impedance control, gains per joint). It opens
@@ -11,7 +11,7 @@ requires: s46-t10
 lesson: long
 short_title: "Manipulators · M7"
 intro: >
-  **Module 7 of 8: Control.** Module 6 tells you what the arm does with a torque. Now you
+  **Module 7: Control.** Module 6 tells you what the arm does with a torque. Now you
   pick the torque, hundreds of times a second. Rosa starts with one joint on a virtual
   spring and damper, and with an arm that hangs below its goal because springs have to
   stretch. Then the model carries the weight, an energy argument shows why the arm always

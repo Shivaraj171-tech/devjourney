@@ -1,0 +1,10 @@
+id: s51-t02
+title: "Draw a map the arm can plan on"
+type: feature
+level: mid
+track: robotics
+concepts: [collision-check, configuration-space]
+new_concept: configuration-space
+estimated_minutes: 25
+tests_visible: true
+files_editable: [plan/cspace.py]

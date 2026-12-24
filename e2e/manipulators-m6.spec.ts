@@ -94,7 +94,7 @@ test("HQ: 'Manipulators · M6' is open from the first visit; its first room is t
   await page.goto("/");
   await floor.getByRole("button", { name: /Manipulators · M6/ }).click();
   await expect(floor).toHaveAttribute("data-expanded", "true");
-  await expect(floor).toContainText("Module 6 of 8: Dynamics.");
+  await expect(floor).toContainText("Module 6: Dynamics.");
   await floor.screenshot({ path: join(SHOTS, "m6-hq-floor.png") });
   expect(errors).toEqual([]);
 });

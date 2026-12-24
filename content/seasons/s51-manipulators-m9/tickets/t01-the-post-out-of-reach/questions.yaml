@@ -1,0 +1,23 @@
+questions:
+- prompt: t comes out as -0.4. Which point of the link is nearest to the post?
+  choices:
+  - Its start, joint a
+  - Its end, joint b
+  - A point 40 % along it
+  answer: 0
+  explain: Below 0 the walk would have to begin before the link does, so the start is nearest.
+- prompt: The post has radius 4 cm and the link is 8 cm thick. At which distance from the link's middle line do
+    they touch?
+  choices:
+  - 8 cm
+  - 12 cm
+  - 4 cm
+  answer: 0
+  explain: 4 cm of post plus half of the link's thickness.
+- prompt: Only the hand is checked, not the links. What can happen?
+  choices:
+  - The elbow goes through a post while the hand is free
+  - The arm stops too often
+  - Nothing, the hand is always nearest to the posts
+  answer: 0
+  explain: The whole arm moves, so the whole arm has to be checked.

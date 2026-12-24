@@ -1,0 +1,10 @@
+id: s51-t10
+title: "Module 9 concept check"
+type: read
+level: mid
+track: robotics
+concepts: [collision-check, configuration-space, edge-check, potential-field, a-star, rrt, path-shortcut, clearance, check-the-real-path, planning-module]
+new_concept: planning-module
+estimated_minutes: 15
+tests_visible: true
+files_editable: []

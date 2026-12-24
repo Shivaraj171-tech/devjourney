@@ -1,0 +1,22 @@
+questions:
+- prompt: What is one dot in configuration space?
+  choices:
+  - One pose of the whole arm
+  - One place of the hand
+  - One post
+  answer: 0
+  explain: It fixes every joint angle, and so the whole arm.
+- prompt: Two different dots on the map can put the hand in the same place. Why?
+  choices:
+  - The arm can reach a point with the elbow up or down
+  - The map is drawn wrong
+  - The posts move the hand
+  answer: 0
+  explain: Module 4 found both answers. On the map they are two dots, and there may be a black band between them.
+- prompt: Why does nobody fill in a map like this for six joints?
+  choices:
+  - It would have billions of squares
+  - Six joints have no angles
+  - The posts disappear in six dimensions
+  answer: 0
+  explain: Each joint multiplies the number of squares.

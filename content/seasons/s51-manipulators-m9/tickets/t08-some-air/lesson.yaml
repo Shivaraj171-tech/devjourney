@@ -1,0 +1,78 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: Why does a shortened way run so close to the posts?
+    choices:
+    - The shortest way around a corner touches it
+    - The planner aims at posts
+    - The posts are drawn too small
+    answer: 0
+    explain: Like a tight string.
+    review: s51-t07
+steps:
+- id: exact
+  title: Plans are exact, arms aren't
+  body: |
+    A plan can pass a post at a distance of 0.1 mm. The real arm is a little off, and the camera that measured the post is too. So leave some air, the **margin** or clearance.
+
+    Add the margin to the radius of every post, and plan as before. What is free among the fat posts has air among the real ones.
+  check:
+    prompt: Radius 4 cm, margin 2 cm. Which radius does the planner get?
+    choices:
+    - 6 cm
+    - 2 cm
+    - 8 cm
+    answer: 0
+    explain: The post grows by the margin on every side.
+- id: parts
+  title: What goes into the margin
+  builds_on:
+  - step: exact
+  body: |
+    ```text
+    error       how far arm and posts can be from where you think, in metres
+    reaction    speed · reaction time, travelled before the brakes begin
+    braking     speed² / (2 · deceleration)
+    ```
+
+    Twice the speed means four times the braking distance.
+  check:
+    prompt: Speed 2 m/s, deceleration 4 m/s². How long is the braking distance?
+    choices:
+    - 0.5 m
+    - 0.25 m
+    - 1 m
+    answer: 0
+    explain: 4 / 8.
+- id: speed
+  title: Slow hides the mistake
+  builds_on:
+  - step: parts
+  body: |
+    ```python
+    for v in (0.25, 0.5, 1.0):
+        print(v, "m/s:", round(v * 0.05, 3), "+", round(v ** 2 / (2 * 5), 3))
+    # 0.25 m/s: 0.013 + 0.006
+    # 0.5 m/s: 0.025 + 0.025
+    # 1.0 m/s: 0.05 + 0.1
+    ```
+
+    With posts blown up far enough, the gap between them closes and the planner finds nothing. Then drive slower.
+
+    This is for planning. Safety around people follows its own rules and standards, with certified hardware.
+  check:
+    prompt: Which speed is the best test for the braking term?
+    choices:
+    - A high one
+    - A low one
+    - Zero
+    answer: 0
+    explain: There it is the largest part, so a mistake in it stands out.
+challenge:
+  prompt: A formula for a distance gives speed divided by deceleration. What tells you at once that it's wrong?
+  choices:
+  - Its unit is seconds, not metres
+  - It has a division
+  - It gives a small number
+  answer: 0
+  explain: (m/s) / (m/s²) = s. Checking units takes ten seconds and finds this kind of bug every time.

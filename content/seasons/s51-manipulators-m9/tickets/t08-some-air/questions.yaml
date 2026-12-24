@@ -1,0 +1,22 @@
+questions:
+- prompt: Braking takes 3 cm at 0.5 m/s. How much at 1 m/s?
+  choices:
+  - 12 cm
+  - 6 cm
+  - 3 cm
+  answer: 0
+  explain: Twice the speed, four times the distance.
+- prompt: Why make the posts bigger instead of changing the planner?
+  choices:
+  - Every check and every planner then works with the margin, unchanged
+  - Bigger posts are easier to draw
+  - The planner can't use numbers
+  answer: 0
+  explain: The margin lives in one place.
+- prompt: With the margin for 1 m/s the planner finds no way. What do you try first?
+  choices:
+  - Drive slower through the gap, with a smaller margin
+  - Set the margin to zero
+  - Throw darts for an hour
+  answer: 0
+  explain: The margin depends on the speed, so a slower move is allowed to pass closer.

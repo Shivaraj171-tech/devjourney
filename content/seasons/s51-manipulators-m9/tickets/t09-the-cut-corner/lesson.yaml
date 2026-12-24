@@ -1,0 +1,79 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: At twice the speed, the braking distance is...
+    choices:
+    - four times as long
+    - twice as long
+    - the same
+    answer: 0
+    explain: It grows with the square.
+    review: s51-t08
+steps:
+- id: blend
+  title: The controller changes your path
+  builds_on:
+  - ticket: s51-t07
+    fact: a shortened way has a few sharp corners
+  body: |
+    A plan is made of straight moves with corners. Stopping at every corner costs time and shakes the arm, so controllers blend. They leave the first move early and join the second one late, on a curve.
+  check:
+    prompt: Why blend at all?
+    choices:
+    - So that the motors needn't stop at each corner
+    - To keep away from the posts
+    - To make the plan shorter to write
+    answer: 0
+    explain: It is about time and smoothness.
+- id: cut
+  title: The curve cuts the corner
+  builds_on:
+  - step: blend
+  body: |
+    A corner is where it is because a post is inside it. The curve goes through that inside.
+
+    ```text
+    share 0      the exact corner, with a stop
+    share 0.5    the curve begins halfway along one move and ends halfway along the next
+    ```
+
+    A bigger share is smoother and cuts deeper.
+  check:
+    prompt: Which share stays closest to the plan?
+    choices:
+    - '0.1'
+    - '0.3'
+    - '0.5'
+    answer: 0
+    explain: The curve is short and stays near the corner.
+- id: last
+  title: Check what the arm will drive
+  builds_on:
+  - step: cut
+  body: |
+    The rounded path is what the motors get. So run the check on the last version, after every step that changes the path. If it fails, use a smaller share and check again.
+
+    ```python
+    for share in (0.5, 0.4, 0.3, 0.2, 0.1, 0.0):
+        if share <= 0.2:  # stands for "the rounded path is free"
+            break
+    print(share)   # 0.2
+    ```
+
+    At share 0 you are back on the plan, which is known to be free.
+  check:
+    prompt: In which order?
+    choices:
+    - Plan, shorten, round, check
+    - Plan, check, shorten, round
+    - Check, plan, round, shorten
+    answer: 0
+    explain: Nothing may change the path after the last check.
+challenge:
+  prompt: The check passes, and then someone moves a post by 10 cm. What is the check worth now?
+  choices:
+  - Nothing until it is run again with the new post
+  - As much as before
+  - Half
+  answer: 0
+  explain: It answered a question about another cell.

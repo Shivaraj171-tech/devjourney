@@ -6,7 +6,9 @@
 import { useId, useState, type ReactNode } from "react";
 import type { ToyId } from "@/lib/arms/road";
 import {
+  air,
   ARM,
+  dodgePose,
   BOX,
   CRUSH,
   deg,
@@ -18,7 +20,9 @@ import {
   holdTorque,
   jac,
   labelUp,
+  leastAir,
   onBox,
+  POST,
   rad,
   reach,
   restful,
@@ -431,7 +435,40 @@ function GripToy() {
   );
 }
 
-const TOYS: Record<ToyId, () => ReactNode> = { turn: TurnToy, hand: HandToy, speed: SpeedToy, reach: ReachToy, time: TimeToy, weight: WeightToy, spring: SpringToy, grip: GripToy };
+function DodgeToy() {
+  const [fold, setFold] = useState(0);
+  const [t, setT] = useState(0.5);
+  const now = dodgePose(rad(fold), t);
+  const least = leastAir(rad(fold));
+  const touching = air(...now) < 0;
+  return (
+    <Toy
+      id="dodge"
+      goal="The arm has to swing past a post. Choose how far it folds its elbow first, so that nothing touches on the whole way. Move the second slider to look at every moment."
+      done={least > 0}
+      meaning="The hand's goal was never the problem, the way there was. An arm has to be checked at every moment, and the forearm counts as much as the hand. Module 9 teaches a program to find such a way by itself."
+      reading={
+        <>
+          {touching ? "Right now the arm touches the post." : "Right now the arm is free."} {least > 0 ? `On the whole way it keeps ${num(least * 100, 1)} cm of air.` : "Somewhere on the way it hits."}
+        </>
+      }
+      picture={
+        <Scene box={[-0.85, -1.0, 1.85, 1.3]} label={touching ? "The arm touches the post" : "The arm on its way past the post"}>
+          {[0, 1].map((end) => (
+            <ArmLines key={end} q1={dodgePose(0, end)[0]} q2={0} faint />
+          ))}
+          <circle cx={POST.at[0]} cy={-POST.at[1]} r={POST.r} style={{ fill: touching ? FAIL : MID }} />
+          <ArmLines q1={now[0]} q2={now[1]} />
+        </Scene>
+      }
+    >
+      <Slider label="Fold the elbow by" value={fold} min={-140} max={140} step={5} show={`${num(fold, 0)}°`} onChange={setFold} testId="toy-dodge-fold" />
+      <Slider label="Where on the way" value={t} min={0} max={1} step={0.01} show={`${num(t * 100, 0)} %`} onChange={setT} testId="toy-dodge-t" />
+    </Toy>
+  );
+}
+
+const TOYS: Record<ToyId, () => ReactNode> = { turn: TurnToy, hand: HandToy, speed: SpeedToy, reach: ReachToy, time: TimeToy, weight: WeightToy, spring: SpringToy, grip: GripToy, dodge: DodgeToy };
 
 export default function PlayFirst({ toy }: { toy: ToyId }) {
   const T = TOYS[toy];

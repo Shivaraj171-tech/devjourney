@@ -1,7 +1,7 @@
 id: s43
 title: "Manipulators · Module 3: Velocity kinematics"
 icon: "🦾"
-# A deep side floor: module 3 of 8 of the manipulator track (see README). Its codebase
+# A deep side floor: module 3 of the manipulator track (see README). Its codebase
 # starts from Module 2's final kin/ + rigid/ packages and adds vel/ (numeric and hand-derived
 # Jacobians, the UR7e's 6x6 Jacobian, space and body Jacobians, singularities,
 # manipulability ellipsoids, statics). It opens once Module 2 is done.
@@ -10,7 +10,7 @@ requires: s42-t11
 lesson: long
 short_title: "Manipulators · M3"
 intro: >
-  **Module 3 of 8: Velocity kinematics.** Forward kinematics says where the gripper
+  **Module 3: Velocity kinematics.** Forward kinematics says where the gripper
   is. This module asks how FAST it moves when the joints turn, and in which
   directions it can't move at all. Rosa takes you from differentiating a two-link
   arm numerically to the Jacobian by hand, the geometric Jacobian of any arm, the

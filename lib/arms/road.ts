@@ -2,7 +2,7 @@
 // and place, in one order. Copy only; the page adds the tickets and the times from content/.
 // Pure, unit-tested in lib/__tests__/arms.test.ts.
 
-export type ToyId = "turn" | "hand" | "speed" | "reach" | "time" | "weight" | "spring" | "grip";
+export type ToyId = "turn" | "hand" | "speed" | "reach" | "time" | "weight" | "spring" | "grip" | "dodge";
 
 export type StopCopy = {
   id: string;
@@ -110,6 +110,14 @@ export const ROAD: StopCopy[] = [
     subject: "Module 8: Grasping",
     can: "choose where to hold a box and how hard, then run a whole pick and place.",
     toy: "grip",
+  },
+  {
+    id: "m9",
+    floor: "s51",
+    title: "Get past what's in the way",
+    subject: "Module 9: Moving around obstacles",
+    can: "find a way between two posts, and check it the way the arm will really drive it.",
+    toy: "dodge",
   },
   {
     id: "exam",

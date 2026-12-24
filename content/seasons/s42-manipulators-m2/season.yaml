@@ -1,7 +1,7 @@
 id: s42
 title: "Manipulators · Module 2: Forward kinematics"
 icon: "🦾"
-# A deep side floor: module 2 of 8 of the manipulator track (see README). Its codebase
+# A deep side floor: module 2 of the manipulator track (see README). Its codebase
 # starts from Module 1's final rigid/ package and adds kin/ (joints, chains, DH tables,
 # the UR7e, wrists, the product of exponentials). It opens once Module 1 is done: a side
 # floor's `requires` may name another side floor's ticket (modules in sequence). Like
@@ -11,7 +11,7 @@ requires: s41-t11
 lesson: long
 short_title: "Manipulators · M2"
 intro: >
-  **Module 2 of 8: Forward kinematics.** Grabby is getting a real six-joint arm.
+  **Module 2: Forward kinematics.** Grabby is getting a real six-joint arm.
   Given the joint angles, where exactly is the gripper, and which way does it
   face? That's forward kinematics: one 4x4 transform per joint, multiplied from
   the base outwards. Rosa takes you from a single joint to a two-link arm, a

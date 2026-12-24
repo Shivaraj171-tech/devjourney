@@ -101,7 +101,7 @@ test("HQ: 'Manipulators · M1' is open from the first visit; its first room is t
   await page.goto("/");
   await floor.getByRole("button", { name: /Manipulators · M1/ }).click();
   await expect(floor).toHaveAttribute("data-expanded", "true");
-  await expect(floor).toContainText("Module 1 of 8: Rigid-body motion.");
+  await expect(floor).toContainText("Module 1: Rigid-body motion.");
   await floor.screenshot({ path: join(SHOTS, "m1-hq-floor.png") });
   await seedSolved(page, onChain);
   await page.goto("/");

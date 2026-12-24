@@ -1,7 +1,7 @@
 id: s46
 title: "Manipulators · Module 6: Dynamics"
 icon: "🦾"
-# A deep side floor: module 6 of 8 of the manipulator track (see README). Its codebase
+# A deep side floor: module 6 of the manipulator track (see README). Its codebase
 # starts from Module 5's final traj/ + ik/ + vel/ + kin/ + rigid/ packages and adds dyn/
 # (gravity torques, inertia, the mass matrix, Coriolis torques, inverse dynamics, Newton-Euler
 # for any arm, forward dynamics, a small simulator). It opens once Module 5 is done.
@@ -10,7 +10,7 @@ requires: s45-t10
 lesson: long
 short_title: "Manipulators · M6"
 intro: >
-  **Module 6 of 8: Dynamics.** So far the motors have done whatever they were told. This
+  **Module 6: Dynamics.** So far the motors have done whatever they were told. This
   module asks what that costs. Rosa starts with an arm that sinks to the table when it is
   told to hold still. Then come the inertia of a bent arm, two joints that push on each
   other, torques that appear only when both move, and a lift that stays too heavy however

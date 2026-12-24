@@ -1,0 +1,98 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: How many looks does a move need?
+    choices:
+    - Enough that the arm moves only a little between two
+    - Five
+    - One at each end
+    answer: 0
+    explain: The number follows from the travel.
+    review: s51-t03
+steps:
+- id: darts
+  title: Darts instead of squares
+  builds_on:
+  - ticket: s51-t02
+    fact: a map for six joints has billions of squares
+  body: |
+    Pick a random pose. Find the pose in your tree that is nearest to it. Grow a short branch from there towards the dart. If the branch is free, keep it. This is an **RRT**, a rapidly exploring random tree.
+
+    Most darts land in empty regions, because those are large. So the tree grows outwards, into the unknown.
+  check:
+    prompt: What does the tree need to know about the posts?
+    choices:
+    - Only if a given branch is free
+    - The full map of poses
+    - Which posts are nearest to the goal
+    answer: 0
+    explain: One yes or no per branch. That is why it works with six joints.
+- id: branch
+  title: One branch, in four steps
+  builds_on:
+  - step: darts
+  - ticket: s51-t03
+    fact: '`move_is_free` checks a whole move'
+  figure: tree-grows
+  body: |
+    ```text
+    1  nearest:  the tree pose closest to the dart
+    2  steer:    from there towards the dart, at most BRANCH far
+    3  check:    is the whole branch free?
+    4  keep:     add the new pose, and remember its parent
+    ```
+
+    Throw more darts below and watch where the tree goes.
+  check:
+    prompt: Why remember the parent?
+    choices:
+    - To read the way back from the goal to the start
+    - To save memory
+    - To throw the next dart there
+    answer: 0
+    explain: Each pose points to the one it grew from. Follow the pointers from the goal and you have the way.
+- id: steer
+  title: At most one branch far
+  builds_on:
+  - step: branch
+  body: |
+    Go from a towards b by at most L:
+
+    ```python
+    import math
+    a, b, L = (0.0, 0.0), (3.0, 4.0), 1.0
+    share = min(1.0, L / math.dist(a, b))
+    print([round(x + share * (y - x), 2) for x, y in zip(a, b)])   # [0.6, 0.8]
+    ```
+
+    One dart in ten is the goal itself. Without that the tree arrives only by luck.
+  check:
+    prompt: The dart is 0.1 away and L is 0.25. What is share?
+    choices:
+    - '1'
+    - '2.5'
+    - '0.4'
+    answer: 0
+    explain: 0.25 / 0.1 is 2.5, and `min` holds it at 1. The branch ends on the dart.
+- id: limits
+  title: What you get, and what you don't
+  builds_on:
+  - step: steer
+  body: |
+    It finds a way if there is one, given enough darts. It isn't the shortest, it has kinks, and it is another one each time. A tree also can't prove that there is no way.
+  check:
+    prompt: You run the planner twice with different seeds. What do you get?
+    choices:
+    - Two different ways, both free
+    - The same way twice
+    - A shorter way the second time, always
+    answer: 0
+    explain: The darts differ, so the trees differ.
+challenge:
+  prompt: Every dart is the goal itself. What does the tree do in our cell?
+  choices:
+  - It grows straight at the goal and stops at the first band
+  - It finds the shortest way
+  - It fills the whole space
+  answer: 0
+  explain: With no random darts it is greedy, and it stays stuck in front of the post.

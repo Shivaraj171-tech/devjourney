@@ -1,0 +1,75 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: On the map of poses, a move is...
+    choices:
+    - a line
+    - a dot
+    - a black band
+    answer: 0
+    explain: One dot per pose, and a move is many poses in a row.
+    review: s51-t02
+steps:
+- id: line
+  title: A move is a line of poses
+  body: |
+    Between pose A and pose B lie endless poses, and a program can only look at some of them. If the arm moves further between two looks than a post is wide, it can jump over the post without seeing it.
+
+    Five looks are plenty for a move of 5° and useless for one of 120°.
+  check:
+    prompt: The hand travels 30 cm between two looks. Can a post of 10 cm hide there?
+    choices:
+    - 'Yes'
+    - No, posts are always seen
+    - Only if it moves
+    answer: 0
+    explain: The arm can be on one side in one look and on the other side in the next.
+- id: travel
+  title: How far can the hand get?
+  builds_on:
+  - step: line
+  body: |
+    Turning the shoulder moves the hand by at most 0.9 m times the angle. The elbow only swings the forearm, 0.4 m.
+
+    ```text
+    travel <= 0.9 · |change of q1| + 0.4 · |change of q2|
+    ```
+
+    ```python
+    import math
+    travel = 0.9 * math.radians(120) + 0.4 * math.radians(30)
+    print(round(travel, 2), "m,", math.ceil(travel / 0.02), "steps of 2 cm")   # 2.09 m, 105 steps of 2 cm
+    ```
+  check:
+    prompt: Only the elbow moves, by 1 rad. How far does the hand travel at most?
+    choices:
+    - 0.4 m
+    - 0.9 m
+    - 1.3 m
+    answer: 0
+    explain: Only the forearm swings.
+- id: cost
+  title: What it costs
+  builds_on:
+  - step: travel
+  body: |
+    More looks take more time, and planners check thousands of moves. Two centimetres is a fair deal here, since post plus link is 16 cm across.
+
+    Test a long move past a post. A short one is free with five looks and with fifty.
+  check:
+    prompt: You halve the travel between looks. What happens to the time a check takes?
+    choices:
+    - It about doubles
+    - It halves
+    - It stays the same
+    answer: 0
+    explain: Twice as many poses to test.
+challenge:
+  prompt: The arm stays the same, and a wire of 2 mm is stretched through the cell. Is 2 cm between looks still
+    safe?
+  choices:
+  - Yes here, since the links are 8 cm thick
+  - No, 2 cm is more than 2 mm
+  - It depends on the arm's colour
+  answer: 0
+  explain: Post and link count together. A link 8 cm thick can't jump over a wire in steps of 2 cm.

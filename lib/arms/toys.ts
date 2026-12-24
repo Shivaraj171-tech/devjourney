@@ -115,3 +115,25 @@ export const CRUSH = 14;
 export const gripNeeded = (mu: number) => G / (2 * mu);
 export type Grip = "slips" | "held" | "crushed";
 export const grip = (squeeze: number, mu: number): Grip => (squeeze > CRUSH ? "crushed" : squeeze >= gripNeeded(mu) ? "held" : "slips");
+
+// ---------- module 9: past a post ----------
+/** The toy's post: x, y and radius. The links are 8 cm thick. */
+export const POST = { at: [0.3, 0.65] as Pt, r: 0.04 };
+export const DODGE = { from: rad(18), to: rad(120) };
+/** First the elbow folds, then the shoulder swings, then the elbow unfolds. t runs from 0 to 1. */
+export function dodgePose(fold: number, t: number): Pt {
+  const part = (from: number, to: number) => Math.max(0, Math.min(1, (t - from) / (to - from)));
+  return [DODGE.from + part(0.25, 0.75) * (DODGE.to - DODGE.from), fold * (part(0, 0.25) - part(0.75, 1))];
+}
+function toLink(p: Pt, a: Pt, b: Pt): number {
+  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)));
+  return distance(p, [a[0] + t * dx, a[1] + t * dy]);
+}
+/** Air between the arm and the post (m); negative when they touch. */
+export function air(q1: number, q2: number): number {
+  const { elbow, tip } = hand(q1, q2);
+  return Math.min(toLink(POST.at, [0, 0], elbow), toLink(POST.at, elbow, tip)) - POST.r - 0.04;
+}
+/** The least air on the whole move. */
+export const leastAir = (fold: number) => Math.min(...Array.from({ length: 201 }, (_, i) => air(...dodgePose(fold, i / 200))));

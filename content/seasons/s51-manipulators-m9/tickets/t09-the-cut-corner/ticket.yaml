@@ -1,0 +1,10 @@
+id: s51-t09
+title: "The corner nobody planned"
+type: bug
+level: mid
+track: robotics
+concepts: [edge-check, clearance, check-the-real-path]
+new_concept: check-the-real-path
+estimated_minutes: 25
+tests_visible: true
+files_editable: [plan/smooth.py]

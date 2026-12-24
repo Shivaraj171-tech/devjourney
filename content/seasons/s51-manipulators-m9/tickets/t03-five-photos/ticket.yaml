@@ -1,0 +1,10 @@
+id: s51-t03
+title: "Five photos of a move"
+type: bug
+level: mid
+track: robotics
+concepts: [collision-check, configuration-space, edge-check]
+new_concept: edge-check
+estimated_minutes: 20
+tests_visible: true
+files_editable: [plan/edge.py]
