@@ -1,0 +1,10 @@
+suggestion:
+  file: "traj/duration.py"
+  find: |2
+        T_speed = D / vmax
+  replace: |2
+        T_speed = c_v * D / vmax  # the peak, not the average
+  correct: true
+  partial: true
+  says: "D / vmax is the average speed. The quintic peaks at 15/8 of that, so the move needs 15/8 of the time."
+  explain: "Right, and long moves are now safe. The acceleration bound is still wrong: c_a D / amax is in seconds squared. For short moves that number is far too small, and short moves are the ones the acceleration limits."

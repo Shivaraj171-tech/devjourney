@@ -1,0 +1,11 @@
+id: s45-t09
+title: "The long way round"
+type: incident
+level: senior
+track: robotics
+concepts: [cartesian-line, choosing-ik-solutions, continuous-joint-angles]
+"new_concept": continuous-joint-angles
+"estimated_minutes": 30
+"tests_visible": true
+"files_editable": ["traj/stream.py"]
+"time_limit_minutes": 30

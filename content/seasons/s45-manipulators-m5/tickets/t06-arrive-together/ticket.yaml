@@ -1,0 +1,10 @@
+id: s45-t06
+title: "Arrive together"
+type: bug
+level: mid
+track: robotics
+concepts: [trapezoidal-profile, time-scaling, joint-synchronisation]
+"new_concept": joint-synchronisation
+"estimated_minutes": 25
+"tests_visible": true
+"files_editable": ["traj/sync.py"]

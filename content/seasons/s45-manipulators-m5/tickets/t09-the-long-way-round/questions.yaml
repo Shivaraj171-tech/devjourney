@@ -1,0 +1,30 @@
+questions:
+- prompt: "Why did belts 1 to 3 run without trouble?"
+  choices:
+  - "Joint 1 never crossed 180° there"
+  - "The boxes on those belts were lighter"
+  - "Their lines were shorter, so the interpolator had fewer samples to connect"
+  answer: 0
+  explain: "Without a crossing, wrapped and continuous angles are identical."
+- prompt: "The previous set-point is -175° and the solver reports 178°. What is the next set-point?"
+  choices:
+  - "-182°"
+  - "178°"
+  - "182°"
+  - "-178°"
+  answer: 0
+  explain: "wrap(178 + 175) = wrap(353) = -7, and -175 - 7 = -182."
+- prompt: "Every IK solution was correct to a micrometre. Why did the arm still leave the line?"
+  choices:
+  - "The motion BETWEEN samples interpolates the numbers, which went the long way round"
+  - "Micrometre errors add up over many samples"
+  - "The motors were too slow to follow a correct line"
+  answer: 0
+  explain: "Correct poses at the samples say nothing about the route between them."
+- prompt: "What does adding 360° to a joint angle change?"
+  choices:
+  - "The number and how far the joint has wound up, not the pose"
+  - "The pose, by one full turn of the gripper about the base"
+  - "Nothing at all"
+  answer: 0
+  explain: "FK can't tell the two apart. The cables can."

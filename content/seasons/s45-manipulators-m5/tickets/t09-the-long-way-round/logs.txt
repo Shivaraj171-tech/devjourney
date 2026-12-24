@@ -1,0 +1,17 @@
+2026-12-07 11:52:40 INFO  deploy   traj: stream.py "wrap every angle into (-180, 180], easier to read in the logs" (author: Byte)
+2026-12-07 12:03:18 INFO  planner  belt 1, straight line 35 cm: 17 IK samples, worst error 3e-10. Streamed OK
+2026-12-07 13:47:05 INFO  planner  belt 2, straight line 35 cm: 17 IK samples, worst error 2e-10. Streamed OK
+2026-12-07 15:20:31 INFO  planner  belt 3, straight line 35 cm: 17 IK samples, worst error 2e-10. Streamed OK
+2026-12-07 16:08:12 INFO  planner  belt 4, straight line 35 cm along y: (0.641, 0.043, 0.343) to (0.641, 0.393, 0.343)
+2026-12-07 16:08:12 INFO  ik       17 of 17 samples solved, no branch change (elbow and wrist unchanged)
+2026-12-07 16:08:12 DEBUG stream   sample  3  joint 1 =  173.4 deg
+2026-12-07 16:08:12 DEBUG stream   sample  4  joint 1 =  175.2 deg
+2026-12-07 16:08:12 DEBUG stream   sample  5  joint 1 =  177.6 deg
+2026-12-07 16:08:12 DEBUG stream   sample  6  joint 1 = -179.4 deg
+2026-12-07 16:08:12 DEBUG stream   sample  7  joint 1 = -176.1 deg
+2026-12-07 16:08:12 INFO  stream   sending 129 set-points, 8 ticks per sample
+2026-12-07 16:08:13 WARN  drive    joint 1: set-point moved -44.6 deg in one tick (tick 41)
+2026-12-07 16:08:13 ERROR drive    joint 1: following error over limit, ticks 41 to 48
+2026-12-07 16:08:13 ERROR safety   flange left the planned line by more than 5 cm. Protective stop
+2026-12-07 16:08:14 ERROR safety   light curtain at belt 4 interrupted by the arm. Packing line STOPPED
+2026-12-07 16:08:15 WARN  alerts   Grabby-6 stopped at belt 4, paging on-call developer

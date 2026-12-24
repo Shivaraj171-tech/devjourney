@@ -1,0 +1,10 @@
+suggestion:
+  file: "traj/timing.py"
+  find: |2
+        s = t / T
+  replace: |2
+        s = min(1.0, max(0.0, t / T))  # never past the goal
+  correct: true
+  partial: true
+  says: "s ran past 1, so the arm ran past the box. Clamped to 0..1."
+  explain: "Right for the position: the arm now waits at the goal. The reported speed is still 1.0 whatever T is, and it stays 1.0 after the arm has stopped. The motors get that number too, as the speed they should be doing."

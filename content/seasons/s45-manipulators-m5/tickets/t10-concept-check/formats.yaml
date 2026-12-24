@@ -1,0 +1,32 @@
+predict:
+- code: |
+    def at(c, t):
+        x = sum(k * t ** i for i, k in enumerate(c))
+        v = sum(i * k * t ** (i - 1) for i, k in enumerate(c) if i)
+        return x, v
+    leg1 = [0, 0, 2, -1]
+    leg2 = [1, 1, -1, 1]
+    print(at(leg1, 1), at(leg2, 0))
+  question: "Two cubic legs. Leg 1 is evaluated at its end (t = 1) and leg 2 at its start. Do they join smoothly? What does it print?"
+  answer: "(1, 1) (1, 1)"
+  choices:
+  - "(1, 1) (1, 1)"
+  - "(1, 0) (1, 1)"
+  - "(1, 1) (1, 0)"
+  - "(1, 2) (1, 1)"
+  explain: "Position 1 and speed 1 on both sides: no step in position or speed at the waypoint."
+parsons:
+- goal: "Write `check(Q, dt, vmax)`: the largest joint speed in a list of samples of ONE joint, as a share of its limit. Byte added a line that measures something else."
+  lines:
+  - "def check(Q, dt, vmax):"
+  - "    worst = 0.0"
+  - "    for before, after in zip(Q, Q[2:]):"
+  - "        worst = max(worst, abs(after - before) / (2 * dt) / vmax)"
+  - "    return worst"
+  distractors:
+  - line: "        worst = abs(Q[-1] - Q[0]) / (dt * (len(Q) - 1)) / vmax"
+    replaces: 3
+    explain: "That's the average over the whole move. A burst in the middle disappears in it."
+  check: |
+    assert abs(check([0.0, 0.0, 0.1, 0.2, 0.2, 0.2], 0.1, 2.0) - 0.5) < 1e-9
+  explain: "Every neighbouring pair of samples gets a say, and the worst one is reported."

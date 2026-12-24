@@ -1,0 +1,13 @@
+predict:
+- code: |
+    def s(tau):
+        return 10 * tau ** 3 - 15 * tau ** 4 + 6 * tau ** 5
+    print(s(0), s(0.5), s(1), round(s(0.1), 4))
+  question: "The rest-to-rest quintic at the start, the middle, the end, and after a tenth of the time. What does it print?"
+  answer: "0 0.5 1 0.0086"
+  choices:
+  - "0 0.5 1 0.0086"
+  - "0 0.5 1 0.1"
+  - "0 0.5 1 0.028"
+  - "0 0.75 1 0.0086"
+  explain: "Halfway in the middle, by symmetry. After 10% of the time it has covered under 1% of the distance: a gentle start. (0.028 is what the cubic does.)"

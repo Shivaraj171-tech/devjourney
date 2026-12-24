@@ -111,6 +111,17 @@ const LABELS: Record<string, string> = {
   "choosing-ik-solutions": "Joint limits and choosing a solution",
   "robust-ik": "Robust IK at the workspace edge",
   "inverse-kinematics-module": "Inverse kinematics (module check)",
+  // Manipulators · Module 5: trajectories (side floor, opens after Module 4)
+  "time-scaling": "Path and timing (time scaling)",
+  "cubic-polynomials": "Cubic polynomials (speeds at both ends)",
+  "quintic-polynomials": "Quintic polynomials (acceleration at both ends)",
+  "minimum-duration": "The shortest duration within motor limits",
+  "trapezoidal-profile": "Trapezoidal speed profiles",
+  "joint-synchronisation": "Synchronising joints on one clock",
+  "cartesian-line": "Straight gripper lines (task space)",
+  "path-speed-limits": "Joint limits along a path",
+  "continuous-joint-angles": "Continuous joint angles (unwrapping)",
+  "trajectories-module": "Trajectories (module check)",
 };
 
 /** "mutable-shared-data" → "Mutable shared data". Unknown slugs are tidied, labels pass through. */

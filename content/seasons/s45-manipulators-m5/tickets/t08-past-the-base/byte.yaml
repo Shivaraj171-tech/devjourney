@@ -1,0 +1,15 @@
+suggestion:
+  file: "traj/pace.py"
+  find: |2
+        return math.sqrt(max(1.0, r_v, r_a))
+  replace: |2
+        return max(1.0, r_v, r_a)  # slow down by the worst ratio
+  correct: false
+  why:
+    choices:
+    - "Reject: accelerations fall with the square of the stretch, so 9 times too much needs 3 times as long, not 9."
+    - "Accept: if something is 4 times over its limit, the move has to take 4 times as long, whatever that something is."
+    - "Reject: the square root was right for both ratios, and the error is only in how the speed is measured."
+    answer: 0
+  says: "The square root let the speed through. Stretch by the worst ratio and nothing can be over."
+  explain: "Nothing would trip, and every move limited by acceleration would crawl. Stretching by k divides accelerations by k², so the acceleration ratio needs the square root and the speed ratio doesn't. And the speed ratio itself is still an average, so it can miss a peak completely."

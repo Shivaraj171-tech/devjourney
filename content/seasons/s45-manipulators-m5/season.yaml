@@ -1,0 +1,32 @@
+id: s45
+title: "Manipulators · Module 5: Trajectories"
+icon: "🦾"
+# A deep side floor: module 5 of 8 of the manipulator track (see README). Its codebase
+# starts from Module 4's final ik/ + vel/ + kin/ + rigid/ packages and adds traj/ (timings,
+# cubic and quintic polynomials, the shortest duration, trapezoidal profiles, joint
+# synchronisation, straight gripper lines, pacing, continuous joint angles). It opens once
+# Module 4 is done.
+chain: false
+requires: s44-t10
+lesson: long
+short_title: "Manipulators · M5"
+intro: >
+  **Module 5 of 8: Trajectories.** Inverse kinematics says where the joints should
+  end up. This module is about the way there. Rosa starts with an arm that drives
+  straight past the box, and separates where it goes from when. Then come timings that
+  don't jolt, waypoints passed at full swing, plans that change mid-move, the shortest
+  time the motors allow, and joints that arrive together. After that the gripper itself
+  has to travel in a straight line, past a spot where the base can't keep up, and an
+  incident where one joint takes the long way round. Your story progress is the same
+  whether you do this module or not.
+tickets:
+  - t01-where-and-when
+  - t02-through-the-waypoint
+  - t03-the-box-that-moved
+  - t04-how-short-can-it-be
+  - t05-the-trapezoid
+  - t06-arrive-together
+  - t07-a-straight-line
+  - t08-past-the-base
+  - t09-the-long-way-round
+  - t10-concept-check

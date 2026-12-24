@@ -1,0 +1,150 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: "The rest-to-rest quintic's peak speed is..."
+    choices:
+    - "15/8 of the average speed"
+    - "equal to the average speed"
+    - "twice the average speed"
+    answer: 0
+    explain: "1.875 D/T, halfway through."
+    review: s45-t03
+  - prompt: "Run the same path in twice the time and the joint speeds..."
+    choices:
+    - halve
+    - "stay the same"
+    - double
+    answer: 0
+    explain: "ds/dt is proportional to 1/T."
+    review: s45-t01
+steps:
+- id: average
+  title: "Average speed isn't top speed"
+  "builds_on":
+  - ticket: s45-t03
+    fact: "the quintic's gentle start"
+  body: |
+    A train covers 100 km in an hour. It averaged 100 km/h, but it also had to pull out of one station and stop at the next, so somewhere in between it was going faster than 100. If the line has a limit of 100, that timetable is illegal.
+
+    A joint has the same problem twice over. The motor limits its top **speed** and its top **acceleration**, and a smooth move spends most of its time below both peaks. To find the shortest legal duration you have to know the peaks.
+  check:
+    prompt: "A joint covers 2 rad in 1 s and its limit is 2 rad/s. Legal, with a smooth start and stop?"
+    choices:
+    - "No: the peak is above the average of 2 rad/s"
+    - "Yes: 2 rad in 1 s is exactly 2 rad/s"
+    - "Only if the acceleration is constant"
+    answer: 0
+    explain: "It averages the limit, so it must exceed it somewhere."
+- id: peaks
+  title: "Two peaks per timing shape"
+  "builds_on":
+  - step: average
+  body: |
+    Differentiate the timing. With τ = t/T, every d/dt brings a factor 1/T:
+
+    ```text
+    cubic     s = 3τ² - 2τ³           ds/dt   = (6τ - 6τ²) / T               peak 1.5 / T      at τ = 1/2
+                                      d²s/dt² = (6 - 12τ) / T²               peak 6 / T²       at τ = 0 and 1
+    quintic   s = 10τ³ - 15τ⁴ + 6τ⁵   ds/dt   = (30τ² - 60τ³ + 30τ⁴) / T     peak 1.875 / T    at τ = 1/2
+                                      d²s/dt² = (60τ - 180τ² + 120τ³) / T²   peak 5.774 / T²   at τ ≈ 0.21 and 0.79
+    ```
+
+    The last peak is 10/√3, found by setting the third derivative to zero. Multiply by the distance D to get the joint's own peaks: c_v D / T and c_a D / T².
+  check:
+    prompt: "Where does the rest-to-rest cubic reach its peak acceleration?"
+    choices:
+    - "At the very start and the very end"
+    - "Halfway"
+    - "It is constant"
+    answer: 0
+    explain: "6 - 12τ is largest in size at τ = 0 and τ = 1. That's the jump."
+- id: bounds
+  title: "Two bounds, take the larger"
+  "builds_on":
+  - step: peaks
+  body: |
+    Set each peak equal to its limit and solve for T:
+
+    ```text
+    c_v D / T  <= vmax    gives    T >= c_v D / vmax
+    c_a D / T² <= amax    gives    T >= sqrt(c_a D / amax)
+    ```
+
+    Both must hold, so the shortest duration is the **larger** of the two. Check the units on the second one: rad divided by rad/s² is s², and the square root turns it into seconds.
+
+    Long moves are limited by speed, because T grows like D. Short moves are limited by acceleration, because T grows like the square root of D, and for small D that is the bigger number.
+  check:
+    prompt: "Which limit decides the duration of a very short move?"
+    choices:
+    - "Acceleration"
+    - "Speed"
+    - "Both equally"
+    answer: 0
+    explain: "The square root wins for small D: there is no room to build up speed."
+- id: example
+  title: "A long swing and a small correction"
+  "builds_on":
+  - step: bounds
+  body: |
+    The base has vmax = 2 rad/s and amax = 8 rad/s². Quintic timing, a 2.4 rad swing and a 0.1 rad correction:
+
+    ```python
+    import math
+
+    c_v, c_a = 15 / 8, 10 / math.sqrt(3)
+    vmax, amax = 2.0, 8.0
+    for D in (2.4, 0.1):
+        by_speed, by_accel = c_v * D / vmax, math.sqrt(c_a * D / amax)
+        T = max(by_speed, by_accel)
+        print(D, round(by_speed, 3), round(by_accel, 3), "peaks", round(c_v * D / T, 2), round(c_a * D / T ** 2, 2))
+    # Output:
+    # 2.4 2.25 1.316 peaks 2.0 2.74
+    # 0.1 0.094 0.269 peaks 0.7 8.0
+    ```
+
+    The swing touches 2 rad/s and stays under the acceleration limit. The correction touches 8 rad/s² and never gets near top speed.
+  check:
+    prompt: "At the shortest duration, how much of its limits does a joint use?"
+    choices:
+    - "100% of one of them, less of the other"
+    - "100% of both"
+    - "Half of both"
+    answer: 0
+    explain: "The tighter limit is just touched. In general the other one has room to spare."
+- id: arm
+  title: "The whole arm waits for one joint"
+  "builds_on":
+  - step: bounds
+  body: |
+    Every joint shares the same T, because they follow the same s(t). So compute the shortest duration for each joint with its own distance and its own limits, and take the longest. The joint that needs it isn't always the one that turns furthest. On many arms the base and shoulder are slower than the wrist, because they carry everything after them.
+  check:
+    prompt: "Joint 1 needs 0.8 s, joint 2 needs 1.3 s, joint 3 needs 0.5 s. What is T for the arm?"
+    choices:
+    - "1.3 s"
+    - "2.6 s"
+    - "0.87 s"
+    answer: 0
+    explain: "The neediest joint decides, the others go along at a slower pace."
+- id: check
+  title: "Measure the peaks instead of trusting the formula"
+  "builds_on":
+  - step: bounds
+  body: |
+    When an AI hands you a duration formula, don't argue with the algebra. Take its T, sample the real timing at a couple of thousand points and measure the top speed and top acceleration. The larger share of the limits should come out at 100%. More means the motors trip. Less means the arm is slower than it has to be. Do it for a long move and for a tiny one, since a different limit is in charge of each.
+  check:
+    prompt: "You sample the move and it uses 60% of the tighter limit. What does that tell you?"
+    choices:
+    - "It is safe but slower than it has to be"
+    - "The drive will trip"
+    - "The formula is right"
+    answer: 0
+    explain: "The shortest legal move touches a limit."
+challenge:
+  prompt: "vmax = 2, amax = 8, quintic. The two bounds are equal at D of about 0.82 rad. Which limit decides a 0.5 rad move?"
+  choices:
+  - "Acceleration, since 0.5 is below 0.82"
+  - "Speed, since 0.5 is below 0.82"
+  - "Neither, both are slack"
+  - "Both, they are always equal"
+  answer: 0
+  explain: "Below the crossover the square-root bound is larger: 0.60 s against 0.47 s."

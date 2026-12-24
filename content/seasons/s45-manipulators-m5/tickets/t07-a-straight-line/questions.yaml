@@ -1,0 +1,29 @@
+questions:
+- prompt: "The joints move in a straight line in joint space. What does the gripper do?"
+  choices:
+  - "It follows a curve, in general"
+  - "It follows a straight line at varying speed"
+  - "It stays on a circle around the base"
+  answer: 0
+  explain: "FK is not linear, so a straight line of angles is bent in space."
+- prompt: "What is R0ᵀ R1?"
+  choices:
+  - "The turn from the start orientation to the goal, seen in the starting frame"
+  - "The average of the start and the goal"
+  - "The goal orientation, written in the base frame's axes"
+  answer: 0
+  explain: "R0 times it gives R1."
+- prompt: "Halfway along, a matrix has columns of length 0.7. What happened?"
+  choices:
+  - "Somebody blended rotation matrices entry by entry"
+  - "Rounding errors, which is normal after a few multiplications"
+  - "The arm is near a singularity"
+  answer: 0
+  explain: "Rounding costs you digits around the sixteenth place, not 30%."
+- prompt: "When is a joint-space move the better choice?"
+  choices:
+  - "For a long move through free space, where the route doesn't matter"
+  - "For the last few centimetres into a tight slot"
+  - "Whenever the gripper must hold its orientation"
+  answer: 0
+  explain: "It is cheap, and it can't run into a singularity problem on the way."

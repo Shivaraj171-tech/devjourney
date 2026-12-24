@@ -1,0 +1,15 @@
+predict:
+- code: |
+    def linear(t, T):
+        s = min(1.0, max(0.0, t / T))
+        rate = 1 / T if 0 <= t <= T else 0.0
+        return s, rate
+    print(linear(1, 4), linear(5, 4))
+  question: "A 4 second move, asked at 1 s and at 5 s. What does it print?"
+  answer: "(0.25, 0.25) (1.0, 0.0)"
+  choices:
+  - "(0.25, 0.25) (1.0, 0.0)"
+  - "(0.25, 1.0) (1.0, 1.0)"
+  - "(0.25, 0.25) (1.25, 0.25)"
+  - "(0.25, 4.0) (1.0, 0.0)"
+  explain: "A quarter of the way after 1 s, at a rate of a quarter per second. After the end: at the goal, at rest."

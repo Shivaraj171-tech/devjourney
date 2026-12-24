@@ -1,0 +1,46 @@
+predict:
+- code: |
+    import math
+    def col(a):
+        return (math.cos(a), math.sin(a))
+    a, b = col(0), col(math.pi)
+    mid = [(x + y) / 2 for x, y in zip(a, b)]
+    print(round(math.hypot(*mid), 3), round(math.hypot(*col(math.pi / 2)), 3))
+  question: "The gripper's x axis before and after a half turn. How long is the average of the two, and how long is the axis after a quarter turn?"
+  answer: "0.0 1.0"
+  choices:
+  - "0.0 1.0"
+  - "1.0 1.0"
+  - "0.5 1.0"
+  - "0.0 0.0"
+  explain: "The two arrows point opposite ways, so their average is nothing at all: no axis left. Doing half of the turn keeps the length at 1."
+parsons:
+- goal: "Write `blend(R0, R1, s)`: the orientation a fraction s of the way, with `matmul`, `transpose`, `to_axis_angle` and `rodrigues` available. One line doesn't belong."
+  lines:
+  - "def blend(R0, R1, s):"
+  - "    between = matmul(transpose(R0), R1)"
+  - "    axis, angle = to_axis_angle(between)"
+  - "    return matmul(R0, rodrigues(axis, s * angle))"
+  distractors:
+  - line: "    between = matmul(R1, transpose(R0))"
+    replaces: 1
+    explain: "R1 R0ᵀ is the same turn seen from the base frame. It would have to be multiplied on from the left. Mixed with R0 on the left, the goal is missed."
+  check: |
+    import math
+    def matmul(A, B):
+        return [[sum(A[i][k] * B[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    def transpose(A):
+        return [list(r) for r in zip(*A)]
+    def rodrigues(u, a):
+        x, y, z = u
+        c, s = math.cos(a), math.sin(a)
+        C = 1 - c
+        return [[c + x*x*C, x*y*C - z*s, x*z*C + y*s], [y*x*C + z*s, c + y*y*C, y*z*C - x*s], [z*x*C - y*s, z*y*C + x*s, c + z*z*C]]
+    def to_axis_angle(R):
+        a = math.acos((R[0][0] + R[1][1] + R[2][2] - 1) / 2)
+        w = [R[2][1] - R[1][2], R[0][2] - R[2][0], R[1][0] - R[0][1]]
+        return [v / (2 * math.sin(a)) for v in w], a
+    R0, R1 = rodrigues([1, 0, 0], 0.5), rodrigues([0, 0, 1], 1.0)
+    got = blend(R0, R1, 1.0)
+    assert max(abs(got[i][j] - R1[i][j]) for i in range(3) for j in range(3)) < 1e-9
+  explain: "The turn between the two, a fraction of its angle, added to the start."

@@ -1,0 +1,30 @@
+questions:
+- prompt: "r_v = 0.8 and r_a = 4. What does the stretch come out as?"
+  choices:
+  - '2'
+  - '4'
+  - '1'
+  - "0.8"
+  answer: 0
+  explain: "max(1, 0.8, sqrt(4)) = 2."
+- prompt: "Why does the base spin fast when the gripper passes close to its axis?"
+  choices:
+  - "A small sideways step is a large angle when seen from close by"
+  - "The arm is heavier when it is folded, so the motor has to work harder"
+  - "Because the gripper speeds up there"
+  answer: 0
+  explain: "Angular speed is v / distance at the closest point."
+- prompt: "What stays the same when you stretch a move?"
+  choices:
+  - "Every pose along the path"
+  - "The joint speeds"
+  - "The accelerations, since they depend on the path's shape"
+  answer: 0
+  explain: "Only the clock changes."
+- prompt: "A checker reports the total turn divided by the total time. When is that the peak speed?"
+  choices:
+  - "Only if the joint turns at a constant speed"
+  - "Whenever the move starts and ends at rest"
+  - "Never"
+  answer: 0
+  explain: "The average equals the peak only if there is nothing to average out."

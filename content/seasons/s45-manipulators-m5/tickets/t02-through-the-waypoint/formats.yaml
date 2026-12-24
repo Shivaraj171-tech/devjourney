@@ -1,0 +1,31 @@
+predict:
+- code: |
+    D, T = 1.0, 2.0
+    for v0, v1 in ((0, 0), (0.5, 0), (0.5, 0.5)):
+        a2 = (3 * D - (2 * v0 + v1) * T) / T ** 2
+        a3 = (-2 * D + (v0 + v1) * T) / T ** 3
+        print(a2, a3, end=" | ")
+  question: "1 rad in 2 s with three choices of end speeds. The last one goes at the average speed all the way. What does it print?"
+  answer: "0.75 -0.25 | 0.25 -0.125 | 0.0 0.0 |"
+  choices:
+  - "0.75 -0.25 | 0.25 -0.125 | 0.0 0.0 |"
+  - "0.75 -0.25 | 0.75 -0.25 | 0.75 -0.25 |"
+  - "0.75 -0.25 | 0.25 -0.125 | 0.5 0.5 |"
+  explain: "At the average speed D/T = 0.5 on both ends, a straight line already does the job, so the quadratic and cubic terms vanish."
+parsons:
+- goal: "Write `cubic(x0, x1, v0, v1, T)`, returning the four coefficients. One line in the pile is wrong. Leave it out."
+  lines:
+  - "def cubic(x0, x1, v0, v1, T):"
+  - "    D = x1 - x0"
+  - "    a2 = (3 * D - (2 * v0 + v1) * T) / T ** 2"
+  - "    a3 = (-2 * D + (v0 + v1) * T) / T ** 3"
+  - "    return [x0, v0, a2, a3]"
+  distractors:
+  - line: "    a2 = (3 * D - (v0 + 2 * v1) * T) / T ** 2"
+    replaces: 2
+    explain: "The start speed counts twice in a2, the end speed once. Swapped, the joint misses the goal unless the two speeds are equal."
+  check: |
+    a = cubic(0.0, 1.0, 0.5, 0.0, 2.0)
+    assert abs(a[0] + 2 * a[1] + 4 * a[2] + 8 * a[3] - 1.0) < 1e-9
+    assert abs(a[1] + 4 * a[2] + 12 * a[3]) < 1e-9
+  explain: "Start conditions give the first two coefficients for free, the end conditions give the other two."

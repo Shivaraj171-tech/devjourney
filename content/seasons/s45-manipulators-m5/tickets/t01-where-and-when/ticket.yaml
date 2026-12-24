@@ -1,0 +1,10 @@
+id: s45-t01
+title: "Where, and when"
+type: bug
+level: mid
+track: robotics
+concepts: [forward-kinematics, velocity-kinematics, time-scaling]
+"new_concept": time-scaling
+"estimated_minutes": 20
+"tests_visible": true
+"files_editable": ["traj/timing.py"]

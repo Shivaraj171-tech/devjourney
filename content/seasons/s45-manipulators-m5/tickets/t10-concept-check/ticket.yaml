@@ -1,0 +1,10 @@
+id: s45-t10
+title: "Module 5 concept check"
+type: read
+level: mid
+track: robotics
+concepts: [time-scaling, cubic-polynomials, quintic-polynomials, minimum-duration, trapezoidal-profile, joint-synchronisation, cartesian-line, path-speed-limits, continuous-joint-angles, trajectories-module]
+"new_concept": trajectories-module
+"estimated_minutes": 20
+"tests_visible": true
+"files_editable": []

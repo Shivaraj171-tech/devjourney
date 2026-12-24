@@ -1,0 +1,30 @@
+questions:
+- prompt: "Two joints go 1 rad and 2 rad with limits of 1 rad/s and 4 rad/s. What is v_s?"
+  choices:
+  - "1 per second"
+  - "2 per second"
+  - "4 per second"
+  - "0.5 per second"
+  answer: 0
+  explain: "1/1 = 1 and 4/2 = 2. The lower ceiling is 1, from the joint with the SHORTER distance."
+- prompt: "What does sharing one s(t) guarantee?"
+  choices:
+  - "The route through joint space doesn't depend on the limits"
+  - "Every joint runs at its own top speed"
+  - "The gripper moves in a straight line through the room"
+  answer: 0
+  explain: "All joints are always the same fraction of the way. (A straight line in joint space is still a curve for the gripper: next ticket.)"
+- prompt: "Joint 4 has 1e-17 rad to go because of rounding. What happens if the code only skips a distance of exactly 0?"
+  choices:
+  - "Nothing bad here: its ceiling is enormous, so it never wins the minimum"
+  - "The move takes about 1e17 seconds, because the joint is treated as extremely slow"
+  - "The arm stops halfway"
+  answer: 0
+  explain: "vmax / 1e-17 is huge and the minimum ignores it. The tolerance is there for the case where the distance is exactly 0, and it covers both."
+- prompt: "In a synchronised trapezoid, how many joints usually run at their speed limit while cruising?"
+  choices:
+  - "One"
+  - "All of them"
+  - "None, because the shared clock always leaves a safety margin"
+  answer: 0
+  explain: "The one with the lowest ceiling. The rest have room to spare."

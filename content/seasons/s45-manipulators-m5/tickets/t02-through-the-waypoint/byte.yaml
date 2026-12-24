@@ -1,0 +1,15 @@
+suggestion:
+  file: "traj/cubic.py"
+  find: |2
+        D = x1 - x0
+  replace: |2
+        D = x1 - x0 - v0 * T  # the start speed already covers v0 * T
+  correct: false
+  why:
+    choices:
+    - "Reject: it arrives at the right place, but with the speed it started with. v1 is still never used."
+    - "Accept: the start speed was the missing piece, and moving v0 T out of the distance accounts for it exactly."
+    - "Reject: the distance never depends on the speeds, so D must stay x1 - x0 and nothing else needs to change."
+    answer: 0
+  says: "The arm starts with speed v0, so part of the distance is already covered. Subtract it and the rest is rest-to-rest."
+  explain: "Close, and that's what makes it risky. It adds a rest-to-rest move on top of a steady drift at v0, so the end position is right. The drift never stops, though: the joint arrives at speed v0 whatever v1 you asked for. The function takes v1 as an argument and ignores it."
