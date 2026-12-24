@@ -1,0 +1,16 @@
+suggestion:
+  file: "ctrl/tune.py"
+  find: |2
+        J = max(M[j][j] for j in range(len(q)))
+        pairs = [pd_gains(J, wn, 1.0)] * len(q)
+  replace: |2
+        pairs = [pd_gains(M[j][j], wn, 1.0) for j in range(len(q))]
+  correct: true
+  why:
+    choices:
+    - "Accept: each damper now takes the same 16% of its joint's speed per tick, and wn is still 20."
+    - "Reject: the elbow's gains drop to a twelfth, so it will be twelve times slower than the shoulder."
+    - "Accept: smaller gains always make a loop quieter, so any lower number for the elbow would be just as good."
+    answer: 0
+  says: "One size for all was my idea. The elbow has a twelfth of the shoulder's inertia, so it gets a twelfth of the gains."
+  explain: "Right. Lower gains on a lighter joint give the same speed of answer, because wn² = kp / J. The elbow stops shaking and the arm is on its pose in time. Taking any lower number would stop the shaking as well, and might leave an elbow that is too slow or badly damped."

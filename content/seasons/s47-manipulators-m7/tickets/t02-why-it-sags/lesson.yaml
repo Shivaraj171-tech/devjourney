@@ -1,0 +1,149 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: "PD control on the goal, at rest, gives a torque of..."
+    choices:
+    - zero
+    - kp
+    - "g(q)"
+    answer: 0
+    explain: "No error, no speed, no torque."
+    review: s47-t01
+  - prompt: "What holds the arm up in a given pose is..."
+    choices:
+    - "g(q)"
+    - "M(q)"
+    - "kd qdot"
+    answer: 0
+    explain: "It depends on the pose only."
+    review: s46-t01
+steps:
+- id: scale
+  title: "The kitchen scale"
+  "builds_on":
+  - ticket: s47-t01
+    fact: "zero torque on the goal"
+  body: |
+    Put an apple on a spring scale and the pan sinks a little, then stops. It has to sink. A spring that isn't stretched or squeezed gives no force, so it can only carry the apple once it has given way.
+
+    A PD joint has the same problem. On the goal the error is zero, so the torque is zero. An arm with zero torque doesn't stay where it is.
+  check:
+    prompt: "A PD arm is started exactly on its goal, at rest, with gravity on. What happens first?"
+    choices:
+    - "It starts to fall"
+    - "It stays"
+    - "It jumps up"
+    answer: 0
+    explain: "The torque is zero there and the weight isn't."
+- id: balance
+  title: "Where the spring wins"
+  "builds_on":
+  - step: scale
+  body: |
+    It sinks until the error is big enough for the spring to carry the weight. At rest qdot = 0, so the damper is out of the picture:
+
+    ```text
+    kp (q_goal - q) = g(q)          so        q = q_goal - g(q) / kp
+    ```
+
+    What is left, q_goal - q, is the **steady-state error**. It is not a matter of waiting longer. The arm has arrived, in the wrong place.
+
+    The damper changes how it gets there, and has no say in where it ends.
+  check:
+    prompt: "You double kd. How does the resting place change?"
+    choices:
+    - "It doesn't"
+    - "It moves closer to the goal"
+    - "It sinks further"
+    answer: 0
+    explain: "At rest the speed is zero, and so is the damper's torque."
+- id: loop
+  title: "q on both sides"
+  "builds_on":
+  - step: balance
+  body: |
+    The unknown pose sits on both sides: the error depends on the gravity torque, which depends on the pose, which depends on the error. You can't just read it off.
+
+    Guess, and improve. Start with q = q_goal, work out q_goal - g(q) / kp, and put the result back in. Each round changes the answer less, and when it stops changing, both sides agree. This is a **fixed-point iteration**. It settles as long as gravity changes slowly compared with the spring: a small nudge of q must move g(q) / kp by less than the nudge.
+  check:
+    prompt: "After the first round the guess has moved from 0.5 to 0.34. Why isn't that the answer yet?"
+    choices:
+    - "The weight was taken at 0.5, and the arm is lower now"
+    - "The damper was left out"
+    - "Rounds must be even in number"
+    answer: 0
+    explain: "Work out g again at the new pose."
+- id: example
+  title: "One link, round by round"
+  "builds_on":
+  - step: loop
+  body: |
+    A single link with kp = 40 N m/rad, asked to stay at 0.5 rad. Level, it takes 12 N m to hold:
+
+    ```python
+    import math
+
+    kp, goal = 40.0, 0.5
+    q = goal
+    for n in range(4):
+        print(n, round(q, 4), "spring", round(kp * (goal - q), 2), "weight", round(12 * math.cos(q), 2))
+        q = goal - 12 * math.cos(q) / kp
+    for _ in range(50):
+        q = goal - 12 * math.cos(q) / kp
+    print("end", round(q, 4), "spring", round(kp * (goal - q), 2), "weight", round(12 * math.cos(q), 2))
+    # Output:
+    # 0 0.5 spring 0.0 weight 10.53
+    # 1 0.2367 spring 10.53 weight 11.67
+    # 2 0.2084 spring 11.67 weight 11.74
+    # 3 0.2065 spring 11.74 weight 11.75
+    # end 0.2064 spring 11.75 weight 11.75
+    ```
+
+    The first round gets most of the way. By the third, spring and weight agree to about 0.01 N m.
+  check:
+    prompt: "In line 1 the spring gives 10.53 N m and the weight asks for 11.67. What does that say about the pose 0.2367?"
+    choices:
+    - "The arm would sink further from there"
+    - "The arm would rise from there"
+    - "The arm rests there"
+    answer: 0
+    explain: "The spring gives less than the weight needs. At rest the two must balance."
+- id: stiff
+  title: "Stiffer helps, and never finishes"
+  "builds_on":
+  - step: balance
+  body: |
+    Double kp and the error roughly halves. For our arm the shoulder sags by 0.177 rad with kp = 80, and by 0.084 with 160. Halving it again takes 320. The error gets small and is never zero.
+
+    There is a price as well. A stiff spring makes a small mistake into a big torque, it hits harder when something is in the way, and it needs a faster control loop, as you'll see at the end of this module. The next ticket has a better idea.
+  check:
+    prompt: "The sag must go from 4° to about 1°. What does kp have to become?"
+    choices:
+    - "About 4 times as large"
+    - "About 2 times as large"
+    - "About 16 times as large"
+    answer: 0
+    explain: "The error goes roughly with 1 / kp."
+- id: check
+  title: "Balance the books"
+  "builds_on":
+  - step: loop
+  body: |
+    A predicted pose from an AI looks fine as a number. Two checks sort it out. Which side of the goal is it on? Gravity can only make the arm sag. Then put the pose back into the balance: spring torque on one side, gravity torque **in that same pose** on the other. If they differ, the arm wouldn't stay there. This works for any arm and needs no simulation.
+  check:
+    prompt: "A prediction is on the right side of the goal but a bit too high. The most likely cause?"
+    choices:
+    - "Gravity was evaluated at the goal"
+    - "The sign is wrong"
+    - "kd is missing"
+    answer: 0
+    explain: "That is what one round gives when the arm weighs more lower down."
+challenge:
+  prompt: "A shoulder holds the arm at a rest pose where g = 12 N m, with kp = 60 N m/rad. The goal was 0.8 rad. Where does it rest?"
+  choices:
+  - "0.6 rad"
+  - "1.0 rad"
+  - "0.2 rad"
+  - "0.72 rad"
+  answer: 0
+  explain: "0.8 - 12/60. The g given is already the one at rest, so no iteration is needed."

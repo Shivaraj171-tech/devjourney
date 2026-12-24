@@ -1,0 +1,65 @@
+questions:
+- prompt: "PD only, kp = 50, and the arm needs 10 N m at its rest pose. How far is it from the goal?"
+  choices:
+  - "0.2 rad"
+  - "0 rad, after enough time"
+  - "5 rad"
+  answer: 0
+  explain: "10 / 50."
+- prompt: "J = 0.25 kg m², and you want wn = 20 rad/s and zeta = 1. What are kp and kd?"
+  choices:
+  - "100 and 10"
+  - "100 and 5"
+  - "5 and 10"
+  - "400 and 40"
+  answer: 0
+  explain: "0.25 · 400, and 2 · 20 · 0.25."
+- prompt: "Which term makes an arm float in your hand?"
+  choices:
+  - "g(q)"
+  - "ki times the sum"
+  - "kp e"
+  answer: 0
+  explain: "The weight is carried and nothing pulls it anywhere."
+- prompt: "V, the energy of the arm and its virtual springs, climbs for 0.1 s. What do you conclude?"
+  choices:
+  - "Something outside did work on the arm"
+  - "The arm is passing its goal"
+  - "The dampers are too strong for this move"
+  answer: 0
+  explain: "Or the monitor's formula is wrong. In both cases, look."
+- prompt: "An integral term removes the sag. What must you add with it?"
+  choices:
+  - "A rule for the time at the torque limit"
+  - "A second damper, for the integral's own speed"
+  - "A larger kp for the shoulder"
+  answer: 0
+  explain: "Otherwise the sum winds up."
+- prompt: "Computed torque has kp = 100. What is its unit?"
+  choices:
+  - "1/s²"
+  - "N m per rad"
+  - "N/m"
+  answer: 0
+  explain: "It turns an error in rad into an acceleration in rad/s²."
+- prompt: "Your Jacobian is 3 by 3. Which test tells Jᵀ F from J F?"
+  choices:
+  - "Compare the power at the joints and at the gripper"
+  - "Check the shape of the result against the number of joints"
+  - "Print the determinant of J before and after"
+  answer: 0
+  explain: "The shapes are the same."
+- prompt: "A gripper must follow a line on a table and press lightly. Which stiffness goes where?"
+  choices:
+  - "High along the table, low into it"
+  - "Low along the table, high into it"
+  - "High in both, with a slow approach"
+  answer: 0
+  explain: "Place where it matters, softness where it touches."
+- prompt: "Gains that worked on the bench shake a light joint in the cell. What do you ask first?"
+  choices:
+  - "How long is a tick in the cell?"
+  - "How heavy is the shoulder?"
+  - "Which goal was it given?"
+  answer: 0
+  explain: "kd dt / J grows with dt."

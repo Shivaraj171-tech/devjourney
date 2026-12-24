@@ -1,0 +1,29 @@
+questions:
+- prompt: "What makes V useful even though it doesn't tell you the path?"
+  choices:
+  - "It shows where every path must end"
+  - "It gives the time of arrival"
+  - "It replaces the mass matrix in the controller"
+  answer: 0
+  explain: "It can only fall, and it runs out in one place."
+- prompt: "On a healthy arm V stays level for a moment and then goes on falling. What happened?"
+  choices:
+  - "The arm stood still for an instant while turning round"
+  - "The gravity model is wrong there"
+  - "Someone held the arm"
+  answer: 0
+  explain: "No speed means no damping, for that instant."
+- prompt: "Someone pushes the arm in the direction it is already moving. V..."
+  choices:
+  - "can climb"
+  - "falls faster"
+  - "can't change, as the push isn't in the formula"
+  answer: 0
+  explain: "The push does work on the arm."
+- prompt: "kd is set to 0. What does V do on the ideal arm?"
+  choices:
+  - "Stays constant"
+  - "Falls more slowly"
+  - "Climbs without limit"
+  answer: 0
+  explain: "Nothing takes energy out, nothing adds any."

@@ -1,0 +1,29 @@
+questions:
+- prompt: "In free space, far from any contact, what does an impedance-controlled gripper do?"
+  choices:
+  - "It goes to its goal like a spring and damper"
+  - "It pushes with a constant force"
+  - "It stays where it is until it touches something"
+  answer: 0
+  explain: "Without contact nothing keeps it from the goal."
+- prompt: "A lid sits 4 mm higher than expected. Which stiffness into the lid changes the push by only 1 N?"
+  choices:
+  - "250 N/m"
+  - "4000 N/m"
+  - "25 N/m"
+  answer: 0
+  explain: "1 / 0.004."
+- prompt: "Which of these jobs suits a stiff spring in all directions?"
+  choices:
+  - "Moving through free air to a taught pose"
+  - "Wiping a table of unknown height"
+  - "Pushing a peg into a hole with a tight fit"
+  answer: 0
+  explain: "No contact, so nothing to give way to."
+- prompt: "Someone leans on the arm while it holds a pose with impedance control. The arm..."
+  choices:
+  - "gives way, and comes back when they let go"
+  - "switches to a new goal"
+  - "holds its position to the millimetre with full torque"
+  answer: 0
+  explain: "That's a spring."

@@ -1,0 +1,27 @@
+predict:
+- code: |
+    def ask(e, ev, plan_acc, kp=100, kd=20):
+        return plan_acc + kd * ev + kp * e
+    print(ask(0, 0, 5), ask(0.5, 0, 5), ask(0, -1, 5), ask(0, 0, 0))
+  question: "Position error, speed error and the plan's acceleration. What acceleration is asked for in each case?"
+  answer: "5 55.0 -15 0"
+  choices:
+  - "5 55.0 -15 0"
+  - "0 50.0 -20 0"
+  - "5 50.0 -20 5"
+  - "5 55.0 25 0"
+  explain: "On the plan, the plan's own acceleration is still needed. In the third case the joint is 1 rad/s too fast and the correction outweighs the plan."
+parsons:
+- goal: "Write `computed_torque(e, ev, plan_acc, M, rest, wn)` for one joint: critically damped errors, inertia M, and `rest` for gravity and velocity torques. One line in the pile is wrong. Leave it out."
+  lines:
+  - "def computed_torque(e, ev, plan_acc, M, rest, wn):"
+  - "    kp, kd = wn ** 2, 2 * wn"
+  - "    a = plan_acc + kd * ev + kp * e"
+  - "    return M * a + rest"
+  distractors:
+  - line: "    return M * plan_acc + kd * ev + kp * e + rest"
+    replaces: 3
+    explain: "The correction is an acceleration too. Outside of M it is added to torques, and the joint's answer depends on its inertia again."
+  check: |
+    assert computed_torque(1.0, 0.5, 2.0, 0.5, 3.0, 4.0) == 14.0
+  explain: "First the whole acceleration, then one multiplication by M."

@@ -1,0 +1,29 @@
+predict:
+- code: |
+    def speeds(share, v=8, ticks=3):
+        out = []
+        for _ in range(ticks):
+            v = v - share * v
+            out.append(v)
+        return out
+    print(speeds(0.5), speeds(1), speeds(1.5), speeds(2))
+  question: "A damper takes a share of the speed at each tick. What does it print?"
+  answer: "[4.0, 2.0, 1.0] [0, 0, 0] [-4.0, 2.0, -1.0] [-8, 8, -8]"
+  choices:
+  - "[4.0, 2.0, 1.0] [0, 0, 0] [-4.0, 2.0, -1.0] [-8, 8, -8]"
+  - "[4.0, 2.0, 1.0] [0, 0, 0] [4.0, 2.0, 1.0] [0, 0, 0]"
+  - "[4.0, 0.0, -4.0] [0, -8, -16] [-4.0, -16.0, -28.0] [-8, -24, -40]"
+  - "[4.0, 2.0, 1.0] [8, 8, 8] [12.0, 18.0, 27.0] [16, 32, 64]"
+  explain: "Each tick multiplies the speed by 1 - share: 0.5, 0, -0.5, -1. At 2 the joint shakes forever."
+trace:
+- code: |
+    def brake(v, share, ticks):
+        for _ in range(ticks):
+            v = v - share * v
+        return v
+
+    end = brake(16, 1.5, 4)
+  watch:
+  - v
+  rows: 5
+  explain: "16, -8, 4, -2, 1: the size halves every time, and the sign flips every time. With a share of 0.5 the sizes would be the same, without a single flip."

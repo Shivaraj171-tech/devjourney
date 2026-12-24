@@ -1,0 +1,9 @@
+suggestion:
+  file: "ctrl/gains.py"
+  find: |2
+        return J * wn ** 2, zeta * wn * J
+  replace: |2
+        return J * wn ** 2, 2 * zeta * wn * J
+  correct: true
+  says: "The standard form has 2 zeta wn in the middle. I dropped the 2."
+  explain: "Right. With the 2 back, zeta = 0.7 overshoots by 4.5% and zeta = 1 by nothing, for the stretched arm and for the folded one."

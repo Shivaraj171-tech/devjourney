@@ -1,0 +1,157 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: "A PD arm under gravity stops short of its goal because..."
+    choices:
+    - "the spring needs an error to give torque"
+    - "the damper is too strong"
+    - "the simulation was too short"
+    answer: 0
+    explain: "No error, no torque."
+    review: s47-t02
+  - prompt: "Stretched out level, the holding torque of the shoulder is..."
+    choices:
+    - "at its largest"
+    - zero
+    - "the same as pointing up"
+    answer: 0
+    explain: "The horizontal distance is largest there."
+    review: s46-t01
+steps:
+- id: lamp
+  title: "The desk lamp that stays put"
+  "builds_on":
+  - ticket: s47-t02
+    fact: "springs alone stop short"
+  body: |
+    A good desk lamp with springs in its arm stays wherever you leave it. Push it down, it stays down. Pull it over your book, it stays there. The springs are arranged so that they carry the lamp's weight in every position, and your finger only has to move it.
+
+    A robot can do the same with motors. If the computer knows the weight, it can carry it, and what is left feels as light as in space.
+  check:
+    prompt: "What must the lamp's springs do as you lower the arm?"
+    choices:
+    - "Give a different torque in each position"
+    - "Give the same torque all the way"
+    - "Switch off"
+    answer: 0
+    explain: "The horizontal distance changes, so the weight's torque does."
+- id: law
+  title: "One more term"
+  "builds_on":
+  - step: lamp
+  body: |
+    Add the holding torque to the PD law:
+
+    ```text
+    tau = kp (q_goal - q) - kd qdot + g(q)
+    ```
+
+    Look at rest again. The arm stands still when the total torque equals g(q), so
+
+    ```text
+    kp (q_goal - q) + g(q) = g(q)          which leaves        q = q_goal
+    ```
+
+    The weight cancels, and with it the sag. No stiff springs needed: soft ones arrive at the same place, only more slowly. That matters near people, since a soft arm gives way when it bumps into something.
+  check:
+    prompt: "With exact gravity compensation, what does halving kp do to the resting place?"
+    choices:
+    - "Nothing"
+    - "It doubles the sag"
+    - "It halves the sag"
+    answer: 0
+    explain: "There is no sag left to scale."
+- id: now
+  title: "Weighed where it is, now"
+  "builds_on":
+  - step: law
+  body: |
+    In g(q), q is the pose the arm is in at this moment. It is not the start and not the goal. The controller runs a few hundred times a second or more, and each time it has the measured angles in its hand.
+
+    Work g out once at the start and you get a constant torque: right at the start, and wrong by g(q) - g(q_start) everywhere else. The springs have to make up the difference, and to do that they need an error. The sag is back, smaller and in a different spot for every move.
+  check:
+    prompt: "g was computed once, at the start. When does the arm still land exactly on its goal?"
+    choices:
+    - "When the goal needs the same torques as the start"
+    - "When kp is small"
+    - "Never"
+    answer: 0
+    explain: "For example, for a move that ends where it began."
+- id: example
+  title: "Three ways to hold 0.2 rad"
+  "builds_on":
+  - step: now
+  body: |
+    One link (12 N m to hold it level, inertia 0.9), soft springs, moving from 1.3 rad down to 0.2:
+
+    ```python
+    import math
+
+    def weight(q):
+        return 12 * math.cos(q)
+
+    def move(hold, kp=30.0, kd=10.0):
+        q, v = 1.3, 0.0
+        for _ in range(8000):
+            tau = kp * (0.2 - q) - kd * v + hold(q)
+            v += 0.001 * (tau - weight(q)) / 0.9
+            q += 0.001 * v
+        return round(q, 3)
+
+    print("no compensation", move(lambda q: 0.0))
+    print("weight at the start", move(lambda q: weight(1.3)))
+    print("weight right now", move(weight))
+    # Output:
+    # no compensation -0.193
+    # weight at the start -0.091
+    # weight right now 0.2
+    ```
+
+    Only the last one ends at 0.2. The one in the middle carries the arm as if it still pointed steeply up, where it weighs little on the joint.
+  check:
+    prompt: "The middle version stops too low. If the move went UP from 0.2 to 1.3 with the weight taken at 0.2, it would stop..."
+    choices:
+    - "too high"
+    - "too low"
+    - "right on 1.3"
+    answer: 0
+    explain: "The torque from the level pose is too much for the steep one."
+- id: float
+  title: "Float mode, and what it asks for"
+  "builds_on":
+  - step: law
+  body: |
+    Set kp to 0 and keep a little damping. The arm weighs nothing in your hand and stays where you let go. This is how you can teach a robot by hand: push it to the pose, press a button.
+
+    Float mode is also the strictest test there is. With springs, a wrong g gets covered up by a small error. Without them any mistake makes the arm move. An unmodelled gripper of 1 kg would be enough to make it sink.
+  check:
+    prompt: "In float mode the arm slowly rises by itself. The model's masses are..."
+    choices:
+    - "too large"
+    - "too small"
+    - right
+    answer: 0
+    explain: "The motors carry more than there is."
+- id: check
+  title: "Try it with kp = 0"
+  "builds_on":
+  - step: float
+  body: |
+    When an AI hands you gravity compensation, landing on the goal proves little, because the version that uses the goal's weight does that too. Set kp to 0, put the arm in three or four poses that are neither start nor goal, and let it run for a second. It has to stay to the last digit in simulation. On a real arm, watch it with your hand on the stop button.
+  check:
+    prompt: "Which poses are a weak test for float mode?"
+    choices:
+    - "The start and the goal of the move"
+    - "Level with a bent elbow"
+    - "Any pose picked at random"
+    answer: 0
+    explain: "Wrong versions are built to be right there."
+challenge:
+  prompt: "A joint has kp = 50. Its true holding torque at the goal is 9 N m, but the controller adds a constant 4 N m. How far short does it stop, roughly?"
+  choices:
+  - "0.10 rad"
+  - "0.18 rad"
+  - "0.08 rad"
+  - "0 rad"
+  answer: 0
+  explain: "The springs must supply the missing 5 N m: 5 / 50. (Roughly, since the weight changes a little on the way.)"

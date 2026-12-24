@@ -1,0 +1,29 @@
+questions:
+- prompt: "What can remove the steady-state error of a PD arm completely?"
+  choices:
+  - "Adding a torque that carries the weight"
+  - "Waiting longer"
+  - "A larger kd, so that it settles without swinging"
+  answer: 0
+  explain: "The spring alone needs an error to give any torque."
+- prompt: "The same PD arm on a table in a space station, no gravity. Its steady-state error is..."
+  choices:
+  - zero
+  - "the same as on Earth, since the gains are the same"
+  - larger
+  answer: 0
+  explain: "g(q) = 0, so the springs balance at the goal."
+- prompt: "The goal has the arm pointing straight up. How much does it sag at first order?"
+  choices:
+  - "Not at all: g(q) is zero there"
+  - "The most of all poses, because the arm is highest"
+  - "As much as when level"
+  answer: 0
+  explain: "Straight up there is no horizontal distance. For soft springs that balance can still tip over."
+- prompt: "Your fixed-point loop jumps around and never settles. What fits?"
+  choices:
+  - "The spring is too soft for this weight"
+  - "The goal is out of reach"
+  - "Too few rounds were run"
+  answer: 0
+  explain: "A small change of q then moves g(q) / kp by more than itself."

@@ -435,7 +435,7 @@ class RealManipulatorsM2Tests(unittest.TestCase):
 
 
 class _RealModuleChecks:
-    """Shared checks for the real Module 3 to 6 floors (mixin: set SEASON, REQUIRES, SHORT, PREVIOUS)."""
+    """Shared checks for the real Module 3 to 7 floors (mixin: set SEASON, REQUIRES, SHORT, PREVIOUS)."""
 
     SEASON = None
     REQUIRES = SHORT = PREVIOUS = PACKAGES = None
@@ -617,6 +617,54 @@ class RealManipulatorsM6Tests(_RealModuleChecks, unittest.TestCase):
 
             self.assertLess(drift("solution"), limit, ticket)
             self.assertGreater(drift("starter"), 3, ticket)
+
+
+class RealManipulatorsM7Tests(_RealModuleChecks, unittest.TestCase):
+    """The real Module 7 floor (control): opens after Module 6's last ticket."""
+
+    SEASON = REPO_ROOT / "content" / "seasons" / "s47-manipulators-m7"
+    REQUIRES, SHORT = "s46-t10", "Manipulators · M7"
+    PREVIOUS = REPO_ROOT / "content" / "seasons" / "s46-manipulators-m6" / "tickets" / "t10-concept-check"
+    PACKAGES = ("rigid", "kin", "vel", "ik", "traj", "dyn")
+
+    def chart_of(self, ticket, folder="solution"):
+        return next(i for i in self.viz_of(ticket, folder) if i["kind"] == "chart")
+
+    def curve(self, ticket, folder="solution", series=0):
+        return self.chart_of(ticket, folder)["series"][series]["ys"]
+
+    def test_no_run_past_the_goal_once_solved(self):
+        for ticket, ok, bad in (("t01-spring-and-damper", 0.06, 0.3), ("t05-the-sum-that-kept-growing", 0.15, 0.5)):
+            past = {f: max(self.curve(ticket, f)) - self.chart_of(ticket, f)["hline"] for f in ("starter", "solution")}
+            self.assertLess(past["solution"], ok, ticket)
+            self.assertGreater(past["starter"], bad, ticket)
+
+    def test_the_predicted_sag_is_where_the_arm_stops(self):
+        for folder, close in (("solution", True), ("starter", False)):
+            chart = self.chart_of("t02-why-it-sags", folder)
+            self.assertEqual(abs(chart["series"][0]["ys"][-1] - chart["hline"]) < 0.005, close, folder)
+
+    def test_the_arm_ends_on_its_goal_with_its_weight_carried(self):
+        self.assertLess(abs(self.curve("t03-carry-your-own-weight")[-1]), 0.001)
+        self.assertGreater(abs(self.curve("t03-carry-your-own-weight", "starter")[-1]), 0.1)
+
+    def test_the_tracking_error_stays_tiny_without_a_push(self):
+        # The elbow starts on its plan. Without the plan's acceleration it is pulled off.
+        self.assertLess(max(map(abs, self.curve("t06-follow-the-plan", series=1))), 0.002)
+        self.assertGreater(max(map(abs, self.curve("t06-follow-the-plan", "starter", series=1))), 0.02)
+
+    def test_the_push_on_the_lid_stays_near_ten_newtons(self):
+        late = lambda folder: self.curve("t08-the-sloping-lid", folder)[-40:]
+        self.assertTrue(all(9 < f < 11 for f in late("solution")))
+        self.assertGreater(max(late("starter")), 12)
+
+    def test_the_elbow_shakes_only_with_the_shared_gains(self):
+        def flips(folder):
+            late = self.curve("t09-the-shaking-elbow", folder)[-30:]
+            return sum(a * b < 0 for a, b in zip(late, late[1:]))
+
+        self.assertEqual(flips("solution"), 0)
+        self.assertGreater(flips("starter"), 10)
 
 
 if __name__ == "__main__":

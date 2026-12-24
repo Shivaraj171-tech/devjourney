@@ -1,0 +1,10 @@
+id: s47-t05
+title: "The sum that kept growing"
+type: bug
+level: senior
+track: robotics
+concepts: [steady-state-error, integral-windup]
+"new_concept": integral-windup
+"estimated_minutes": 25
+"tests_visible": true
+"files_editable": ["ctrl/pid.py"]

@@ -1,0 +1,29 @@
+questions:
+- prompt: "You double kp and leave kd alone. What happens to the damping ratio?"
+  choices:
+  - "It drops by a factor of 1.41"
+  - "It stays the same, since kd did not change"
+  - "It doubles"
+  answer: 0
+  explain: "wn grows by the square root of 2, and zeta = kd / (2 wn J)."
+- prompt: "What does zeta = 1 mean?"
+  choices:
+  - "The fastest arrival without overshoot"
+  - "The damper is as strong as the spring in N m"
+  - "The joint arrives after exactly 1 s"
+  answer: 0
+  explain: "It is called critical damping."
+- prompt: "What is the unit of kd for a turning joint?"
+  choices:
+  - "N m per rad/s"
+  - "N m per rad"
+  - "kg m²"
+  answer: 0
+  explain: "A torque for each unit of speed."
+- prompt: "A joint must get to its goal in half the time with the same shape of motion. How do kp and kd change?"
+  choices:
+  - "kp times 4, kd times 2"
+  - "Both times 2"
+  - "kp times 2, kd times 4"
+  answer: 0
+  explain: "wn doubles: kp has wn², kd has wn."

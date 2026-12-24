@@ -1,0 +1,169 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: "Inverse dynamics takes q, qdot and qddot, and gives..."
+    choices:
+    - "the torques for that motion"
+    - "the motion for those torques"
+    - "the next pose"
+    answer: 0
+    explain: "tau = M qddot + C qdot + g."
+    review: s46-t05
+  - prompt: "A quintic move starts and ends with..."
+    choices:
+    - "zero speed and zero acceleration"
+    - "full speed"
+    - "zero jerk"
+    answer: 0
+    explain: "So the torques start without a jump."
+    review: s45-t03
+steps:
+- id: car
+  title: "The passenger who sees the road"
+  "builds_on":
+  - ticket: s46-t05
+    fact: "torques for a wanted motion"
+  body: |
+    Follow a car by looking only at the gap. When it speeds up, nothing happens at first. The gap has to grow before you react, so you are always behind. Now suppose the other driver tells you over the phone: "I'm speeding up now." You press the pedal at the same moment and the gap stays as it is. You still watch it, for the small things.
+
+    Reacting to the gap is **feedback**. Acting on what you know in advance is **feedforward**. A robot that follows its own plan has every reason to use both, since it wrote the plan.
+  check:
+    prompt: "Your car uses feedback only. When is the gap NOT changing?"
+    choices:
+    - "When both cars drive at the same steady speed"
+    - "When the car ahead brakes"
+    - "When the car ahead speeds up"
+    answer: 0
+    explain: "With acceleration in play, feedback alone runs behind."
+- id: law
+  title: "Choose the acceleration first"
+  "builds_on":
+  - step: car
+  body: |
+    The controller works in two steps. First decide what acceleration we would like:
+
+    ```text
+    a = qddot_plan + kd (qdot_plan - qdot) + kp (q_plan - q)
+    ```
+
+    The plan's own acceleration, plus a correction if we are off. Then inverse dynamics turns it into torques:
+
+    ```text
+    tau = M(q) a + C(q, qdot) qdot + g(q)
+    ```
+
+    Put tau into the arm's equation of motion. C, g and M are the same on both sides, and what remains is **qddot = a**. The arm does what we asked. All the ugly parts, coupling, Coriolis, gravity, have been cancelled by the model. This is **computed-torque control**, also called inverse dynamics control.
+  check:
+    prompt: "The arm is exactly on its plan. What should the controller ask for?"
+    choices:
+    - "The plan's acceleration"
+    - "Zero acceleration"
+    - "The plan's speed"
+    answer: 0
+    explain: "The correction is zero then, and the plan still speeds up or brakes."
+- id: error
+  title: "The error lives by itself"
+  "builds_on":
+  - step: law
+  body: |
+    With e = q_plan - q, the line qddot = a becomes
+
+    ```text
+    e'' + kd e' + kp e = 0
+    ```
+
+    for every joint, separately, in every pose. No inertia in it, no coupling. So kp = wn² and kd = 2 wn give critically damped errors, the same for the heavy shoulder and the light elbow. Compare that with the first ticket, where J was in both gains.
+
+    Leave out qddot_plan, and the right side is no longer 0. It is qddot_plan. The plan's acceleration keeps feeding the error, and a rough estimate for its size is qddot_plan / kp.
+  check:
+    prompt: "The plan speeds up at 9 rad/s², kp = 100, and the feedforward is missing. About how far does the joint trail?"
+    choices:
+    - "0.09 rad"
+    - "0.9 rad"
+    - "11 rad"
+    answer: 0
+    explain: "9 / 100, if the acceleration lasted."
+- id: example
+  title: "With the plan's acceleration, and without"
+  "builds_on":
+  - step: error
+  body: |
+    One joint follows a smooth 1 second move of 1 rad, starting 0.1 rad off its plan. The model is exact, so the joint does the acceleration we ask for:
+
+    ```python
+    def plan(t):
+        s = min(1.0, t)
+        return 10*s**3 - 15*s**4 + 6*s**5, 30*s**2 - 60*s**3 + 30*s**4, 60*s - 180*s**2 + 120*s**3
+
+    def follow(feedforward, wn=10.0, dt=0.001):
+        q, v, out = -0.1, 0.0, []
+        for k in range(1001):
+            p, pv, pa = plan(k * dt)
+            if k % 250 == 0:
+                out.append(round(p - q, 3))
+            a = wn ** 2 * (p - q) + 2 * wn * (pv - v) + (pa if feedforward else 0.0)
+            v += dt * a
+            q += dt * v
+        return out
+
+    print("t = 0, 0.25, 0.5, 0.75, 1.0")
+    print("with the plan's acceleration", follow(True))
+    print("without it", follow(False))
+    # Output:
+    # t = 0, 0.25, 0.5, 0.75, 1.0
+    # with the plan's acceleration [0.1, 0.028, 0.004, 0.001, 0.0]
+    # without it [0.1, 0.059, 0.04, -0.015, -0.04]
+    ```
+
+    The first error dies out and stays away. The second one never leaves as long as the plan speeds up or brakes.
+  check:
+    prompt: "In the second line the error changes sign in the second half. Why?"
+    choices:
+    - "The plan goes over from speeding up to braking"
+    - "The gains change sign"
+    - "The joint has arrived"
+    answer: 0
+    explain: "qddot_plan feeds the error, and it changes sign halfway."
+- id: limits
+  title: "What the model has to be good at"
+  "builds_on":
+  - step: law
+  body: |
+    The cancelling is only as good as the model. If the real arm is 10% heavier than the file says, a tenth of every term is left over, and kp and kd have to deal with that. That is why the correction stays in, even when the plan looks perfect.
+
+    It costs something too. The whole of inverse dynamics runs at every tick, hundreds of times a second. For six joints that is Newton-Euler's job, and for a computer it is little work today.
+
+    And torque limits still count. A plan that asks for more than the motors have can't be followed by any controller. Module 5 and Module 6 are there to check that beforehand.
+  check:
+    prompt: "Your arm has a new, heavier gripper that isn't in the model. What do you expect from computed torque?"
+    choices:
+    - "Small errors that the feedback keeps in check"
+    - "Perfect tracking as before"
+    - "An unstable arm in any case"
+    answer: 0
+    explain: "The left-over terms act like a push from outside."
+- id: check
+  title: "Start on the plan and stay there"
+  "builds_on":
+  - step: error
+  body: |
+    The cleanest test of a tracking controller written by an AI needs no gains at all. Start exactly on the plan, with an exact model. Then the correction is zero all the way, and the arm has to stay on the plan to simulation accuracy. If it doesn't, a piece of the feedforward is missing.
+
+    The second test: start ONE joint off its plan. Its error must die out as the formula says, and the others must not notice.
+  check:
+    prompt: "The one-joint test fails: the elbow is pulled off its plan when only the shoulder was off. What is a likely cause?"
+    choices:
+    - "The correction doesn't go through the full M(q)"
+    - "The plan is too fast"
+    - "wn is too low"
+    answer: 0
+    explain: "The off-diagonal terms are what keeps the joints apart."
+challenge:
+  prompt: "One joint: M = 0.5, no gravity, no speed yet. qddot_plan = 4 rad/s², the joint is 0.02 rad behind, kp = 100. What torque does computed torque give?"
+  choices:
+  - "3 N m"
+  - "2 N m"
+  - "6 N m"
+  - "1 N m"
+  answer: 0
+  explain: "a = 4 + 100 · 0.02 = 6 rad/s². Times 0.5."

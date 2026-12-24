@@ -1,0 +1,13 @@
+predict:
+- code: |
+    def V(e, v, k=8, J=2):
+        return 0.5 * J * v ** 2 + 0.5 * k * e ** 2
+    print(V(1, 0), V(0, 2), V(-1, 0), V(0, 0))
+  question: "Error e and speed v of one joint without a damper, at four moments. What does it print?"
+  answer: "4.0 4.0 4.0 0.0"
+  choices:
+  - "4.0 4.0 4.0 0.0"
+  - "8.0 4.0 8.0 0.0"
+  - "4.0 4.0 -4.0 0.0"
+  - "4.0 2.0 4.0 0.0"
+  explain: "All spring, all motion, all spring on the other side: the same 4 J each time. Leave out the half and the first and third would say 8."

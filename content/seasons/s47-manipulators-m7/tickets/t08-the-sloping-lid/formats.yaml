@@ -1,0 +1,30 @@
+predict:
+- code: |
+    def push(k_arm, k_lid, aim):
+        return k_arm * k_lid / (k_arm + k_lid) * aim
+    print(push(100, 100, 1), push(100, 300, 1), push(300, 100, 1))
+  question: "Two springs in a row, and an aim of 1 m to keep the numbers round. What does it print?"
+  answer: "50.0 75.0 75.0"
+  choices:
+  - "50.0 75.0 75.0"
+  - "100.0 100.0 300.0"
+  - "200.0 400.0 400.0"
+  - "50.0 75.0 25.0"
+  explain: "Two equal springs share the way, so half the force. It doesn't matter which of the two is the stiffer one."
+parsons:
+- goal: "Write `turned(R, K)`: a 2x2 stiffness K given in the surface's axes, turned into base axes, using `matmul` and `transpose`. One line in the pile is wrong. Leave it out."
+  lines:
+  - "def turned(R, K):"
+  - "    half = matmul(R, K)"
+  - "    return matmul(half, transpose(R))"
+  distractors:
+  - line: "    return matmul(half, R)"
+    replaces: 2
+    explain: "R K R turns the error the wrong way before it is scaled. For a flat surface you wouldn't notice."
+  check: |
+    def matmul(A, B):
+        return [[sum(a * b for a, b in zip(row, col)) for col in zip(*B)] for row in A]
+    def transpose(A):
+        return [list(c) for c in zip(*A)]
+    assert turned([[0, -1], [1, 0]], [[5, 0], [0, 2]]) == [[2, 0], [0, 5]]
+  explain: "Read it from right to left: into the surface's axes, scale, back out."

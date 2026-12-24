@@ -1,0 +1,11 @@
+id: s47-t09
+title: "The shaking elbow"
+type: incident
+level: senior
+track: robotics
+concepts: [pd-gains, discrete-control]
+"new_concept": discrete-control
+"estimated_minutes": 30
+"tests_visible": true
+"files_editable": ["ctrl/tune.py"]
+"time_limit_minutes": 30

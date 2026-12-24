@@ -133,6 +133,17 @@ const LABELS: Record<string, string> = {
   "forward-dynamics": "Forward dynamics (motion from torques)",
   "numerical-integration": "Numerical integration and energy",
   "dynamics-module": "Dynamics (module check)",
+  // Manipulators · Module 7: control (side floor, opens after Module 6)
+  "pd-gains": "PD control and its two gains",
+  "steady-state-error": "Steady-state error (why it sags)",
+  "gravity-compensation": "Gravity compensation",
+  "lyapunov-energy": "Lyapunov: an energy that only falls",
+  "integral-windup": "Integral action and windup",
+  "computed-torque": "Computed-torque control",
+  "task-space-control": "Task-space control (a spring on the gripper)",
+  "impedance-control": "Impedance control",
+  "discrete-control": "Gains and the control tick",
+  "control-module": "Control (module check)",
 };
 
 /** "mutable-shared-data" → "Mutable shared data". Unknown slugs are tidied, labels pass through. */

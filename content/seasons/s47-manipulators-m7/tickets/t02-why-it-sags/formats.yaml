@@ -1,0 +1,26 @@
+predict:
+- code: |
+    def rest(goal, weight, kp):
+        return goal - weight / kp
+    print(rest(1.0, 10, 20), rest(1.0, 10, 40), rest(1.0, 0, 40))
+  question: "A weight that is the same in every pose, so one round is enough. What does it print?"
+  answer: "0.5 0.75 1.0"
+  choices:
+  - "0.5 0.75 1.0"
+  - "1.5 1.25 1.0"
+  - "0.5 0.25 0.0"
+  - "0.5 0.0 1.0"
+  explain: "Twice the stiffness, half the sag. No weight, no sag."
+trace:
+- code: |
+    def settle(goal, rounds):
+        q = goal
+        for _ in range(rounds):
+            q = goal - q / 2
+        return q
+
+    end = settle(6, 4)
+  watch:
+  - q
+  rows: 5
+  explain: "6, 3, 4.5, 3.75, 4.125: closing in on 4 from both sides. At 4 the two sides agree: 6 - 4/2 = 4."

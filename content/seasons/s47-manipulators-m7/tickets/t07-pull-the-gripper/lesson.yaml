@@ -1,0 +1,163 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: "Which joint torques hold a force F at the gripper?"
+    choices:
+    - "Jᵀ F"
+    - "J F"
+    - "J⁻¹ F"
+    answer: 0
+    explain: "Power in equals power out."
+    review: s43-t08
+  - prompt: "With v = J qdot, the columns of J belong to..."
+    choices:
+    - "the joints"
+    - "the directions x, y, z"
+    - "the links' masses"
+    answer: 0
+    explain: "One column for each joint."
+    review: s43-t03
+steps:
+- id: band
+  title: "A rubber band from hand to cup"
+  "builds_on":
+  - ticket: s43-t08
+    fact: "torques that hold a force"
+  body: |
+    Tie a rubber band around your wrist, stretch it to a cup and relax your arm. Your hand moves to the cup. You didn't work out an angle for your shoulder or elbow. The band pulled at the hand and the joints followed.
+
+    For a robot we do the same without the band. The computer works out what the pull would be, and then makes the motors produce it.
+  check:
+    prompt: "What does this method NOT need, compared with Module 4?"
+    choices:
+    - "Inverse kinematics"
+    - "Forward kinematics"
+    - "The joint angles"
+    answer: 0
+    explain: "The gripper's position still has to be known. The angles for the goal don't."
+- id: force
+  title: "A force in newtons"
+  "builds_on":
+  - step: band
+  body: |
+    Two terms again, spring and damper, this time in metres:
+
+    ```text
+    F = kp (p_goal - p) - kd v          v = J qdot
+    ```
+
+    p comes from forward kinematics, v from the position part of the Jacobian. kp is in N/m: with 200 N/m, a gripper that is 10 cm away gets pulled with 20 N. You can feel what that means, which isn't true for "50 N m per radian".
+  check:
+    prompt: "kp = 300 N/m. The gripper is 4 cm from the target, at rest. How large is F?"
+    choices:
+    - "12 N"
+    - "75 N"
+    - "1200 N"
+    answer: 0
+    explain: "300 · 0.04."
+- id: transpose
+  title: "Which way the Jacobian goes"
+  "builds_on":
+  - step: force
+  body: |
+    Motors give torques, so F has to be turned into torques. Power decides how. What the joints put in must come out at the gripper:
+
+    ```text
+    tauᵀ qdot = Fᵀ v = Fᵀ J qdot          for every qdot, so          tau = Jᵀ F
+    ```
+
+    One line per joint, and each one says: this joint's torque is F times the lever arm that this joint has. Add g(q), and the arm's weight doesn't disturb the pull:
+
+    ```text
+    tau = Jᵀ F + g(q)
+    ```
+
+    There is no inverse in it. Near a singularity J⁻¹ explodes. Jᵀ doesn't. In a direction the arm can't move in, the torque just becomes zero.
+  check:
+    prompt: "The arm has 6 joints and F has 3 numbers. What shape does Jᵀ have?"
+    choices:
+    - "6 by 3"
+    - "3 by 6"
+    - "6 by 6"
+    answer: 0
+    explain: "One row per joint, one column per force direction."
+- id: example
+  title: "The power test on a two-link arm"
+  "builds_on":
+  - step: transpose
+  body: |
+    The flat two-link arm from Module 3 (0.5 m and 0.4 m), a pull F, and some joint speeds. The power at the gripper, against the power of both candidates:
+
+    ```python
+    import math
+
+    def jacobian(q1, q2, l1=0.5, l2=0.4):
+        s1, c1, s12, c12 = math.sin(q1), math.cos(q1), math.sin(q1 + q2), math.cos(q1 + q2)
+        return [[-l1*s1 - l2*s12, -l2*s12], [l1*c1 + l2*c12, l2*c12]]
+
+    def times(A, x):
+        return [sum(a * b for a, b in zip(row, x)) for row in A]
+
+    def dot(a, b):
+        return round(sum(x * y for x, y in zip(a, b)), 3)
+
+    J = jacobian(0.4, 0.9)
+    Jt = [list(col) for col in zip(*J)]
+    F, qdot = [10.0, -5.0], [0.3, 0.8]
+    print("power at the gripper", dot(F, times(J, qdot)))
+    print("joints, with J transposed", dot(times(Jt, F), qdot))
+    print("joints, with J", dot(times(J, F), qdot))
+    # Output:
+    # power at the gripper -6.103
+    # joints, with J transposed -6.103
+    # joints, with J 2.95
+    ```
+
+    J and Jᵀ have the same shape here, and the same numbers in other places. Python is happy with both.
+  check:
+    prompt: "Which arm would have made the mistake crash at once?"
+    choices:
+    - "One with 6 joints"
+    - "One with 3 joints, for a position goal"
+    - "A flat one with 2 joints"
+    answer: 0
+    explain: "3 by 6 times 3 numbers doesn't fit. Square Jacobians hide it."
+- id: limits
+  title: "What the spring can't promise"
+  "builds_on":
+  - step: transpose
+  body: |
+    The gripper gets pulled straight, but it doesn't travel in a straight line. The arm's inertia is different in different directions, so it curves a little. If the path matters, plan a line and let the spring's far end move along it.
+
+    It can get stuck, too. When the arm is stretched out and the target is behind it, on the same line, F points along the arm. No joint can use that pull, so Jᵀ F is zero, and the arm stands still far from the goal. Also, nothing here looks at joint limits or at elbows bumping into shelves. With more joints than the task needs, the extra ones drift, and people add a soft spring in joint space for them.
+  check:
+    prompt: "Jᵀ F = 0 although F is not zero. What does that tell you?"
+    choices:
+    - "The arm is at a singular pose and F points where it can't move"
+    - "The gripper has arrived"
+    - "The model of gravity is wrong"
+    answer: 0
+    explain: "The lever arm of every joint is zero for that force."
+- id: check
+  title: "Count the watts"
+  "builds_on":
+  - step: example
+  body: |
+    Shapes tell you nothing when the Jacobian is square. Watts do. Take a pose with untidy angles and joint speeds, work out F · v and (tau - g) · qdot, and compare. An AI that mixes up J, Jᵀ and J⁻¹ fails this in one line, whatever the arm looks like. A simulation that "arrives" is weaker evidence: from many starts the wrong version gets there too, by a detour.
+  check:
+    prompt: "Why does the power test subtract g from tau?"
+    choices:
+    - "That part carries the arm, it isn't F's work"
+    - "g is always zero there"
+    - "Gravity has no power"
+    answer: 0
+    explain: "F is only responsible for its own torques."
+challenge:
+  prompt: "J = [[0, 2], [1, 0]] (rows x and y, in m) and F = [3, 5] N. What is Jᵀ F?"
+  choices:
+  - "[5, 6] N m"
+  - "[10, 3] N m"
+  - "[6, 5] N m"
+  - "[3, 10] N m"
+  answer: 0
+  explain: "Joint 1 has column (0, 1): 5. Joint 2 has column (2, 0): 6. J F would give [10, 3]."

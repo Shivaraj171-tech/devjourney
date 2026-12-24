@@ -1,0 +1,10 @@
+id: s47-t10
+title: "Module 7 concept check"
+type: read
+level: mid
+track: robotics
+concepts: [pd-gains, steady-state-error, gravity-compensation, lyapunov-energy, integral-windup, computed-torque, task-space-control, impedance-control, discrete-control, control-module]
+"new_concept": control-module
+"estimated_minutes": 20
+"tests_visible": true
+"files_editable": []

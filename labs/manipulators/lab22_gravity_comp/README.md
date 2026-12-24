@@ -1,6 +1,6 @@
 # Lab 22 · PD + gravity compensation
 
-Module 7 (control) · 180 XP · browser twin: Module 7 of the web track (planned) ·
+Module 7 (control) · 180 XP · browser twin: Module 7 of the web track (`s47-manipulators-m7`) ·
 MuJoCo part runs if `mujoco` is installed
 
 ## Intuition
