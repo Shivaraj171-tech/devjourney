@@ -51,7 +51,7 @@ THE ROBOT LABS (numpy and the MuJoCo simulator)
 
 YOUR PROGRESS
   The course saves it in your browser, and the web version has its own.
-  To carry it over, open Settings (the gear), copy the backup code and restore it in the other one.
+  To carry it over, open Settings (the wrench at the top right), copy the backup code and restore it in the other one.
   Your lab code is in this folder, so keep a copy of it before you delete the folder.
 
 LICENCES
