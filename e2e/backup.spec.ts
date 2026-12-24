@@ -157,6 +157,30 @@ test("backup reminder: shows after 7 days without a backup, dismisses, and goes 
   await expect(page.getByTestId("backup-reminder")).toHaveCount(0);
 });
 
+test("a backup code that is slow to appear doesn't take the focus from the field you moved to", async ({ page }) => {
+  // Hold the compression until the test lets it go.
+  await page.addInitScript(() => {
+    const real = Response.prototype.arrayBuffer;
+    const gate = new Promise<void>((open) => Object.assign(window, { finishCode: open }));
+    Response.prototype.arrayBuffer = async function () {
+      await gate;
+      return real.call(this);
+    };
+  });
+  const finish = () => page.evaluate(() => (window as unknown as { finishCode: () => void }).finishCode());
+  await seed(page, { name: "Ana", solved: 2 });
+  await page.goto("/settings/");
+  await page.getByTestId("backup-show-code").click();
+  await page.getByTestId("report-class").focus();
+  await finish();
+  await expect(page.getByTestId("backup-code")).toBeVisible();
+  await page.keyboard.type("CS1", { delay: 30 });
+  await expect(page.getByTestId("report-class")).toHaveValue("CS1");
+  // Still on the button: the code takes the focus, ready to copy.
+  await page.getByTestId("backup-show-code").click();
+  await expect(page.getByTestId("backup-code")).toBeFocused();
+});
+
 test("settings fits a 390px phone with no sideways scroll", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seed(page, { name: "Ana", solved: 2 });
