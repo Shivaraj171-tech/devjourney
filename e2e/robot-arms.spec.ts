@@ -95,3 +95,18 @@ test("the laptop page lists all 28 labs, fits a phone, and has no axe violations
   // @ts-expect-error axe is injected above
   expect(await page.evaluate(async () => (await axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa"] })).violations.map((v: { id: string }) => v.id))).toEqual([]);
 });
+
+test("the download page has a zip per system, fits a phone, and has no axe violations", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/robot-arms/");
+  await page.getByTestId("road-download").click();
+  const links = page.getByTestId("zips").getByRole("link");
+  await expect(links).toHaveCount(3);
+  await expect(links.nth(0)).toHaveAttribute("href", /\/releases\/download\/pc\/devjourney-windows\.zip$/);
+  await expect(links.nth(1)).toHaveAttribute("href", "#mac");
+  await expect(links.nth(2)).toHaveAttribute("href", /\/releases\/download\/pc\/devjourney-linux\.zip$/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await page.addScriptTag({ path: AXE });
+  // @ts-expect-error axe is injected above
+  expect(await page.evaluate(async () => (await axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa"] })).violations.map((v: { id: string }) => v.id))).toEqual([]);
+});

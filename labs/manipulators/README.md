@@ -15,7 +15,7 @@ labs are the "real tools" version: numpy, pytest and the
 
 ## Setup (about 2 minutes)
 
-You need Python 3.10+ (we verified with 3.13). Run these from the **repo root**, the
+You need Python 3.12+ (we verified with 3.13). Run these from the **repo root**, the
 folder that contains `labs/` and `coach/`:
 
 ```bash

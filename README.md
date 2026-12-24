@@ -11,6 +11,13 @@ You play a new developer at **Orbit Orders**, a small (fictional) robotics team.
 
 No accounts, no setup: Python runs in your browser (Pyodide), and progress is saved in your browser.
 
+**Two ways to use it**
+
+- **On the web**: <https://shivaraj171-tech.github.io/devjourney/>
+- **On your own PC, without the internet**: download the zip for [Windows](https://github.com/Shivaraj171-tech/devjourney/releases/download/pc/devjourney-windows.zip), [Mac](https://shivaraj171-tech.github.io/devjourney/download/) or [Linux](https://github.com/Shivaraj171-tech/devjourney/releases/download/pc/devjourney-linux.zip), unpack it and start "Start DevJourney". Python, numpy, MuJoCo and the 28 robot labs are inside. [Step by step](https://shivaraj171-tech.github.io/devjourney/download/). (GitHub's own "Download ZIP" button gives you only the source code.)
+
+The zips are made by `desktop/build.py`. `.github/workflows/desktop.yml` tries each one on its own system and publishes them after every merge.
+
 ## What's in it
 
 - **Startup HQ**: the home screen. Each season is a floor of the office and each ticket is a room. **Everything is open from the first visit**: every floor, module, ticket, bounty and the final exam. The content still has a suggested order (season `requires`, `chain`, ticket order; `lib/content/order.ts`), which picks each floor's "Up next" ticket and lists the rest under "Backlog" as open rooms, but nothing is locked. Wherever this README says a floor or ticket "opens after" another, read it as the suggested order. A mock-up of Grabby's screen lights up features as you ship them. The learner picks where to start (Python for robot arms, robot arms and their maths, or a mix: `lib/game/tracks.ts`), which only changes the order of the home screen.

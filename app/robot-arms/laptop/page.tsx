@@ -38,7 +38,14 @@ export default function LaptopPage() {
       <p className="mt-2 max-w-prose text-slate-300">They follow the same modules, so do a module here first and its labs afterwards. They are harder than the tickets, with an hour or more for most of them.</p>
 
       <h2 className="mt-8 font-display text-2xl font-bold text-ink">Set it up</h2>
-      <p className="mt-2 max-w-prose text-slate-200">You need git and Python 3.10 or newer. No graphics card.</p>
+      <p className="mt-2 max-w-prose text-slate-200">
+        The easy way is{" "}
+        <Link href="/download/" className={link}>
+          the zip for your PC
+        </Link>
+        . Python and every package are already inside, and its Robot labs file opens the menu.
+      </p>
+      <p className="mt-3 max-w-prose text-slate-200">You can also set it up yourself with git and Python 3.12 or newer. Neither way needs a graphics card.</p>
       <Code label="Commands to set up the labs">{`git clone ${REPO}.git
 cd devjourney
 python3 -m venv .venv

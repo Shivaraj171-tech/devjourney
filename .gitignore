@@ -32,3 +32,4 @@ public/monaco/
 public/runner/
 public/sw.js
 .claude/
+dist/

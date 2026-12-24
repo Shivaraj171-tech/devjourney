@@ -39,7 +39,11 @@ export default function RobotArmsPage() {
         <Link href="/robot-arms/laptop/" data-testid="road-laptop" className="text-ink underline underline-offset-4">
           28 labs for your own laptop
         </Link>{" "}
-        go with Modules 1 to 8.
+        go with Modules 1 to 8. The{" "}
+        <Link href="/download/" data-testid="road-download" className="text-ink underline underline-offset-4">
+          download for your own PC
+        </Link>{" "}
+        has them and the whole course, ready to run.
       </p>
       <ArmsRoad stops={loadRoad()} projects={projectLinks()} />
     </div>
