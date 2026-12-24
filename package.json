@@ -2,6 +2,7 @@
   "name": "devjourney",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "predev": "node scripts/copy-assets.mjs && node scripts/fetch-pyodide-packages.mjs",
     "dev": "next dev",

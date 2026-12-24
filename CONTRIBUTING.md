@@ -48,3 +48,7 @@ E2E_SKIP_BUILD=1 npm run e2e
 The last command plays every ticket in a real browser and takes a long time. You can run only the files you touched, for example `npm run e2e -- e2e/smooth.spec.ts`. The same checks run on every pull request.
 
 Keep one topic per pull request, and say what a learner will notice. A merge to `main` publishes the site.
+
+## Licence of your contribution
+
+By opening a pull request you agree that your code is released under the [MIT License](LICENSE) and your lesson text under [CC BY 4.0](LICENSE-CONTENT). Only add text, pictures or code that you made or that a compatible licence allows, and name the source.
