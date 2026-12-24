@@ -13,9 +13,11 @@ permissions:
   pages: write
   id-token: write
 
+# Let a running deploy finish; the newest merge waits its turn. Cancelling instead meant that several
+# merges in a row, each needing about 25 minutes of tests, kept the site from updating at all.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   test:

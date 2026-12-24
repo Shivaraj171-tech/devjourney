@@ -32,6 +32,9 @@ class DeployWorkflowTests(unittest.TestCase):
         self.assertEqual(self.jobs["deploy"]["needs"], "build")
         self.assertEqual(self.jobs["build"]["needs"], "test")
 
+    def test_a_new_merge_waits_for_the_running_deploy(self):
+        self.assertEqual(self.wf["concurrency"], {"group": "pages", "cancel-in-progress": False})
+
     def test_deploys_and_pull_requests_run_the_same_checks(self):
         self.assertEqual(self.wf["jobs"]["test"], {"uses": "./.github/workflows/test.yml"})
         on = self.test_wf[True]  # YAML 1.1 reads the key `on` as true
