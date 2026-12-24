@@ -10,6 +10,7 @@ import Arm2RExplorer, { type Arm2RGoal } from "@/components/Arm2RExplorer";
 import CodeEditor from "@/components/CodeEditor";
 import FkMathExplainer from "@/components/prototype/FkMathExplainer";
 import IkMathExplainer from "@/components/prototype/IkMathExplainer";
+import LineMathExplainer from "@/components/prototype/LineMathExplainer";
 import LabViewer from "@/components/LabViewer";
 import Markdown from "@/components/Markdown";
 import TestResults from "@/components/TestResults";
@@ -387,8 +388,10 @@ function Explain({ lesson, session, log }: StepProps) {
         <div className="mt-4">
           {lesson.explainer === "fk" ? (
             <FkMathExplainer lengths={lesson.lengths} onStep={(step) => log({ k: "explainer", step })} />
-          ) : (
+          ) : lesson.explainer === "ik" ? (
             <IkMathExplainer lengths={lesson.lengths} onStep={(step) => log({ k: "explainer", step })} />
+          ) : (
+            <LineMathExplainer lengths={lesson.lengths} onStep={(step) => log({ k: "explainer", step })} />
           )}
         </div>
       )}
@@ -406,7 +409,7 @@ function Explain({ lesson, session, log }: StepProps) {
             setPrimer(!primer);
           }}
         >
-          {primer ? "Hide" : "Need a refresher on sine and cosine?"}
+          {primer ? "Hide" : lesson.primerLabel}
         </button>
         {primer && (
           <div className="mt-3 rounded-lg border border-rule p-3 text-slate-200">

@@ -75,7 +75,7 @@ export default function Home() {
           <span className="block font-display text-base font-bold text-ink sm:mt-1 sm:text-xl">
             <span className="sm:hidden">New here? </span>Level 1: Robot thinking
           </span>
-          <span className="mt-1 hidden text-sm text-slate-300 sm:block">Move the arm, guess, see the maths, then write the code. Two lessons, about 30 minutes each.</span>
+          <span className="mt-1 hidden text-sm text-slate-300 sm:block">Move the arm, guess, see the maths, then write the code. Three lessons, about 30 minutes each.</span>
         </Link>
       </div>
       <HQ seasons={seasons} sideFloors={sideFloors} bridge={bridgeFloor(all) ? { id: bridgeFloor(all)!.id, tickets: bridgeFloor(all)!.tickets.length } : null} bounties={bounties} warmups={loadWarmups()} hasSkillsCheck={loadSkillsCheck() !== null} profileContent={profileContent()} />

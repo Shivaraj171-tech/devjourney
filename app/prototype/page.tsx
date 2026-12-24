@@ -10,7 +10,7 @@ export default function PrototypeIndexPage() {
       <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Start here</p>
       <h1 className="font-display text-3xl font-bold text-ink">Level 1: Robot thinking</h1>
       <p className="mt-3 text-slate-300">
-        By the end of this level Grabby knows where its hand is, and how to send it anywhere it can reach. Each lesson has five steps: Touch, Predict, Explain, Code
+        By the end of this level Grabby knows where its hand is, how to send it anywhere it can reach, and how to move it in a straight line. Each lesson has five steps: Touch, Predict, Explain, Code
         and Recall.
       </p>
       <ol className="mt-5 space-y-3" data-testid="proto-index">
