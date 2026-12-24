@@ -76,6 +76,7 @@ steps:
 
   - id: lock
     title: "The lock"
+    figure: gimbal-lock
     builds_on:
       - step: read-back
     body: |

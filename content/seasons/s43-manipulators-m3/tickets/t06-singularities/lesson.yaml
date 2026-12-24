@@ -132,6 +132,7 @@ steps:
 
   - id: near
     title: "Near is the problem, not at"
+    figure: near-singular
     builds_on:
       - step: factors
     body: |

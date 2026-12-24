@@ -20,7 +20,7 @@ export type LessonBasis = { step: string; title: string } | { ticket: string; ti
  */
 export type SteppedLesson = {
   warmup: { intro: string; questions: (Question & { review: { id: string; title: string } })[] };
-  steps: { id: string; title: string; body: string; buildsOn: LessonBasis[]; check: Question }[];
+  steps: { id: string; title: string; body: string; /** A live figure under the text (an id in lib/figures). */ figure?: string; buildsOn: LessonBasis[]; check: Question }[];
   /** Optional: one harder check after the last step, combining what the steps taught. */
   challenge?: Question;
 };

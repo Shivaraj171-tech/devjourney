@@ -103,6 +103,7 @@ steps:
     explain: "The drift v0 T = 0.5 times 2 is added on top of the full distance."
 - id: via
   title: "Through a waypoint without stopping"
+  figure: via-speed
   "builds_on":
   - step: solve
   body: |

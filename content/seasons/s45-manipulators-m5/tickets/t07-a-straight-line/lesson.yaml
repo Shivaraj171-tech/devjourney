@@ -20,6 +20,7 @@ warmup:
 steps:
 - id: two
   title: "Two kinds of straight"
+  figure: joint-vs-task
   "builds_on":
   - ticket: s45-t06
     fact: "a straight line in joint space"

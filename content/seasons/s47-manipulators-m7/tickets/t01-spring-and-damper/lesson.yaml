@@ -59,6 +59,7 @@ steps:
     explain: "Braking before the goal is what a good damper does."
 - id: form
   title: "Speed and damping, chosen by hand"
+  figure: damping-ratio
   "builds_on":
   - step: law
   body: |

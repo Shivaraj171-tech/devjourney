@@ -37,6 +37,7 @@ steps:
     explain: "The worst case is 1 N against 3 N."
 - id: hull
   title: "What one newton can do"
+  figure: grasp-hull
   "builds_on":
   - step: tent2
   body: |

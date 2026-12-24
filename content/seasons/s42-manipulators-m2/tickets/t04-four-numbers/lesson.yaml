@@ -21,6 +21,7 @@ warmup:
 steps:
   - id: four-moves
     title: "Six numbers become four"
+    figure: dh-four-moves
     builds_on:
       - ticket: s42-t01
         fact: "a rigid transform has 6 numbers"

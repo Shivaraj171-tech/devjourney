@@ -37,6 +37,7 @@ steps:
     explain: "Size of the correction times time between looks: that is what counts."
 - id: share
   title: "What the damper takes in one tick"
+  figure: damper-share
   "builds_on":
   - step: blind
   body: |

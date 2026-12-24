@@ -455,6 +455,12 @@ def check_choice_question(q, where):
     return errors
 
 
+def lesson_figures():
+    """The ids of the live figures a lesson step can show (`id: "..."` in lib/figures/m*.ts)."""
+    folder = Path(__file__).resolve().parents[1] / "lib" / "figures"
+    return {m for f in folder.glob("m*.ts") for m in re.findall(r'^  id: "([a-z0-9-]+)",$', f.read_text(encoding="utf-8"), re.M)}
+
+
 def check_lesson_yaml(ticket_dir):
     """A step-by-step lesson (lesson.yaml, shown in place of concept.md, which must exist too).
 
@@ -467,6 +473,7 @@ def check_lesson_yaml(ticket_dir):
           - id: table           # unique within the lesson
             title: "..."
             body: |             # Markdown, like concept.md
+            figure: axis-turn   # optional: a live figure under the text, an id from lib/figures/
             builds_on:          # optional: earlier steps of this lesson, or earlier tickets
               - step: product
               - ticket: s42-t04
@@ -515,6 +522,8 @@ def check_lesson_yaml(ticket_dir):
         sid = step.get("id")
         if sid in seen:
             errors.append(f"{where}: id {sid!r} is used twice")
+        if "figure" in step and step["figure"] not in lesson_figures():
+            errors.append(f"{where}: figure {step['figure']!r} isn't one of the figures in lib/figures/")
         for b in step.get("builds_on") or []:
             if isinstance(b, dict) and "step" in b:
                 if b["step"] not in seen:

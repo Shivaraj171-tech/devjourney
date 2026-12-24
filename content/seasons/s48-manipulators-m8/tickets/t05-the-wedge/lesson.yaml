@@ -60,6 +60,7 @@ steps:
     explain: "Both must be inside."
 - id: slope
   title: "Sharing the slope"
+  figure: wedge-line
   "builds_on":
   - step: line
   body: |

@@ -37,6 +37,7 @@ steps:
 
   - id: elbow
     title: "Law of cosines for the elbow"
+    figure: elbow-triangle
     builds_on:
       - step: triangle
       - ticket: s42-t02

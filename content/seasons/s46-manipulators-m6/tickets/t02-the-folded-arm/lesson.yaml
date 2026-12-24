@@ -81,6 +81,7 @@ steps:
     explain: "m d² is never negative, and it is 0 only at the centre."
 - id: triangle
   title: "How far is the forearm's centre?"
+  figure: folded-inertia
   "builds_on":
   - step: parallel
   body: |

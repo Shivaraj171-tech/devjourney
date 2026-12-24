@@ -63,6 +63,7 @@ steps:
     explain: "There it waits for the fingers."
 - id: lag
   title: "Force takes time"
+  figure: lift-race
   "builds_on":
   - step: phases
   body: |

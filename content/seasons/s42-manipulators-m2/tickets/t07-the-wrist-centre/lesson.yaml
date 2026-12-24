@@ -21,6 +21,7 @@ warmup:
 steps:
   - id: spherical
     title: "The point your wrist turns about"
+    figure: spherical-wrist
     body: |
       Hold your forearm still and move only your wrist: your hand turns, but one point inside your wrist stays put. Most industrial arms copy that: their last three joint axes **intersect at one point**, the wrist centre. That's a **spherical wrist**: the hand takes any orientation, like a ball joint, while the centre stays fixed. The UR7e is a counter-example: its wrist axes are offset by d5 (and d4, d6) and never meet.
     check:

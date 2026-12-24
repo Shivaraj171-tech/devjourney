@@ -64,6 +64,7 @@ steps:
     explain: "fn = -10: away from the object's inside."
 - id: cone
   title: "All of them together make a cone"
+  figure: friction-cone
   "builds_on":
   - step: split
   body: |
