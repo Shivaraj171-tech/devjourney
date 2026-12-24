@@ -50,9 +50,11 @@ export function makeResult(
 /**
  * Which attempt /skills-check/ offers now, or null if there's nothing to take.
  * Once the final exam is reached it's the final (taken once); before that, the baseline (once).
+ * This is only the suggestion: the page offers the final at any time.
  */
 export function nextAttempt(sc: SkillsCheckProgress | undefined, finalUnlocked: boolean): SkillsAttempt | null {
-  if (finalUnlocked) return sc?.final ? null : "final";
+  if (sc?.final) return null;
+  if (finalUnlocked) return "final";
   return sc?.baseline ? null : "baseline";
 }
 

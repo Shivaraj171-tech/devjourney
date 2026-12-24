@@ -88,7 +88,7 @@ function Groups({ skills, name, id, level = 2, testId }: { skills: Skill[]; name
                           <span className="text-xs text-slate-300">{n}</span>
                           <span className={`font-semibold ${done ? "text-white" : "text-slate-200"}`}>{conceptLabel(s.concept)}</span>
                           <span className={`rounded-full px-2 py-0.5 text-[11px] ${TRACK_COLOR[s.track] ?? "bg-slate-800 text-slate-300"}`}>{s.track}</span>
-                          <span className="ml-auto text-xs text-slate-300">{done ? <><Icon name="check" className="mr-1 text-pass" />learned</> : <><Icon name="lock" /><span className="sr-only">not learned yet</span></>}</span>
+                          <span className="ml-auto text-xs text-slate-300">{done ? <><Icon name="check" className="mr-1 text-pass" />learned</> : "not learned yet"}</span>
                         </div>
                         <div className="mt-1 text-xs text-slate-300">
                           Ticket:{" "}
@@ -96,9 +96,9 @@ function Groups({ skills, name, id, level = 2, testId }: { skills: Skill[]; name
                             {s.ticketTitle}
                           </Link>
                         </div>
-                        {done && s.lesson && (
+                        {s.lesson && (
                           <button onClick={() => setOpen(isOpen ? null : s.ticketId)} className="mt-1 inline-block min-h-6 py-1 text-xs text-violet-300 hover:underline">
-                            {isOpen ? "Hide lesson" : "Re-read the lesson"}
+                            {isOpen ? "Hide lesson" : done ? "Re-read the lesson" : "Read the lesson"}
                           </button>
                         )}
                         {isOpen && s.lesson && <Markdown text={s.lesson} className="mt-3 text-sm text-slate-300" />}

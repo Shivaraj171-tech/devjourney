@@ -195,13 +195,16 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
   // Returning: anything merged (a robotics learner may start on a side floor, e.g. the Python bridge).
   const returning = solved.length > 0 || sideFloors.some((f) => f.tickets.some((t) => isSolved(t.id)));
 
-  // Today's warm-up session: ready, done, or not unlocked yet (hidden until there is one).
-  // Robot arm tickets unlock theirs too, not only the story's.
+  // Today's warm-up session: ready or done, open from the first visit.
+  // Warm-ups on tickets already solved come first, from the robot arm floors too.
   const warmupTickets = [...allTickets, ...sideFloors.flatMap((f) => f.tickets)];
   const warmupSolved = new Set(warmupTickets.filter((t) => isSolved(t.id)).map((t) => t.id));
   const ticketConcepts = Object.fromEntries(warmupTickets.map((t) => [t.id, t.newConcept]));
   const warmupPlan = now ? warmupSession(warmups, progress, warmupSolved, ticketConcepts, now, personal.mastery) : null;
   const warmupAvailable = !!warmupPlan && warmupPlan.items.length > 0;
+  const warmupCard = now && warmupAvailable ? (
+    <DailyWarmup warmups={warmups} progress={progress} solvedTicketIds={warmupSolved} ticketConcepts={ticketConcepts} now={now} mastery={personal.mastery} />
+  ) : null;
   const warmupStatus = warmupPlan?.done ? "done" : warmupAvailable ? "ready" : "none";
 
   // The floor you're working on starts open; every other floor is a one-line row.
@@ -472,7 +475,12 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
         {now && <BackupReminder ticketsMerged={solved.length} startedAt={progress.startedAt} now={now} />}
 
         {/* Today's warm-up, near the top for returning players (it was at the very bottom). */}
-        {now && warmupAvailable && <DailyWarmup warmups={warmups} progress={progress} solvedTicketIds={warmupSolved} ticketConcepts={ticketConcepts} now={now} mastery={personal.mastery} />}
+        {warmupCard && (returning ? warmupCard : (
+          <details className="rounded-lg border border-rule" data-testid="warmup-fold">
+            <summary className="min-h-11 cursor-pointer px-5 py-3 font-display font-bold text-ink">Daily warm-up: {warmupPlan!.items.length} quick questions</summary>
+            {warmupCard}
+          </details>
+        ))}
 
         {showSkillsCard && <SkillsCheckCard skillsCheck={progress.skillsCheck} finalUnlocked={finalReached} certificateReady={certificate.eligible} />}
 

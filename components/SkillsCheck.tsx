@@ -27,7 +27,7 @@ import Icon from "@/components/icons/Icon";
 
 type Props = {
   check: SkillsCheckContent;
-  /** Tickets that must all be merged before the final exam (and the final check) opens. */
+  /** The tickets before the final exam: once all are merged, the final check is the one suggested (it is open at any time). */
   finalGate: string[];
   /** The final exam's tickets ([] if the content has no final exam). */
   finalTickets: { id: string; title: string }[];
@@ -54,9 +54,15 @@ export default function SkillsCheck({ check, finalGate, finalTickets }: Props) {
   const sc = progress.skillsCheck;
   const attempt = started ?? nextAttempt(sc, finalUnlocked);
 
+  const begin = (a: SkillsAttempt) => {
+    setStarted(a);
+    setPosition(0);
+    setAnswers({});
+  };
+
   if (!attempt) {
     const certificate = certificateStatus(finalTickets.map((t) => ({ ...t, solved: solved(t.id) })), sc);
-    return <Results check={check} sc={sc} finalUnlocked={finalUnlocked} certificateReady={certificate.eligible} />;
+    return <Results check={check} sc={sc} finalUnlocked={finalUnlocked} certificateReady={certificate.eligible} onFinal={() => begin("final")} />;
   }
 
   const order = shuffledOrder(check.items.length, `skills:${attempt}`);
@@ -84,11 +90,7 @@ export default function SkillsCheck({ check, finalGate, finalTickets }: Props) {
             <button
               type="button"
               data-testid="skills-start"
-              onClick={() => {
-                setStarted(attempt);
-                setPosition(0);
-                setAnswers({});
-              }}
+              onClick={() => begin(attempt)}
               className="rounded-xl btn-signal px-5 py-3 "
             >
               Start: {items.length} questions
@@ -97,6 +99,11 @@ export default function SkillsCheck({ check, finalGate, finalTickets }: Props) {
               <Link href="/" onClick={() => skillsCheckActions.skipBaseline()} className="inline-flex min-h-6 items-center py-1 text-sm text-slate-300 underline-offset-2 hover:underline" data-testid="skills-skip">
                 Skip for now
               </Link>
+            )}
+            {attempt === "baseline" && (
+              <button type="button" onClick={() => begin("final")} className="inline-flex min-h-6 items-center py-1 text-sm text-slate-300 underline-offset-2 hover:underline" data-testid="skills-final-now">
+                Take it as the final check
+              </button>
             )}
           </div>
         </section>
@@ -230,7 +237,7 @@ function Question({ item, seed, picked, onPick }: { item: SkillsCheckItem; seed:
   );
 }
 
-function Results({ check, sc, finalUnlocked, certificateReady }: { check: SkillsCheckContent; sc: SkillsCheckProgress | undefined; finalUnlocked: boolean; certificateReady: boolean }) {
+function Results({ check, sc, finalUnlocked, certificateReady, onFinal }: { onFinal: () => void; check: SkillsCheckContent; sc: SkillsCheckProgress | undefined; finalUnlocked: boolean; certificateReady: boolean }) {
   const line = comparisonText(sc);
   const final = sc?.final;
   return (
@@ -250,10 +257,15 @@ function Results({ check, sc, finalUnlocked, certificateReady }: { check: Skills
             ? "Here's every question with the right answer and why."
             : finalUnlocked
               ? "The final check is open."
-              : "That's your starting point. The answers stay hidden until your final check (before the final exam), so the re-test is fair."}
+              : "That's your starting point. The answers appear after your final check, so the re-test is fair. It is open now, and tells you most if you learn something first."}
         </p>
 
         <div className="mt-5 flex flex-wrap items-center gap-3">
+          {!final && (
+            <button type="button" onClick={onFinal} className="rounded-xl border border-slate-600 px-5 py-3 font-semibold text-ink hover:bg-slate-800" data-testid="skills-final-now">
+              Take the final check
+            </button>
+          )}
           <Link href="/" className="rounded-xl btn-signal px-5 py-3 text-center ">
             Back to the office
           </Link>

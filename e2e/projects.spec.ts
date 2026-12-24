@@ -50,12 +50,11 @@ test("type from an empty file: one step goes green, the code is kept, hints open
   await expect(page.getByTestId("run-summary")).toContainText("1 of 5 checks passing");
   await expect(page.getByTestId("project-steps").locator("[data-done]")).toHaveCount(1);
 
-  await expect(page.getByTestId("project-solution")).toHaveCount(0);
+  await expect(page.getByTestId("project-solution")).toBeVisible(); // folded, but never held back
   for (let i = 1; i <= 3; i++) {
     await page.getByTestId("project-hint").click();
     await expect(page.getByTestId("project-hints").locator("li")).toHaveCount(i);
   }
-  await expect(page.getByTestId("project-solution")).toBeVisible();
 
   await page.reload();
   await expect(page.getByTestId("project-editor")).toContainText("def picked");

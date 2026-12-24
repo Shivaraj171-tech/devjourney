@@ -68,7 +68,7 @@ export default function ReviewPanel({ ticket, tp, onSolved, actions }: Props) {
           <span className="shrink-0 px-2 text-xs text-slate-300">Rest of the codebase</span>
           {codebasePaths.map((path) => (
             <FileTab key={path} path={path} active={activeFile === path} onClick={() => setActiveFile(path)} muted>
-              <Icon name="lock" className="mr-1" />
+              <Icon name="book" className="mr-1" />
               {path}
             </FileTab>
           ))}

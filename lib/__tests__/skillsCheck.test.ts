@@ -49,6 +49,7 @@ test("the baseline comes first, the final once the final exam is open; each is t
   assert.equal(nextAttempt({ baseline: result(5) }, true), "final");
   assert.equal(nextAttempt(undefined, true), "final"); // skipped the baseline: the final stands alone
   assert.equal(nextAttempt({ baseline: result(5), final: result(11) }, true), null);
+  assert.equal(nextAttempt({ final: result(11) }, false), null); // the final taken early, without a baseline
 });
 
 test("the HQ card: offer, skip, baseline done, final offer, done", () => {

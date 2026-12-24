@@ -63,16 +63,22 @@ test("old saves: the one-per-day record merges into the log (no duplicates, olde
   assert.deepEqual(mergeWarmupHistory(undefined, undefined), []);
 });
 
-test("a new learner gets up to 3 new warm-ups, one per concept, only unlocked ones", () => {
+test("a new learner gets up to 3 new warm-ups, one per concept; ones from later tickets are open too, but come last", () => {
   const s = plan([]);
   assert.equal(s.items.length, 3);
   assert.equal(new Set(s.items.map((i) => i.warmup.concept)).size, 3);
   assert.ok(!ids(s).includes("locked"));
   assert.ok(s.items.every((i) => i.reason.kind === "new"));
   assert.deepEqual(ids(plan([])), ids(s)); // stable for the day
-  assert.equal(plan([], { solvedTicketIds: new Set() }).items.length, 0);
-  // Only one concept unlocked: two items on it (still "up to 3").
-  assert.deepEqual(ids(plan([], { solvedTicketIds: new Set(["t1"]) })).sort(), ["s1", "s2"]);
+  // Nothing solved yet: the first ones in course order, one per concept, marked as a look ahead.
+  const fresh = plan([], { solvedTicketIds: new Set() });
+  assert.equal(fresh.items.length, 3);
+  assert.equal(fresh.items[0].warmup.id, W[0].id);
+  assert.ok(fresh.items.every((i) => i.reason.kind === "ahead"));
+  // One ticket solved: its two warm-ups first, then one from further on.
+  const one = plan([], { solvedTicketIds: new Set(["t1"]) });
+  assert.deepEqual(ids(one).slice(0, 2).sort(), ["s1", "s2"]);
+  assert.equal(one.items[2].reason.kind, "ahead");
 });
 
 test("due reviews come first, misses before ones you got right", () => {

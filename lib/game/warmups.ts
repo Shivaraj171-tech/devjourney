@@ -12,7 +12,8 @@
 //   lib/game/profile.ts) count as struggled-with too ("Made for you"), and low
 //   mastery breaks ties between reviews.
 // The session mixes concepts: it avoids two items on the same concept while
-// another concept is available. Only concepts already unlocked are used.
+// another concept is available. Warm-ups from tickets the learner hasn't solved yet are
+// open too: they come last, in course order, so a new learner starts with the easiest.
 //
 // Pure functions, no runtime imports, so node can unit-test them.
 
@@ -49,6 +50,8 @@ export type PlanReason =
   | { kind: "weak"; concept: string; source: MissSource; daysAgo: number }
   | { kind: "focus"; concept: string }
   | { kind: "new"; concept: string }
+  /** From a ticket not solved yet. */
+  | { kind: "ahead"; concept: string }
   | { kind: "extra"; concept: string; daysAgo: number };
 
 export type PlannedWarmup<W> = {
@@ -244,8 +247,11 @@ export function planWarmups<W extends WarmupItem>(input: {
   };
   const weak = (concept: string) => (weakness.get(concept)?.score ?? 0) + 2 * lowMastery(concept);
 
+  const position = new Map(warmups.map((w, i) => [w.id, i]));
+
   const reasonFor = (w: W): { tier: number; reason: PlanReason; key: number[] } => {
     const st = states.get(w.id);
+    if (!st && !solvedTicketIds.has(w.after)) return { tier: 4, reason: { kind: "ahead", concept: w.concept }, key: [position.get(w.id)!] };
     if (st && st.due <= today) {
       // Missed ones first, then the most overdue, then the weakest concept.
       return {
@@ -282,7 +288,7 @@ export function planWarmups<W extends WarmupItem>(input: {
   }
 
   const candidates = warmups
-    .filter((w) => solvedTicketIds.has(w.after) && !items.some((i) => i.warmup.id === w.id))
+    .filter((w) => !items.some((i) => i.warmup.id === w.id))
     .map((w) => ({ w, ...reasonFor(w), tie: hash(`${today}:${w.id}`) }))
     .sort((a, b) => {
       if (a.tier !== b.tier) return a.tier - b.tier;
@@ -307,6 +313,9 @@ export function planWarmups<W extends WarmupItem>(input: {
   take(scheduled, false);
   take(early, true); // nothing else left: practise early
   take(early, false);
+  const ahead = candidates.filter((c) => c.tier === 4);
+  take(ahead, true);
+  take(ahead, false);
 
   const answered = items.filter((i) => i.answer).length;
   return {
@@ -343,6 +352,8 @@ export function reasonText(reason: PlanReason, label: (concept: string) => strin
       return `Made for you: ${label(reason.concept)} is a focus area on your coding profile`;
     case "new":
       return `New: ${label(reason.concept)}`;
+    case "ahead":
+      return `A look ahead: ${label(reason.concept)}`;
     case "extra":
       return `Extra practice: ${label(reason.concept)}, last seen ${ago(reason.daysAgo)}`;
   }

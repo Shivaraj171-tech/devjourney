@@ -41,8 +41,9 @@ test("the goal comes first: task and Done when above Byte's card and the folded 
   await page.getByRole("button", { name: /Read more/ }).click();
   await expect(story).toHaveAttribute("data-open", "true");
 
-  // No lesson or hints tabs any more; the quiz only appears after the merge.
-  await expect(page.getByRole("tab", { name: /Learn|Hints|Quiz/ })).toHaveCount(0);
+  // No lesson or hints tabs any more; the quiz is open from the start.
+  await expect(page.getByRole("tab", { name: /Learn|Hints/ })).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: "Quiz" })).toBeVisible();
 });
 
 test("the editable file is first and selected; read-only files hide behind a toggle", async ({ page }) => {
