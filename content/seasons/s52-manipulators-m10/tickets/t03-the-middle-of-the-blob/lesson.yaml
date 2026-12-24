@@ -1,0 +1,74 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: A pixel gives you a place on the table once you know...
+    choices:
+    - the distance from the lens to what you see
+    - the brightness
+    - the size of the picture
+    answer: 0
+    explain: It chooses one point on the line of sight.
+    review: s52-t02
+steps:
+- id: table
+  title: A picture is a table of numbers
+  body: |
+    `image[row][col]` is the brightness of one pixel, 0 for black and 255 for white. Rows count downwards and columns to the right. So v is the row and u is the column.
+
+    Choose a limit between the table and the box. Every pixel above it belongs to the box. This is a **threshold**, and the bright pixels together form a **blob**.
+  check:
+    prompt: The table has values up to 60, the box from 180. Which limit is safest?
+    choices:
+    - '120'
+    - '60'
+    - '180'
+    answer: 0
+    explain: Halfway, there is room for noise on both sides.
+- id: mean
+  title: The middle is an average
+  builds_on:
+  - step: table
+  body: |
+    ```text
+    u = average of the columns of all bright pixels
+    v = average of the rows of all bright pixels
+    ```
+
+    ```python
+    bright = [(4, 7), (4, 8), (5, 7), (5, 8)]  # (row, col)
+    print(sum(c for _, c in bright) / 4, sum(r for r, _ in bright) / 4)   # 7.5 4.5
+    ```
+
+    The answer can lie between two pixels, and that is an advantage.
+  check:
+    prompt: Bright pixels are in columns 2, 3 and 7. What is u?
+    choices:
+    - '4'
+    - '3'
+    - '7'
+    answer: 0
+    explain: 12 / 3.
+- id: none
+  title: When nothing is there
+  builds_on:
+  - step: mean
+  body: |
+    An empty table has no bright pixels, and an average of nothing divides by zero. Return None, so that the arm stays where it is.
+
+    Two boxes give one middle, between them. Real systems split the blobs first and check each one's size.
+  check:
+    prompt: What should the arm do when it gets None?
+    choices:
+    - Stay, and look again
+    - Go to (0, 0)
+    - Go to the last box it saw
+    answer: 0
+    explain: (0, 0) is a real place, and there may be something in the way.
+challenge:
+  prompt: A box is half in the shade. Its shaded half falls below the limit. What happens to the middle?
+  choices:
+  - It moves into the lit half
+  - It stays
+  - It becomes None
+  answer: 0
+  explain: Only the lit pixels are averaged. That is one reason why cells have their own lamps.

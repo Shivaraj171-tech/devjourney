@@ -1,0 +1,59 @@
+questions:
+- prompt: f = 600, a box edge 5 cm long, 0.5 m away. How long is it in the picture?
+  choices:
+  - 60 pixels
+  - 15 pixels
+  - 150 pixels
+  answer: 0
+  explain: 600 · 0.05 / 0.5.
+- prompt: Camera 1 m up, box 0.2 m tall, u - cx = 150, f = 600. Where is the box?
+  choices:
+  - 0.20 m from the middle
+  - 0.25 m from the middle
+  - 0.30 m from the middle
+  answer: 0
+  explain: 150 · 0.8 / 600.
+- prompt: Bright pixels are at (u, v) = (3, 5), (4, 5) and (5, 8). Where is the middle?
+  choices:
+  - (4, 6)
+  - (4, 5)
+  - (6, 4)
+  answer: 0
+  explain: 12 / 3 and 18 / 3.
+- prompt: Bending your straightened point again gives another pixel than you started from. What does that mean?
+  choices:
+  - The point isn't straightened fully
+  - The lens is fine
+  - k1 is zero
+  answer: 0
+  explain: The way back must land on the start.
+- prompt: Two dots ask for f = 600 and f = 640. The first has a = 0.1, the second a = 0.4. Which f does the fit
+    give?
+  choices:
+  - About 638
+  - '620'
+  - About 602
+  answer: 0
+  explain: (0.01 · 600 + 0.16 · 640) / 0.17.
+- prompt: The offset is (0.1, 0), the wrist at 180°, the camera reports (0, 0), the hand is at (0.5, 0). Where is
+    the point?
+  choices:
+  - (0.4, 0)
+  - (0.6, 0)
+  - (0.5, 0.1)
+  answer: 0
+  explain: Half a turn flips the offset.
+- prompt: Which looks at a mark tell you the offset?
+  choices:
+  - Two with different wrist angles
+  - Two with different hand places and one wrist angle
+  - Two from the same pose
+  answer: 0
+  explain: Without a turn the offset drops out.
+- prompt: Your f is 5 % too small. Which method still ends right above the box?
+  choices:
+  - Steering by the picture
+  - One look, then one move
+  - Neither
+  answer: 0
+  explain: Its gap is zero only above the box.

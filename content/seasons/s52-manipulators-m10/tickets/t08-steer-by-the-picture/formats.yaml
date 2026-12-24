@@ -1,0 +1,24 @@
+predict:
+- code: |
+    gap = 80.0
+    for k_dt in (0.5, 1.0, 2.5):
+        print(gap - k_dt * gap)
+  question: Three gains, one step each. What does this print?
+  answer: |-
+    40.0
+    0.0
+    -120.0
+  choices:
+  - |-
+    40.0
+    0.0
+    -120.0
+  - |-
+    40.0
+    80.0
+    200.0
+  - |-
+    40.0
+    0.0
+    0.0
+  explain: At k · dt = 1 one step closes the gap. At 2.5 it overshoots and ends further away than it began.

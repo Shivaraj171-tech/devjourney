@@ -1,0 +1,87 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: u = cx + f · x / z. For a point straight ahead, u is...
+    choices:
+    - cx
+    - '0'
+    - f
+    answer: 0
+    explain: x is 0.
+    review: s52-t01
+steps:
+- id: bent
+  title: Real lenses bend
+  body: |
+    The pinhole model has straight lines only. A wide lens draws them curved, more so near the edge. This is **lens distortion**.
+
+    Work with a = x / z and b = y / z, before the focal length. With r² = a² + b²:
+
+    ```text
+    bent = straight · (1 + k1 · r²)
+    ```
+  check:
+    prompt: k1 = -0.2 and r² = 0.5. By which factor is the point pulled in?
+    choices:
+    - '0.9'
+    - '0.8'
+    - '1.1'
+    answer: 0
+    explain: 1 - 0.1.
+- id: guess
+  title: Guess, and improve
+  builds_on:
+  - step: bent
+  body: |
+    We have the bent point and want the straight one. But r² belongs to the straight point, which we don't know yet.
+
+    ```text
+    start:   straight = bent
+    repeat:  straight = bent / (1 + k1 · r²)      with r² from the last guess
+    ```
+
+    ```python
+    k1, bent = -0.25, 0.5
+    s = bent
+    for _ in range(4):
+        s = bent / (1 + k1 * s * s)
+        print(round(s, 4))
+    # 0.5333
+    # 0.5383
+    # 0.539
+    # 0.5391
+    ```
+  check:
+    prompt: What changes from round to round?
+    choices:
+    - r², which comes from the latest guess
+    - The bent point
+    - k1
+    answer: 0
+    explain: The bent point is the measurement and stays as it is.
+- id: back
+  title: Check by going back
+  builds_on:
+  - step: guess
+  - ticket: s44-t01
+    fact: put the answer back into the easy direction
+  body: |
+    Bend your answer again. If you get the pixel you started from, it's right. That test needs no lens and no ruler.
+
+    Test in a corner. In the middle even the uncorrected picture is right.
+  check:
+    prompt: The way back lands 3 mm off in the corner. What do you try first?
+    choices:
+    - More rounds
+    - A new lens
+    - A larger k1
+    answer: 0
+    explain: Each round shrinks the gap by about the same factor.
+challenge:
+  prompt: After 20 rounds the numbers jump about and don't settle. What could be wrong?
+  choices:
+  - k1 · r² is so large that the guess doesn't converge
+  - The lens is clean
+  - The point is in the middle
+  answer: 0
+  explain: The recipe works when the bending is mild. For very wide lenses people use other models.

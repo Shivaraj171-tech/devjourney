@@ -1,0 +1,22 @@
+questions:
+- prompt: The camera is 1.5 m up and the box 0.3 m tall. Which z belongs to its top?
+  choices:
+  - 1.2 m
+  - 1.5 m
+  - 1.8 m
+  answer: 0
+  explain: The top is 0.3 m nearer to the lens.
+- prompt: The gripper misses by 4 cm at the edge of the picture. Where is the same mistake smallest?
+  choices:
+  - In the middle of the picture
+  - In a corner
+  - It is the same everywhere
+  answer: 0
+  explain: The error is a share of the distance from the middle.
+- prompt: You don't know how tall the boxes are. What could tell you?
+  choices:
+  - A depth camera, or a second camera from the side
+  - A brighter light
+  - A picture with more pixels
+  answer: 0
+  explain: The height is missing information. More pixels of the same view don't add it.

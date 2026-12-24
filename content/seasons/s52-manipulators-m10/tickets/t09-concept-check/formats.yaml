@@ -1,0 +1,13 @@
+predict:
+- code: |
+    def x(u, height):
+        return round((u - 320) * (1.2 - height) / 600, 2)
+
+    print(x(320, 0.2), x(620, 0.0), x(620, 0.2))
+  question: What does this print?
+  answer: 0.0 0.6 0.5
+  choices:
+  - 0.0 0.6 0.5
+  - 0.0 0.6 0.6
+  - 0.0 0.5 0.6
+  explain: In the middle the height makes no difference. At the edge, 20 cm of box move the answer by 10 cm.

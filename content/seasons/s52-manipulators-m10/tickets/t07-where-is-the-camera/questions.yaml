@@ -1,0 +1,22 @@
+questions:
+- prompt: Why must the mark stay still?
+  choices:
+  - All looks have to see the same place
+  - The camera can't see moving things
+  - So that the light stays the same
+  answer: 0
+  explain: The equation says that two looks agree. If the mark moved, they shouldn't.
+- prompt: You take ten looks, all with the wrist at 30°. What do you learn about the offset?
+  choices:
+  - Nothing
+  - It exactly, thanks to ten looks
+  - Only its x part
+  answer: 0
+  explain: The offset drops out of every pair.
+- prompt: How do you check the offset you found?
+  choices:
+  - Look at a new mark from new poses and see if the answers agree
+  - Compare it with the old bracket
+  - Run the same data again
+  answer: 0
+  explain: New data can disagree. The data you fitted to can hide a mistake.

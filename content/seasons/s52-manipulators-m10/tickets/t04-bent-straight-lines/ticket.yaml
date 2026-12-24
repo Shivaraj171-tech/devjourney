@@ -1,0 +1,10 @@
+id: s52-t04
+title: "The lens bends the edges"
+type: bug
+level: mid
+track: robotics
+concepts: [pinhole-camera, lens-distortion]
+new_concept: lens-distortion
+estimated_minutes: 25
+tests_visible: true
+files_editable: [see/lens.py]

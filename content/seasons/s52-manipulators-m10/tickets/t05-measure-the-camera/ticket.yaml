@@ -1,0 +1,10 @@
+id: s52-t05
+title: "What is f, really?"
+type: feature
+level: mid
+track: robotics
+concepts: [pinhole-camera, slope, camera-calibration]
+new_concept: camera-calibration
+estimated_minutes: 25
+tests_visible: true
+files_editable: [see/calibrate.py]

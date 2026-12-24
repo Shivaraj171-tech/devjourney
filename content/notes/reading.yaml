@@ -26,6 +26,18 @@ sources:
     url: https://www.3blue1brown.com/lessons/quaternions-and-3d-rotation
     what: A video on why quaternions turn things, from the maker of a well-known maths channel.
     terms: "Free to watch. The page states no licence that we found, so link only."
+  fpcv:
+    title: First Principles of Computer Vision
+    by: Shree Nayar, Columbia University
+    url: https://fpcv.cs.columbia.edu/
+    what: Short video lectures with a PDF of notes per topic, from the pinhole camera to calibration.
+    terms: "Free to watch and read. The page states no licence that we found, so link only."
+  opencv:
+    title: "OpenCV: Camera Calibration"
+    by: the OpenCV project
+    url: https://docs.opencv.org/3.4/dc/dbb/tutorial_py_calibration.html
+    what: A tutorial in Python that calibrates a real camera with a printed chessboard, lens distortion included.
+    terms: "Free to read. The page states no licence, so link only."
 
 modules:
   m1:
@@ -55,3 +67,6 @@ modules:
   m9:
     - {source: mr, part: "Chapter 10, Motion Planning"}
     - {source: tedrake, part: "Motion Planning"}
+  m10:
+    - {source: fpcv, part: "Camera Calibration"}
+    - {source: opencv, part: "the whole page, with a camera of your own"}

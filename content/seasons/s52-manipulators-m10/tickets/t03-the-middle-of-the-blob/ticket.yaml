@@ -1,0 +1,10 @@
+id: s52-t03
+title: "Find the box in the picture"
+type: feature
+level: mid
+track: robotics
+concepts: [loops, pixel-to-point, image-blob]
+new_concept: image-blob
+estimated_minutes: 20
+tests_visible: true
+files_editable: [see/blob.py]

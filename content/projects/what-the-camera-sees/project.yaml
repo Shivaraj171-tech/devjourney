@@ -1,0 +1,32 @@
+id: what-the-camera-sees
+stop: m10
+title: "What the camera sees"
+goal: "Turn a camera's picture into a list of places and angles for the gripper."
+minutes: 75
+file: look.py
+needs: "Module 10."
+story: >
+  The camera on the wrist takes one picture, and the arm wants to know where to go. There may be
+  three boxes in it or none, and some bright specks of dust. `camera.py` has the camera's numbers.
+  Your code finds the boxes, tells how each one is turned, and gives every place in the arm's own frame.
+steps:
+  - title: "Tell the patches apart"
+    checks: [test_two_boxes_are_two_patches, test_an_empty_table]
+    body: |
+      Write `patches(image)`. A pixel is bright when its value is above `camera.LIMIT`. Bright pixels that share a side belong together. Return a list of patches, each one a list of `(u, v)` pixels. `image[v][u]` is one pixel.
+  - title: "Where is it, and how is it turned?"
+    checks: [test_middle_of_a_patch, test_angle_of_a_patch]
+    body: |
+      Write `pose(patch)`. It returns `(u, v, angle)`, the middle of the patch and the direction of its long side in radians. The angle is measured in the picture, from u towards v. Since a box looks the same after half a turn, angles that differ by π count as equal.
+  - title: "From the picture to the arm"
+    checks: [test_place_below_the_lens, test_place_with_a_turned_wrist]
+    body: |
+      Write `place(u, v, hand, wrist)`. It returns the `(x, y)` of that pixel in the arm's base frame, in metres. The picture's right is the hand's x and the picture's **up** is the hand's y. The box tops are `camera.DISTANCE` from the lens, and the lens sits at `camera.OFFSET` in the hand's frame. `hand` is the hand's `(x, y)` and `wrist` its turn.
+  - title: "The whole picture"
+    checks: [test_targets_of_one_picture, test_from_other_places]
+    body: |
+      Write `targets(image, hand, wrist)`. It returns one `(x, y, angle)` in the base frame for each box, the largest patch first. Leave out patches with fewer than `camera.SPECK` pixels, they are dust. Mind the angle. It is measured from u towards v, and v points down.
+hints:
+  - "For the patches, start at a bright pixel nobody has taken yet. Keep a list of pixels to look at, take one out, add its bright neighbours, and mark each pixel as taken when you add it."
+  - "For the angle, take the pixels' distances du and dv from the middle. Add up a = du², b = dv² and c = du · dv over all pixels. The long side points along 0.5 · atan2(2c, a - b)."
+  - "In the hand's frame, v pointing down means y = -(v - CY) · z / F. For the same reason an angle in the picture changes its sign. Then add the wrist's turn."

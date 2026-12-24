@@ -1,0 +1,10 @@
+id: s52-t02
+title: "The gripper misses tall boxes"
+type: bug
+level: mid
+track: robotics
+concepts: [pinhole-camera, pixel-to-point]
+new_concept: pixel-to-point
+estimated_minutes: 20
+tests_visible: true
+files_editable: [see/table.py]

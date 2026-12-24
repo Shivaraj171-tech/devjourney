@@ -1,0 +1,10 @@
+id: s52-t09
+title: "Module 10 concept check"
+type: read
+level: mid
+track: robotics
+concepts: [pinhole-camera, pixel-to-point, image-blob, lens-distortion, camera-calibration, hand-eye, hand-eye-calibration, visual-servoing, camera-module]
+new_concept: camera-module
+estimated_minutes: 15
+tests_visible: true
+files_editable: []

@@ -1,0 +1,79 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: A box at (0.1, 0, 1) and one at (0.2, 0, 2). Which pixels do they get?
+    choices:
+    - The same one
+    - Two different ones, side by side
+    - Two different ones, one above the other
+    answer: 0
+    explain: x / z is 0.1 for both.
+    review: s52-t01
+steps:
+- id: line
+  title: One pixel, many places
+  builds_on:
+  - ticket: s52-t01
+    fact: points on one line of sight share a pixel
+  body: |
+    A pixel stands for a whole line of sight. To get one point out of it you need one more fact. Here it's the height, because the camera looks straight down and we know what stands on the table.
+  check:
+    prompt: What do you need besides the pixel?
+    choices:
+    - The distance to the thing you see
+    - The colour of the box
+    - The time of the picture
+    answer: 0
+    explain: It picks one point on the line of sight.
+- id: back
+  title: Turn the formula around
+  builds_on:
+  - step: line
+  body: |
+    ```text
+    x = (u - cx) · z / f        y = (v - cy) · z / f
+    ```
+
+    z is the distance from the lens to **the thing you see**. For a sheet on the table that is the camera's height. For the top of a box it is less.
+
+    ```python
+    f, cx, u = 600, 320, 500
+    for z in (1.2, 1.0):
+        print(round((u - cx) * z / f, 2))
+    # 0.36
+    # 0.3
+    ```
+  check:
+    prompt: u - cx = 120, f = 600, z = 1. What is x?
+    choices:
+    - 0.2 m
+    - 0.12 m
+    - 5 m
+    answer: 0
+    explain: 120 / 600.
+- id: out
+  title: Why the error points outwards
+  builds_on:
+  - step: back
+  figure: parallax
+  body: |
+    With a z that is too large, every x and y is too large by the same factor. In the middle of the picture nothing goes wrong. At the edge it hurts most. This is called **parallax**.
+
+    Make the box taller below and watch the gap grow.
+  check:
+    prompt: Which test finds a forgotten box height?
+    choices:
+    - A tall box at the edge of the picture
+    - A tall box right below the camera
+    - A flat part at the edge
+    answer: 0
+    explain: The other two are right even with the wrong z.
+challenge:
+  prompt: The camera is 1.2 m up, a 0.2 m box stands 0.5 m from the middle. The code uses 1.2 m for z. How far off
+    is the gripper?
+  choices:
+  - 10 cm too far out
+  - 10 cm too far in
+  - 20 cm too far out
+  answer: 0
+  explain: 0.5 · 1.2 / 1.0 = 0.6.

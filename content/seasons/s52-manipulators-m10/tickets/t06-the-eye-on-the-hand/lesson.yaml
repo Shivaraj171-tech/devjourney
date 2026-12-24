@@ -1,0 +1,79 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: Move, then turn, or turn, then move. Do they give the same point?
+    choices:
+    - Not in general
+    - Yes, always
+    - Only for boxes
+    answer: 0
+    explain: The order of transforms matters.
+    review: s41-t08
+steps:
+- id: sits
+  title: The camera sees from where it sits
+  figure: eye-in-hand
+  body: |
+    A camera on the wrist reports places as seen from itself. The arm needs them as seen from its base. Between the two lie the hand's pose and the way from hand to camera. That second one never changes, because the camera is screwed on.
+
+    Turn the wrist below. The box doesn't move, and only one of the two answers stays on it.
+  check:
+    prompt: The arm moves and the box stays. What changes in the camera's report?
+    choices:
+    - The box's place as seen by the camera
+    - The way from hand to camera
+    - Nothing
+    answer: 0
+    explain: The camera moved, so the same box looks to be somewhere else.
+- id: inside
+  title: Two steps, from the inside out
+  builds_on:
+  - step: sits
+  - ticket: s41-t08
+    fact: a transform turns first and then moves
+  body: |
+    ```text
+    in the hand's frame:   h = offset + p            p: what the camera reports
+    in the base frame:     b = hand + R(wrist) · h
+    ```
+
+    Everything on the hand turns with the hand. So the offset is added **before** the turn.
+
+    ```python
+    import math
+    offset, p, wrist = (0.08, 0.0), (0.0, 0.0), math.radians(90)
+    h = (offset[0] + p[0], offset[1] + p[1])
+    print(round(math.cos(wrist) * h[0] - math.sin(wrist) * h[1], 2), round(math.sin(wrist) * h[0] + math.cos(wrist) * h[1], 2))   # 0.0 0.08
+    ```
+  check:
+    prompt: Offset (0.1, 0), the camera reports (0, 0), wrist at 90°, hand at (1, 1). Where is the point?
+    choices:
+    - (1, 1.1)
+    - (1.1, 1)
+    - (1, 1)
+    answer: 0
+    explain: The turned offset is (0, 0.1).
+- id: test
+  title: Test with the wrist turned
+  builds_on:
+  - step: inside
+  body: |
+    This is a chain of transforms: base to hand, hand to camera, camera to point. Here it is drawn flat. On a real arm it is the same chain with 4x4 matrices.
+
+    At wrist angle 0 the turn does nothing, so both orders agree. Test at 90°.
+  check:
+    prompt: Your answers for one box lie on a circle as the wrist turns. What does that point to?
+    choices:
+    - The offset is wrong or added in the wrong place
+    - The focal length is wrong
+    - The box is round
+    answer: 0
+    explain: A fixed error in the hand's frame turns with the hand and draws a circle.
+challenge:
+  prompt: The camera hangs from the ceiling instead. Which part of the chain is now fixed?
+  choices:
+  - Base to camera
+  - Hand to camera
+  - Camera to box
+  answer: 0
+  explain: This setup is called eye to hand. The hand's pose isn't needed at all to place the box.

@@ -1,0 +1,22 @@
+questions:
+- prompt: Where in the picture is distortion smallest?
+  choices:
+  - In the middle
+  - In the corners
+  - At the left edge
+  answer: 0
+  explain: r² is 0 there, so the factor is 1.
+- prompt: Why can't you use r² of the bent point and be done?
+  choices:
+  - The formula wants r² of the straight point, which differs
+  - r² isn't a number
+  - The bent point has no r²
+  answer: 0
+  explain: It is a good first guess, and only that.
+- prompt: How do you test `straighten` without knowing the true answer?
+  choices:
+  - Bend the result again and compare with the input
+  - Run it twice
+  - Compare it with a photo
+  answer: 0
+  explain: The easy direction checks the hard one. The same trick checks inverse kinematics.

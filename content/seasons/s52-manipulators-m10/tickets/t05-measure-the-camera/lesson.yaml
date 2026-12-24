@@ -1,0 +1,80 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: A curve has its lowest point at f. What is the slope there?
+    choices:
+    - '0'
+    - '1'
+    - As steep as it gets
+    answer: 0
+    explain: At the bottom it is level.
+    review: s38-t06
+steps:
+- id: why
+  title: Measure it, don't look it up
+  body: |
+    Two cameras of the same type differ by a few percent. So you hold a board with known dots in front of the lens and compare. This is **calibration**.
+
+    Each dot gives one small equation:
+
+    ```text
+    u - cx = f · (x / z)        b = f · a
+    ```
+  check:
+    prompt: x = 0.2, z = 1, u - cx = 124. Which f fits?
+    choices:
+    - '620'
+    - '600'
+    - '24.8'
+    answer: 0
+    explain: 124 / 0.2.
+- id: best
+  title: The f that fits all dots best
+  builds_on:
+  - step: why
+  - ticket: s38-t06
+    fact: at the lowest point the slope is zero
+  body: |
+    Clicks are never perfect, so take many dots. Add up the squared misses, (b - f a)². The best f is where that sum has slope zero, and there
+
+    ```text
+    f = sum of a · b / sum of a · a
+    ```
+
+    ```python
+    a = [0.1, 0.2, 0.4]
+    b = [62, 125, 247]
+    print(round(sum(x * y for x, y in zip(a, b)) / sum(x * x for x in a), 1))   # 619.0
+    ```
+  check:
+    prompt: Which dots have the most say?
+    choices:
+    - Those far from the middle
+    - Those in the middle
+    - All the same
+    answer: 0
+    explain: Their a is large, and both sums grow with it.
+- id: good
+  title: How good is it?
+  builds_on:
+  - step: best
+  body: |
+    Send every dot through the camera with your f and measure the distance to its pixel. The square root of the average square is the **reprojection error**. Below one pixel is common for a careful calibration.
+
+    A large one says that something else is wrong, such as a swapped dot.
+  check:
+    prompt: Two dots miss by 3 and 4 pixels. What is the error?
+    choices:
+    - About 3.5
+    - '7'
+    - '5'
+    answer: 0
+    explain: √((9 + 16) / 2) = 3.54.
+challenge:
+  prompt: You calibrated on Monday. On Tuesday somebody turns the focus ring. What is your f worth?
+  choices:
+  - Measure again, focusing changes f
+  - It is still exact
+  - It is still exact for near things
+  answer: 0
+  explain: That is why industrial lenses have a screw to lock the ring.

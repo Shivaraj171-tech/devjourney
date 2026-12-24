@@ -1,0 +1,24 @@
+id: s52
+title: "Manipulators · Module 10: Cameras"
+icon: "🦾"
+# A side floor after Module 9 (see README). Like Module 9 it has a small codebase of its own,
+# the see/ package, and short lessons (no `lesson: long`).
+chain: false
+requires: s51-t10
+short_title: "Manipulators · M10"
+intro: >
+  **Module 10: Cameras.** So far somebody told the arm where the box is. Now it looks for
+  itself. You turn a place into a pixel and a pixel back into a place, find a bright box in a
+  dark picture, and undo what a cheap lens does to it. You measure the camera with a board
+  of dots. Then the camera moves onto the wrist, and the arm finds out by itself where it sits.
+  At the end the arm steers by the picture and follows a box that somebody pushes.
+tickets:
+  - t01-the-flat-picture
+  - t02-as-high-as-the-box
+  - t03-the-middle-of-the-blob
+  - t04-bent-straight-lines
+  - t05-measure-the-camera
+  - t06-the-eye-on-the-hand
+  - t07-where-is-the-camera
+  - t08-steer-by-the-picture
+  - t09-concept-check

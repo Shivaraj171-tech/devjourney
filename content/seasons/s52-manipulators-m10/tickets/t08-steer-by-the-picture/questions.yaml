@@ -1,0 +1,22 @@
+questions:
+- prompt: The box is left of the middle in the picture. Which way does the camera go?
+  choices:
+  - Left
+  - Right
+  - Down
+  answer: 0
+  explain: Towards the box. Then the box slides right, to the middle.
+- prompt: The height z is guessed 20 % too large. Where does the servo end?
+  choices:
+  - Still right above the box
+  - 20 % beside the box
+  - It runs away
+  answer: 0
+  explain: A wrong z only changes the speed. It stops when the gap is zero.
+- prompt: Pictures arrive 0.2 s late and k is large. What do you see?
+  choices:
+  - The arm swings back and forth over the box
+  - The arm stops too early
+  - No difference
+  answer: 0
+  explain: It keeps correcting a gap that has already closed.

@@ -1,0 +1,10 @@
+id: s52-t08
+title: "Steer by the picture"
+type: bug
+level: mid
+track: robotics
+concepts: [pinhole-camera, pd-gains, visual-servoing]
+new_concept: visual-servoing
+estimated_minutes: 25
+tests_visible: true
+files_editable: [see/servo.py]
