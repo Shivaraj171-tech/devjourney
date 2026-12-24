@@ -4,7 +4,7 @@
 
 Six revolute joints, six DH rows, six 4x4 matrices multiplied together: nothing new compared with ticket 5, just more of it. What's new is that the table comes from a datasheet, and the numbers can look strange: negative link lengths, offsets along z where you'd expect lengths along x. They're not mistakes, they're the consequence of where the manufacturer chose to put each frame.
 
-The UR7e is a "shoulder, elbow, three-wrist" arm. Joint 1 turns the whole arm about the vertical. Joints 2 and 3 (shoulder, elbow) have parallel horizontal axes, like ticket 3's arm. Joints 4, 5 and 6 are the wrist, each axis at 90° to the one before, but **offset** from each other by a few centimetres rather than meeting in one point (ticket 7 is about why that matters).
+The UR7e is a "shoulder, elbow, three-wrist" arm. Joint 1 turns the whole arm about the vertical. Joints 2 and 3 (shoulder, elbow) have parallel horizontal axes, like ticket 3's arm. Joints 4, 5 and 6 are the wrist. Joint 4's axis is parallel to joints 2 and 3, joint 5's is at 90° to joint 4's, and joint 6's is at 90° to joint 5's. Those three axes don't share one point: about 10 cm (d5) separates the place where 4 and 5 cross from the place where 5 and 6 cross. Ticket 7 is about why that matters.
 
 **The UR7e table**
 

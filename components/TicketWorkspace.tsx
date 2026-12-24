@@ -215,9 +215,10 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
   const [tracing, setTracing] = useState<string | null>(null);
   const [traceError, setTraceError] = useState<string | null>(null);
 
-  // A timeout restarts Python; show it as loading again until ready.
+  // A timeout restarts Python (and so does "Try again" after a failed download); show it as loading again until ready.
   const restartPython = useCallback((runner: PythonRunner) => {
     setPythonState("loading");
+    setLoadProgress(null);
     runner.warmUp().then(() => setPythonState("ready"), () => setPythonState("failed"));
   }, []);
 
@@ -417,8 +418,14 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
 
   const loading = loadingView(loadProgress);
   // While Python loads, the button itself names the stage (plan: "the Run button shows the real stage").
-  const runLabel = pythonState === "loading" ? runStageLabel(loadProgress) : pythonState === "failed" ? "Python failed to load" : running ? "Running…" : "Run tests";
-  const runOff = running || pythonState !== "ready";
+  const runLabel = pythonState === "loading" ? runStageLabel(loadProgress) : pythonState === "failed" ? "Try loading Python again" : running ? "Running…" : "Run tests";
+  const runOff = running || pythonState === "loading";
+  const onRunButton = () => {
+    if (runOff) return;
+    if (pythonState === "failed") {
+      if (runnerRef.current) restartPython(runnerRef.current);
+    } else runTests();
+  };
   // Said politely by screen readers: the run started, and how it ended (the results pane may be off screen).
   const runNews = running
     ? "Running the checks…"
@@ -443,6 +450,11 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
         </div>
       )}
       {pythonState === "loading" && !result && <PythonLoading view={loading} />}
+      {pythonState === "failed" && (
+        <p role="alert" data-testid="python-failed" className="mb-3 rounded-lg border border-fail/50 bg-fail/5 p-3 text-sm text-ink">
+          Python didn&apos;t finish downloading, so the checks can&apos;t run yet. Check your connection, then press &quot;Try loading Python again&quot;. Your code is safe.
+        </p>
+      )}
       {checks.length > 0 && (
         <GrabbyBench state={benchState} total={checks.length} runKey={passHistory.length} className="mb-3" />
       )}
@@ -739,7 +751,7 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
               <button
                 type="button"
                 data-testid="run-tests"
-                onClick={() => !runOff && runTests()}
+                onClick={onRunButton}
                 aria-disabled={runOff || undefined}
                 aria-describedby={pythonState === "loading" ? "python-loading-why" : undefined}
                 data-stage={pythonState === "loading" ? loading.step : undefined}
@@ -761,7 +773,7 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
               ) : (
                 <CheckPill total={checks.length} result={result} previousPassed={previousPassed} />
               )}
-              <div className="ml-auto">{hints("up")}</div>
+              <div className="ml-auto shrink-0">{hints("up")}</div>
             </div>
           )}
 
@@ -984,7 +996,7 @@ function runStageLabel(p: LoadProgress | null): string {
   if (!p || p.stage === "waiting") return "Getting Python ready…";
   if (p.stage === "download") {
     const total = Math.max(1, p.filesTotal);
-    return p.filesDone >= total ? "Starting Python…" : `Downloading Python ${Math.min(p.filesDone, total)}/${total}…`;
+    return p.filesDone >= total ? "Starting Python…" : `Loading Python ${Math.min(p.filesDone, total)}/${total}…`;
   }
   if (p.stage === "packages") return `Loading ${p.names.join(", ")}…`;
   return "Loading the checks…";
@@ -1002,9 +1014,9 @@ function PythonLoading({ view }: { view: ReturnType<typeof loadingView> }) {
 
 function LoadingBar({ view }: { view: ReturnType<typeof loadingView> }) {
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-2" data-testid="python-progress">
+    <div className="flex min-w-0 items-center gap-2 max-sm:absolute max-sm:inset-x-0 max-sm:top-0 sm:flex-1" data-testid="python-progress">
       <div
-        className="relative h-2 w-24 shrink-0 overflow-hidden rounded-full bg-slate-800 sm:w-32"
+        className="relative h-1 w-full overflow-hidden bg-slate-800 sm:h-2 sm:w-32 sm:shrink-0 sm:rounded-full"
         role="progressbar"
         aria-label="Loading Python"
         aria-valuemin={0}
@@ -1015,7 +1027,8 @@ function LoadingBar({ view }: { view: ReturnType<typeof loadingView> }) {
         <div className="h-full origin-left rounded-full bg-signal transition-transform duration-500 motion-reduce:transition-none" style={{ transform: `scaleX(${view.percent / 100})` }} />
         <div className="load-shimmer absolute inset-0" />
       </div>
-      <span className="truncate text-xs text-slate-300">
+      {/* Phone: a thin line along the top of the bar. The button names the stage, and Hints needs the room. */}
+      <span className="hidden truncate text-xs text-slate-300 sm:inline">
         Step {view.step} of {view.steps}
         <span className="sr-only">: {view.label}</span>
       </span>

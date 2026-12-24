@@ -88,7 +88,12 @@ async function init() {
   }, 250);
   let pyodide;
   try {
-    pyodide = await loadPyodide({ indexURL: new URL("./pyodide/", self.location.href).href });
+    // When the .wasm can't be downloaded, loadPyodide never settles: the failure only shows up
+    // as an unhandled rejection. Listen for it, or the page would say "Starting Python" for ever.
+    const failed = new Promise((_, reject) => {
+      self.addEventListener("unhandledrejection", (e) => reject(e.reason), { once: true });
+    });
+    pyodide = await Promise.race([loadPyodide({ indexURL: new URL("./pyodide/", self.location.href).href }), failed]);
   } finally {
     clearInterval(poll);
   }

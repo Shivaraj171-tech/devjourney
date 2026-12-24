@@ -70,7 +70,7 @@ steps:
       6       0           0       0.0996     wrist 3 to the tool flange
       ```
 
-      Joint 1 turns the whole arm about the vertical. Joints 2 and 3 have parallel horizontal axes (α = 0 between them). Joints 4, 5 and 6 are the wrist, each axis at 90° to the one before, offset by a few centimetres.
+      Joint 1 turns the whole arm about the vertical. Joints 2 and 3 have parallel horizontal axes (α = 0 between them). Joints 4, 5 and 6 are the wrist: axis 4 is parallel to axes 2 and 3, axis 5 is at 90° to axis 4, and axis 6 is at 90° to axis 5.
     check:
       prompt: "Which row says the shoulder axis sits 0.1625 m above the base?"
       choices:

@@ -185,7 +185,7 @@ export default function FkMathExplainer({ lengths, start = [30, 45], onStep }: P
             {lines[step].text}
           </p>
           {step === 3 && (
-            <pre className="mt-2 overflow-x-auto rounded bg-slate-900/40 p-2 text-xs text-slate-200">
+            <pre tabIndex={0} className="mt-2 overflow-x-auto rounded bg-slate-900/40 p-2 text-xs text-slate-200">
               {`x = L1 cos q1 + L2 cos(q1 + q2)\ny = L1 sin q1 + L2 sin(q1 + q2)`}
             </pre>
           )}

@@ -3,7 +3,8 @@
 // (lib/__tests__/prototype.test.ts); the page reads and writes localStorage through them.
 //
 // Nothing personal is asked for: a nickname the tester chooses and a coarse group
-// (school, college, working). No code, no answers typed in the editor are stored.
+// (school, college, working). The code they type is saved under its own key (codeKey) in this
+// browser, and is never part of the results code.
 
 export type Group = "school" | "college" | "working";
 export type Order = "touch" | "read";
@@ -39,6 +40,30 @@ export const STORAGE_KEY = "devjourney:prototype:v1";
 export const CODE_PREFIX = "DJP0.";
 /** Where one lesson's session is kept. The first lesson keeps the original key, so testers who started it keep their progress. */
 export const storageKey = (lesson: string) => (lesson === "fk2r" ? STORAGE_KEY : `${STORAGE_KEY}:${lesson}`);
+/** Where the learner's code for one lesson is kept, apart from the session so it never gets into a results code. */
+export const codeKey = (lesson: string) => `devjourney:prototype:code:${lesson}`;
+
+/** A saved session, or null when there is none or it can't be read. */
+export function parseSession(raw: string | null): ProtoSession | null {
+  try {
+    const s = JSON.parse(raw ?? "null") as ProtoSession | null;
+    return s && s.v === 1 && Array.isArray(s.events) ? s : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The saved code by task size; anything that isn't text is left out. */
+export function parseSavedCode(raw: string | null): Partial<Record<Task, string>> {
+  try {
+    const v = JSON.parse(raw ?? "null") as Partial<Record<Task, unknown>> | null;
+    const out: Partial<Record<Task, string>> = {};
+    for (const t of ["change", "fix", "write"] as const) if (typeof v?.[t] === "string") out[t] = v[t];
+    return out;
+  } catch {
+    return {};
+  }
+}
 const DAY = 86_400_000;
 
 /** Step order for each arm of the comparison: touch first (the bet) or read first. */

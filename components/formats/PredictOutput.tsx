@@ -69,7 +69,7 @@ export default function PredictOutput({ task, seed, record, onPredict, run, test
                 choice === ci ? "border-cyan-300 bg-cyan-500/20 text-white" : "border-slate-700 text-slate-200 hover:border-cyan-400/60 hover:bg-slate-800"
               }`}
             >
-              <pre className="overflow-x-auto font-mono text-xs whitespace-pre">{choices[ci]}</pre>
+              <pre className="font-mono text-xs break-words whitespace-pre-wrap">{choices[ci]}</pre>
             </button>
           ))}
         </div>
