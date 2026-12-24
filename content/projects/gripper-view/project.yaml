@@ -1,0 +1,32 @@
+id: gripper-view
+stop: m1
+title: "What the gripper sees"
+goal: "Write your own 4x4 pose toolkit and use it to find a box."
+minutes: 45
+file: poses.py
+needs: "Module 1, up to frame chains."
+story: >
+  The camera sits on the gripper, but the box list is written from the base. You
+  write the small toolkit that translates between them. A pose is a 4x4 matrix,
+  stored as a list of four rows.
+steps:
+  - title: "Multiply two poses"
+    checks: [test_mul_multiplies_in_order]
+    body: |
+      Write `mul(A, B)`. It returns the 4x4 matrix product A B as a new list of rows.
+  - title: "Make the two basic moves"
+    checks: [test_shift_moves_a_point, test_turn_z_turns_anticlockwise]
+    body: |
+      Write `shift(x, y, z)`, a pose that only moves, and `turn_z(angle)`, a pose that only turns about z. The angle is in radians, and positive is anticlockwise seen from above.
+  - title: "Undo a pose"
+    checks: [test_inverse_undoes_any_pose]
+    body: |
+      Write `inverse(T)`. `mul(T, inverse(T))` must give the identity. Turn the 3x3 part back with its transpose, then work out the new position.
+  - title: "See the box from the gripper"
+    checks: [test_box_seen_from_the_gripper]
+    body: |
+      Write `box_in_gripper(T_base_gripper, T_base_box)`. It returns the box's pose as the gripper sees it. The 3D view then draws both, with your answer on top of the real box.
+hints:
+  - "Entry (i, j) of a product is row i of A times column j of B: four products, added up. Two loops choose i and j, and `sum` handles the third."
+  - "The position is the last column. In the inverse it is minus the transposed rotation times the old position."
+  - "Read the names like dominoes: gripper from base, then base from box. The first of those is the one you have to invert."

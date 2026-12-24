@@ -1,0 +1,34 @@
+id: falling-arm
+stop: m6
+title: "Build a simulator"
+goal: "Write the physics of an arm that swings, falls and holds still."
+minutes: 45
+file: sim.py
+needs: "Module 6, up to numerical integration."
+story: >
+  Before anyone tries a new motor program on the real arm, it runs in a simulator.
+  Yours starts with one link: a 2 kg rod, 0.6 m long, hinged at one end. An angle
+  of 0 means straight out, and 90° means straight up.
+steps:
+  - title: "Gravity's pull"
+    checks: [test_gravity_torque]
+    body: |
+      Write `gravity_torque(q)`: the torque the motor needs to hold the rod still at angle q. The rod's weight acts at its middle.
+  - title: "How fast it speeds up"
+    checks: [test_acceleration_of_a_dropped_rod, test_friction_slows_it]
+    body: |
+      Write `acceleration(q, speed, torque, friction)`. The motor's torque, minus friction times speed, minus gravity's torque, is what's left to turn the rod. Divide by the rod's inertia about its end, M L² / 3.
+  - title: "Run time forward"
+    checks: [test_the_right_torque_holds_it, test_it_swings_at_the_right_pace, test_no_energy_from_nowhere]
+    body: |
+      Write `simulate(q, speed, motor, seconds, dt, friction)`. `motor` is a function: `motor(t, q, speed)` returns the torque right now. Return a list of `(t, q, speed)`, with the start first.
+
+      In each step, update the speed first, then move the angle with the **new** speed.
+  - title: "Let it settle"
+    checks: [test_friction_brings_it_to_rest]
+    body: |
+      Nothing new to write. With some friction, a dropped rod must end up hanging straight down. If it doesn't, one of the signs above is wrong.
+hints:
+  - "Gravity's torque is weight times the sideways distance to the rod's middle: M G (L / 2) cos q."
+  - "In `simulate`, loop `round(seconds / dt)` times. Ask the motor, get the acceleration, update speed, update q, append."
+  - "If the energy grows, the angle is moving with the old speed. Swap the two update lines."

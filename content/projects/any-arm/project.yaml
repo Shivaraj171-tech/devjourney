@@ -1,0 +1,38 @@
+id: any-arm
+stop: m2
+title: "One function for every arm"
+goal: "Write forward kinematics that works for two joints or six."
+minutes: 45
+file: chain.py
+needs: "Module 2, up to the UR7e's DH table."
+story: >
+  The lab has three arms, and Rosa doesn't want three programs. Describe an arm as
+  a table, one row per joint, and one function can place the hand of any of them.
+steps:
+  - title: "Multiply two poses"
+    checks: [test_mul_multiplies_in_order]
+    body: |
+      Write `mul(A, B)` for 4x4 matrices stored as lists of rows. If you did the Module 1 project, use yours.
+  - title: "One joint, one matrix"
+    checks: [test_link_of_a_plain_turn, test_link_with_all_four_numbers]
+    body: |
+      Write `link(a, alpha, d, theta)`, the standard DH matrix: turn θ about z, slide d along z, slide a along x, turn α about x.
+
+      ```text
+      [cos θ, -sin θ cos α,  sin θ sin α, a cos θ]
+      [sin θ,  cos θ cos α, -cos θ sin α, a sin θ]
+      [0,      sin α,        cos α,       d      ]
+      [0,      0,            0,           1      ]
+      ```
+  - title: "Chain the joints"
+    checks: [test_two_joint_arm, test_poses_has_one_entry_per_joint]
+    body: |
+      Write `poses(table, q)`. Each row of the table is `(a, alpha, d, offset)`, and the joint's θ is its angle in `q` plus the offset. Return a list with the pose of every joint frame in the base frame, in order.
+  - title: "Place the hand of a real arm"
+    checks: [test_ur7e_hand]
+    body: |
+      Write `hand(table, q)`. It returns the last frame's position as `(x, y, z)`. The check feeds it the UR7e's six rows and draws the arm.
+hints:
+  - "Each row of `link` is one line of the matrix above. Work out the two cosines and two sines first and give them short names."
+  - "Keep a running pose that starts as the identity. For each joint, multiply it on the right by that joint's matrix and store the result."
+  - "`zip(table, q)` walks the rows and the angles together. The hand's position is the last column of the last pose."

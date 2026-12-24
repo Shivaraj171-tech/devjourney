@@ -29,9 +29,11 @@ type Props = {
   /** The ticket's real number of checks. When the code fails to load, the runner returns one
    *  synthetic "(import)" failure, and "0 of 1" would contradict the "0/2" pill (audit flaw 2). */
   total?: number;
+  /** What to say when every check passes (default: the ticket's "Ready to merge!"). */
+  doneText?: string;
 };
 
-export default function TestResults({ result, running, onStepThrough, tracing = null, total }: Props) {
+export default function TestResults({ result, running, onStepThrough, tracing = null, total, doneText = "All checks passed. Ready to merge!" }: Props) {
   // Remember how many checks passed on the previous run, to say "2 more than last time".
   // (React's pattern for adjusting state when a prop changes.)
   const [seen, setSeen] = useState<{ result: RunResult | null; previousPassed?: number }>({ result: null });
@@ -72,7 +74,7 @@ export default function TestResults({ result, running, onStepThrough, tracing = 
     <div className="space-y-2">
       <p data-testid="run-summary" tabIndex={-1} className={`text-base font-bold outline-none focus-visible:ring-2 focus-visible:ring-signal ${result.passed ? "text-pass" : "text-ink"}`}>
         {result.passed
-          ? "All checks passed. Ready to merge!"
+          ? doneText
           : loadFailed
             ? `Your code didn't load: 0 of ${checkCount} checks could run`
             : `${passed} of ${checkCount} checks passing`}

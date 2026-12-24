@@ -1,0 +1,34 @@
+id: whole-job
+stop: m8
+title: "The whole job, from an empty file"
+goal: "Pick up a box and put it somewhere else, with code that is all yours."
+minutes: 90
+file: job.py
+needs: "All eight modules, or the projects before this one."
+story: >
+  No starter code and no arm library this time. You plan every tick of a
+  pick and place, seen from above, and `world.py` plays your plan and tells you what
+  went wrong. This is the project to show people.
+steps:
+  - title: "Angles for a point"
+    checks: [test_angles_reach_the_point, test_angles_say_when_it_is_too_far]
+    body: |
+      The links are 0.5 m and 0.4 m. Write `angles(x, y)`. It returns `(q1, q2)` that put the hand there, or `None` when it's out of reach. Either elbow is fine, but always choose the same one.
+  - title: "One smooth move"
+    checks: [test_glide_is_smooth_and_legal]
+    body: |
+      Write `glide(a, b)`. It returns a list of `(q1, q2)` pairs, one per tick of `world.DT`, that moves the hand from point a to point b in a straight line. It starts and ends at rest, and no joint may go faster than `world.MAX_SPEED`.
+  - title: "The plan"
+    checks: [test_box_ends_on_the_mark]
+    body: |
+      Write `plan(home, box, mark)`. It returns a list of `(q1, q2, closed)`, one per tick. Go from home to the box, close, carry the box to the mark, open, and go home.
+
+      The gripper needs `world.GRIP_TIME` seconds to close or open. If the hand moves before that, the box stays behind.
+  - title: "Any box, any mark"
+    checks: [test_other_boxes_too, test_the_arm_comes_home]
+    body: |
+      Nothing new to write. The same code has to work for other boxes and marks. Read what `world.py` reports when it doesn't.
+hints:
+  - "Build it in the order of the steps, and print the report from `world.play` when a check fails: it says which rule broke and when."
+  - "For `glide`, choose a time that grows with the distance. If a joint is still too fast, make the move longer and try again in a loop."
+  - "While the gripper closes, the hand stands still: repeat the same pose with `closed` set to True for GRIP_TIME / DT ticks, plus a few to be safe."

@@ -1,0 +1,32 @@
+id: hold-steady
+stop: m7
+title: "Hold it steady"
+goal: "Write a controller that hits its angle, whatever Grabby is carrying."
+minutes: 60
+file: controller.py
+needs: "Module 7, up to integral action."
+story: >
+  The same joint has to lift an empty gripper and a full one, and nobody tells
+  your code which. `joint.py` is the simulated joint. Your controller sees the angle
+  and the speed 500 times a second, and answers with a torque.
+steps:
+  - title: "Set it up"
+    checks: [test_controller_remembers_its_goal]
+    body: |
+      Write a class `Controller`. `Controller(goal, dt)` stores the wanted angle and the time between calls.
+  - title: "Get there"
+    checks: [test_pushes_the_right_way, test_respects_the_motor]
+    body: |
+      Give it a method `torque(self, q, speed)`. Push towards the goal in proportion to the error, and brake in proportion to the speed. Never return more than `joint.MAX_TORQUE`, in either direction.
+  - title: "Stay there"
+    checks: [test_empty_gripper_settles, test_full_gripper_settles]
+    body: |
+      The arm must be within 0.5° of its goal after 3 seconds and stay there, empty and with 1.5 kg. A spring and a brake alone will sag. Add what's missing, either a model of gravity, a sum of the past error, or both.
+  - title: "Without a big overshoot"
+    checks: [test_no_big_overshoot]
+    body: |
+      The arm may pass its goal by 5° at most, empty or full. The chart shows both runs, so change one gain at a time and look.
+hints:
+  - "Start with torque = P * error - D * speed. In the chart, too little D swings and too little P sags."
+  - "`joint.py` tells you the empty arm's mass and length, so you can cancel its gravity exactly. What's left to fix is only the unknown load."
+  - "For the sum, add error times dt to a variable on every call and multiply it by its own gain. Only add to it when the motor isn't already at its limit."
