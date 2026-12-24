@@ -1,14 +1,14 @@
 questions:
-- prompt: What is "McKenzie".capitalize()?
+- prompt: What is "SoftGrip".capitalize()?
   choices:
-  - '"McKenzie"'
-  - '"Mckenzie"'
+  - '"SoftGrip"'
+  - '"Softgrip"'
   - '"MCKENZIE"'
   answer: 1
   explain: capitalize() uppercases the first character and lowercases ALL the others, so the K inside the name is lost. That's the regression.
-- prompt: Byte's fix made the new "sam" test pass. Why didn't it notice it broke McKenzie?
+- prompt: Byte's fix made the new "suction" test pass. Why didn't it notice it broke SoftGrip?
   choices:
-  - McKenzie is a rare name, so no test could have covered it
+  - SoftGrip is a rare name, so no test could have covered it
   - It only checked the new test, instead of running all the tests we already had
   - The old tests only check lowercase names, so they couldn't see the change
   answer: 1

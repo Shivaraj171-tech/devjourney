@@ -30,7 +30,7 @@ type Props = {
 type Wording = { title: string; stamp: string; blurb: string };
 
 const VARIANT_TEXT: Partial<Record<TicketType, Wording>> = {
-  review: { title: "Review submitted", stamp: "REVIEWED", blurb: "You flagged the problems before they reached customers." },
+  review: { title: "Review submitted", stamp: "REVIEWED", blurb: "You flagged the problems before they reached the arm." },
   incident: { title: "Incident resolved", stamp: "RESOLVED", blurb: "Production is back up. Leo can answer the support queue again." },
 };
 

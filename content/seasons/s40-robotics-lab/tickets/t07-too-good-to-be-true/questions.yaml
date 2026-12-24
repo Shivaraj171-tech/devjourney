@@ -6,13 +6,13 @@ questions:
       - "97% is what logistic regression always scores on 3 features"
     answer: 0
     explain: "Keeping rows aside only helps if they look like real use. These rows were recorded after the grasp, slip reading included, so the leak works on them just as well. Tomorrow's grasps don't have it."
-  - prompt: "Which feature would be a leak for predicting whether a delivery will be late?"
+  - prompt: "Which feature would be a leak for predicting whether an arm's move will finish late?"
     choices:
-      - "The distance from the restaurant to the customer, in km"
-      - "Whether the customer complained about lateness"
-      - "The hour of the day the order was placed"
+      - "How far the gripper has to travel, in metres"
+      - "Whether the log says 'move overran its time slot'"
+      - "The payload the arm is carrying, in grams"
     answer: 1
-    explain: "A lateness complaint only exists after the delivery was late: it contains the answer. Distance and order time are known when the prediction is needed."
+    explain: "That log line only exists after the move was late: it contains the answer. Distance and payload are known before the move starts, when the prediction is needed."
   - prompt: "`accuracy([1, 1, 1, 1], [1, 0, 1, 0])` with the function from the lesson: what does it return?"
     choices:
       - "0.5"

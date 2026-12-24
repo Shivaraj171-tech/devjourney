@@ -21,6 +21,7 @@ warmup:
 steps:
   - id: chord
     title: "A straight line through a sphere"
+    figure: slerp-vs-lerp
     builds_on:
       - ticket: s41-t06
         fact: "unit quaternions live on a sphere"

@@ -6,13 +6,13 @@ questions:
   - The Job class itself, shared by every job
   answer: 1
   explain: Python passes the object before the dot as the first argument, self. The 450 arrives as weight_g.
-- prompt: sam = Job(1001, "Sam") and ana = Job(1002, "Ana"). After sam.add_box(1250), what is ana.box_count()?
+- prompt: suction = Job(1001, "Suction") and magnet = Job(1002, "Magnet"). After suction.add_box(1250), what is magnet.box_count()?
   choices:
   - 0, because each object has its own boxes list
   - 1, because both jobs come from the same class
-  - It crashes, because ana has no boxes
+  - It crashes, because magnet has no boxes
   answer: 0
-  explain: __init__ makes a fresh list for every new job (boxes=None, the same fix as Grabby's pick plans in your first week), so Sam's box never shows up in Ana's job.
+  explain: __init__ makes a fresh list for every new job (boxes=None, the same fix as Grabby's pick plans in your first week), so a box added to the Suction job never shows up in the Magnet job.
 - prompt: Why is job.total_weight() better than every screen adding up the list itself?
   choices:
   - It runs faster, because methods are compiled before plain functions

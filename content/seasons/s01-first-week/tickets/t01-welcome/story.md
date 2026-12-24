@@ -1,7 +1,7 @@
 **From:** Rosa (Robotics Engineer)
 **Ticket:** BOT-101: The status screen shows code instead of the battery
 
-Welcome to Orbit Orders. Your first week is on the packing bench with me and Grabby, the robot arm that packs every delivery before a rider takes it.
+Welcome to Orbit Orders. Your first week is on the packing bench with me and Grabby, the robot arm that picks up every box and packs it.
 
 Grabby has a small screen on its base. When it boots, the screen should say **Grabby ready, battery 87%**, with the real battery level. Instead it says, letter for letter, `{ROBOT_NAME} ready, battery {battery}%`. The night shift could not tell whether the battery was full or flat, so they left the arm off.
 

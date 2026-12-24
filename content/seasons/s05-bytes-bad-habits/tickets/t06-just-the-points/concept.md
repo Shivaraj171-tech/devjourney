@@ -5,14 +5,14 @@
 Think of asking a mechanic to change a tyre and getting the car back with new paint and a louder horn. Maybe nice, but you never agreed to it.
 
 ```python
-def label_message(kg):
-    return f"Label: {kg} kg"  # what was asked
+def pendant_message(kg):
+    return f"Payload: {kg} kg"  # what was asked
 
-def label_message_plus(kg, weekday):
+def pendant_message_plus(kg, weekday):
     if weekday == "Sat":
         kg = kg + 1  # nobody asked for this
-    return f"Label: {kg} kg"
-print(label_message(2), "/", label_message_plus(2, "Sat"))  # Label: 2 kg / Label: 3 kg
+    return f"Payload: {kg} kg"
+print(pendant_message(2), "/", pendant_message_plus(2, "Sat"))  # Payload: 2 kg / Payload: 3 kg
 ```
 
 When you review, hold the request next to the diff and check every changed line against it. Anything not in the request comes out, and it gets its own ticket if someone wants it.

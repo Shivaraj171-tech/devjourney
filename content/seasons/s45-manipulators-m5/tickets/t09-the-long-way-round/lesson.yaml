@@ -37,6 +37,7 @@ steps:
     explain: "-179.4° is the same direction as 180.6°."
 - id: nearest
   title: "Nearest version of the same angle"
+  figure: nearest-angle
   "builds_on":
   - step: clock
   body: |

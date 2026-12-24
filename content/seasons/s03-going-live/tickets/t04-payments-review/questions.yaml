@@ -10,7 +10,7 @@ questions:
   choices:
   - The full access token, so support can trace the command
   - The job id and a masked token (**** 5b4a)
-  - The token and the operator's password, but never the customer's name
+  - The token and the operator's password, but never the gripper's name
   answer: 1
   explain: Logs are read by many people and tools and kept for a long time. The job id and last 4 characters are enough to trace a command.
 - prompt: How do you stop SQL injection in job_history_query?

@@ -5,7 +5,7 @@ before it stops, it saves every open job as JSON text (jobs_to_json). When it
 starts again, it loads them back (jobs_from_json).
 
 jobs is a dictionary {job id: Job}, for example
-{1001: Job(1001, "Sam", [1250, 450])}. Job ids are whole numbers.
+{1001: Job(1001, "Suction", [1250, 450])}. Job ids are whole numbers.
 """
 
 import json
@@ -18,7 +18,7 @@ def jobs_to_json(jobs):
     data = {}
     for job_id, job in jobs.items():
         data[job_id] = {
-            "customer": job.customer,
+            "gripper": job.gripper,
             "boxes": job.boxes,
             "status": job.status,
         }
@@ -29,12 +29,12 @@ def jobs_from_json(text):
     """Turn JSON text made by jobs_to_json back into a dictionary of jobs.
 
     What comes back must match what was saved: the same job ids (whole
-    numbers), customers, boxes and status.
+    numbers), grippers, boxes and status.
     """
     data = json.loads(text)
     jobs = {}
     for job_id, fields in data.items():
-        job = Job(job_id, fields["customer"], fields["boxes"])
+        job = Job(job_id, fields["gripper"], fields["boxes"])
         job.status = fields["status"]
         jobs[job_id] = job
     return jobs

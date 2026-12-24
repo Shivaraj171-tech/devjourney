@@ -58,6 +58,7 @@ steps:
 
   - id: central
     title: "Without calculus: a central difference"
+    figure: central-difference
     builds_on:
       - step: chain-rule
     body: |

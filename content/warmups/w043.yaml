@@ -9,7 +9,7 @@ code: |
       return math.round_up(kg)
 
   print("ready")
-question: An AI wrote this to round parcel weights up. What happens when you run the file?
+question: An AI wrote this to round payloads up. What happens when you run the file?
 choices:
 - It prints ready, and rounded_up would crash the first time it's called
 - It crashes on line 1, because math has no round_up

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { homeSections, isTrack, leadTicket, openNow, roboticsOrder, trackBlurb, trackOf, TRACKS, type Lane } from "../game/tracks.ts";
 
-test("three tracks you can pick; reinforcement learning is not one of them yet", () => {
+test("three tracks you can pick, and nothing else counts as one", () => {
   assert.deepEqual([...TRACKS], ["python", "robotics", "mix"]);
   assert.equal(isTrack("robotics"), true);
   assert.equal(isTrack("rl"), false);
@@ -12,7 +12,7 @@ test("three tracks you can pick; reinforcement learning is not one of them yet",
   assert.equal(isTrack(3), false);
 });
 
-test("a save without a track (every save before tracks) is the Python story", () => {
+test("a save without a track (every save before tracks) starts with Python", () => {
   assert.equal(trackOf({}), "python");
   assert.equal(trackOf({ track: undefined }), "python");
   assert.equal(trackOf({ track: "mix" }), "mix");
@@ -62,16 +62,16 @@ test("Open now: one row per lane's next ticket, every open bounty, and the locke
 test("the Robotics line says how robotics starts on this build", () => {
   assert.equal(
     trackBlurb("robotics", 0),
-    "Grabby the packing arm, then the maths of real robot arms in 3D. Opens after Floor 1 of the Python story.",
+    "Already code a little? Teach an arm to reach and grasp, then learn the maths of a real six-joint arm in 3D. Best once you know a little Python.",
   );
   assert.equal(
     trackBlurb("robotics", 6),
-    "Grabby the packing arm, then the maths of real robot arms in 3D. Starts with six short Python tickets made for robots, or after Floor 1 of the Python story.",
+    "Already code a little? Teach an arm to reach and grasp, then learn the maths of a real six-joint arm in 3D. Starts with six short Python tickets made for robots.",
   );
   assert.match(trackBlurb("robotics", 14), /Starts with 14 short Python tickets/);
   assert.match(trackBlurb("robotics", 1), /Starts with one short Python ticket made for robots/);
-  assert.equal(trackBlurb("python", 6), "The Orbit Orders story. Five seasons of Python, fixing and checking what Byte writes.");
-  assert.equal(trackBlurb("mix", 0), "All tracks side by side. Pick any open ticket next.");
+  assert.equal(trackBlurb("python", 6), "New to coding? Start here. Five floors of Python, all of it code that runs a robot arm.");
+  assert.equal(trackBlurb("mix", 0), "Python, maths and robot arms side by side. Pick any ticket next.");
 });
 
 test("the ticket each track puts first", () => {

@@ -54,6 +54,11 @@ class LessonYamlTest(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(sorted(links), ["s42-t04", "s42-t04"])
 
+    def test_a_figure_must_be_one_that_exists(self):
+        with_figure = GOOD.replace('    body: "More."\n', '    body: "More."\n    figure: %s\n')
+        self.assertEqual(self.check(with_figure % "gimbal-lock")[0], [])
+        self.assertTrue(any("isn't one of the figures" in e for e in self.check(with_figure % "nope")[0]))
+
     def test_needs_concept_md(self):
         errors, _ = self.check(GOOD, concept=False)
         self.assertTrue(any("concept.md" in e for e in errors))

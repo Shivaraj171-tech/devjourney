@@ -4,11 +4,11 @@
 // One primary action: the next ticket, as an order slip with the only lime
 // button on the page. Then the building: the story floors as a directory (the
 // floor you're on opens into a board), and the side floors (Robotics Lab,
-// Manipulators, Bug Bounty). Newcomers see those as locked floors with what's
-// inside and what opens them. The record (badges, the practice leaderboard,
+// Manipulators, Bug Bounty). Every floor and ticket is open from the first visit;
+// newcomers see the side floors as rows with what's inside and a link into each. The record (badges, the practice leaderboard,
 // the robot you're building) closes the page.
 // The learning track (lib/game/tracks.ts) only changes what comes first: python is
-// the layout above; robotics puts the robotics floors above the story; mix adds an
+// the layout above; robotics puts the robot arm floors above the Python ones; mix adds an
 // "Open now" list of every ticket you can start, across tracks.
 import Link from "next/link";
 import { Fragment, useState, type ReactNode } from "react";
@@ -36,7 +36,6 @@ import { finalSeasonIndex, previousChainSeasonIndex, seasonReached } from "@/lib
 import { homeSections, leadTicket, openNow, roboticsOrder, trackOf, type HomeSection, type Lane } from "@/lib/game/tracks";
 import { ROAD } from "@/lib/arms/road";
 import { bountyState } from "@/lib/game/bounty";
-import { RL_BLURB } from "./TrackChoice";
 import { certificateStatus } from "@/lib/game/skillsCheck";
 import SkillsCheckCard from "./SkillsCheckCard";
 import BackupReminder from "./BackupReminder";
@@ -106,9 +105,9 @@ type Props = {
 /** The exam walkthroughs' floor: its board links to the exam room (mock papers, weak spots). */
 const EXAM_FLOOR_ID = "s49";
 
-/** One line on what's inside each side floor, for its locked row. */
+/** One line on what's inside each side floor, for its row. */
 const SIDE_PREVIEW: Record<string, string> = {
-  s40: "Teach Grabby, the kitchen's packing robot arm, to find, reach and grasp boxes. Every run draws what your code made it do.",
+  s40: "Teach Grabby to find, reach and grasp boxes. Every run draws what your code made it do.",
   s41: "Module 1 of the manipulator track: rotations, quaternions and transforms, seen in a 3D viewer.",
   s42: "Module 2: forward kinematics, up to a real six-joint Universal Robots UR7e arm in 3D.",
   s43: "Module 3: Jacobians, singularities and how fast the gripper can move.",
@@ -310,8 +309,8 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
   // ---------- the sections, in the order the track puts them ----------
   const buildingSection = (
     <section aria-labelledby="building-title">
-      <SectionHead id="building-title" title="The building" link={linkOn === "building" ? trackLink : null} />
-      <p className="mt-1 max-w-prose text-slate-300">Each floor is a few weeks at Orbit Orders. Every floor is open: go in order, or start wherever you like.</p>
+      <SectionHead id="building-title" title="Python for robot arms" link={linkOn === "building" ? trackLink : null} />
+      <p className="mt-1 max-w-prose text-slate-300">Learn to code on Grabby&apos;s own code: moves, joints, grippers and payloads. Every floor is open: go in order, or start wherever you like.</p>
       <div className="mt-4 divide-y divide-rule overflow-hidden rounded-xl border border-rule">
         {seasons.map((season, floor) => {
           // Every floor is open; its first unmerged ticket is the suggested next one.
@@ -355,9 +354,9 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
 
   const sideFloorsSection = (
     <section aria-labelledby="side-floors-title" data-testid="side-floors">
-      <SectionHead id="side-floors-title" title="Side floors" link={linkOn === "side-floors" ? trackLink : null} />
+      <SectionHead id="side-floors-title" title={track === "robotics" ? "More practice" : "Robot arms and their maths"} link={linkOn === "side-floors" ? trackLink : null} />
       <p className="mt-1 max-w-prose text-slate-300">
-        Optional extras, all open now. They never block the story.
+        {track === "robotics" ? "Short mystery bugs, all open now." : "How an arm finds, reaches and grips things, and the maths behind it. All open now, in any order."}
         {bridgeInline && (
           <>
             {" "}
@@ -383,19 +382,18 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
           />
         </div>
       ) : (
-        <LockedSideFloors sideFloors={sideLabs.map((l) => l.lab)} bounties={bounties} />
+        <NewcomerSideFloors sideFloors={sideLabs.map((l) => l.lab)} bounties={bounties} />
       )}
-      <RlComingSoonRow pythonNext={track === "python" ? undefined : current} short={compact} />
     </section>
   );
 
   const roboticsSection = (
     <section aria-labelledby="robotics-title" data-testid="robotics-floors">
-      <SectionHead id="robotics-title" title="Robotics" link={linkOn === "robotics" ? trackLink : null} />
+      <SectionHead id="robotics-title" title="Robot arms and their maths" link={linkOn === "robotics" ? trackLink : null} />
       <p className="mt-1 max-w-prose text-slate-300">
         {season1Done || !bridge
-          ? "Grabby the packing arm, then the maths of real robot arms in 3D. The Python story is below."
-          : `Every floor here is open. New to Python? ${labs.find((l) => l.id === bridge.id)?.lab.label ?? "The Python bridge"} is the gentlest first stop. The Python story is below.`}
+          ? "Teach Grabby to reach and grasp, then learn the maths of a real six-joint arm in 3D. The Python floors are below."
+          : `Every floor here is open. New to Python? ${labs.find((l) => l.id === bridge.id)?.lab.label ?? "The Python bridge"} is the gentlest first stop. The Python floors are below.`}
       </p>
       <div className="mt-4 divide-y divide-rule overflow-hidden rounded-xl border border-rule">{roboticsLabs.map(labBoard)}</div>
     </section>
@@ -491,10 +489,10 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
                   </span>
                   <span className="mt-0.5 block text-sm text-slate-300">{featuresShippedText(solvedIds)}</span>
                 </summary>
-                <AppPreview solved={solvedIds} playerName={progress.playerName} bare />
+                <AppPreview solved={solvedIds} bare />
               </details>
             ) : (
-              <AppPreview solved={solvedIds} playerName={progress.playerName} />
+              <AppPreview solved={solvedIds} />
             )}
           </div>
         </section>
@@ -509,11 +507,11 @@ function Pitch({ current, where }: { current: TicketSummary | undefined; where?:
     <section aria-labelledby="pitch-title" className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] md:gap-12">
       <div className="min-w-0">
         <h1 id="pitch-title" className="font-display text-[1.75rem] leading-[1.1] font-bold text-ink sm:text-[2.6rem]">
-          Learn Python by teaching a robot arm to do its job.
+          Learn robot arms from zero: the Python, the maths, the motion.
         </h1>
         <p className="mt-3 max-w-prose text-base text-slate-200 sm:mt-4 sm:text-lg">
-          Grabby packs every parcel at Orbit Orders, and its code needs you. Fix one small bug at a time, with Byte, an AI teammate that writes
-          fast but not always right, and watch the arm get better with every fix.
+          Start by fixing Grabby, a small robot arm with bugs in its code. Finish with a real six-joint arm that plans, moves and grips with code
+          you wrote. Every level is open.
         </p>
         <GrabbyBench state="idle" demo className="mt-4 sm:mt-5" />
         <ol className="mt-4 grid max-w-xl sm:mt-6 grid-cols-2 gap-x-4 gap-y-3 text-[15px] text-slate-200 sm:grid-cols-4" aria-label="How a ticket works">
@@ -536,14 +534,14 @@ function Pitch({ current, where }: { current: TicketSummary | undefined; where?:
 }
 
 /** Newcomers: the side floors, what's inside each, and that every one is open now. */
-function LockedSideFloors({ sideFloors, bounties }: { sideFloors: SideFloorSummary[]; bounties: BountyCard[] }) {
+function NewcomerSideFloors({ sideFloors, bounties }: { sideFloors: SideFloorSummary[]; bounties: BountyCard[] }) {
   const modules = sideFloors.filter((s) => s.id !== "s40" && s.requires.length > 0);
-  const rows: { id: string; icon: IconName; name: string; inside: string; opens: string; size: string; open?: boolean; links: { href: string; label: string }[] }[] = [];
+  const rows: { id: string; icon: IconName; name: string; inside: string; opens: string; size: string; links: { href: string; label: string }[] }[] = [];
   // Every row links straight into its floor, so a newcomer on any track can open it from here.
   const first = (f: SideFloorSummary) => (f.tickets[0] ? `/ticket/${f.tickets[0].id}/` : null);
   for (const f of sideFloors) {
     if (modules.includes(f)) continue;
-    rows.push({ id: f.id, icon: sideFloorIcon(f.id), name: f.label, inside: SIDE_PREVIEW[f.id] ?? "", opens: "Open now.", size: `${f.tickets.length} tickets`, open: true, links: first(f) ? [{ href: first(f)!, label: "Start" }] : [] });
+    rows.push({ id: f.id, icon: sideFloorIcon(f.id), name: f.label, inside: SIDE_PREVIEW[f.id] ?? "", opens: "Open now.", size: `${f.tickets.length} tickets`, links: first(f) ? [{ href: first(f)!, label: "Start" }] : [] });
   }
   if (modules.length > 0) {
     const n = modules.reduce((sum, m) => sum + m.tickets.length, 0);
@@ -554,7 +552,6 @@ function LockedSideFloors({ sideFloors, bounties }: { sideFloors: SideFloorSumma
       inside: "A real robot arm (the UR7e) in a 3D viewer: rotations, forward and inverse kinematics, Jacobians, trajectories, dynamics, control, grasping. Deep lessons with the maths step by step.",
       opens: modules.length > 1 ? "Open now. Module 1 first is the suggested order." : "Open now.",
       size: `${n} tickets`,
-      open: true,
       links: modules.flatMap((m, i) => (first(m) ? [{ href: first(m)!, label: `Module ${i + 1}` }] : [])),
     });
   }
@@ -563,21 +560,20 @@ function LockedSideFloors({ sideFloors, bounties }: { sideFloors: SideFloorSumma
       id: "bounty",
       icon: "posted",
       name: "Bug Bounty",
-      inside: "Short mystery bugs from all over the app. No lesson and no label: part of the job is working out what kind of bug it is.",
+      inside: "Short mystery bugs from all over Grabby's code. No lesson and no label: part of the job is working out what kind of bug it is.",
       opens: "Open now. Each card names the ticket that teaches what it needs.",
       size: `${bounties.length} bounties`,
-      open: true,
       links: [{ href: `/ticket/${bounties[0].id}/`, label: "First bounty" }],
     });
   }
   return (
     <ul className="mt-4 divide-y divide-rule overflow-hidden rounded-xl border border-rule" data-testid="locked-side-floors">
       {rows.map((r) => (
-        <li key={r.id} className="grid gap-x-4 gap-y-1 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-5" data-testid={`locked-floor-${r.id}`} data-state={r.open ? "open" : "locked"}>
+        <li key={r.id} className="grid gap-x-4 gap-y-1 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-5" data-testid={`locked-floor-${r.id}`} data-state="open">
           <div className="min-w-0">
             <h3 className="font-display text-lg font-bold text-slate-100">
               <Icon name={r.icon} className="mr-2 h-5 w-5 text-slate-300" />
-              {r.name} {!r.open && <span className="sr-only">(locked)</span>}
+              {r.name}
             </h3>
             <p className="mt-1 max-w-prose text-[15px] text-slate-300">{r.inside}</p>
             {r.links.length > 0 && (
@@ -592,7 +588,7 @@ function LockedSideFloors({ sideFloors, bounties }: { sideFloors: SideFloorSumma
           </div>
           <div className="text-sm sm:text-right">
             <p className="font-semibold text-slate-100">
-              <Icon name={r.open ? "unlock" : "lock"} className="mr-1" />
+              <Icon name="unlock" className="mr-1" />
               {r.opens}
             </p>
             <p className="text-slate-300">{r.size}</p>
@@ -670,27 +666,6 @@ function OpenNowList({
         </>
       )}
     </section>
-  );
-}
-
-/**
- * Reinforcement learning, on every home: shown, never startable. Phones get one plain line
- * (what it covers is in the chooser and Settings), so the home stays under its height budget.
- */
-function RlComingSoonRow({ pythonNext, short = false }: { pythonNext?: TicketSummary; short?: boolean }) {
-  return (
-    <p
-      className={short ? "mt-3 text-sm text-slate-300" : "mt-4 rounded-lg border border-dashed border-rule px-4 py-2.5 text-sm text-slate-300"}
-      data-testid="rl-coming-soon"
-    >
-      <Icon name="pending" className="mr-1.5" />
-      <span className="font-semibold text-slate-100">Reinforcement learning, coming soon.</span> {!short && RL_BLURB}{" "}
-      {pythonNext && (
-        <Link href={`/ticket/${pythonNext.id}`} data-testid="rl-python-meanwhile" className="font-semibold whitespace-nowrap text-ink underline decoration-signal decoration-2 underline-offset-4">
-          Start with Python meanwhile
-        </Link>
-      )}
-    </p>
   );
 }
 

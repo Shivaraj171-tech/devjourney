@@ -78,6 +78,7 @@ steps:
 
   - id: quadratic
     title: "Why it's fast"
+    figure: newton-steps
     builds_on:
       - step: error
     body: |

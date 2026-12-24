@@ -68,6 +68,7 @@ steps:
 
   - id: multiplier
     title: "What it does to each direction"
+    figure: damping-gain
     builds_on:
       - step: cost
     body: |

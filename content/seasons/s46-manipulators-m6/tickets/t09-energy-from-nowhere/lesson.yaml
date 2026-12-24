@@ -103,6 +103,7 @@ steps:
     explain: "From 0.5 to 3.66, on a system that should keep it."
 - id: why
   title: "Where the extra energy comes from"
+  figure: euler-energy
   "builds_on":
   - step: euler
   body: |

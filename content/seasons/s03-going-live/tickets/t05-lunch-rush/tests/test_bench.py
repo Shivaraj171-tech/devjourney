@@ -31,7 +31,7 @@ class CountingList(list):
 
 
 def make_jobs(count):
-    return [Job(1000 + n, f"customer {n}", [1250]) for n in range(1, count + 1)]
+    return [Job(1000 + n, f"gripper {n}", [1250]) for n in range(1, count + 1)]
 
 
 def ids(jobs):

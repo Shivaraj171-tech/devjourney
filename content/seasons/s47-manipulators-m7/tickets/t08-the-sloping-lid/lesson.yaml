@@ -59,6 +59,7 @@ steps:
     explain: "8 / 400 m."
 - id: axes
   title: "Two stiffnesses, two directions"
+  figure: surface-stiffness
   "builds_on":
   - step: impedance
   body: |

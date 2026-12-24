@@ -23,7 +23,7 @@ steps:
   builds_on:
   - ticket: s01-t07
     fact: .upper() returns an ALL-CAPS copy
-  body: '`.strip()` removes spaces at both ends, `.lower()` and `.upper()` change case, `.startswith("+1")` checks the beginning, `.split(",")` cuts a string into a list, and `", ".join(parts)` glues a list back together. None of them change the original string: they return a new one.
+  body: '`.strip()` removes spaces at both ends, `.lower()` and `.upper()` change case, `.startswith("SN")` checks the beginning, `.split(",")` cuts a string into a list, and `", ".join(parts)` glues a list back together. None of them change the original string: they return a new one.
 
     '
   check:
@@ -45,11 +45,11 @@ steps:
 
     ```python
 
-    phone = "+1 555 010 2345"
+    serial = "SN 555 010 2345"
 
-    print(phone[-4:])   # 2345
+    print(serial[-4:])   # 2345
 
-    print(phone[:-4])   # +1 555 010
+    print(serial[:-4])   # SN 555 010
 
     ```
 

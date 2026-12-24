@@ -20,4 +20,4 @@ questions:
   - 'No: catch TypeError too, so the tablet always shows some foam'
   - 'No: a TypeError means the operator typed the foam wrong'
   answer: 0
-  explain: 'Only the operator''s typing deserves a friendly message. A missing box weight means some of OUR code passed the wrong thing; hiding it as ''Foam: 0 g'' would ship rattling parcels for weeks before anyone noticed.'
+  explain: 'Only the operator''s typing deserves a friendly message. A missing box weight means some of OUR code passed the wrong thing; hiding it as ''Foam: 0 g'' would let boxes rattle in the gripper for weeks before anyone noticed.'

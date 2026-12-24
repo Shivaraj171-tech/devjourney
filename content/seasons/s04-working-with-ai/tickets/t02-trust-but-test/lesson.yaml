@@ -1,7 +1,7 @@
 # Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
 warmup:
   questions:
-  - prompt: An AI says "4500 g or more is heavy" but wrote `trip_g > 4500`. Which example shows it?
+  - prompt: An AI says "4500 g or more is heavy" but wrote `payload_g > 4500`. Which example shows it?
     choices:
     - Exactly 4500
     - '5000'
@@ -26,7 +26,7 @@ steps:
   body: 'When an AI writes a function for you, don''t ask "does this code look right?" Ask "does it do what the spec says?" Write tests from the *spec*, before you look closely at the code. Each rule in the spec becomes one or more examples with an expected answer.
 
 
-    It''s like checking a parcel against your packing list instead of the driver''s receipt.
+    It''s like checking an arm''s reach against the datasheet instead of against the program that moves it.
 
     '
   check:

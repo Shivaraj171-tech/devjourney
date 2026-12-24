@@ -1,8 +1,10 @@
 // Learning tracks (lib/game/tracks.ts): the chooser in the first-visit dialog, what
-// the home screen puts first per track, switching in Settings, reinforcement learning
-// shown but never startable, returning players never forced to choose, the track in
+// the home screen puts first per track, switching in Settings, every floor open to a
+// new visitor, returning players never forced to choose, the track in
 // a backup, and axe on every new screen (both themes, desktop and phone).
+import { existsSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
+import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { bountyTickets, PROGRESS_KEY, readProgress, seasonTickets, sideFloor, trackPageErrors, type TicketInfo, fillRestoreCode } from "./helpers";
 
@@ -72,8 +74,8 @@ test("first visit: the chooser is one radio group in the intro, keyboard first, 
   const group = dialog.getByRole("radiogroup", { name: "Where do you want to start?" });
   const radios = group.getByRole("radio");
   await expect(radios).toHaveCount(3);
-  await expect(radios.nth(0)).toHaveAccessibleName(/^Python coding/);
-  await expect(radios.nth(1)).toHaveAccessibleName(/^Robotics/);
+  await expect(radios.nth(0)).toHaveAccessibleName(/^Python for robot arms/);
+  await expect(radios.nth(1)).toHaveAccessibleName(/^Robot arms and their maths/);
   await expect(radios.nth(2)).toHaveAccessibleName(/^Mix freely/);
   // Python is the default; one Tab stop; the arrow keys move the choice.
   await expect(radios.nth(0)).toHaveAttribute("aria-checked", "true");
@@ -97,7 +99,7 @@ test("first visit: the chooser is one radio group in the intro, keyboard first, 
   expect(errors).toEqual([]);
 });
 
-test("Esc closes the intro without choosing: the home is the Python story with a quiet link", async ({ page }) => {
+test("Esc closes the intro without choosing: the home starts with Python and a quiet link", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByTestId("onboarding")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -109,26 +111,22 @@ test("Esc closes the intro without choosing: the home is the Python story with a
   await expect(page.getByTestId("track-link")).toHaveText("Choose a track");
 });
 
-test("reinforcement learning is shown as Coming soon and can't be started; Python meanwhile can", async ({ page }) => {
-  await page.goto("/");
-  const dialog = page.getByTestId("onboarding");
-  const rl = dialog.getByTestId("track-rl");
-  await expect(rl).toContainText("Reinforcement learning");
-  await expect(rl).toContainText("Coming soon");
-  // Not a radio, not a link to a ticket, no date.
-  await expect(dialog.getByRole("radio", { name: /Reinforcement/ })).toHaveCount(0);
-  await expect(rl.locator("a")).toHaveCount(0);
-  await expect(rl).not.toContainText(/\b20\d\d\b|January|spring|summer|autumn|winter/i);
-  await rl.getByRole("button", { name: "Start with Python meanwhile" }).click();
-  await expect(dialog).toHaveCount(0);
-  expect((await readProgress(page)).track).toBe("python");
-
-  // On the home: the same honest row, on every track.
-  await expect(page.getByTestId("rl-coming-soon")).toContainText("Reinforcement learning, coming soon.");
-  await expect(page.getByTestId("rl-coming-soon").locator("a")).toHaveCount(0); // already on Python
-  await seed(page, [], { track: "robotics" });
-  const meanwhile = page.getByTestId("rl-python-meanwhile");
-  await expect(meanwhile).toHaveAttribute("href", new RegExp(`/ticket/${season1[0].id}/?$`));
+test("every floor and ticket is open to a brand new visitor, on every track", async ({ page }) => {
+  for (const track of ["python", "robotics", "mix"]) {
+    await seed(page, [], { track });
+    await expect(page.locator('main [data-state="locked"]')).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText(/coming soon|not open yet|locked|opens (after|when)/i);
+  }
+  // The last ticket of a floor is the one that would be locked first.
+  const floors = readdirSync(join(__dirname, "../content/seasons")).filter((slug) => existsSync(join(__dirname, "../content/seasons", slug, "season.yaml")));
+  expect(floors.length).toBeGreaterThan(15);
+  for (const slug of floors) {
+    const last = (slug.startsWith("s0") || slug === "s99-final" ? seasonTickets(slug) : slug.startsWith("s50") ? bounties : sideFloor(slug).tickets).at(-1)!;
+    await page.goto(`/ticket/${last.id}/`);
+    await expect(page.locator("main h1").first(), last.id).toBeVisible();
+    await expect(page.getByTestId("locked-reason"), last.id).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: /locked/i }), last.id).toHaveCount(0);
+  }
 });
 
 test("a returning player is never prompted: no dialog, only the quiet link, and the Python layout", async ({ page }) => {
@@ -218,22 +216,22 @@ test("switching the track in Settings keeps every bit of progress and only reord
   await page.goto("/settings/");
   const section = page.getByTestId("track-section");
   const group = section.getByRole("radiogroup", { name: "Track" });
-  await expect(group.getByRole("radio", { name: /^Python coding/ })).toHaveAttribute("aria-checked", "true");
+  await expect(group.getByRole("radio", { name: /^Python for robot arms/ })).toHaveAttribute("aria-checked", "true");
   await group.getByRole("radio", { name: /^Mix freely/ }).click();
-  await expect(section.getByTestId("track-saved")).toHaveText("Saved. The home screen now puts every open track side by side.");
+  await expect(section.getByTestId("track-saved")).toHaveText("Saved. The home screen now puts every floor side by side.");
   await page.keyboard.press("ArrowUp"); // keyboard works here too: Mix -> Robotics
-  await expect(group.getByRole("radio", { name: /^Robotics/ })).toHaveAttribute("aria-checked", "true");
-  await expect(section.getByTestId("track-saved")).toHaveText("Saved. The home screen now puts Robotics first.");
+  await expect(group.getByRole("radio", { name: /^Robot arms and their maths/ })).toHaveAttribute("aria-checked", "true");
+  await expect(section.getByTestId("track-saved")).toHaveText("Saved. The home screen now puts Robot arms first.");
   const after = await readProgress(page);
   expect(after.track).toBe("robotics");
   expect(after.tickets).toEqual(before.tickets);
   await page.goto("/");
   expect(await sectionOrder(page)).toEqual(["robotics-title", "building-title", "side-floors-title"]);
   await expect(page.getByTestId("robotics-floors").getByTestId(`lab-room-${lab.tickets[0].id}`)).toHaveAttribute("data-state", "done");
-  // RL in Settings: shown, never a choice.
+  // Settings: the same three starting points, and nothing marked as still to come.
   await page.goto("/settings/");
   await expect(page.getByTestId("track-section").getByRole("radio")).toHaveCount(3);
-  await expect(page.getByTestId("track-section").getByTestId("track-rl")).toContainText("Coming soon");
+  await expect(page.getByTestId("track-section")).not.toContainText(/coming soon/i);
 });
 
 test("a backup code carries the track: reset, restore, the same track", async ({ page }) => {
@@ -256,7 +254,7 @@ test("a backup code carries the track: reset, restore, the same track", async ({
 test.describe("phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-  test("python track: the bridge is one sentence under Side floors; robotics gives it a row first", async ({ page }) => {
+  test("python track: the bridge is one sentence under the arm floors; robotics gives it a row first", async ({ page }) => {
     test.skip(!bridge, "no Python bridge on this build");
     await seed(page, season1.slice(0, 2), { track: "python" });
     await expect(page.getByTestId("side-floor-s39")).toHaveCount(0);

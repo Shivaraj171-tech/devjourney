@@ -54,7 +54,7 @@ export default function TodayCard({ playerName, next, nextFloor, nextWhere, next
       </div>
 
       <div className="min-w-0 md:order-1 md:pt-2">
-        <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">Your day at Orbit Orders</h2>
+        <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">Your day with Grabby</h2>
         <ul className="mt-4 grid grid-cols-2 gap-x-5 gap-y-3 text-[15px] sm:grid-cols-1 sm:gap-y-2.5" aria-label="Your day">
           <Fact icon={<Icon name="flame" className={streak > 0 ? "text-orange-300" : "text-slate-300"} />} testId="today-streak">
             {streak > 0 ? `${streak}-day streak` : "No streak yet. Start one today"}
@@ -67,7 +67,7 @@ export default function TodayCard({ playerName, next, nextFloor, nextWhere, next
             ) : warmup === "done" ? (
               <>Warm-up done for today</>
             ) : (
-              <span className="font-normal text-slate-300">Warm-up opens after a few more tickets</span>
+              <span className="font-normal text-slate-300">Warm-ups start once you&apos;ve merged a few tickets</span>
             )}
           </Fact>
           <Fact icon={<Icon name={rank.icon} />} testId="today-rank">

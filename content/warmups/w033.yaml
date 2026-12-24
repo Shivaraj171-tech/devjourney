@@ -5,7 +5,7 @@ after: s03-t02
 code: |
   import json
 
-  saved = json.dumps({1001: "Sam"})
+  saved = json.dumps({1001: "suction"})
   loaded = json.loads(saved)
   print(1001 in loaded, "1001" in loaded)
 question: What does this print?

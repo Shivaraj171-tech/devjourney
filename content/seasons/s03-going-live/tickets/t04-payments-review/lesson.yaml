@@ -15,7 +15,7 @@ steps:
   builds_on:
   - ticket: s02-t05
     fact: reviewing a change
-  body: 'Security bugs aren''t crashes: the code "works", but someone can misuse it. Habit 1: anything a user, app or tablet sends can be changed, so the controller works out speeds and permissions itself. Think of a shop till: the cashier scans the price tag, they don''t ask the customer what the price is.
+  body: 'Security bugs aren''t crashes: the code "works", but someone can misuse it. Habit 1: anything a user, app or tablet sends can be changed, so the controller works out speeds and permissions itself. Think of a crane: it weighs the load itself, it doesn''t take a passer-by''s word for it.
 
 
     "The app already checks it" is not security. Anyone can skip your app and send requests to the controller directly.
@@ -46,23 +46,23 @@ steps:
   title: Never glue input into commands
   builds_on:
   - step: secrets
-  body: '*SQL* is the language programs use to ask a database questions: `SELECT * FROM jobs WHERE customer = ''Sam''` means "give me Sam''s jobs".
+  body: '*SQL* is the language programs use to ask a database questions: `SELECT * FROM jobs WHERE gripper = ''Suction''` means "give me the Suction jobs".
 
 
     ```python
 
     name = "x'' OR ''1''=''1"
 
-    print(f"WHERE customer = ''{name}''")  # WHERE customer = ''x'' OR ''1''=''1''
+    print(f"WHERE gripper = ''{name}''")  # WHERE gripper = ''x'' OR ''1''=''1''
 
     ```
 
 
-    The name ends the quotes early, so the query now matches *every* customer (*SQL injection*). The safe way is a placeholder, like `WHERE customer = ?`, with the name passed separately so it is always treated as data.
+    The name ends the quotes early, so the query now matches *every* gripper (*SQL injection*). The safe way is a placeholder, like `WHERE gripper = ?`, with the name passed separately so it is always treated as data.
 
     '
   check:
-    prompt: How do you put a customer's name into a SQL query safely?
+    prompt: How do you put a gripper's name into a SQL query safely?
     choices:
     - A placeholder `?`, with the name passed separately
     - An f-string

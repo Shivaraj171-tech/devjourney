@@ -37,6 +37,7 @@ steps:
     explain: "The ropes go slack: they can't push."
 - id: closure
   title: "Positive amounts only"
+  figure: push-every-way
   "builds_on":
   - step: tent
   body: |
