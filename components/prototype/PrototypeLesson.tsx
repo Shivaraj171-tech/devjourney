@@ -6,6 +6,7 @@
 // Hosts can fix the step order with ?order=touch|read; ?tester=1 opens Recall early.
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Arm2RExplorer, { type Arm2RGoal } from "@/components/Arm2RExplorer";
 import CodeEditor from "@/components/CodeEditor";
 import FkMathExplainer from "@/components/prototype/FkMathExplainer";
@@ -563,7 +564,14 @@ function Code({ lesson, session, log, code, setCode }: StepProps & { code: CodeS
         File: <code>{lesson.code.file}</code>. The checks draw Grabby where your code puts it, next to where it should be.
       </p>
       <div className="mt-3 h-80 overflow-hidden rounded-lg border border-rule">
-        <CodeEditor path={`proto/${task}/${lesson.code.file}`} value={code[task]} readOnly={false} onChange={(v) => setCode((c) => ({ ...c, [task]: v }))} onRun={run} />
+        <CodeEditor
+          path={`proto/${task}/${lesson.code.file}`}
+          value={code[task]}
+          readOnly={false}
+          // Render at once: the editor writes `value` back into itself, so a late render erases newer letters.
+          onChange={(v) => flushSync(() => setCode((c) => ({ ...c, [task]: v })))}
+          onRun={run}
+        />
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button type="button" className={btnMain} onClick={run} disabled={python !== "ready" || running} data-testid="proto-run">

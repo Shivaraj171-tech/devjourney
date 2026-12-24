@@ -13,13 +13,21 @@ type MonacoWindow = Window & { monaco?: { editor: { getModels(): { getValue(): s
 const models = (page: Page) => page.evaluate(() => (window as MonacoWindow).monaco?.editor.getModels().map((m) => m.getValue()) ?? []);
 
 async function typeCode(page: Page, code: string) {
-  await expect.poll(async () => (await models(page)).length).toBeGreaterThan(0);
-  await page.evaluate((c) => (window as MonacoWindow).monaco!.editor.getModels()[0].setValue(c), code);
+  await page.locator(".monaco-editor .view-lines").first().click();
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.type(code);
+  await expect.poll(() => models(page)).toContain(code);
 }
+
+test("a ticket: fast typing never drops a letter", async ({ page }) => {
+  await page.goto(ticketUrl("s45-t01"));
+  await typeCode(page, `# ${"the quick brown fox jumps over the lazy dog ".repeat(4)}end`);
+});
 
 test("Level 1: the code survives a reload, a backup and a reset", async ({ page }) => {
   const errors = trackPageErrors(page);
   await startLevel1(page);
+  await typeCode(page, `# ${"the quick brown fox ".repeat(8)}`);
   await typeCode(page, "# my own code\n");
   await page.reload();
   await expect.poll(() => models(page)).toContain("# my own code\n");
