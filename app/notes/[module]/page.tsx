@@ -1,3 +1,4 @@
+import ReportMistake from "@/components/ReportMistake";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -93,6 +94,10 @@ export default async function ModuleNotesPage({ params }: Props) {
           ))}
         </ul>
       </section>
+
+      <div className="mt-10">
+        <ReportMistake page={`/notes/${n.id}/`} />
+      </div>
 
       <nav aria-label="Other modules" className="mt-10 flex flex-wrap justify-between gap-3 border-t border-rule pt-4 text-sm print:hidden">
         {prev ? <Link href={`/notes/${prev.id}/`} className={link}>Previous: {prev.title}</Link> : <span />}

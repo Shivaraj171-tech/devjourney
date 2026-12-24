@@ -4,7 +4,7 @@ Thank you for helping people learn. Fixes to a confusing sentence are as welcome
 
 ## Report a problem
 
-Open an issue with the page address, what you did, what you expected and what happened. For a maths or robotics error, add the calculation or a source that shows it.
+Every lesson and every notes page ends with a "Report a mistake" link that opens the right form. Or open an issue yourself, with the page address, what you did, what you expected and what happened. For a maths or robotics error, add the calculation or a source that shows it.
 
 ## Set up
 

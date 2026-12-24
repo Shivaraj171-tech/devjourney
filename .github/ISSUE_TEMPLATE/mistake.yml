@@ -1,0 +1,28 @@
+name: Something is wrong
+description: A mistake in a lesson, a test that isn't fair, or a page that doesn't work.
+labels: [bug]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Which page?
+      description: The end of the address is enough, for example /ticket/s41-t03/. The link on the site fills it in.
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong?
+      description: Copy the sentence or the number, or say what you did and what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What should it be?
+      description: For maths and robotics, add the calculation or a source if you have one. Leave it empty if you aren't sure.
+  - type: input
+    id: device
+    attributes:
+      label: Your browser and device
+      description: Only needed when a page doesn't work.
