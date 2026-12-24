@@ -235,7 +235,12 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
   // Phone, python track: the two starter floors (the bridge and the maths) share one sentence
   // under "Side floors", not rows of their own, so the home stays under its 4,600 px budget. Robotics shows it in its own section.
   const inlineLabs = compact && track === "python" && bridge ? labs.filter((l) => l.id === bridge.id || l.id === MATHS_FLOOR_ID) : [];
-  const sideLabs = track === "robotics" ? [] : labs.filter((l) => !inlineLabs.includes(l));
+  // Same place: of the Manipulators modules only those begun and the next one have a row. The rest
+  // are one link to the robot arms road, so a new module doesn't make the phone home longer.
+  const modules = labs.filter((l) => l.id !== "s40" && l.lab.requires.length > 0);
+  const nextModule = modules.find((l) => l.rooms.every((r) => r.state !== "done"));
+  const foldedModules = inlineLabs.length > 0 ? modules.filter((l) => l !== nextModule && l.rooms.every((r) => r.state !== "done")) : [];
+  const sideLabs = track === "robotics" ? [] : labs.filter((l) => !inlineLabs.includes(l) && !(returning && foldedModules.includes(l)));
   // Robotics track: the first open robotics floor with work left starts unfolded, started or not.
   const unfoldedLab = track === "robotics" ? roboticsLabs.find((l) => l.labOpen && l.workLeft)?.id : labs.find((l) => l.candidate)?.lab.id;
   const storyLane: Lane = {
@@ -372,6 +377,15 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
       {returning ? (
         <div className="mt-4 space-y-6">
           {sideLabs.length > 0 && <div className="divide-y divide-rule overflow-hidden rounded-xl border border-rule">{sideLabs.map(labBoard)}</div>}
+          {foldedModules.length > 0 && (
+            <p className="text-slate-300">
+              {foldedModules.length} more modules are open on{" "}
+              <Link href="/robot-arms/" data-testid="more-modules" className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4">
+                the robot arms road
+              </Link>
+              .
+            </p>
+          )}
           <BugBounty
             bounties={bounties}
             isSolved={isSolved}

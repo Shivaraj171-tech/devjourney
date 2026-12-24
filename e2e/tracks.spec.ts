@@ -261,6 +261,10 @@ test.describe("phone", () => {
     await expect(page.getByTestId("side-floor-s39")).toHaveCount(0);
     await expect(page.getByTestId("bridge-inline")).toHaveAttribute("href", new RegExp(`/ticket/${bridge!.tickets[0].id}/?$`));
     await expect(page.getByTestId("side-floors")).toContainText("Start with Python for Robotics (0 of 6 merged) or Maths for robot arms (0 of 8 merged).");
+    // Only the next module has a row; the others are on the road page.
+    await expect(page.getByTestId("side-floor-s41")).toHaveCount(1);
+    await expect(page.getByTestId("side-floor-s42")).toHaveCount(0);
+    await expect(page.getByTestId("more-modules")).toHaveAttribute("href", /\/robot-arms\/$/);
     await expect(page.getByTestId("inline-s38")).toHaveAttribute("href", /\/ticket\/s38-t01\/?$/);
     await seed(page, season1.slice(0, 2), { track: "robotics" });
     await expect(page.getByTestId("robotics-floors").locator('[data-testid^="side-floor-"]').first()).toHaveAttribute("data-testid", "side-floor-s39");
