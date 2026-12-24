@@ -81,3 +81,13 @@ for (const scheme of ["dark", "light"] as const) {
     expect(errors).toEqual([]);
   });
 }
+
+test("a lesson and a notes page end with a link to report a mistake, with the page filled in", async ({ page }) => {
+  for (const path of ["/ticket/s41-t01/#lesson", "/notes/m1/"]) {
+    await page.goto(path);
+    const href = await page.getByTestId("report-mistake").getAttribute("href");
+    const url = new URL(href!);
+    expect(url.pathname).toMatch(/\/issues\/new$/);
+    expect(url.searchParams.get("page")).toBe(path.replace("#lesson", ""));
+  }
+});

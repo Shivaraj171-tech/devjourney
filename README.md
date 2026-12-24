@@ -58,6 +58,7 @@ No accounts, no setup: Python runs in your browser (Pyodide), and progress is sa
 
 - **Live figures** (`lib/figures/`, `components/figures/LessonFigure.tsx`): 35 pictures inside the Manipulators lessons that the learner moves with sliders or plays, each with one thing to try, its numbers in words, and what to notice. A lesson step shows one with `figure: <id>` in lesson.yaml. A figure is a pure function from its sliders to shapes, so `lib/__tests__/figures.test.ts` checks its numbers against the lessons' worked examples. Nothing moves until Play is pressed.
 
+- **Report a mistake**: every lesson and notes page ends with a link (`components/ReportMistake.tsx`) to a GitHub form in `.github/ISSUE_TEMPLATE/`, with the page filled in. It sends nothing else.
 - **Finish the robot arm course** (`/robot-arms/finish/`): an exam with two questions per module (`content/assessment/arms-exam.yaml`; each has a `check` that recomputes its answer, run by `scripts/tests/test_arms_exam.py`), two projects from an empty file (`whole-job`, `past-the-posts`) and a printable certificate. Logic in `lib/arms/finish.ts`, saved in `progress.arms`. Every finished project gives 200 XP. Arm tickets also unlock warm-ups (`content/warmups/w052` on) and have their own list in the skill tree.
 
 - **Notes** (`/notes/`): one page per Manipulators module, made from the module's own summary lesson, its live figures, and links to free courses (`content/notes/reading.yaml`, with what each says about reuse). Links only: nothing is copied from them. Prints cleanly.

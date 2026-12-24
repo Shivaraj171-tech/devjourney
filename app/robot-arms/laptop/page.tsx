@@ -4,13 +4,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { parseLabs } from "@/lib/arms/labs";
 import { ROAD } from "@/lib/arms/road";
+import { REPO } from "@/lib/repo";
 
 export const metadata: Metadata = {
   title: "Robot arms on your own laptop · DevJourney",
   description: "28 labs with numpy and the MuJoCo physics simulator, and the way from there to ROS 2 and a real arm.",
 };
 
-const REPO = "https://github.com/Shivaraj171-tech/devjourney";
 const link = "text-ink underline underline-offset-4";
 
 function Code({ children, label }: { children: string; label: string }) {

@@ -1,0 +1,11 @@
+name: An idea
+description: A topic that is missing, or something that would make learning easier.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help you?
+      description: What were you trying to learn or do, and where did you get stuck?
+    validations:
+      required: true

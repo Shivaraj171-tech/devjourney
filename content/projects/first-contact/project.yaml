@@ -1,0 +1,32 @@
+id: first-contact
+stop: m11
+title: "First contact"
+goal: "Drive an arm you have never seen, from nothing but its file and its messages."
+minutes: 90
+file: talk.py
+needs: "Module 11."
+story: >
+  A new arm arrives with a robot file and a cable. `robot.py` plays its driver. It reports the joints
+  by name, takes moves, and refuses or aborts whatever a real controller wouldn't like. Your program reads the file, finds the
+  hand, plans slow moves and sends them one by one. It has to work for arms of any size, and it has to notice when the cable comes loose.
+steps:
+  - title: "Read the arm's file"
+    checks: [test_read_finds_the_moving_joints, test_read_fills_in_defaults]
+    body: |
+      Write `read(text)`. It returns a list with one dict per joint that isn't `fixed`, in the order of the file: `name`, `xyz`, `rpy`, `axis` (three numbers each), `lower`, `upper` and `velocity`. Remember the defaults for what is left out.
+  - title: "Where is the hand?"
+    checks: [test_hand_at_zero, test_hand_with_bent_joints]
+    body: |
+      Write `hand(joints, message)`. It takes what `read` returned and a `JointState`, and gives the `(x, y, z)` of the last joint's frame in the base frame. `robot.py` has `origin`, `turn` and `mul`.
+  - title: "Plan one move"
+    checks: [test_plan_starts_where_the_arm_is, test_plan_keeps_the_speed]
+    body: |
+      Write `plan(joints, message, goal, percent)`. `goal` is a dict from joint name to angle. It returns a `JointTrajectory` from the pose in the message to the goal, starting and ending at rest. No joint may go faster than `percent` of its limit, and the move shouldn't be much slower than that either. Between two points the driver drives a cubic. A goal outside a joint's range gives `None`.
+  - title: "Run them all"
+    checks: [test_run_all_goals, test_run_stops_at_a_bad_goal, test_run_notices_the_loose_cable]
+    body: |
+      Write `run(text, driver, goals, percent)`. It plans each move from the newest state, sends it and waits for its result, calling `driver.wait()` to let time pass. It returns `"done"`, or `"goal 2 out of range"`, `"goal 2 rejected"` or `"goal 2 aborted"`, counted from 1. When the state is older than 0.1 s it calls `driver.cancel()` and returns `"no news"`.
+hints:
+  - "The message lists the joints in its own order. Turn it into a dict from name to angle first, in `hand` and in `plan`."
+  - "A cubic from rest to rest peaks at 1.5 · distance / T. Work out the T each joint needs and take the longest. If nothing has to move, a short time such as 0.2 s will do."
+  - "In `run`, look at the age of the state in every round of the waiting loop, and not only before you send."

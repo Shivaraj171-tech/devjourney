@@ -34,7 +34,7 @@ class ProjectTests(unittest.TestCase):
     def test_there_is_a_project_for_every_module(self):
         stops = {yaml.safe_load((d / "project.yaml").read_text())["stop"] for d in FOLDERS}
         self.assertLessEqual(stops, STOPS)
-        self.assertLessEqual({f"m{i}" for i in range(1, 11)}, stops)
+        self.assertLessEqual({f"m{i}" for i in range(1, 12)}, stops)
 
     def test_shape(self):
         for d in FOLDERS:

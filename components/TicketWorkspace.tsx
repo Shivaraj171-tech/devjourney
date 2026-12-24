@@ -26,6 +26,7 @@ import IncidentPanel, { IncidentLogs, LogsChip } from "./IncidentPanel";
 import LabViewer from "./LabViewer";
 import Markdown from "./Markdown";
 import Quiz from "./Quiz";
+import ReportMistake from "./ReportMistake";
 import SteppedLesson from "./SteppedLesson";
 import ReviewPanel from "./ReviewPanel";
 import SolvedModal from "./SolvedModal";
@@ -1162,6 +1163,7 @@ function Lesson({ ticket, concept, newConcept, deep, defaultOpen = false }: { ti
                 : "New concept for this ticket. Free to read, no XP cost."}
           </p>
           {ticket.steppedLesson ? <SteppedLesson ticketId={ticket.id} lesson={ticket.steppedLesson} onePage={concept} /> : <Markdown text={concept} />}
+          <ReportMistake page={`/ticket/${ticket.id}/`} />
         </div>
       )}
     </section>
