@@ -1,0 +1,15 @@
+2026-12-23 14:20:11 INFO  deploy   ctrl: tune.py "same gains for every joint, simpler" (author: Byte)
+2026-12-23 14:20:52 INFO  tests    tune: bench simulator, tick = 1 ms, move of 0.8 s, on its pose. Passed
+2026-12-23 19:05:30 INFO  cell-3   controller loaded, tick = 4 ms, torque limits 60 / 60 / 30 N m
+2026-12-23 19:05:30 DEBUG cell-3   inertia at the pose  J = 0.358 / 0.436 / 0.0365 kg m^2
+2026-12-23 19:05:30 DEBUG cell-3   gains  kp = 174.5 / 174.5 / 174.5   kd = 17.45 / 17.45 / 17.45
+2026-12-23 19:05:31 INFO  cell-3   move started
+2026-12-23 19:05:31 DEBUG cell-3   t = 0.240 s  elbow speed -2.9 rad/s  elbow torque  30.0 N m
+2026-12-23 19:05:31 DEBUG cell-3   t = 0.244 s  elbow speed  2.9 rad/s  elbow torque -30.0 N m
+2026-12-23 19:05:31 DEBUG cell-3   t = 0.248 s  elbow speed -3.6 rad/s  elbow torque  30.0 N m
+2026-12-23 19:05:31 DEBUG cell-3   t = 0.252 s  elbow speed  2.4 rad/s  elbow torque -24.9 N m
+2026-12-23 19:05:31 DEBUG cell-3   t = 0.256 s  elbow speed -3.1 rad/s  elbow torque  30.0 N m
+2026-12-23 19:05:32 WARN  cell-3   t = 0.800 s  0.122 rad from the pose, elbow still moving at 2.9 rad/s
+2026-12-23 19:05:32 WARN  guard    elbow torque changed direction 49 times in the last 0.2 s
+2026-12-23 19:05:32 ERROR guard    vibration limit exceeded on joint 3. Cell 3 STOPPED
+2026-12-23 19:05:33 WARN  alerts   packing line blocked, paging on-call developer

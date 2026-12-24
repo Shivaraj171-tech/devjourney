@@ -1,0 +1,16 @@
+suggestion:
+  file: "ctrl/pid.py"
+  find: |2
+                total[j] += e * dt
+  replace: |2
+                if wanted == given:
+                    total[j] = e * dt
+  correct: false
+  why:
+    choices:
+    - "Reject: it no longer adds up. The sum is replaced each time, so nothing is left to carry the box."
+    - "Accept: the sum now only changes while the motor has room, and that is what stops the windup."
+    - "Reject: the sum should also run while the motor is at its limit, or else the arm would never leave the start."
+    answer: 0
+  says: "Only integrate while the motor isn't saturated. Fixes the windup."
+  explain: "The condition is a good idea. The line under it isn't what it says: = where += was. The sum is now the error of the last tick times 2 ms, which is close to nothing. The overshoot is gone, and so is the integral action. The arm hangs low with the box, as before."

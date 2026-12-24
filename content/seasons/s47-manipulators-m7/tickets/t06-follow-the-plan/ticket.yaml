@@ -1,0 +1,10 @@
+id: s47-t06
+title: "Always a little late"
+type: bug
+level: senior
+track: robotics
+concepts: [inverse-dynamics, computed-torque]
+"new_concept": computed-torque
+"estimated_minutes": 30
+"tests_visible": true
+"files_editable": ["ctrl/computed.py"]

@@ -1,0 +1,18 @@
+predict:
+- code: |
+    total = 0
+    for e in (3, 2, 1, 0, -1):
+        wanted = 4 * e + total
+        given = min(wanted, 8)
+        if wanted == given:
+            total += e
+        print(given, end=" ")
+    print(total)
+  question: "The torque is limited to 8 and the sum waits at the limit. What does it print?"
+  answer: "8 8 6 3 -1 2"
+  choices:
+  - "8 8 6 3 -1 2"
+  - "8 8 8 6 2 5"
+  - "12 8 6 3 -1 2"
+  - "8 8 4 0 -4 0"
+  explain: "At e = 3 the wanted 12 is cut to 8 and the sum waits. At e = 2 the wanted torque is exactly 8, so the 2 is added. On the goal, e = 0, the sum of 3 is all that pushes. Then a negative error takes 1 away again. Without waiting, the sum would have been 3 larger all the way."

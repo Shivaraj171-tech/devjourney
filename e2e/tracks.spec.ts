@@ -199,7 +199,7 @@ test("mix track: Open now lists each floor's suggested ticket and every ready bo
   const s1 = new Set(season1.map((t) => t.id));
   const openBounties = bounties.filter((b) => !b.requires || s1.has(b.requires));
   // Season 1 done: the bridge moves to the end of the robotics floors.
-  const modules = ["s42-manipulators-m2", "s43-manipulators-m3", "s44-manipulators-m4", "s45-manipulators-m5", "s46-manipulators-m6"].map((slug) => sideFloor(slug).tickets[0].id);
+  const modules = ["s42-manipulators-m2", "s43-manipulators-m3", "s44-manipulators-m4", "s45-manipulators-m5", "s46-manipulators-m6", "s47-manipulators-m7"].map((slug) => sideFloor(slug).tickets[0].id);
   const expected = [season2[0].id, lab.tickets[0].id, m1.tickets[0].id, ...modules, exam.tickets[0].id, ...(bridge ? [bridge.tickets[0].id] : []), ...openBounties.map((b) => b.id)];
   const rows = list.locator('a[data-testid^="open-now-"]');
   await expect(rows).toHaveCount(expected.length);

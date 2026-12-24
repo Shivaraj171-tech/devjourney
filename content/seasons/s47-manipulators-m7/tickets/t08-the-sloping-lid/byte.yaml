@@ -1,0 +1,16 @@
+suggestion:
+  file: "ctrl/impedance.py"
+  find: |2
+        return [[k_along, 0.0], [0.0, k_into]]
+  replace: |2
+        R = surface_axes(angle)
+        return matmul(matmul(R, [[k_along, 0.0], [0.0, k_into]]), transpose(R))
+  correct: true
+  why:
+    choices:
+    - "Accept: into the lid's axes, scale there, and back. For a flat lid R is the identity and nothing changes."
+    - "Reject: rotating a matrix takes one R, so this turns the stiffness by twice the angle, 60 degrees."
+    - "Accept: the rotation makes the arm equally stiff in both directions, so the lid's slope no longer matters."
+    answer: 0
+  says: "The stiffness was in table axes. I turn it to the lid with R K Rᵀ."
+  explain: "Right. The push now stays between 9.3 and 10.2 N while the label is rubbed on, and the label is never more than about 5 mm off. A vector takes one R. A matrix takes one on each side: Rᵀ for the error that goes in, R for the force that comes out."

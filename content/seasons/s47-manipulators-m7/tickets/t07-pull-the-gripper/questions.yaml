@@ -1,0 +1,29 @@
+questions:
+- prompt: "The gripper is on the target, at rest. Which torques does the controller give?"
+  choices:
+  - "Only g(q)"
+  - "Zero"
+  - "Jᵀ kp"
+  answer: 0
+  explain: "F is zero, and the arm still has a weight."
+- prompt: "You use J⁻¹ F for the torques. What is the unit of the result?"
+  choices:
+  - "N/m, so it can't be a torque"
+  - "N m, the same as with the transpose"
+  - "N"
+  answer: 0
+  explain: "J has metres in it. Dividing by a length instead of multiplying gives the wrong unit."
+- prompt: "Why does the damper use v = J qdot and not the joint speeds directly?"
+  choices:
+  - "The damping should act on the gripper, in N s/m"
+  - "Joint speeds can't be measured while the arm moves"
+  - "J is needed to cancel the gravity torque"
+  answer: 0
+  explain: "The spring acts on the gripper, so its damper does too."
+- prompt: "The target jumps 1 m further away, with kp = 200 N/m. What should worry you?"
+  choices:
+  - "The pull jumps by 200 N"
+  - "The Jacobian becomes singular"
+  - "The arm forgets its weight"
+  answer: 0
+  explain: "Limit F, or move the target along a planned line."

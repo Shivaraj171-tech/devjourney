@@ -1,0 +1,10 @@
+suggestion:
+  file: "ctrl/droop.py"
+  find: |2
+        return [goal + g / k for goal, g, k in zip(q_goal, gravity_torques(q_goal), kp)]
+  replace: |2
+        return [goal - g / k for goal, g, k in zip(q_goal, gravity_torques(q_goal), kp)]
+  correct: true
+  partial: true
+  says: "Gravity pulls down, so the arm ends up below the goal. Minus."
+  explain: "Right about the sign, and the prediction moves to 0.340 rad. The arm rests at 0.323. The code still asks how heavy the arm is at the goal, and it never gets to the goal. Lower down the arm reaches further out and weighs more on the shoulder."

@@ -1,0 +1,29 @@
+questions:
+- prompt: "Why can a robot with gravity compensation use soft springs?"
+  choices:
+  - "They no longer carry the weight"
+  - "Soft springs react faster"
+  - "Its motors get stronger"
+  answer: 0
+  explain: "The springs only do the moving."
+- prompt: "The model says 2.0 kg for a link that weighs 2.4 kg. What does the arm do on PD with gravity compensation?"
+  choices:
+  - "It still sags, but less than without"
+  - "It ends exactly on the goal, since PD corrects it"
+  - "It rises above the goal"
+  answer: 0
+  explain: "The part of the weight the model misses is left to the springs."
+- prompt: "Gravity compensation is added, kd is set to 0. The arm moves to its goal and..."
+  choices:
+  - "swings around it without settling"
+  - "stops there at once"
+  - "sags below it"
+  answer: 0
+  explain: "A spring with no damper keeps its energy."
+- prompt: "Which quantity does the controller need at every tick for the g(q) term?"
+  choices:
+  - "The measured joint angles"
+  - "The measured joint speeds"
+  - "The planned accelerations"
+  answer: 0
+  explain: "Gravity depends on the pose alone."

@@ -1,0 +1,29 @@
+questions:
+- prompt: "In the log only the elbow shakes. Which fact explains it best?"
+  choices:
+  - "It has the smallest inertia"
+  - "It is the last joint in the chain"
+  - "It has the smallest torque limit of the three"
+  answer: 0
+  explain: "The same kd takes a much larger share of its speed."
+- prompt: "The team doubles the loop rate and changes nothing else. The share kd dt / J..."
+  choices:
+  - halves
+  - doubles
+  - "stays the same"
+  answer: 0
+  explain: "dt is half as long."
+- prompt: "Why does the torque limit not stop the shaking?"
+  choices:
+  - "It caps the torque and leaves the flipping"
+  - "It makes the joint lighter"
+  - "It only acts on the shoulder"
+  answer: 0
+  explain: "The motor goes from +30 to -30 N m and back."
+- prompt: "Two joints with J = 0.4 and J = 0.04 should answer equally fast and equally well damped. Their gains..."
+  choices:
+  - "differ by a factor of 10"
+  - "are equal"
+  - "differ by a factor of 100"
+  answer: 0
+  explain: "kp and kd both have one factor of J."

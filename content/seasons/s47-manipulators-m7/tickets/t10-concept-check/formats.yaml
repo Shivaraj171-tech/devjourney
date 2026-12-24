@@ -1,0 +1,31 @@
+predict:
+- code: |
+    def tau(e, v, weight, total=0, kp=20, kd=2, ki=5):
+        return kp * e - kd * v + weight + ki * total
+    print(tau(0, 0, 0), tau(0, 0, 7), tau(1, 5, 7), tau(0, 0, 7, total=2))
+  question: "One controller, four moments. The last two have speed, then a sum that has learned something. What does it print?"
+  answer: "0 7 17 17"
+  choices:
+  - "0 7 17 17"
+  - "0 0 10 10"
+  - "0 7 37 17"
+  - "20 27 17 37"
+  explain: "On the goal only the weight and the sum push. In the third case the spring gives 20, the damper takes 10, and the weight adds 7."
+parsons:
+- goal: "Write `guarded(total, e, wanted, limit, dt)`: return the torque the motor gives and the new sum, with a windup guard. Byte added a line that adds in every case."
+  lines:
+  - "def guarded(total, e, wanted, limit, dt):"
+  - "    given = max(-limit, min(limit, wanted))"
+  - "    stuck = given != wanted and e * wanted > 0"
+  - "    if not stuck:"
+  - "        total = total + e * dt"
+  - "    return given, total"
+  distractors:
+  - line: "    total = total + e * dt"
+    replaces: 4
+    explain: "Without the indent it runs in every case, also while the motor is at its limit."
+  check: |
+    assert guarded(1.0, 2.0, 50.0, 30.0, 0.5) == (30.0, 1.0)
+    assert guarded(1.0, 2.0, 20.0, 30.0, 0.5) == (20.0, 2.0)
+    assert guarded(1.0, -2.0, 50.0, 30.0, 0.5) == (30.0, 0.0)
+  explain: "The third check is the case people forget: at the limit, but past the goal, the sum may shrink."

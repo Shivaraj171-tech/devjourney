@@ -1,0 +1,15 @@
+suggestion:
+  file: "ctrl/energy.py"
+  find: |2
+        springs = sum(k * (goal - x) ** 2 for k, goal, x in zip(kp, q_goal, q))
+  replace: |2
+        springs = sum(0.5 * k * (goal - x) ** 2 for k, goal, x in zip(kp, q_goal, q))
+  correct: true
+  why:
+    choices:
+    - "Accept: with the half, what the springs lose is what the arm gains, minus what the dampers take."
+    - "Accept: halving the spring part makes the sum smaller, so it stays under the alarm level."
+    - "Reject: any positive factor will do, since both versions are zero only at the goal."
+    answer: 0
+  says: "Energy in a spring is one half k x squared. I left out the half."
+  explain: "Right. The rate of change now matches the dampers' power to within the step size, and the healthy arm runs through with no alarm. The third answer sounds sensible, since both versions are zero only at the goal. The false alarm shows why it isn't enough: V must also never climb."

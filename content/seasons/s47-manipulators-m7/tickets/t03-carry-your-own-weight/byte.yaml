@@ -1,0 +1,15 @@
+suggestion:
+  file: "ctrl/gravity_comp.py"
+  find: |2
+        hold = gravity_torques(q_start)
+  replace: |2
+        hold = gravity_torques(q_goal)
+  correct: false
+  why:
+    choices:
+    - "Reject: on the goal it is right, anywhere else the arm still doesn't float."
+    - "Accept: the arm only has to stand still at the goal, so the holding torque for that pose is the one that counts."
+    - "Reject: adding gravity to PD is wrong in any form, because the springs already carry the arm."
+    answer: 0
+  says: "We want it to hold at the goal, so compensate the weight at the goal."
+  explain: "This one is tempting, because every move now lands on its goal. It even has a name: PD with desired gravity compensation, and with stiff enough springs it is a sound controller. But in float mode, or whenever a hand holds the arm away from its goal, the torque belongs to a pose the arm isn't in, and it drifts off."

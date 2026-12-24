@@ -1,0 +1,29 @@
+questions:
+- prompt: "Why don't kp and kd contain an inertia here?"
+  choices:
+  - "They act on accelerations, and M(q) comes afterwards"
+  - "The arm's inertia is small enough to ignore"
+  - "The feedforward term already holds it"
+  answer: 0
+  explain: "kp = wn² has the unit 1/s²."
+- prompt: "You set kp = kd = 0, the model is perfect and the arm starts on the plan. What happens in simulation?"
+  choices:
+  - "It follows the plan"
+  - "It falls"
+  - "It stays where it is"
+  answer: 0
+  explain: "Feedforward alone does it. On a real arm any small error would then grow unseen."
+- prompt: "The plan holds still at the goal. What is left of the control law?"
+  choices:
+  - "PD, shaped by M(q), plus gravity compensation"
+  - "Only the feedforward of the plan's acceleration"
+  - "Nothing, all torques are zero"
+  answer: 0
+  explain: "Planned speed and acceleration are 0. M still sits in front of the correction."
+- prompt: "Without the feedforward term, doubling wn makes the trailing error about..."
+  choices:
+  - "4 times smaller"
+  - "2 times smaller"
+  - "8 times smaller"
+  answer: 0
+  explain: "It goes like qddot_plan / wn²."

@@ -1,0 +1,31 @@
+predict:
+- code: |
+    def weight(q):
+        return {0: 12, 60: 6, 90: 0}[q]
+    def tau(q, goal, hold_at, kp=0.5):
+        return kp * (goal - q) + weight(hold_at)
+    print(tau(60, 60, 0), tau(60, 60, 60), tau(0, 60, 0))
+  question: "Degrees and round numbers. The first two calls are the arm at rest on its goal, 60. What does it print?"
+  answer: "12.0 6.0 42.0"
+  choices:
+  - "12.0 6.0 42.0"
+  - "6.0 6.0 36.0"
+  - "12.0 6.0 30.0"
+  - "0.0 0.0 30.0"
+  explain: "At 60 the arm needs 6. The first version still gives the 12 of the level pose and would push the arm up past its goal."
+parsons:
+- goal: "Write `make_controller(goal, kp, kd, weight)`: it returns a controller `(q, v) -> torque` for one joint, with gravity compensation that is right in every pose. One line in the pile is wrong. Leave it out."
+  lines:
+  - "def make_controller(goal, kp, kd, weight):"
+  - "    def controller(q, v):"
+  - "        hold = weight(q)"
+  - "        return kp * (goal - q) - kd * v + hold"
+  - "    return controller"
+  distractors:
+  - line: "        hold = weight(goal)"
+    replaces: 2
+    explain: "Right on the goal and wrong everywhere else: with kp = 0 the arm wouldn't float."
+  check: |
+    c = make_controller(2.0, 10.0, 1.0, lambda q: 3 * q)
+    assert c(1.0, 0.0) == 13.0 and c(2.0, 1.0) == 5.0
+  explain: "The weight is asked for inside the controller, so it is fresh at every tick."

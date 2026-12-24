@@ -1,0 +1,13 @@
+predict:
+- code: |
+    def tau(q, v, goal=2, kp=10, kd=3):
+        return kp * (goal - q) - kd * v
+    print(tau(0, 0), tau(1, 2), tau(1, 5), tau(2, 1))
+  question: "A PD joint on its way to the goal at 2. What torques does it print?"
+  answer: "20 4 -5 -3"
+  choices:
+  - "20 4 -5 -3"
+  - "20 16 25 3"
+  - "20 4 5 0"
+  - "20 10 10 0"
+  explain: "In the third case the joint hasn't arrived yet and the torque already brakes. In the last one it is on the goal with speed left, and only the damper acts."

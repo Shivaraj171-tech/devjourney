@@ -1,0 +1,16 @@
+suggestion:
+  file: "ctrl/computed.py"
+  find: |2
+            return torques(q, qdot, correction)
+  replace: |2
+            tau = torques(q, qdot, correction)
+            return [x + a for x, a in zip(tau, qddot_plan)]
+  correct: false
+  why:
+    choices:
+    - "Reject: an acceleration is added to a torque. It has to go through the mass matrix first."
+    - "Accept: the plan's acceleration was missing, and adding it to the output tells the motors about it ahead of time."
+    - "Reject: the plan's acceleration must not be used, since the correction already covers it."
+    answer: 0
+  says: "qddot_plan was never used. I add it to the torques as feedforward."
+  explain: "Right about what is missing, wrong about where it goes. qddot_plan is in rad/s² and tau is in N m. The sum treats every joint as if its inertia were 1 kg m² and forgets that the joints push on each other. The plan's acceleration belongs with the correction, inside the call."

@@ -1,0 +1,29 @@
+questions:
+- prompt: "An arm with integral action rests on its goal. Someone takes the box out of the gripper. What happens?"
+  choices:
+  - "It rises, then comes back as the sum shrinks"
+  - "It stays, since the error is zero"
+  - "It drops"
+  answer: 0
+  explain: "The sum still carries a box that is gone."
+- prompt: "What does the D part do against windup?"
+  choices:
+  - "Little: the pile is still there"
+  - "It empties the sum at each tick"
+  - "It keeps the motor below its limit in every move"
+  answer: 0
+  explain: "It brakes the motion, and has no hold on the sum."
+- prompt: "ki is raised step by step on a working arm. What do you see eventually?"
+  choices:
+  - "Growing swings"
+  - "A growing steady-state error"
+  - "A softer arm"
+  answer: 0
+  explain: "Too much integral action makes the loop unstable."
+- prompt: "Why not leave out gravity compensation and let the integral carry the arm's weight too?"
+  choices:
+  - "It learns slowly, and the weight changes with every pose"
+  - "It can only learn weights below 1 kg"
+  - "It would drive the motor into saturation while standing still"
+  answer: 0
+  explain: "What the model knows is there at once. The sum is for the rest."

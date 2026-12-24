@@ -1,0 +1,10 @@
+id: s47-t01
+title: "A spring and a damper"
+type: bug
+level: mid
+track: robotics
+concepts: [mass-matrix, pd-gains]
+"new_concept": pd-gains
+"estimated_minutes": 20
+"tests_visible": true
+"files_editable": ["ctrl/gains.py"]

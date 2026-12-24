@@ -1,0 +1,10 @@
+id: s47-t07
+title: "Pulled the wrong way"
+type: bug
+level: senior
+track: robotics
+concepts: [statics, gravity-compensation, task-space-control]
+"new_concept": task-space-control
+"estimated_minutes": 25
+"tests_visible": true
+"files_editable": ["ctrl/task_space.py"]
