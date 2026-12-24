@@ -197,8 +197,10 @@ test("lesson 3, straight lines: the explainer shows the arc and the waypoints, a
 
 test("a learner starts Level 1 from the home page with no tester extras", async ({ page }) => {
   await page.goto("/");
-  // The first-visit welcome sits on top; the card is under it, pointing at Level 1.
-  await expect(page.getByTestId("start-level1")).toHaveAttribute("href", /\/prototype\/$/);
+  // The first-visit welcome sits on top; the card is under it, pointing at the robot arms road.
+  await expect(page.getByTestId("start-arms")).toHaveAttribute("href", /\/robot-arms\/$/);
+  await page.goto("/robot-arms/");
+  await expect(page.getByTestId("road-next")).toHaveAttribute("href", /\/prototype\/fk2r\/$/);
   await page.goto("/prototype/");
   await expect(page.getByTestId("proto-index")).toBeVisible();
   await page.goto("/prototype/fk2r/?order=touch");

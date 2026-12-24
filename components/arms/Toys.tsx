@@ -1,0 +1,439 @@
+"use client";
+// "Play first": one small thing to move per Manipulators module, on the robot arms road.
+// No code and no formulas to know: move the sliders, try the one goal, read what it meant.
+// Every number comes from lib/arms/toys.ts. The pictures use the Anatomy kit's colours
+// (the .iso variables in app/globals.css), so they follow the light and dark themes.
+import { useId, useState, type ReactNode } from "react";
+import type { ToyId } from "@/lib/arms/road";
+import {
+  ARM,
+  BOX,
+  CRUSH,
+  deg,
+  distance,
+  grip,
+  gripNeeded,
+  hand,
+  handSpeeds,
+  holdTorque,
+  jac,
+  labelUp,
+  onBox,
+  rad,
+  reach,
+  restful,
+  rot2,
+  settle,
+  smooth,
+  smoothSpeed,
+  SPEED_LIMIT,
+  stuck,
+  topSpeed,
+  TURN,
+  verdict,
+  wellTimed,
+  wellTuned,
+  type Pt,
+} from "@/lib/arms/toys";
+
+const C1 = "var(--iso-col1)";
+const C2 = "var(--iso-col2)";
+const CQ = "var(--iso-q)";
+const HI = "var(--iso-hi)";
+const MID = "var(--iso-mid)";
+const FAINT = "var(--iso-faint)";
+const SIGNAL = "var(--iso-ellipse)";
+const FAIL = "var(--dj-fail)";
+
+const num = (v: number, d = 2) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d).replace("-", "−");
+/** World metres to the drawing (y up). */
+const P = (p: Pt) => `${p[0].toFixed(4)},${(-p[1]).toFixed(4)}`;
+const line = (pts: Pt[]) => `M${pts.map(P).join("L")}`;
+
+function Slider({ label, value, min, max, step = 1, show, onChange, testId }: { label: string; value: number; min: number; max: number; step?: number; show: string; onChange: (v: number) => void; testId: string }) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="flex justify-between gap-3 text-sm text-slate-300">
+        <span>{label}</span>
+        <span className="num text-slate-100">{show}</span>
+      </label>
+      <input id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={show} data-testid={testId} onChange={(e) => onChange(Number(e.currentTarget.value))} className="h-8 w-full accent-[var(--dj-signal)]" />
+    </div>
+  );
+}
+
+/** One toy: the picture, the sliders, the live reading, the goal and what it meant. */
+function Toy({ id, goal, done, meaning, reading, picture, children }: { id: ToyId; goal: string; done: boolean; meaning: string; reading: ReactNode; picture: ReactNode; children: ReactNode }) {
+  // Once reached, the meaning stays on screen while the learner keeps playing.
+  const [reached, setReached] = useState(false);
+  if (done && !reached) setReached(true);
+  return (
+    <div className="iso rounded-lg border border-rule p-3 sm:p-4" data-testid={`toy-${id}`} data-done={reached ? "" : undefined}>
+      <p className="text-slate-100">
+        <strong className="font-semibold">Try this.</strong> {goal}
+      </p>
+      <div className="mt-3 grid items-center gap-4 sm:grid-cols-[minmax(0,320px)_1fr]">
+        <div className="mx-auto w-full max-w-[320px]">{picture}</div>
+        <div className="space-y-3">
+          {children}
+          <p className="num text-sm text-slate-100" data-testid={`toy-${id}-reading`}>
+            {reading}
+          </p>
+        </div>
+      </div>
+      <p role="status" className={reached ? "mt-3 border-l-2 border-signal pl-3 text-slate-200" : "sr-only"} data-testid={`toy-${id}-meaning`}>
+        {reached && (
+          <>
+            <strong className="font-semibold text-pass">{done ? "Done." : "You solved this one."}</strong> {meaning}
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
+function Scene({ box, label, children }: { box: [number, number, number, number]; label: string; children: ReactNode }) {
+  return (
+    <svg viewBox={box.join(" ")} className="block w-full" role="img" aria-label={label}>
+      {children}
+    </svg>
+  );
+}
+
+function Label({ at, children, colour = MID, size = 0.06, anchor = "middle" }: { at: Pt; children: ReactNode; colour?: string; size?: number; anchor?: "start" | "middle" | "end" }) {
+  return (
+    <text x={at[0]} y={-at[1]} textAnchor={anchor} dominantBaseline="middle" fontSize={size} style={{ fill: colour }}>
+      {children}
+    </text>
+  );
+}
+
+function ArmLines({ q1, q2, faint = false }: { q1: number; q2: number; faint?: boolean }) {
+  const { elbow, tip } = hand(q1, q2);
+  return (
+    <g opacity={faint ? 0.3 : 1}>
+      <path d={line([[0, 0], elbow])} style={{ stroke: C1 }} strokeWidth={0.05} strokeLinecap="round" />
+      <path d={line([elbow, tip])} style={{ stroke: C2 }} strokeWidth={0.04} strokeLinecap="round" />
+      <circle cx={0} cy={0} r={0.04} style={{ fill: HI }} />
+      <circle cx={elbow[0]} cy={-elbow[1]} r={0.028} style={{ fill: HI }} />
+      <circle cx={tip[0]} cy={-tip[1]} r={0.035} fill="none" style={{ stroke: HI }} strokeWidth={0.014} />
+    </g>
+  );
+}
+
+function Arrow({ from, to, colour, width = 0.02 }: { from: Pt; to: Pt; colour: string; width?: number }) {
+  const d: Pt = [to[0] - from[0], to[1] - from[1]];
+  const len = Math.hypot(...d);
+  if (len < 0.01) return null;
+  const a = Math.atan2(d[1], d[0]);
+  const h = Math.min(0.08, len * 0.4);
+  const wing = (s: number): Pt => [to[0] - h * Math.cos(a + s * 0.5), to[1] - h * Math.sin(a + s * 0.5)];
+  return <path d={line([from, to]) + line([wing(1), to, wing(-1)])} fill="none" style={{ stroke: colour }} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />;
+}
+
+function CrateAt({ at, size = 0.1, colour = MID }: { at: Pt; size?: number; colour?: string }) {
+  return <rect x={at[0] - size / 2} y={-at[1] - size / 2} width={size} height={size} fill="none" style={{ stroke: colour }} strokeWidth={0.014} />;
+}
+
+function TurnToy() {
+  const [a, setA] = useState(0);
+  const q = rad(a);
+  const [[c, ms], [s, c2]] = rot2(q);
+  const at = (x: number, y: number): Pt => [c * x + ms * y, s * x + c2 * y];
+  return (
+    <Toy
+      id="turn"
+      goal="The label (blue arrow) has to point straight up. Turn the box."
+      done={labelUp(q)}
+      meaning="Look at the little table. Its blue column says where the blue arrow points (across, then up), and its orange column does the same for the orange one. Two arrows describe the whole turn, and that table is called a rotation matrix."
+      reading={
+        <span className="inline-grid grid-cols-[auto_auto_auto] gap-x-4 gap-y-1 text-right">
+          <span className="text-left text-slate-300">across</span>
+          <span style={{ color: C1 }}>{num(c)}</span>
+          <span style={{ color: C2 }}>{num(ms)}</span>
+          <span className="text-left text-slate-300">up</span>
+          <span style={{ color: C1 }}>{num(s)}</span>
+          <span style={{ color: C2 }}>{num(c2)}</span>
+        </span>
+      }
+      picture={
+        <Scene box={[-1.2, -1.2, 2.4, 2.4]} label={`A box turned by ${a} degrees`}>
+          <path d="M-1.2 0H1.2M0 -1.2V1.2" style={{ stroke: FAINT }} strokeWidth={0.01} />
+          <path d={`${line([at(-0.55, -0.4), at(0.55, -0.4), at(0.55, 0.4), at(-0.55, 0.4)])}Z`} style={{ stroke: HI, fill: "var(--iso-top)" }} strokeWidth={0.03} strokeLinejoin="round" />
+          <Arrow from={[0, 0]} to={at(1, 0)} colour={C1} width={0.045} />
+          <Arrow from={[0, 0]} to={at(0, 1)} colour={C2} width={0.045} />
+        </Scene>
+      }
+    >
+      <Slider label="Turn the box" value={a} min={-180} max={180} show={`${num(a, 0)}°`} onChange={setA} testId="toy-turn-a" />
+    </Toy>
+  );
+}
+
+function HandToy() {
+  const [a, setA] = useState(20);
+  const [b, setB] = useState(30);
+  const { tip } = hand(rad(a), rad(b));
+  return (
+    <Toy
+      id="hand"
+      goal="Put the hand (the ring) on the box, using only the two joints."
+      done={onBox(rad(a), rad(b))}
+      meaning="You found the angles by trying. Module 2 gives you the rule that goes from the angles to the hand in one step, for two joints and then for six."
+      reading={
+        <>
+          the hand is {num(distance(tip, BOX) * 100, 0)} cm from the box
+        </>
+      }
+      picture={
+        <Scene box={[-0.95, -1, 1.95, 1.45]} label="A two-joint arm seen from the side and a box to reach">
+          <path d="M-0.95 0H1" style={{ stroke: FAINT }} strokeWidth={0.01} />
+          <CrateAt at={BOX} colour={SIGNAL} />
+          <ArmLines q1={rad(a)} q2={rad(b)} />
+        </Scene>
+      }
+    >
+      <Slider label="Shoulder" value={a} min={0} max={150} show={`${a}°`} onChange={setA} testId="toy-hand-q1" />
+      <Slider label="Elbow" value={b} min={-150} max={150} show={`${num(b, 0)}°`} onChange={setB} testId="toy-hand-q2" />
+    </Toy>
+  );
+}
+
+function SpeedToy() {
+  const [b, setB] = useState(90);
+  const q1 = rad(25);
+  const { tip } = hand(q1, rad(b));
+  const j = jac(q1, rad(b));
+  const { most, least } = handSpeeds(rad(b));
+  const ring = Array.from({ length: 73 }, (_, i): Pt => {
+    const u = rad(i * 5);
+    const k = 0.45;
+    return [tip[0] + k * (j[0][0] * Math.cos(u) + j[0][1] * Math.sin(u)), tip[1] + k * (j[1][0] * Math.cos(u) + j[1][1] * Math.sin(u))];
+  });
+  return (
+    <Toy
+      id="speed"
+      goal="The loop shows how fast the hand can go in each direction. Move the elbow until the loop is squashed flat."
+      done={stuck(rad(b))}
+      meaning="With the arm straight, no joint can move the hand further out. That pose is called a singularity. Real arms slow down or stop near one, and module 3 shows how to see it coming."
+      reading={
+        <>
+          fastest {num(most)} m/s, slowest {num(least)} m/s
+        </>
+      }
+      picture={
+        <Scene box={[-0.35, -1.05, 1.7, 1.35]} label="A two-joint arm with a loop at the hand showing its speed in every direction">
+          <path d={`${line(ring)}Z`} style={{ stroke: SIGNAL, fill: SIGNAL }} fillOpacity={0.12} strokeWidth={0.016} />
+          <ArmLines q1={q1} q2={rad(b)} />
+        </Scene>
+      }
+    >
+      <Slider label="Elbow" value={b} min={0} max={150} show={`${b}°`} onChange={setB} testId="toy-speed-q2" />
+    </Toy>
+  );
+}
+
+function ReachToy() {
+  const [x, setX] = useState(0.5);
+  const [y, setY] = useState(0.4);
+  const [up, setUp] = useState(false);
+  const q = reach([x, y], up);
+  const away = Math.atan2(y, x);
+  return (
+    <Toy
+      id="reach"
+      goal="Now you move the box and the arm finds its own angles. Flip the elbow to see a second way to reach the same box. Then push the box to where the arm can't reach it."
+      done={!q}
+      meaning="Most boxes can be reached in two ways, some in one and some in none. Finding those angles is module 4. A good program also says so when there is no answer."
+      reading={
+        q ? (
+          <>
+            shoulder {num(deg(q[0]), 0)}°, elbow {num(deg(q[1]), 0)}°
+          </>
+        ) : (
+          <>
+            out of reach: even the straight arm is {num((Math.hypot(x, y) - ARM.l1 - ARM.l2) * 100, 1)} cm too short
+          </>
+        )
+      }
+      picture={
+        <Scene box={[-0.5, -1.05, 1.6, 1.35]} label={q ? "The arm's hand is on the box" : "The box is out of the arm's reach"}>
+          <circle cx={0} cy={0} r={ARM.l1 + ARM.l2} fill="none" style={{ stroke: FAINT }} strokeWidth={0.01} strokeDasharray="0.04 0.03" />
+          <CrateAt at={[x, y]} colour={q ? SIGNAL : FAIL} />
+          {q ? <ArmLines q1={q[0]} q2={q[1]} /> : <ArmLines q1={away} q2={0} faint />}
+        </Scene>
+      }
+    >
+      <Slider label="Box, across" value={x} min={0.1} max={1} step={0.01} show={`${num(x)} m`} onChange={setX} testId="toy-reach-x" />
+      <Slider label="Box, up" value={y} min={0} max={0.95} step={0.01} show={`${num(y)} m`} onChange={setY} testId="toy-reach-y" />
+      <button type="button" data-testid="toy-reach-flip" onClick={() => setUp(!up)} className="min-h-9 rounded border border-slate-600 px-3 py-1 text-sm text-slate-100 hover:border-slate-400">
+        Flip the elbow
+      </button>
+    </Toy>
+  );
+}
+
+function TimeToy() {
+  const [t, setT] = useState(1.2);
+  const top = topSpeed(t);
+  const over = top > SPEED_LIMIT;
+  const X = (s: number) => s / 4;
+  const Y = (v: number) => v / 6;
+  const curve = Array.from({ length: 81 }, (_, i): Pt => [X((i / 80) * t), Y(smoothSpeed(i / 80, t))]);
+  // The arm at equal time steps: close together at the ends, far apart in the middle.
+  const ghosts = Array.from({ length: 9 }, (_, i) => TURN * smooth(i / 8));
+  return (
+    <Toy
+      id="time"
+      goal="The arm turns a quarter circle. Make it as quick as you can while the speed curve stays under the motor's limit."
+      done={wellTimed(t)}
+      meaning="A smooth move starts and stops gently, so it has to go faster than average in the middle, nearly twice as fast. Module 5 works out the shortest time each motor allows."
+      reading={
+        <>
+          top speed {num(deg(top), 0)}° a second, limit {num(deg(SPEED_LIMIT), 0)}°.{" "}
+          <span style={over ? { color: FAIL } : undefined}>{over ? "Too fast for the motor." : wellTimed(t) ? "Quick, and allowed." : "Allowed, but it could be quicker."}</span>
+        </>
+      }
+      picture={
+        <Scene box={[-0.08, -0.98, 1.18, 1.72]} label={`Speed over a move of ${num(t)} seconds, against the motor's limit`}>
+          <path d={line([[0, 0.95], [0, 0], [1.05, 0]])} fill="none" style={{ stroke: MID }} strokeWidth={0.008} />
+          <path d={line([[0, Y(SPEED_LIMIT)], [1.05, Y(SPEED_LIMIT)]])} style={{ stroke: FAIL }} strokeWidth={0.01} strokeDasharray="0.03 0.02" />
+          <Label at={[1.05, Y(SPEED_LIMIT) + 0.05]} anchor="end">
+            motor limit
+          </Label>
+          <path d={line(curve)} fill="none" style={{ stroke: over ? FAIL : SIGNAL }} strokeWidth={0.02} strokeLinejoin="round" />
+          <Label at={[1.05, -0.06]} anchor="end">
+            time, 0 to 4.2 s
+          </Label>
+          <Label at={[0.03, 0.92]} anchor="start">
+            speed
+          </Label>
+          <g transform="translate(0.12 0.66)">
+            {ghosts.map((g, i) => (
+              <path key={i} d={line([[0, 0], [0.45 * Math.cos(g), 0.45 * Math.sin(g)]])} style={{ stroke: i === 8 ? C1 : MID }} strokeWidth={i === 0 || i === 8 ? 0.03 : 0.01} strokeLinecap="round" />
+            ))}
+          </g>
+        </Scene>
+      }
+    >
+      <Slider label="Time for the move" value={t} min={0.8} max={4} step={0.05} show={`${num(t)} s`} onChange={setT} testId="toy-time-t" />
+    </Toy>
+  );
+}
+
+function WeightToy() {
+  const [a, setA] = useState(0);
+  const [b, setB] = useState(0);
+  const tau = holdTorque(rad(a), rad(b));
+  const share = Math.min(1, Math.abs(tau) / holdTorque(0, 0));
+  return (
+    <Toy
+      id="weight"
+      goal="The bar shows how hard the shoulder motor works just to hold the arm still. Find a pose where the bar is empty."
+      done={restful(rad(a), rad(b))}
+      meaning="Weight only pulls on a joint when it hangs out to the side. Above the shoulder, or balanced around it, it costs the motor nothing. Module 6 adds what it costs to speed up."
+      reading={
+        <>
+          shoulder motor {num(Math.abs(tau), 1)} N m <span className="text-slate-300">(newton metres, a twist: 1 N m is about 100 g hanging 1 m out)</span>
+        </>
+      }
+      picture={
+        <Scene box={[-1, -1.05, 2, 1.45]} label={`The arm seen from the side. The shoulder motor holds ${num(Math.abs(tau), 1)} newton metres`}>
+          <ArmLines q1={rad(a)} q2={rad(b)} />
+          <rect x={-0.9} y={0.2} width={1.8} height={0.09} fill="none" style={{ stroke: MID }} strokeWidth={0.01} />
+          <rect x={-0.9} y={0.2} width={1.8 * share} height={0.09} style={{ fill: SIGNAL }} />
+        </Scene>
+      }
+    >
+      <Slider label="Shoulder" value={a} min={0} max={180} show={`${a}°`} onChange={setA} testId="toy-weight-q1" />
+      <Slider label="Elbow" value={b} min={-150} max={150} show={`${num(b, 0)}°`} onChange={setB} testId="toy-weight-q2" />
+    </Toy>
+  );
+}
+
+function SpringToy() {
+  const [k, setK] = useState(40);
+  const [d, setD] = useState(1);
+  const xs = settle(k, d);
+  const v = verdict(k, d);
+  const pts = xs.filter((_, i) => i % 10 === 0).map((x, i): Pt => [(i * 0.02) / 3, x / 2.2]);
+  const y1 = 1 / 2.2;
+  return (
+    <Toy
+      id="spring"
+      goal="The arm is pulled to the dashed line by a spring. Make it arrive within 0.8 seconds, with almost no swinging past."
+      done={wellTuned(k, d)}
+      meaning="The spring decides how hard the arm is pulled to its goal, and the damper how much it is slowed on the way. Those two numbers are a PD controller, and module 7 starts with it."
+      reading={
+        <>
+          swings {num(v.overshoot * 100, 0)}% past, {v.settled === null ? "still moving after 3 s" : `settled after ${num(v.settled)} s`}
+        </>
+      }
+      picture={
+        <Scene box={[-0.06, -0.98, 1.12, 1.12]} label="The arm's position over three seconds, and the goal it should settle on">
+          <path d={line([[0, 0.95], [0, 0], [1, 0]])} fill="none" style={{ stroke: MID }} strokeWidth={0.008} />
+          <rect x={0} y={-y1 * 1.05} width={1} height={y1 * 0.1} style={{ fill: SIGNAL }} opacity={0.15} />
+          <path d={line([[0, y1], [1, y1]])} style={{ stroke: MID }} strokeWidth={0.008} strokeDasharray="0.03 0.02" />
+          <path d={line([[0.8 / 3, 0], [0.8 / 3, 0.95]])} style={{ stroke: FAINT }} strokeWidth={0.008} />
+          <Label at={[0.8 / 3 + 0.02, 0.92]} anchor="start" size={0.05}>
+            0.8 s
+          </Label>
+          <path d={line(pts)} fill="none" style={{ stroke: CQ }} strokeWidth={0.016} strokeLinejoin="round" />
+          <Label at={[1, y1 + 0.05]} anchor="end" size={0.05}>
+            goal
+          </Label>
+          <Label at={[1, -0.06]} anchor="end" size={0.05}>
+            time, 0 to 3 s
+          </Label>
+        </Scene>
+      }
+    >
+      <Slider label="Spring (how hard it pulls)" value={k} min={5} max={100} show={`${k}`} onChange={setK} testId="toy-spring-k" />
+      <Slider label="Damper (how much it slows the arm)" value={d} min={0} max={25} step={0.5} show={num(d, 1)} onChange={setD} testId="toy-spring-d" />
+    </Toy>
+  );
+}
+
+function GripToy() {
+  const [f, setF] = useState(4);
+  const [mu, setMu] = useState(0.5);
+  const state = grip(f, mu);
+  const w = state === "crushed" ? 0.36 : 0.5;
+  const boxY = state === "slips" ? -0.62 : 0;
+  return (
+    <Toy
+      id="grip"
+      goal="Two fingers hold a 1 kg box. Squeeze enough to keep it, without crushing it. Then make the box slippery and try again."
+      done={state === "held"}
+      meaning="The fingers don't carry the box from below. Friction does the work, and it only grows when you squeeze. With a friction of 0.35 or less, no squeeze works for this box. Module 8 finds the right squeeze, and the right places for the fingers."
+      reading={
+        <>
+          {state === "slips" ? "It slips." : state === "held" ? "Held." : `Crushed. This box gives way above ${CRUSH} N.`} It takes {num(gripNeeded(mu), 1)} N per finger <span className="text-slate-300">(1 N is about the weight of 100 g)</span>
+        </>
+      }
+      picture={
+        <Scene box={[-0.9, -0.75, 1.8, 1.75]} label={state === "slips" ? "The box has slipped out of the fingers" : state === "held" ? "The box is held between two fingers" : "The box is crushed between two fingers"}>
+          <path d="M-0.9 0.88H0.9" style={{ stroke: MID }} strokeWidth={0.02} />
+          <rect x={-w / 2} y={-0.25 - boxY} width={w} height={0.5} style={{ stroke: state === "crushed" ? FAIL : HI, fill: "var(--iso-top)" }} strokeWidth={0.025} />
+          {[-1, 1].map((s) => (
+            <g key={s}>
+              <rect x={s * (w / 2 + 0.06) - 0.05} y={-0.6} width={0.1} height={0.72} style={{ fill: C1 }} />
+              <Arrow from={[s * (w / 2 + 0.14 + 0.022 * f), 0]} to={[s * (w / 2 + 0.13), 0]} colour={SIGNAL} width={0.03} />
+            </g>
+          ))}
+        </Scene>
+      }
+    >
+      <Slider label="Squeeze, per finger" value={f} min={0} max={20} step={0.5} show={`${num(f, 1)} N`} onChange={setF} testId="toy-grip-f" />
+      <Slider label="Grip of the surface (friction)" value={mu} min={0.3} max={0.9} step={0.05} show={num(mu)} onChange={setMu} testId="toy-grip-mu" />
+    </Toy>
+  );
+}
+
+const TOYS: Record<ToyId, () => ReactNode> = { turn: TurnToy, hand: HandToy, speed: SpeedToy, reach: ReachToy, time: TimeToy, weight: WeightToy, spring: SpringToy, grip: GripToy };
+
+export default function PlayFirst({ toy }: { toy: ToyId }) {
+  const T = TOYS[toy];
+  return <T />;
+}

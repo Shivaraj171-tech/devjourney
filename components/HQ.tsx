@@ -34,6 +34,7 @@ import type { TicketType, Warmup } from "@/lib/content/types";
 import { correctSeen, hitlScore, wrongSeen } from "@/lib/game/byte";
 import { finalSeasonIndex, previousChainSeasonIndex, seasonReached } from "@/lib/content/order";
 import { homeSections, leadTicket, openNow, roboticsOrder, trackOf, type HomeSection, type Lane } from "@/lib/game/tracks";
+import { ROAD } from "@/lib/arms/road";
 import { bountyState } from "@/lib/game/bounty";
 import { RL_BLURB } from "./TrackChoice";
 import { certificateStatus } from "@/lib/game/skillsCheck";
@@ -292,6 +293,10 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
           lab.id === EXAM_FLOOR_ID ? (
             <Link href="/exam-room/" data-testid="exam-room-link" className="py-1 text-sm font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4">
               Exam room: mock paper and weak spots
+            </Link>
+          ) : !compact && ROAD.some((s) => s.floor === lab.id && s.toy) ? (
+            <Link href={`/robot-arms/#${ROAD.find((s) => s.floor === lab.id)?.id}`} data-testid={`road-link-${lab.id}`} className="py-1 text-sm font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4">
+              See it move first, no code
             </Link>
           ) : undefined
         }

@@ -131,7 +131,7 @@ code:
 recall:
   delay_days: 2
   intro: >
-    Two days ago Grabby drew a straight line. Four quick questions, no notes.
+    A few minutes ago Grabby drew a straight line. Four quick questions, no notes.
     Not sure is a fine answer.
   questions:
     - id: r1
