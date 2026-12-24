@@ -1,0 +1,23 @@
+predict:
+- code: |
+    def with_squeeze(f1, f2, s):
+        return (f1[0] + s, f1[1]), (f2[0] - s, f2[1])
+    a, b = (-1, 3), (-1, 5)
+    for s in (0, 4):
+        p, q = with_squeeze(a, b, s)
+        print(p, q, (p[0] + q[0], p[1] + q[1]))
+  question: "Finger 1 presses in +x, finger 2 in -x. Two squeezes, and the total each time. What does it print?"
+  answer: |-
+    (-1, 3) (-1, 5) (-2, 8)
+    (3, 3) (-5, 5) (-2, 8)
+  choices:
+  - |-
+    (-1, 3) (-1, 5) (-2, 8)
+    (3, 3) (-5, 5) (-2, 8)
+  - |-
+    (-1, 3) (-1, 5) (-2, 8)
+    (3, 3) (3, 5) (6, 8)
+  - |-
+    (-1, 3) (-1, 5) (-2, 8)
+    (-5, 3) (3, 5) (-2, 8)
+  explain: "At first finger 1 is asked to pull (-1). With a squeeze of 4 both press, and the total hasn't changed."

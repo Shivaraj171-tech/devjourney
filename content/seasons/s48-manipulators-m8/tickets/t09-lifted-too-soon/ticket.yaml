@@ -1,0 +1,11 @@
+id: s48-t09
+title: "Lifted too soon"
+type: incident
+level: senior
+track: robotics
+concepts: [squeeze-force, grasp-pose, pick-and-place]
+"new_concept": pick-and-place
+"estimated_minutes": 30
+"tests_visible": true
+"files_editable": ["grasp/pick.py"]
+"time_limit_minutes": 30

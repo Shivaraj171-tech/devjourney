@@ -1,0 +1,10 @@
+id: s48-t03
+title: "A turn from nowhere"
+type: bug
+level: mid
+track: robotics
+concepts: [newton-euler, contact-wrench]
+"new_concept": contact-wrench
+"estimated_minutes": 20
+"tests_visible": true
+"files_editable": ["grasp/wrench.py"]

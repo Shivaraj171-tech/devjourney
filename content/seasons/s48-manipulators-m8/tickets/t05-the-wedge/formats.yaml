@@ -1,0 +1,13 @@
+predict:
+- code: |
+    def worst(tilt, slope):
+        return max(abs(tilt), abs(slope - tilt))
+    print(worst(0, 40), worst(20, 40), worst(30, 40), min(range(41), key=lambda t: worst(t, 40)))
+  question: "Worst lean for three tilts on a 40° wedge, then the best whole-number tilt. What does it print?"
+  answer: "40 20 30 20"
+  choices:
+  - "40 20 30 20"
+  - "0 20 30 0"
+  - "40 20 10 40"
+  - "40 40 40 0"
+  explain: "Below 20 finger 2 is the worse one, above 20 finger 1 is."

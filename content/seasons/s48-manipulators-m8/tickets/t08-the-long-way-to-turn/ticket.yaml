@@ -1,0 +1,10 @@
+id: s48-t08
+title: "The long way to turn"
+type: bug
+level: mid
+track: robotics
+concepts: [homogeneous-transforms, choosing-ik-solutions, grasp-pose]
+"new_concept": grasp-pose
+"estimated_minutes": 20
+"tests_visible": true
+"files_editable": ["grasp/approach.py"]

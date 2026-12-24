@@ -1,0 +1,10 @@
+id: s48-t10
+title: "Module 8 concept check"
+type: read
+level: mid
+track: robotics
+concepts: [friction-cone, squeeze-force, contact-wrench, internal-forces, antipodal-grasp, force-closure, grasp-quality, grasp-pose, pick-and-place, grasping-module]
+"new_concept": grasping-module
+"estimated_minutes": 20
+"tests_visible": true
+"files_editable": []

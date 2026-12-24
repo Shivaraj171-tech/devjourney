@@ -1,0 +1,28 @@
+predict:
+- code: |
+    def wrap(d):
+        return (d + 180) % 360 - 180
+    print(wrap(350), wrap(-190), wrap(90), wrap(360))
+  question: "Differences between two angles, brought into the range from -180 to 180. What does it print?"
+  answer: "-10 170 90 0"
+  choices:
+  - "-10 170 90 0"
+  - "350 -190 90 360"
+  - "10 190 90 0"
+  - "-10 -10 90 180"
+  explain: "350 forward is 10 back. A full turn is no turn."
+trace:
+- code: |
+    def closest(wrist, box):
+        best = 999
+        for k in range(4):
+            turn = (box + 90 * k - wrist + 180) % 360 - 180
+            if abs(turn) < abs(best):
+                best = turn
+        return best
+
+    t = closest(0, 130)
+  watch:
+  - best
+  rows: 4
+  explain: "The turns are 130, -140, -50 and 40. best starts at 999, becomes 130, then -50, then 40. -140 is larger than 130 in size, so it changes nothing."

@@ -1,0 +1,15 @@
+2026-12-29 16:42:08 INFO  deploy   grasp: pick.py "no dead time after close, faster cycle" (author: Byte)
+2026-12-29 16:42:40 INFO  tests    pick: every phase once and in order. Passed
+2026-12-29 22:00:00 INFO  cell-1   night shift, box 0.8 kg, pads mu = 0.5
+2026-12-29 22:00:00 INFO  cell-1   squeeze needed for the fast lift: 13.9 N per finger, command 20.9 N
+2026-12-29 22:00:00 DEBUG cell-1   t = 0.605 s  phase close  finger force  0.3 N  gripper z = 0.150 m
+2026-12-29 22:00:00 DEBUG cell-1   t = 0.610 s  phase lift   finger force  0.7 N  gripper z = 0.150 m
+2026-12-29 22:00:00 DEBUG cell-1   t = 0.710 s  phase lift   finger force  6.5 N  gripper z = 0.162 m
+2026-12-29 22:00:00 DEBUG cell-1   t = 0.810 s  phase lift   finger force 10.6 N  gripper z = 0.213 m
+2026-12-29 22:00:00 DEBUG cell-1   t = 0.910 s  phase lift   finger force 13.5 N  gripper z = 0.287 m
+2026-12-29 22:00:01 DEBUG cell-1   t = 1.110 s  phase lift   finger force 17.1 N  gripper z = 0.350 m
+2026-12-29 22:00:02 INFO  cell-1   phase open, tray 1 marked as done
+2026-12-29 22:00:05 WARN  scales   tray 1 weighs 0.00 kg, expected 0.80 kg
+2026-12-30 01:14:31 ERROR scales   212 empty trays since 22:00
+2026-12-30 01:14:31 ERROR belt     boxes piling up at the pick position, belt 1 STOPPED
+2026-12-30 01:14:32 WARN  alerts   packing line blocked, paging on-call developer

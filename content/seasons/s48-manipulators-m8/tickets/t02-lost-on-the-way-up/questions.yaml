@@ -1,0 +1,29 @@
+questions:
+- prompt: "The box hangs still between two fingers. Finger 1 presses with 10 N. Finger 2 presses with..."
+  choices:
+  - "10 N"
+  - "0 N, it only has to be there"
+  - "5 N"
+  answer: 0
+  explain: "The pushes must cancel, or the box would move sideways."
+- prompt: "Which move with a box needs LESS squeeze than holding it still?"
+  choices:
+  - "Starting to lower it"
+  - "Starting to lift it"
+  - "Lifting it at constant speed"
+  answer: 0
+  explain: "The acceleration points down, so friction has less to carry."
+- prompt: "At the end of a lift the gripper brakes. What does the box do to the fingers?"
+  choices:
+  - "It hangs on them more lightly"
+  - "It pulls on them twice as hard"
+  - "It presses them apart"
+  answer: 0
+  explain: "Braking on the way up is an acceleration downwards."
+- prompt: "Four fingers instead of two, two on each side, same box. Each finger needs..."
+  choices:
+  - "half the force"
+  - "the same force"
+  - "a quarter of the force"
+  answer: 0
+  explain: "Four drags share the weight."

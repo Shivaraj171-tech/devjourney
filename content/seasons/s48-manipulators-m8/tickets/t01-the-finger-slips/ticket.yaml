@@ -1,0 +1,10 @@
+id: s48-t01
+title: "The finger that pulls"
+type: bug
+level: mid
+track: robotics
+concepts: [statics, friction-cone]
+"new_concept": friction-cone
+"estimated_minutes": 20
+"tests_visible": true
+"files_editable": ["grasp/cone.py"]

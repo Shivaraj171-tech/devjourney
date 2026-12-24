@@ -1,6 +1,6 @@
 # Lab 27 · Grasp quality: force closure and the epsilon metric
 
-Module 8 (grasping) · 200 XP · browser twin: Module 8 of the web track (planned) ·
+Module 8 (grasping) · 200 XP · browser twin: Module 8 of the web track (`s48-manipulators-m8`) ·
 numpy only
 
 ## Intuition

@@ -435,7 +435,7 @@ class RealManipulatorsM2Tests(unittest.TestCase):
 
 
 class _RealModuleChecks:
-    """Shared checks for the real Module 3 to 7 floors (mixin: set SEASON, REQUIRES, SHORT, PREVIOUS)."""
+    """Shared checks for the real Module 3 to 8 floors (mixin: set SEASON, REQUIRES, SHORT, PREVIOUS)."""
 
     SEASON = None
     REQUIRES = SHORT = PREVIOUS = PACKAGES = None
@@ -665,6 +665,56 @@ class RealManipulatorsM7Tests(_RealModuleChecks, unittest.TestCase):
 
         self.assertEqual(flips("solution"), 0)
         self.assertGreater(flips("starter"), 10)
+
+
+class RealManipulatorsM8Tests(_RealModuleChecks, unittest.TestCase):
+    """The real Module 8 floor (grasping): opens after Module 7's last ticket."""
+
+    SEASON = REPO_ROOT / "content" / "seasons" / "s48-manipulators-m8"
+    REQUIRES, SHORT = "s47-t10", "Manipulators · M8"
+    PREVIOUS = REPO_ROOT / "content" / "seasons" / "s47-manipulators-m7" / "tickets" / "t10-concept-check"
+    PACKAGES = ("rigid", "kin", "vel", "ik", "traj", "dyn", "ctrl")
+
+    def charts_of(self, ticket, folder="solution"):
+        return [i for i in self.viz_of(ticket, folder) if i["kind"] == "chart"]
+
+    def curves(self, ticket, folder="solution"):
+        return [s["ys"] for s in self.charts_of(ticket, folder)[0]["series"]]
+
+    def test_yours_meets_the_measured_curve_only_once_solved(self):
+        # t07's second curve samples directions coarsely, so it lies up to 0.03 above the exact one.
+        for ticket, close in (("t01-the-finger-slips", 0.001), ("t03-a-turn-from-nowhere", 0.001), ("t05-the-wedge", 0.001), ("t07-how-good-is-good", 0.03)):
+            def gap(folder):
+                yours, measured = self.curves(ticket, folder)[:2]
+                return max(abs(a - b) for a, b in zip(yours, measured))
+
+            self.assertLess(gap("solution"), close, ticket)
+            self.assertGreater(gap("starter"), 0.1, ticket)
+
+    def test_the_box_comes_along_only_with_enough_grip(self):
+        for ticket in ("t02-lost-on-the-way-up", "t09-lifted-too-soon"):
+            def lost(folder):
+                gripper, box = self.curves(ticket, folder)
+                return max(g - b for g, b in zip(gripper, box))
+
+            top = {folder: max(self.curves(ticket, folder)[1]) for folder in ("starter", "solution")}
+            self.assertGreater(top["solution"], 0.3, ticket)
+            self.assertLess(top["starter"], 0.2, ticket)
+            self.assertGreater(lost("starter"), 0.15, ticket)
+
+    def test_finger_two_presses_as_hard_as_friction_asks(self):
+        push, need = self.curves("t04-squeeze-while-you-carry")
+        self.assertTrue(all(p >= n - 1e-3 for p, n in zip(push, need)))
+        push, need = self.curves("t04-squeeze-while-you-carry", "starter")
+        self.assertTrue(all(p < n for p, n in zip(push, need)))
+
+    def test_the_closure_verdicts(self):
+        self.assertEqual(self.curves("t06-three-fingers-on-top")[0], [1, 0, 0, 0, 1])
+        self.assertEqual(self.curves("t06-three-fingers-on-top", "starter")[0], [1] * 5)
+
+    def test_the_wrist_never_turns_more_than_45_degrees(self):
+        self.assertLessEqual(max(self.curves("t08-the-long-way-to-turn")[0]), 45.001)
+        self.assertGreater(max(self.curves("t08-the-long-way-to-turn", "starter")[0]), 200)
 
 
 if __name__ == "__main__":

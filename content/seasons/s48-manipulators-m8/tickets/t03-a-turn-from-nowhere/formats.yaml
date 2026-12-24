@@ -1,0 +1,33 @@
+predict:
+- code: |
+    def moment(p, f, c):
+        return (p[0] - c[0]) * f[1] - (p[1] - c[1]) * f[0]
+    push = [((0, 1), (3, 0)), ((4, 1), (-3, 0))]
+    crooked = [((0, 1), (3, 0)), ((4, 2), (-3, 0))]
+    for c in ((0, 0), (2, 1)):
+        print(sum(moment(p, f, c) for p, f in push), sum(moment(p, f, c) for p, f in crooked), end=" | ")
+  question: "Two opposite forces in a plane, once in line and once with a gap of 1, seen from two points. What does it print?"
+  answer: "0 3 | 0 3 |"
+  choices:
+  - "0 3 | 0 3 |"
+  - "0 3 | 0 0 |"
+  - "-3 3 | 0 3 |"
+  - "0 6 | 0 3 |"
+  explain: "Equal and opposite forces turn an object by the same amount about every point. In line that is 0, with a gap of 1 it is 3 times 1."
+parsons:
+- goal: "Write `left_over(contacts, c, weight)` in the plane: the total (fx, fz, moment about c) of the contacts and the weight. One line in the pile is wrong. Leave it out."
+  lines:
+  - "def left_over(contacts, c, weight):"
+  - "    fx, fz, m = 0, -weight, 0"
+  - "    for p, f in contacts:"
+  - "        fx, fz = fx + f[0], fz + f[1]"
+  - "        m += (p[0] - c[0]) * f[1] - (p[1] - c[1]) * f[0]"
+  - "    return fx, fz, m"
+  distractors:
+  - line: "        m += p[0] * f[1] - p[1] * f[0]"
+    replaces: 4
+    explain: "That is the moment about the origin. The weight was put in with moment 0, which is only true about c."
+  check: |
+    assert left_over([((9, 5), (2, 3)), ((11, 5), (-2, 3))], (10, 5), 6) == (0, 0, 0)
+    assert left_over([((9, 5), (2, 3)), ((11, 6), (-2, 3))], (10, 5), 6) == (0, 0, 2)
+  explain: "One reference point for everything: the centre of mass."

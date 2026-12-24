@@ -1,0 +1,161 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: "A lift with an upward acceleration a needs a squeeze of..."
+    choices:
+    - "m (g + a) / (2 mu)"
+    - "m g / mu"
+    - "mu m (g + a)"
+    answer: 0
+    explain: "Per finger."
+    review: s48-t02
+  - prompt: "A gripper pose has a yaw of 90° + 360°. For the box that is..."
+    choices:
+    - "the same as 90°"
+    - "a different grasp"
+    - "out of reach"
+    answer: 0
+    explain: "Only the joint notices the full turn."
+    review: s48-t08
+steps:
+- id: bus
+  title: "The bus driver and the door"
+  "builds_on":
+  - ticket: s48-t02
+    fact: "the squeeze a lift needs"
+  body: |
+    A bus driver closes the doors and drives off when the light on the dashboard says "closed". Not when they pressed the button, and not after counting to three. The light tells them that the door has done its part. Pressing the button only tells them that they have done theirs.
+
+    A robot program is full of these moments. A command has gone out, and something has to happen in the world before the next step makes sense.
+  check:
+    prompt: "The light doesn't come on. What should the driver do?"
+    choices:
+    - "Stay, and find out why"
+    - "Drive off after three seconds"
+    - "Press the button harder"
+    answer: 0
+    explain: "The condition isn't met, whatever the clock says."
+- id: phases
+  title: "Seven phases"
+  "builds_on":
+  - step: bus
+  body: |
+    A pick and place is a list of phases, each with one job and one condition for being done:
+
+    ```text
+    down     arm moves to the box          done when the arm has arrived
+    close    fingers squeeze               done when the force is there
+    lift     arm goes up                   done when the arm has arrived
+    carry    arm goes across               done when the arm has arrived
+    lower    arm goes down to the tray     done when the arm has arrived
+    open     fingers let go                done when the force is gone
+    away     arm goes up                   the end
+    ```
+
+    Such a list with rules for the next step is called a **state machine**. It's plain, and that is its strength: at any moment you can say where the robot is and what it's waiting for. The log writes itself.
+  check:
+    prompt: "In which phases does the arm stand still?"
+    choices:
+    - "close and open"
+    - "lift and lower"
+    - carry
+    answer: 0
+    explain: "There it waits for the fingers."
+- id: lag
+  title: "Force takes time"
+  "builds_on":
+  - step: phases
+  body: |
+    A gripper doesn't jump to its force. The fingers travel, touch, and then pressure builds up. As a simple model, the force closes a fixed share of the remaining gap in every moment:
+
+    ```text
+    force(t) = command · (1 - exp(-t / lag))
+    ```
+
+    After one lag the force is at 63%, after two at 86%, after three at 95%. Our gripper has a lag of 0.3 s, and it is told to press 1.5 times as hard as the box needs. So it passes the needed force after 0.3 · ln 3 = 0.33 s.
+
+    With less air pressure the command itself is lower, and the same point comes later. That is why a wait that was tuned once will be wrong some day.
+  check:
+    prompt: "Why is the command 1.5 times the needed force, and not exactly the needed force?"
+    choices:
+    - "The force would creep towards it and take forever to get there"
+    - "The box is heavier than it looks"
+    - "To make the fingers close more quietly"
+    answer: 0
+    explain: "And the reserve is there for dust and errors."
+- id: example
+  title: "A race between the lift and the grip"
+  "builds_on":
+  - step: lag
+  body: |
+    The box needs 13.9 N per finger. The lift covers 20 cm in 0.5 s and starts at the same moment as the fingers. How far is the gripper by the time the grip can carry the box?
+
+    ```python
+    import math
+
+    need, command, lag = 13.9, 1.5 * 13.9, 0.3
+    def height(t, T=0.5, h=0.2):
+        s = min(1.0, t / T)
+        return h * (10 * s**3 - 15 * s**4 + 6 * s**5)
+
+    for t in (0.0, 0.1, 0.2, 0.3, 0.4):
+        force = command * (1 - math.exp(-t / lag))
+        print(round(t, 1), "s: force", round(force, 1), "N | gripper up by", round(100 * height(t), 1), "cm | enough:", force >= need)
+    print("enough after", round(lag * math.log(3), 2), "s")
+    # Output:
+    # 0.0 s: force 0.0 N | gripper up by 0.0 cm | enough: False
+    # 0.1 s: force 5.9 N | gripper up by 1.2 cm | enough: False
+    # 0.2 s: force 10.1 N | gripper up by 6.3 cm | enough: False
+    # 0.3 s: force 13.2 N | gripper up by 13.7 cm | enough: False
+    # 0.4 s: force 15.4 N | gripper up by 18.8 cm | enough: True
+    # enough after 0.33 s
+    ```
+
+    At 0.2 s the gripper is 6 cm up. The pads are only a few centimetres high, so they have already slid off the box. The force that comes later closes on air.
+  check:
+    prompt: "The log shows 20 N of finger force during the carry. Does that prove the box is in the hand?"
+    choices:
+    - "No, the fingers can press on each other"
+    - "Yes, there must be something in between"
+    - "Yes, if the force is steady"
+    answer: 0
+    explain: "Check the finger gap as well, if your gripper reports it."
+- id: whole
+  title: "Everything in one move"
+  "builds_on":
+  - step: phases
+  body: |
+    Look at what is needed for this one box. A frame for the camera, the box and the gripper. A grasp pose that fits, on the side that's closest. Inverse kinematics, always from the last solution, so that the elbow doesn't flip. Smooth plans between the poses. Torques that make a heavy arm follow them. A squeeze for the fastest part of the lift. And a list of phases that ties it together.
+
+    Each part was tested on its own, and all of them passed. The incident sat in between, in the step from one part to the next. That's where they usually sit.
+  check:
+    prompt: "All parts pass their own tests, and the cell fails. Where do you look first?"
+    choices:
+    - "At the hand-over between the parts"
+    - "At the part with the most code"
+    - "At the newest motor"
+    answer: 0
+    explain: "What one part assumes about the other."
+- id: check
+  title: "Ask what each step waits for"
+  "builds_on":
+  - step: bus
+  body: |
+    When an AI writes a sequence for a machine, go through it step by step and ask one question: how does it know that the step is done? "I sent the command" is the wrong answer. So is "enough time has passed", unless nothing better can be measured. Then test it with a slower gripper, a heavier box and a missing box. A sequence that only works at one speed is a recording, and the world doesn't play along with recordings.
+  check:
+    prompt: "Which of these is a sound condition for leaving the `open` phase?"
+    choices:
+    - "The finger force is nearly zero"
+    - "The open command was sent"
+    - "0.4 s have passed"
+    answer: 0
+    explain: "Otherwise the hand takes the box along when it goes up."
+challenge:
+  prompt: "A gripper has a lag of 0.2 s and is told to press with 20 N. The box needs 10 N. How long must the arm wait?"
+  choices:
+  - "0.14 s"
+  - "0.10 s"
+  - "0.20 s"
+  - "0.40 s"
+  answer: 0
+  explain: "1 - exp(-t/0.2) = 0.5, so t = 0.2 · ln 2."

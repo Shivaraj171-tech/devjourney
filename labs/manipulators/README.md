@@ -151,8 +151,7 @@ You can also run the tests without the CLI:
 ## How this pairs with the browser track
 
 The web app's Manipulators track teaches the same ideas in the browser (Pyodide, no
-install). At the time of writing only its Module 1 is live; the later modules are
-planned, and each lab README names the module that will be its twin. Each lab README names its "browser twin". A good loop:
+install). All eight modules are there, and each lab README names its "browser twin". A good loop:
 
 1. Do the browser lesson for the intuition and quick exercises.
 2. Do the laptop lab for the full derivation, numpy and the simulator check.

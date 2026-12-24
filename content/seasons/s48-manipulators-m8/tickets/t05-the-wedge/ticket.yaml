@@ -1,0 +1,10 @@
+id: s48-t05
+title: "Cheese for the gripper"
+type: bug
+level: mid
+track: robotics
+concepts: [friction-cone, antipodal-grasp]
+"new_concept": antipodal-grasp
+"estimated_minutes": 20
+"tests_visible": true
+"files_editable": ["grasp/antipodal.py"]

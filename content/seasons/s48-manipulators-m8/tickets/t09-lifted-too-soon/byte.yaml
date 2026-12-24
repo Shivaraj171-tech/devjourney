@@ -1,0 +1,17 @@
+suggestion:
+  file: "grasp/pick.py"
+  find: |2-
+            done = arrived
+        elif phase == "open":
+  replace: |2-
+            done = force >= needed
+        elif phase == "open":
+  correct: true
+  why:
+    choices:
+    - "Accept: the lift waits until the grip is there, however long the fingers take."
+    - "Reject: if the force sensor fails the arm would stand still forever, so a fixed wait is the safer choice."
+    - "Accept: it makes the fingers close faster, and that is where the time was lost."
+    answer: 0
+  says: "I removed the wait and with it the grip. Now the lift starts when the force is there."
+  explain: "Right. The arm now waits 0.33 s, and with low air pressure a little longer, without anyone changing a number. The second answer has a point: on a real cell, add a time limit that raises an alarm. An alarm beats 212 empty trays, and it beats lifting blindly."

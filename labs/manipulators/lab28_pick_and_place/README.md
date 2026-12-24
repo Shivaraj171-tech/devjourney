@@ -1,6 +1,6 @@
 # Lab 28 · Capstone: pick and place
 
-Module 8 (grasping) · 300 XP · browser twin: Module 8 of the web track (planned) ·
+Module 8 (grasping) · 300 XP · browser twin: Module 8 of the web track (`s48-manipulators-m8`) ·
 MuJoCo part runs if `mujoco` is installed
 
 ## Intuition

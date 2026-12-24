@@ -1,0 +1,153 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: "The gripper pushes on a box with F. The joint torques for that are..."
+    choices:
+    - "Jᵀ F"
+    - "J F"
+    - "J⁻¹ F"
+    answer: 0
+    explain: "Now the question is which F the contact allows."
+    review: s43-t08
+  - prompt: "The length of the vector (3, 4) is..."
+    choices:
+    - '5'
+    - '7'
+    - '4'
+    answer: 0
+    explain: "3² + 4² = 25. Its largest entry is only 4."
+    review: s41-t01
+steps:
+- id: table
+  title: "A book under one fingertip"
+  "builds_on":
+  - ticket: s43-t08
+    fact: "a force at the gripper"
+  body: |
+    Put a fingertip on a book lying on the table and drag it. Press lightly and your finger slides over the cover. Press harder and the book comes along. Now try to lift the book with the same fingertip on the cover. However hard you press, it won't come up.
+
+    Those are the two facts this whole module is built on. A finger can only push. And how far it can drag depends on how hard it pushes.
+  check:
+    prompt: "You press twice as hard on the book. How hard can you drag now?"
+    choices:
+    - "Twice as hard"
+    - "Just as hard as before"
+    - "Four times as hard"
+    answer: 0
+    explain: "The limit grows in step with the push."
+- id: split
+  title: "Push and drag"
+  "builds_on":
+  - step: table
+  body: |
+    Call n the unit normal of the surface, pointing **into** the object. Any force f that the finger puts on the object has two parts:
+
+    ```text
+    fn = f · n              the push, a number
+    ft = f - fn n           the drag, a vector along the surface
+    ```
+
+    **Coulomb's law of friction** says when the finger sticks:
+
+    ```text
+    fn >= 0        and        |ft| <= mu fn
+    ```
+
+    mu, the coefficient of friction, belongs to the pair of materials. It has no unit. Rubber on cardboard is grippy, steel on oily steel isn't. Measure it for your own pads and boxes, since tables of friction values scatter a lot.
+  check:
+    prompt: "n = (0, 0, -1) and f = (0, 0, 10). What is this force?"
+    choices:
+    - "A pull, which no finger can give"
+    - "A push of 10 N"
+    - "A drag of 10 N"
+    answer: 0
+    explain: "fn = -10: away from the object's inside."
+- id: cone
+  title: "All of them together make a cone"
+  "builds_on":
+  - step: split
+  body: |
+    Fix the push at 10 N with mu = 0.6. The allowed drags fill a circle of radius 6 N. Push with 20 N and the circle has a radius of 12. Stack the circles, and you get a round cone with its tip at the contact, opening around n. This is the **friction cone**.
+
+    Its half-angle is atan(mu), about 31° here. So there is a second way to say the same law: a force holds if it leans less than atan(mu) away from the normal. How big it is doesn't matter, only which way it points.
+
+    |ft| is the length of a vector. Checking its entries one by one replaces the circle with a square, and the corners of the square are outside the circle.
+  check:
+    prompt: "A force leans 25° away from the normal, with mu = 0.6. You make it ten times stronger. Does it still hold?"
+    choices:
+    - "Yes, the direction hasn't changed"
+    - "No, it is too strong now"
+    - "Only if mu grows too"
+    answer: 0
+    explain: "Until something else gives, like the box."
+- id: example
+  title: "A circle and a square"
+  "builds_on":
+  - step: cone
+  body: |
+    The same push of 10 N and mu = 0.6. Four forces, checked with the length of the drag, and entry by entry:
+
+    ```python
+    import math
+
+    mu, push = 0.6, 10.0
+    for drag in ((5.9, 0.0), (4.2, 4.2), (5.0, 5.0), (5.9, 5.9)):
+        length = math.hypot(*drag)
+        round_rule = length <= mu * push
+        square_rule = all(abs(x) <= mu * push for x in drag)
+        print(drag, "length", round(length, 2), "| cone:", round_rule, "| entry by entry:", square_rule)
+    # Output:
+    # (5.9, 0.0) length 5.9 | cone: True | entry by entry: True
+    # (4.2, 4.2) length 5.94 | cone: True | entry by entry: True
+    # (5.0, 5.0) length 7.07 | cone: False | entry by entry: True
+    # (5.9, 5.9) length 8.34 | cone: False | entry by entry: True
+    ```
+
+    Along an axis the two agree. On the diagonal the square lets through up to 6 · 1.41 = 8.5 N.
+  check:
+    prompt: "Which test direction would never show the difference?"
+    choices:
+    - "Straight along x"
+    - "45° between x and y"
+    - "30° away from x"
+    answer: 0
+    explain: "Then the drag has only one entry."
+- id: real
+  title: "What the law leaves out"
+  "builds_on":
+  - step: cone
+  body: |
+    Coulomb's law is a good first model and a rough one. A finger that already slides usually drags with less than one that sticks, so once it slips, it keeps slipping. Soft rubber pads don't follow the straight line exactly. Dust, water and wear change mu from one day to the next.
+
+    So a planner doesn't use the mu of a good day. It takes a cautious value, and it keeps the force well inside the cone.
+  check:
+    prompt: "A finger starts to slip while carrying a box. What usually helps?"
+    choices:
+    - "Pushing harder, at once"
+    - "Waiting until it sticks again"
+    - "Moving faster"
+    answer: 0
+    explain: "Sliding friction is often lower, so it won't recover by itself."
+- id: check
+  title: "Try the pull and the diagonal"
+  "builds_on":
+  - step: example
+  body: |
+    Friction code written by an AI tends to be right for a push with a drag along one axis, since that is the picture in most books. Two forces sort it out. One that points away from the object has to be refused, at any strength. And a drag on the diagonal must have the same limit as a drag along x. Then tilt the surface, so that the normal isn't an axis at all.
+  check:
+    prompt: "A rule passes for every drag along x and along y. What is still open?"
+    choices:
+    - "Everything in between, and pulling"
+    - "Nothing"
+    - "Only the value of mu"
+    answer: 0
+    explain: "Two axes are two directions out of all of them."
+challenge:
+  prompt: "A finger pushes into a wall (n = (1, 0, 0)) and carries a picture. The force on the picture is (8, 3, 4) N. Which mu is needed at least?"
+  choices:
+  - "0.625"
+  - "0.5"
+  - "0.875"
+  - "0.375"
+  answer: 0
+  explain: "The drag is (0, 3, 4), 5 N long. 5 / 8."

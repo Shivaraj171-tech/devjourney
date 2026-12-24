@@ -1,0 +1,10 @@
+suggestion:
+  file: "grasp/wrench.py"
+  find: |2
+        return cross(p, f) + list(f)
+  replace: |2
+        arm = [a - b for a, b in zip(p, c)]
+        return cross(arm, f) + list(f)
+  correct: true
+  says: "The moment was taken about the robot's base. The weight's was taken about the box. Same point for both now."
+  explain: "Right. With c subtracted, all moments are about the centre of mass, where the weight has none. The pinch balances at any distance, and the crooked one leaves the same 0.24 N m wherever it is."

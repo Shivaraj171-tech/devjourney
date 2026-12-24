@@ -1,0 +1,152 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: "The columns of the gripper's rotation matrix are..."
+    choices:
+    - "its x, y and z axes in the base frame"
+    - "its three joint angles"
+    - "its position"
+    answer: 0
+    explain: "For a grasp from above, the third one points down."
+    review: s41-t03
+  - prompt: "Several IK solutions reach the same pose. A good default is..."
+    choices:
+    - "the one closest to where the arm is now"
+    - "the first in the list"
+    - "the one with the largest angles"
+    answer: 0
+    explain: "The same idea, now for grasps."
+    review: s44-t08
+steps:
+- id: mug
+  title: "Picking up a dice"
+  "builds_on":
+  - ticket: s44-t08
+    fact: "several solutions, one arm"
+  body: |
+    Pick a dice off the table. You don't look for "the front" first and turn your hand around to it. Any two opposite sides will do, and your hand takes the pair that's closest to how it is held already.
+
+    That is two steps in one. First, which hand poses fit the object? Then, which of them is cheapest from here?
+  check:
+    prompt: "How many ways are there to grab a dice from straight above, with two fingers on its sides?"
+    choices:
+    - '4'
+    - '2'
+    - '1'
+    answer: 0
+    explain: "Two pairs of sides, and each with the hand turned by 180°."
+- id: down
+  title: "Straight down, turned by a yaw"
+  "builds_on":
+  - step: mug
+  body: |
+    The gripper's z axis points out of the hand. For a grasp from above it has to point along -z of the world. Start with a half turn about x, which flips y and z. Then turn about the world's vertical by the yaw:
+
+    ```text
+    R = Rz(yaw) · Rx(180°)
+    ```
+
+    Rz stands on the left, because it turns about the fixed vertical axis. The fingers of our gripper close along its y axis, so for a yaw of 0 they close along the world's y.
+
+    Together with the position p this gives a 4x4 pose, and Module 4 finds the joint angles for it.
+  check:
+    prompt: "Which column of R says where the hand points?"
+    choices:
+    - "The third"
+    - "The first"
+    - "The second"
+    answer: 0
+    explain: "z out of the hand: (0, 0, -1) for every yaw."
+- id: sym
+  title: "The object's symmetry"
+  "builds_on":
+  - step: down
+  body: |
+    A cube with the yaw b looks the same at b + 90°, b + 180° and b + 270°. All of them are good grasps. In general: for each symmetry of the object there is another grasp, for free. A square box from above has four, a longish one has two, and a bottle from above has infinitely many.
+
+    Two warnings. The gripper has a symmetry of its own, but it may have a camera or a cable on one side. And a printed label can make two sides different that look the same to the code.
+  check:
+    prompt: "A box is 10 cm long and 4 cm wide, and the gripper opens 6 cm. How many yaws work from above?"
+    choices:
+    - '2'
+    - '4'
+    - '1'
+    answer: 0
+    explain: "Only across the short side, from either end."
+- id: wrap
+  title: "Which turn is the shortest?"
+  "builds_on":
+  - step: sym
+  body: |
+    The turn from the wrist's yaw w to a candidate c isn't c - w. It is c - w **up to full turns**. 440° - 90° = 350° sounds like a lot, and it is the same as -10°. So bring each difference into the range from -180° to 180° first, and then compare their sizes.
+
+    With four sides, 90° apart, one of the wrapped turns is never more than 45°. If your code gives more than that, it isn't wrapping.
+  check:
+    prompt: "The wrist is at 170°, the candidate is at -175°. How far is the turn?"
+    choices:
+    - "15°"
+    - "345°"
+    - "-345°"
+    answer: 0
+    explain: "-345° + 360°."
+- id: example
+  title: "Five cubes, two ways to choose"
+  "builds_on":
+  - step: wrap
+  body: |
+    The wrist at 90°. The turn chosen by plain differences, and by wrapped ones:
+
+    ```python
+    def wrap(d):
+        return (d + 180) % 360 - 180
+
+    wrist = 90
+    for box in (100, 135, 170, 250, 360):
+        candidates = [box + 90 * k for k in range(4)]
+        plain = min((c - wrist for c in candidates), key=abs)
+        wrapped = min((wrap(c - wrist) for c in candidates), key=abs)
+        print("cube at", box, "| plain", plain, "| wrapped", wrapped)
+    # Output:
+    # cube at 100 | plain 10 | wrapped 10
+    # cube at 135 | plain 45 | wrapped 45
+    # cube at 170 | plain 80 | wrapped -10
+    # cube at 250 | plain 160 | wrapped -20
+    # cube at 360 | plain 270 | wrapped 0
+    ```
+
+    Up to 135° both agree, since the best candidate is then less than half a turn away. That's why the bug passes a quick test with a cube that lies nearly straight.
+  check:
+    prompt: "A camera that reports yaws between -45° and 45° hides the bug. Why?"
+    choices:
+    - "One of the four candidates is then always close to the wrist"
+    - "The cubes are never turned"
+    - "The wrist doesn't move"
+    answer: 0
+    explain: "The list from b to b + 270° then has an angle near 90° in it."
+- id: limits
+  title: "Count the turns, too"
+  "builds_on":
+  - step: wrap
+  body: |
+    The shortest turn each time is a good habit, and it isn't the whole story. After a hundred cubes the wrist may have crept round by a full turn, always the short way. Real wrist joints have limits, ±360° on this arm, and the cable has its own opinion.
+
+    So `grasp_yaw` returns an angle near the wrist's current one, even if that lies beyond 180°. It doesn't lose count. The planner can then check the joint's limits and take the second-best side when the best one would run into them.
+
+    When an AI writes code with angles, test it at the seams: just below and above 180°, at 360°, and with a start that has already gone round once.
+  check:
+    prompt: "Why is it useful that the function returns 370° and not 10°?"
+    choices:
+    - "The joint then keeps turning a little instead of going all the way back"
+    - "370° is more precise"
+    - "The gripper needs positive angles"
+    answer: 0
+    explain: "For the direction they're the same. For the joint they are a full turn apart."
+challenge:
+  prompt: "The wrist is at 20°. A cube lies at 200°. What is the smallest turn for a grasp that fits?"
+  choices:
+  - "0°"
+  - "180°"
+  - "20°"
+  - "-90°"
+  answer: 0
+  explain: "200° - 180° = 20°: one of the sides is already in line."

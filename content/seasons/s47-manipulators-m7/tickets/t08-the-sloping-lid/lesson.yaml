@@ -145,7 +145,7 @@ steps:
   check:
     prompt: "R and Rᵀ got swapped. At which tilt does it show?"
     choices:
-    - "At any tilt except 0° and 90°"
+    - "At any tilt that isn't a multiple of 90°"
     - "Only at 45°"
     - "At no tilt, since both are rotations"
     answer: 0
