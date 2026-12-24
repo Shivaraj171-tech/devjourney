@@ -127,7 +127,7 @@ test("the learning track travels in the report code", () => {
     assert.ok(back.ok, back.ok ? "" : back.error);
     assert.deepEqual(back.report, r);
   }
-  assert.equal(trackLabel("robotics"), "Robotics");
+  assert.equal(trackLabel("robotics"), "Robot arms");
   assert.equal(trackLabel(null), "");
 });
 
@@ -204,7 +204,7 @@ test("CSV export: header, one row per student, safe cells", () => {
   assert.match(lines[0], /^Name,Class,Last active,Report date,XP,Tickets merged,Floor 1 merged,Floor 2 merged,Byte bugs caught/);
   assert.match(lines[0], /,Skills gain,Track$/);
   assert.equal(lines[1], "Ana,CS1-BLUE,2026-11-18,2026-11-20,1840,3,2,1,3,1,75,2,0,2,3,5,11,12,6,");
-  assert.ok(classCsv([report({ track: "robotics" })], () => "F").trim().split("\r\n")[1].endsWith(",Robotics"));
+  assert.ok(classCsv([report({ track: "robotics" })], () => "F").trim().split("\r\n")[1].endsWith(",Robot arms"));
   assert.ok(lines[2].startsWith("'=cmd()"));
   assert.equal(csvCell('a "b", c'), '"a ""b"", c"');
   assert.equal(csvCell(null), "");

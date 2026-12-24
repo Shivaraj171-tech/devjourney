@@ -70,7 +70,7 @@ export default function IncidentPanel({ ticketId, incident, tp, logsOpenAtStart 
       ) : (
         <span data-testid="incident-status">
           <Icon name="timer" className="mr-1" />
-          <span className="font-mono font-bold">00:00</span> Speed bonus missed. No stress: fix it anyway, customers are still waiting.
+          <span className="font-mono font-bold">00:00</span> Speed bonus missed. No stress: fix it anyway, Grabby is still waiting.
         </span>
       );
   }

@@ -1,8 +1,8 @@
 questions:
-- prompt: 'What does json.dumps({1001: "Sam"}) return?'
+- prompt: 'What does json.dumps({1001: "Suction"}) return?'
   choices:
-  - 'The text {"1001": "Sam"}'
-  - 'The text {1001: "Sam"}'
+  - 'The text {"1001": "Suction"}'
+  - 'The text {1001: "Suction"}'
   - It raises an error, because keys must be strings
   answer: 0
   explain: json.dumps quietly turns number keys into strings, because JSON only has text keys. That's why the jobs came back as '1001'.

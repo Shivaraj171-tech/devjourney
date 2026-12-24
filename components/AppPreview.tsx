@@ -7,7 +7,7 @@
 // shows (reviews, read-throughs, team tests) aren't listed.
 import type { ReactNode } from "react";
 
-type Props = { solved: Set<string>; playerName: string; /** Inside a fold that already has the title and border. */ bare?: boolean };
+type Props = { solved: Set<string>; /** Inside a fold that already has the title and border. */ bare?: boolean };
 
 function Feature({ on, label, children }: { on: boolean; label: string; children: ReactNode }) {
   return (
@@ -43,8 +43,7 @@ function Row({ k, v, tone = "text-slate-100" }: { k: string; v: string; tone?: s
   );
 }
 
-export default function AppPreview({ solved, playerName, bare = false }: Props) {
-  const customer = playerName && playerName !== "You" ? playerName : "Sam";
+export default function AppPreview({ solved, bare = false }: Props) {
   const has = (id: string) => solved.has(id);
   const shipped = FEATURE_TICKETS.filter(has).length;
 
@@ -87,7 +86,7 @@ export default function AppPreview({ solved, playerName, bare = false }: Props) 
             <Feature on={has("s01-t05")} label="hot joints"><Row k="Hot joints" v="none" tone="text-emerald-300" /></Feature>
             <Feature on={has("s01-t06")} label="wrist speed"><Row k="Wrist" v="10°/s" /></Feature>
             <Feature on={has("s02-t02")} label="packing foam"><Row k="Foam 15%" v="300 g" /></Feature>
-            <Feature on={has("s03-t06")} label="trip weight"><Row k="Trip" v="2700 g" /></Feature>
+            <Feature on={has("s03-t06")} label="payload weight"><Row k="Payload" v="2700 g" /></Feature>
           </div>
           <Feature on={has("s01-t08")} label="shelf messages">
             <p>Picking bolts from slot A1</p>
@@ -107,24 +106,24 @@ export default function AppPreview({ solved, playerName, bare = false }: Props) 
             <p className="text-xs text-slate-300">reach box 7, close the gripper, lift</p>
           </Feature>
           <Feature on={has("s03-t02")} label="jobs survive restarts">
-            <p>Job 1001 for {customer}: 1700 g</p>
+            <p>Job 1001 with Suction: 1700 g</p>
           </Feature>
           <div className="flex flex-wrap gap-1.5">
             <Feature on={has("s03-t05")} label="fast job queue at rush hour">
               <span className="block rounded-md bg-sky-200 px-2 py-0.5 text-sky-900">Queue: 50 new</span>
             </Feature>
-            <Feature on={has("s05-t06")} label="label weight">
-              <span className="block rounded-md bg-slate-800 px-2 py-0.5">Label: 2 kg</span>
+            <Feature on={has("s05-t06")} label="payload line">
+              <span className="block rounded-md bg-slate-800 px-2 py-0.5">Payload: 2 kg</span>
             </Feature>
             <Feature on={has("s05-t01")} label="friendly foam box">
               <span className="block rounded-md bg-slate-800 px-2 py-0.5">Foam: type a whole number</span>
             </Feature>
           </div>
-          <Feature on={has("s04-t04")} label="heavy-parcel stickers">
-            <p className="rounded-md bg-amber-200 px-2 py-1 text-amber-900">Heavy parcel for McKenzie!</p>
+          <Feature on={has("s04-t04")} label="heavy-lift notices">
+            <p className="rounded-md bg-amber-200 px-2 py-1 text-amber-900">Heavy lift with SoftGrip!</p>
           </Feature>
           <div className="grid grid-cols-2 gap-1.5">
-            <Feature on={has("s04-t05")} label="heavy-trip report">
+            <Feature on={has("s04-t05")} label="heavy-lift report">
               <span className="block rounded-md bg-slate-800 px-2 py-1">Total counterweight: 2470 g</span>
             </Feature>
             <Feature on={has("s05-t04")} label="fragile list">

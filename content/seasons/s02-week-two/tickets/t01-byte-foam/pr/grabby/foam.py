@@ -1,6 +1,6 @@
 """Packing foam for the tray.
 
-Before a trip, Grabby pads the boxes with foam weighing 10%, 15% or 20% of the boxes.
+Before a lift, Grabby pads the boxes with foam weighing 10%, 15% or 20% of the boxes.
 """
 
 from grabby.tray import tray_weight

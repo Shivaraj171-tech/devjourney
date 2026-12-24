@@ -1,8 +1,8 @@
 # Right: Byte converts the id once, before the Job is built, so the key and the Job agree.
 suggestion:
   file: grabby/storage.py
-  find: '        job = Job(job_id, fields["customer"], fields["boxes"])'
-  replace: "        job_id = int(job_id)  # JSON keys are always text: \"1001\" -> 1001\n        job = Job(job_id, fields[\"customer\"], fields[\"boxes\"])"
+  find: '        job = Job(job_id, fields["gripper"], fields["boxes"])'
+  replace: "        job_id = int(job_id)  # JSON keys are always text: \"1001\" -> 1001\n        job = Job(job_id, fields[\"gripper\"], fields[\"boxes\"])"
   correct: true
   why:
     choices:
@@ -22,16 +22,16 @@ prompt:
     verdict: wrong
     feedback: A yes/no question gets a confident yes/no answer, with no reasoning to check. Byte is just as sure when it's wrong, so ask for the WHY.
   - prompt: 'fix storage.py so jobs survive the 3 a.m. restart: lookups by job number fail after loading, so make sure the ids in the dictionary always match whatever ids the JSON file has in it.'
-    response_code: "for job_id, fields in data.items():\n    jobs[str(job_id)] = Job(str(job_id), fields[\"customer\"], fields[\"boxes\"])\n"
+    response_code: "for job_id, fields in data.items():\n    jobs[str(job_id)] = Job(str(job_id), fields[\"gripper\"], fields[\"boxes\"])\n"
     verdict: vague
     feedback: Byte "fixed" it by making every id text, so lookups by number (1001) still fail, now everywhere. Without understanding the problem, neither of you can tell a fix from a guess.
   - prompt: Explain step by step what happens to the id 1001 on its way through jobs_to_json and jobs_from_json, with a tiny example. Don't change code yet.
     response_code: 'import json
 
 
-      text = json.dumps({1001: {"customer": "Sam"}})
+      text = json.dumps({1001: {"gripper": "Suction"}})
 
-      print(text)        # {"1001": {"customer": "Sam"}}
+      print(text)        # {"1001": {"gripper": "Suction"}}
 
       data = json.loads(text)
 

@@ -10,7 +10,7 @@ import GrabbyBench from "./GrabbyBench";
 import TrackChoice from "./TrackChoice";
 
 const STEPS = [
-  { title: "Read the ticket", text: "Rosa, Grabby's engineer, tells you what the arm got wrong and why it matters on the packing floor." },
+  { title: "Read the ticket", text: "Rosa, Grabby's engineer, tells you what the arm got wrong and why it matters on the bench." },
   { title: "Learn the idea", text: "A 2-minute lesson with a quick question at each step. One new idea per ticket, built on the last one." },
   { title: "Fix the code and run it", text: "Edit Grabby's real code in your browser and run the checks as often as you like. No lives, nothing to lose." },
   { title: "Watch Grabby work", text: "All green and Grabby packs the box, a new part of its screen switches on, and you earn XP toward your next rank." },
@@ -73,9 +73,9 @@ export default function Onboarding({ bridgeTickets = 0 }: { bridgeTickets?: numb
         <p className="text-sm font-semibold text-slate-300">Day 1 on the packing bench</p>
         <h2 id="onboarding-title" className="mt-1 text-2xl font-bold text-white">You&apos;re hired. Meet Grabby.</h2>
         <p className="mt-2 text-slate-300">
-          Grabby is the robot arm that packs every parcel at Orbit Orders, and its code has bugs. Some of it came from Byte,
-          an AI teammate that writes fast but not always right. You&apos;ll learn Python by fixing that code, one 10-minute
-          ticket at a time, and watch Grabby get better with every fix. No experience needed.
+          Grabby is a robot arm, and its code has bugs. Some of it came from Byte, an AI teammate that writes fast but not
+          always right. Everything here is about robot arms: you learn Python by fixing Grabby&apos;s code, then the maths that
+          moves a real six-joint arm. Every level is open, and you need no experience.
         </p>
         <GrabbyBench state="idle" demo className="mt-4" />
         <ol className="mt-5 space-y-3">
@@ -98,8 +98,8 @@ export default function Onboarding({ bridgeTickets = 0 }: { bridgeTickets?: numb
         <h3 id="onboarding-track" className="mt-5 font-semibold text-white">
           Where do you want to start?
         </h3>
-        <p className="mb-2 text-sm text-slate-300">You can switch any time in Settings. Progress in every track is kept.</p>
-        <TrackChoice value={track} onChange={setTrack} labelledBy="onboarding-track" bridgeTickets={bridgeTickets} onPythonMeanwhile={() => actions.finishOnboarding("python")} />
+        <p className="mb-2 text-sm text-slate-300">You can switch any time in Settings. Your progress is kept, and every level stays open.</p>
+        <TrackChoice value={track} onChange={setTrack} labelledBy="onboarding-track" bridgeTickets={bridgeTickets} />
         <button
           ref={cta}
           type="button"

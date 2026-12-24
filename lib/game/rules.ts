@@ -205,8 +205,8 @@ export function teammates(daysPractised: number): Teammate[] {
     { name: "Maya", role: "Tech Lead", xp: 16400 },
     { name: "Byte", role: "AI Assistant", xp: 2200, byte: true },
     { name: "Sam", role: "New Hire (your rival)", xp: samXp },
-    { name: "Leo", role: "Customer Support", xp: 340 },
-    { name: "Priya", role: "Marketing", xp: 220 },
+    { name: "Leo", role: "Operator Support", xp: 340 },
+    { name: "Priya", role: "Robot Demos", xp: 220 },
   ];
 }
 

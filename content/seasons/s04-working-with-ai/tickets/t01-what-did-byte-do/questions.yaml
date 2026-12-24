@@ -1,23 +1,23 @@
 questions:
-- prompt: Byte says Grabby adds counterweight for trips of "4500 g or more". What does is_heavy(4500) return?
+- prompt: Byte says Grabby adds counterweight for lifts of "4500 g or more". What does is_heavy(4500) return?
   choices:
   - True, because 4500 counts as heavy
-  - 'False, because is_heavy uses >: a trip only counts as heavy when it weighs MORE than 4500 g'
+  - 'False, because is_heavy uses >: a lift only counts as heavy when it weighs MORE than 4500 g'
   - It crashes, because 4500 is exactly HEAVY_AFTER_G and neither branch matches
   answer: 1
   explain: is_heavy(4500) is 4500 > 4500, which is False, so heavy_counterweight returns 0 before it works anything out. The code means "more than 4500"; Byte's summary says "4500 or more". The handbook should say what the code does (or Rosa decides the code should change).
-- prompt: Sam's job has boxes of 2500 g and 2000 g, packed with 10% foam. What does heavy_counterweight(job, 10) return?
+- prompt: The Suction job has boxes of 2500 g and 2000 g, packed with 10% foam. What does heavy_counterweight(job, 10) return?
   choices:
   - '900 g: 20% of the boxes only, just like Byte''s summary says'
-  - '1070 g: 20% of trip_weight, foam and carton included'
+  - '1070 g: 20% of payload_weight, foam and gripper included'
   - 0 g, because jobs with foam never get counterweight
   answer: 1
-  explain: heavy_counterweight takes 20% of trip_weight, and trip_weight (grabby/reports.py) is boxes + foam + carton = 4500 + 450 + 400 = 5350 g. 5350 * 20 // 100 = 1070. So the foam and the carton ARE counted, the opposite of Byte's claim.
+  explain: heavy_counterweight takes 20% of payload_weight, and payload_weight (grabby/reports.py) is boxes + foam + gripper = 4500 + 450 + 400 = 5350 g. 5350 * 20 // 100 = 1070. So the foam and the gripper ARE counted, the opposite of Byte's claim.
 - prompt: A job has boxes of 1250 g, 1250 g and 299 g, and the 299 g box was dropped. What does dropped_box_repack(job, 299) return?
   choices:
   - 2799, the whole job, like Byte said
   - 299, just the dropped box
-  - 0, because only heavy trips get packed again
+  - 0, because only heavy lifts get packed again
   answer: 1
   explain: dropped_box_repack only gives back box_g, and only if that box is in the job. Byte's "whole job is packed again" isn't what its own code does.
 - prompt: Byte says only the boxes count. Which job, packed with no foam, proves that wrong?
@@ -27,4 +27,4 @@ questions:
   - Boxes of 1000 g in total
   - Boxes of 500 g in total
   answer: 1
-  explain: 4200 g of boxes plus the 400 g carton is a 4600 g trip, so it is heavy and gets 920 g. If only the boxes counted, 4200 g would not be heavy and would get 0. The small jobs get 0 either way, so they can't tell the two apart.
+  explain: 4200 g of boxes plus the 400 g gripper is a 4600 g lift, so it is heavy and gets 920 g. If only the boxes counted, 4200 g would not be heavy and would get 0. The small jobs get 0 either way, so they can't tell the two apart.

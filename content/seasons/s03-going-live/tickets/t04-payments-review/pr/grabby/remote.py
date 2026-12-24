@@ -37,6 +37,6 @@ def screen_line(job, token):
     return f"Job {job.job_id} sent with token {mask_token(token)}"
 
 
-def job_history_query(customer):
-    """The database query for a customer's past jobs, newest first."""
-    return f"SELECT * FROM jobs WHERE customer = '{customer}' ORDER BY created_at DESC"
+def job_history_query(gripper):
+    """The database query for a gripper's past jobs, newest first."""
+    return f"SELECT * FROM jobs WHERE gripper = '{gripper}' ORDER BY created_at DESC"

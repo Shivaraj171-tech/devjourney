@@ -19,11 +19,11 @@
   <text x="164" y="122" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" font-weight="700" fill="#ffffff">DevJourney <tspan fill="#94a3b8" font-weight="400">· Orbit Orders HQ</tspan></text>
   <!-- headline -->
   <text font-family="DejaVu Sans, Arial, sans-serif" font-weight="700" fill="#ffffff" font-size="56">
-    <tspan x="80" y="250">Learn to code with an</tspan>
-    <tspan x="80" y="320">AI teammate, and catch</tspan>
-    <tspan x="80" y="390" fill="#67e8f9">its mistakes.</tspan>
+    <tspan x="80" y="250">Learn robot arms</tspan>
+    <tspan x="80" y="320">from zero: the Python,</tspan>
+    <tspan x="80" y="390" fill="#67e8f9">the maths, the motion.</tspan>
   </text>
-  <text x="80" y="480" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" fill="#cbd5e1">Fix real Python and review the AI's code.</text>
+  <text x="80" y="480" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" fill="#cbd5e1">Fix a robot arm's code, then move a real six-joint arm.</text>
   <!-- chips -->
   <g font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700">
     <rect x="80" y="520" width="160" height="50" rx="25" fill="#10b981"/>

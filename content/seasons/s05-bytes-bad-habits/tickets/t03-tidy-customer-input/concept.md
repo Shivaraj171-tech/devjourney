@@ -1,16 +1,16 @@
 **Slicing and string methods**
 
-Strings come with built-in tools. `.strip()` removes spaces at both ends, `.lower()` and `.upper()` change case, `.startswith("+1")` checks the beginning, `.split(",")` cuts a string into a list, and `", ".join(parts)` glues a list back together. None of them change the original string: they return a new one.
+Strings come with built-in tools. `.strip()` removes spaces at both ends, `.lower()` and `.upper()` change case, `.startswith("SN")` checks the beginning, `.split(",")` cuts a string into a list, and `", ".join(parts)` glues a list back together. None of them change the original string: they return a new one.
 
 *Slicing* takes a piece by position: `s[start:stop]` goes from `start` up to, but not including, `stop`. Leave a side empty to go to the end. Negative numbers count from the end.
 
 Think of a loaf of bread: `[:3]` is the first three slices, `[-4:]` is the last four, and `[:-4]` is everything *except* the last four.
 
 ```python
-phone = "+1 555 010 2345"
-print(phone[-4:])            # 2345
-print(phone[:-4])            # +1 555 010
-print(phone.startswith("+1"))  # True
+serial = "SN 555 010 2345"
+print(serial[-4:])            # 2345
+print(serial[:-4])            # SN 555 010
+print(serial.startswith("SN"))  # True
 print(" Glass, eggs ".strip().lower().split(", "))  # ['glass', 'eggs']
 ```
 

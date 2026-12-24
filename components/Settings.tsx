@@ -83,14 +83,14 @@ function TrackSection({ progress, bridgeTickets }: { progress: Progress; bridgeT
   return (
     <Section id="track-title" title="Track" testId="track-section">
       <p className="mt-1 max-w-[52ch] text-sm text-slate-300">
-        What the home screen puts first. Switching keeps your progress in every track.
-        {!progress.track && " You haven't picked one yet, so it shows the Python story."}
+        What the home screen puts first. Everything is about robot arms and every level is open: this only picks where you start. Switching keeps your progress.
+        {!progress.track && " You haven't picked one yet, so it starts with Python for robot arms."}
       </p>
       <div className="mt-3">
-        <TrackChoice value={trackOf(progress)} onChange={pick} labelledBy="track-title" bridgeTickets={bridgeTickets} onPythonMeanwhile={() => pick("python")} />
+        <TrackChoice value={trackOf(progress)} onChange={pick} labelledBy="track-title" bridgeTickets={bridgeTickets} />
       </div>
       <p role="status" aria-live="polite" className="mt-2 text-sm text-slate-200" data-testid="track-saved">
-        {saved ? `Saved. The home screen now puts ${saved === "mix" ? "every open track side by side" : `${TRACK_LABEL[saved]} first`}.` : ""}
+        {saved ? `Saved. The home screen now puts ${saved === "mix" ? "every floor side by side" : `${TRACK_LABEL[saved]} first`}.` : ""}
       </p>
     </Section>
   );

@@ -2,27 +2,27 @@
 suggestion:
   file: grabby/heavy_report.py
   find: "    # TODO: build the lines, then join them.\n    return \"\""
-  replace: "    lines = []\n    total = 0\n    for job, foam_percent in trips:\n        extra = heavy_counterweight(job, foam_percent)\n        if extra > 0:\n            lines.append(heavy_line(job, foam_percent))\n            total = total + extra\n    if not lines:\n        return \"No heavy trips today.\"\n    lines.append(f\"Total counterweight: {total} g\")\n    return \"\\n\".join(lines)"
+  replace: "    lines = []\n    total = 0\n    for job, foam_percent in lifts:\n        extra = heavy_counterweight(job, foam_percent)\n        if extra > 0:\n            lines.append(heavy_line(job, foam_percent))\n            total = total + extra\n    if not lines:\n        return \"No heavy lifts today.\"\n    lines.append(f\"Total counterweight: {total} g\")\n    return \"\\n\".join(lines)"
   correct: true
-  says: 'Done from the spec: one line per heavy trip, then the total, and the empty-day message.'
-  explain: Byte is right this time, because the prompt had real examples to work from. Only heavy trips get a line, in order; the counterweights are added up and shown in grams; and a day with no heavy trips says "No heavy trips today.". Good context in, good code out, and the tests confirm it.
+  says: 'Done from the spec: one line per heavy lift, then the total, and the empty-day message.'
+  explain: Byte is right this time, because the prompt had real examples to work from. Only heavy lifts get a line, in order; the counterweights are added up and shown in grams; and a day with no heavy lifts says "No heavy lifts today.". Good context in, good code out, and the tests confirm it.
 prompt:
   goal: Get Byte to draft `heavy_report` for Sofia.
   options:
-  - prompt: write a heavy trip report
-    response_code: "import csv\nimport sqlite3\n\n\ndef heavy_report(db_path, out_path):\n    rows = sqlite3.connect(db_path).execute(\"SELECT * FROM trips\")\n    with open(out_path, \"w\") as f:\n        csv.writer(f).writerows(rows)\n"
+  - prompt: write a heavy lift report
+    response_code: "import csv\nimport sqlite3\n\n\ndef heavy_report(db_path, out_path):\n    rows = sqlite3.connect(db_path).execute(\"SELECT * FROM lifts\")\n    with open(out_path, \"w\") as f:\n        csv.writer(f).writerows(rows)\n"
     verdict: vague
     feedback: This is Rosa's first prompt, and Byte's CSV exporter for a database we don't have. With no context Byte fills the gaps with the most "typical" code it has seen, not with OUR code.
   - prompt: Write heavy_report, using the total_counterweight() helper.
-    response_code: "def heavy_report(trips):\n    total = total_counterweight(trips)\n    return f\"Total counterweight: {total} g\"\n"
+    response_code: "def heavy_report(lifts):\n    total = total_counterweight(lifts)\n    return f\"Total counterweight: {total} g\"\n"
     verdict: wrong
     feedback: 'There is no total_counterweight(): the prompt invented it and Byte happily used it. An AI follows your mistakes too, so check every name in your prompt against the real code.'
-  - prompt: Write heavy_report like heavy_line but for a list of trips, with a total at the end.
-    response_code: "def heavy_report(trips):\n    lines = [heavy_line(job, foam) for job, foam in trips]\n    total = sum(heavy_counterweight(job, foam) for job, foam in trips)\n    return \"\\n\".join(lines) + f\"\\nTotal counterweight: {total} g\"\n"
+  - prompt: Write heavy_report like heavy_line but for a list of lifts, with a total at the end.
+    response_code: "def heavy_report(lifts):\n    lines = [heavy_line(job, foam) for job, foam in lifts]\n    total = sum(heavy_counterweight(job, foam) for job, foam in lifts)\n    return \"\\n\".join(lines) + f\"\\nTotal counterweight: {total} g\"\n"
     verdict: vague
-    feedback: Closer! But Byte didn't know light trips must be left out, or what an empty day should say. Every rule you leave out is a rule Byte guesses.
-  - prompt: 'In grabby/heavy_report.py, finish heavy_report(trips). trips is a list of (job, foam_percent). Add heavy_line(job, foam_percent) for each HEAVY one (heavy_counterweight(job, foam_percent) > 0), in order, then a last line ''Total counterweight: N g''. If nothing was heavy, return ''No heavy trips today.'''
-    response_code: "def heavy_report(trips):\n    lines = []\n    total = 0\n    for job, foam_percent in trips:\n        extra = heavy_counterweight(job, foam_percent)\n        if extra > 0:\n            lines.append(heavy_line(job, foam_percent))\n            total = total + extra\n    if not lines:\n        return \"No heavy trips today.\"\n    lines.append(f\"Total counterweight: {total} g\")\n    return \"\\n\".join(lines)\n"
+    feedback: Closer! But Byte didn't know light lifts must be left out, or what an empty day should say. Every rule you leave out is a rule Byte guesses.
+  - prompt: 'In grabby/heavy_report.py, finish heavy_report(lifts). lifts is a list of (job, foam_percent). Add heavy_line(job, foam_percent) for each HEAVY one (heavy_counterweight(job, foam_percent) > 0), in order, then a last line ''Total counterweight: N g''. If nothing was heavy, return ''No heavy lifts today.'''
+    response_code: "def heavy_report(lifts):\n    lines = []\n    total = 0\n    for job, foam_percent in lifts:\n        extra = heavy_counterweight(job, foam_percent)\n        if extra > 0:\n            lines.append(heavy_line(job, foam_percent))\n            total = total + extra\n    if not lines:\n        return \"No heavy lifts today.\"\n    lines.append(f\"Total counterweight: {total} g\")\n    return \"\\n\".join(lines)\n"
     verdict: good
     feedback: 'Real function names, the exact line format, every rule and the empty case: that''s Rosa''s second prompt, and Byte''s answer is solid. Read it line by line before you type it in. If you couldn''t explain each line to Sofia, you don''t own it yet.'
   best: 3

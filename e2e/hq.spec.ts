@@ -7,7 +7,7 @@ const season2 = seasonTickets("s02-week-two");
 test("HQ: every room is open; each floor suggests its first ticket and lists the rest as open backlog", async ({ page }) => {
   const errors = trackPageErrors(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /teaching a robot arm/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Learn robot arms from zero/ })).toBeVisible();
 
   const rooms = page.locator("[data-testid^=room-]");
   await expect(rooms).toHaveCount(allSeasonTickets().length);

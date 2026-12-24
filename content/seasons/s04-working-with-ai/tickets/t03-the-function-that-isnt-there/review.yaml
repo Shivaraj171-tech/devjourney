@@ -1,21 +1,21 @@
-title: Print a sticker on heavy parcels
+title: Show a notice for heavy lifts
 author: Byte 🤖
-description: 'Rosa asked for a sticker on heavy parcels. Here it is.
+description: 'Rosa asked for a notice on the screen for heavy lifts. Here it is.
 
-  `heavy_sticker` works out the counterweight with `counterweight.counterweight_for`, the standard helper in `grabby/counterweight.py`, and adds the slowdown from `heavy_slowdown`.
+  `heavy_notice` works out the counterweight with `counterweight.counterweight_for`, the standard helper in `grabby/counterweight.py`, and adds the slowdown from `heavy_slowdown`.
 
-  Light parcels get no sticker (`None`).
+  Light lifts get no notice (`None`).
 
   The module imports cleanly and I''ve double-checked every function name.
 
   '
 files:
-- grabby/stickers.py
+- grabby/notices.py
 issues:
-- file: grabby/stickers.py
+- file: grabby/notices.py
   line: 19
-  explain: '**This function doesn''t exist.** `grabby/counterweight.py` has `is_heavy`, `heavy_counterweight` and `dropped_box_repack`, but no `counterweight_for`: Byte invented a name that *sounds* right. The file still imports fine (Python only looks up `counterweight.counterweight_for` when that line runs), so the first heavy parcel would crash with `AttributeError: module ''grabby.counterweight'' has no attribute ''counterweight_for''`. Call the real one: `counterweight.heavy_counterweight(job, foam_percent)`.'
-- file: grabby/stickers.py
+  explain: '**This function doesn''t exist.** `grabby/counterweight.py` has `is_heavy`, `heavy_counterweight` and `dropped_box_repack`, but no `counterweight_for`: Byte invented a name that *sounds* right. The file still imports fine (Python only looks up `counterweight.counterweight_for` when that line runs), so the first heavy lift would crash with `AttributeError: module ''grabby.counterweight'' has no attribute ''counterweight_for''`. Call the real one: `counterweight.heavy_counterweight(job, foam_percent)`.'
+- file: grabby/notices.py
   line: 18
-  explain: '**The heavy rule is copied, and copied wrong.** The rule already lives in `is_heavy` in `grabby/counterweight.py`: a trip is heavy when it weighs MORE than 4500 g. `>= 4500` prints a sticker on a 4500 g parcel saying 0 g of counterweight and 0 degrees slower. Use the real rule (for example, check whether `heavy_counterweight` returned more than 0) instead of a second copy of it.'
+  explain: '**The heavy rule is copied, and copied wrong.** The rule already lives in `is_heavy` in `grabby/counterweight.py`: a lift is heavy when it weighs MORE than 4500 g. `>= 4500` shows a notice for a 4500 g lift saying 0 g of counterweight and 0 degrees slower. Use the real rule (for example, check whether `heavy_counterweight` returned more than 0) instead of a second copy of it.'
 merged: false

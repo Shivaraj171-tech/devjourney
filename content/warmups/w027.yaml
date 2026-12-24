@@ -3,16 +3,16 @@ title: What is the KeyError telling you?
 concept: tracebacks
 after: s02-t03
 code: |
-  def trip(job):
-      carton = 400
-      return job["boxes_g"] + carton
+  def payload(job):
+      gripper_g = 400
+      return job["boxes_g"] + gripper_g
 
-  print(trip({"customer": "Sam", "weight_g": 1250}))
+  print(payload({"gripper": "suction", "weight_g": 1250}))
 question: 'This crashes with KeyError: ''boxes_g''. What does that tell you?'
 choices:
 - The job dictionary has no key called "boxes_g"
 - The variable boxes_g was never created
 - The boxes weigh 0 g
-- The carton weight is wrong
+- The gripper weight is wrong
 answer: 0
-explain: A KeyError names the dictionary key that was missing. This job uses "weight_g", so the caller and trip disagree about the key name.
+explain: A KeyError names the dictionary key that was missing. This job uses "weight_g", so the caller and payload disagree about the key name.

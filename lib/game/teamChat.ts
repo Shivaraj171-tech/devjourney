@@ -10,8 +10,8 @@ export type ChatAuthor = "maya" | "leo" | "priya" | "sam" | "byte";
 
 export const CHAT_PEOPLE: Record<ChatAuthor, { name: string; avatar: string; role: string }> = {
   maya: { name: "Maya", avatar: "👩🏾‍💻", role: "Tech Lead" },
-  leo: { name: "Leo", avatar: "🎧", role: "Support" },
-  priya: { name: "Priya", avatar: "📣", role: "Marketing" },
+  leo: { name: "Leo", avatar: "🎧", role: "Operator Support" },
+  priya: { name: "Priya", avatar: "📣", role: "Robot Demos" },
   sam: { name: "Sam", avatar: "🧑‍🎓", role: "New hire" },
   byte: { name: "Byte", avatar: "🤖", role: "Office AI" },
 };
@@ -61,16 +61,16 @@ function shipped(t: ChatTicket): ChatMessage {
     case "bug":
       return pick<ChatMessage>(
         [
-          { id: `ship-${t.id}`, from: "leo", text: `Closed four support threads about ${q}. One customer replied “ok”. From her, that's a love letter.` },
-          { id: `ship-${t.id}`, from: "leo", text: `A customer wrote “it works now??” after ${q} went out. Two question marks. I think that's gratitude.` },
+          { id: `ship-${t.id}`, from: "leo", text: `Closed four support threads about ${q}. The night operator replied “ok”. From them, that's a love letter.` },
+          { id: `ship-${t.id}`, from: "leo", text: `An operator wrote “the arm works now??” after ${q} went out. Two question marks. I think that's gratitude.` },
         ],
         t.id,
       );
     case "feature":
       return pick<ChatMessage>(
         [
-          { id: `ship-${t.id}`, from: "priya", text: `${q} goes in Friday's newsletter. Second item, under the lunch deal.` },
-          { id: `ship-${t.id}`, from: "priya", text: `Showed ${q} to the owner of Noodle Nook. She said “finally” and went back to her stock count.` },
+          { id: `ship-${t.id}`, from: "priya", text: `${q} goes in Friday's demo. Second item, right after Grabby waves.` },
+          { id: `ship-${t.id}`, from: "priya", text: `Showed ${q} to the team at the next robot cell. They said “finally” and asked for a copy.` },
         ],
         t.id,
       );
@@ -122,7 +122,7 @@ export function teamChat(input: ChatInput): ChatMessage[] {
       const text = pick(
         [
           `i'm ${gap} XP ahead. not that i check. i check hourly.`,
-          `${gap} XP ahead. every test customer called Sam is me btw.`,
+          `${gap} XP ahead. half the test runs on Grabby are me btw.`,
         ],
         last.id,
       );

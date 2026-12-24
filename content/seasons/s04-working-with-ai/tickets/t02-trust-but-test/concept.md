@@ -2,7 +2,7 @@
 
 When an AI writes a function for you, don't ask "does this code look right?" Ask "does it do what the spec says?" The best way to answer is to write tests from the *spec*, before you look closely at the code. Each rule in the spec becomes one or more examples with an expected answer.
 
-It's like checking a parcel against your packing list instead of the driver's receipt: if you check against the receipt, you'll agree with its mistakes.
+It's like checking an arm's reach against the datasheet instead of against the program that moves it: if you check against the program, you'll agree with its mistakes.
 
 ```python
 def lift_bonus(kg):        # AI-written

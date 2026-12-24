@@ -1,4 +1,4 @@
-"""Slowing down for heavy trips: degrees per second off Grabby's speed.
+"""Slowing down for heavy lifts: degrees per second off Grabby's speed.
 
 Rosa's spec (SPEC-41):
   - 4500 g or less:   not heavy, no slowdown (0)
@@ -15,10 +15,10 @@ BIG_SLOWDOWN = 5  # degrees per second
 VERY_HEAVY_AFTER_G = 6000
 
 
-def heavy_slowdown(trip_g):
-    """Return how many degrees per second slower Grabby moves a trip of trip_g grams."""
-    if trip_g > VERY_HEAVY_AFTER_G:
+def heavy_slowdown(payload_g):
+    """Return how many degrees per second slower Grabby moves a lift of payload_g grams."""
+    if payload_g > VERY_HEAVY_AFTER_G:
         return BIG_SLOWDOWN
-    if trip_g > HEAVY_AFTER_G:
+    if payload_g > HEAVY_AFTER_G:
         return SMALL_SLOWDOWN
     return 0

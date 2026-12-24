@@ -5,13 +5,13 @@ after: s03-t02
 code: |
   import json
 
-  job = {"customer": "Ana", "packed": True, "note": None}
+  job = {"gripper": "magnet", "packed": True, "note": None}
   print(json.dumps(job))
 question: What does this print?
 choices:
-- '{''customer'': ''Ana'', ''packed'': True, ''note'': None}'
-- '{"customer": "Ana", "packed": True, "note": None}'
-- '{"customer": "Ana", "packed": true, "note": null}'
-- '{"customer": "Ana", "packed": "True", "note": ""}'
+- '{''gripper'': ''magnet'', ''packed'': True, ''note'': None}'
+- '{"gripper": "magnet", "packed": True, "note": None}'
+- '{"gripper": "magnet", "packed": true, "note": null}'
+- '{"gripper": "magnet", "packed": "True", "note": ""}'
 answer: 2
 explain: JSON uses double quotes, lowercase true/false, and null for None. json.dumps translates each Python value into its JSON spelling.

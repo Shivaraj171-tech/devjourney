@@ -154,7 +154,7 @@ export function performanceReview(tickets: ReviewTicket[], progress: Record<stri
     share >= 0.7 ? { title: "Outstanding" } : share >= 0.4 ? { title: "Exceeds expectations" } : { title: "Solid progress" };
 
   const strengths: string[] = [];
-  if (done.length > 0) strengths.push(`Shipped ${done.length} ticket${done.length === 1 ? "" : "s"} to real (fictional) customers.`);
+  if (done.length > 0) strengths.push(`Shipped ${done.length} ticket${done.length === 1 ? "" : "s"} to a real (fictional) robot arm.`);
   if (clean > 0) strengths.push(`${clean} clean merge${clean === 1 ? "" : "s"}: right first time, no hints.`);
   if (hitl.caught > 0) strengths.push(`Caught ${hitl.caught} of Byte's bugs before they shipped.`);
   if (hitl.trusted > 0) strengths.push(`Checked Byte's good code instead of trusting it blindly (${hitl.trusted}×).`);

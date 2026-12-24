@@ -28,5 +28,5 @@ issues:
   explain: '**It trusts the speed the tablet sends.** Anyone can send our controller a modified request, so a "speed" of 90 degrees per second for a box of GLASS would swing it at 90. The controller must work out the speed itself from rules it trusts: `pick_speed(label, weight_g)`, as the docstring says. (Notice that `pick_speed` is imported but never used: a hint that something was skipped.)'
 - file: grabby/remote.py
   line: 42
-  explain: '**User input is pasted straight into a database query (SQL injection).** A customer named `x'' OR ''1''=''1` turns the query into "give me *every* customer''s jobs". Never build queries by gluing text together; use the database''s placeholders, e.g. `("SELECT ... WHERE customer = ?", (customer,))`, so the name is always treated as data, never as part of the command.'
+  explain: '**User input is pasted straight into a database query (SQL injection).** A gripper named `x'' OR ''1''=''1` turns the query into "give me *every* gripper''s jobs". Never build queries by gluing text together; use the database''s placeholders, e.g. `("SELECT ... WHERE gripper = ?", (gripper,))`, so the name is always treated as data, never as part of the command.'
 merged: false

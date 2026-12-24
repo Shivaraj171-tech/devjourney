@@ -4,13 +4,13 @@ concept: classes
 after: s03-t01
 code: |
   class Job:
-      def __init__(self, customer):
-          self.customer = customer
+      def __init__(self, gripper):
+          self.gripper = gripper
           self.status = "new"
 
       def mark_packed(self):
           status = "packed"
-  job = Job("Ana")
+  job = Job("magnet")
   job.mark_packed()
   print(job.status)
 question: What does this print?

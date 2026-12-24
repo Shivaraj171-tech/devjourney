@@ -17,7 +17,7 @@ from grabby.slowdown import heavy_slowdown
 
 def test_light_trip_gets_no_slowdown():
     slow = heavy_slowdown(3000)
-    assert slow == 0, f"a 3000 g trip is not heavy and should get no slowdown, got {slow}"
+    assert slow == 0, f"a 3000 g lift is not heavy and should get no slowdown, got {slow}"
 
 
 # TODO: add tests of your own below, one for each part of the spec (and its edges).
