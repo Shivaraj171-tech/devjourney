@@ -1,0 +1,10 @@
+id: s45-t07
+title: "A straight line for the gripper"
+type: bug
+level: senior
+track: robotics
+concepts: [body-twist-ik, quaternions, cartesian-line]
+"new_concept": cartesian-line
+"estimated_minutes": 30
+"tests_visible": true
+"files_editable": ["traj/line.py"]

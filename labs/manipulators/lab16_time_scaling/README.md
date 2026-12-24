@@ -1,6 +1,6 @@
 # Lab 16 · Time scaling: cubic, quintic and trapezoidal profiles
 
-Module 5 (trajectories) · 150 XP · browser twin: Module 5 of the web track (planned)
+Module 5 (trajectories) · 150 XP · browser twin: Module 5 of the web track (`s45-manipulators-m5`)
 
 ## Intuition
 

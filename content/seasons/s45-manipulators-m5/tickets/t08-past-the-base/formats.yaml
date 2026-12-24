@@ -1,0 +1,14 @@
+predict:
+- code: |
+    import math
+    def stretch(r_v, r_a):
+        return max(1.0, r_v, math.sqrt(r_a))
+    print(stretch(0.5, 0.25), stretch(3, 4), stretch(1.5, 16))
+  question: "Three moves: within limits, too fast, and accelerating too hard. What does it print?"
+  answer: "1.0 3 4.0"
+  choices:
+  - "1.0 3 4.0"
+  - "0.5 3 4.0"
+  - "1.0 4 16"
+  - "1.0 3 16"
+  explain: "The first is left alone. In the second the speed decides (3 against 2). In the third the acceleration does: 16 times too much, 4 times as long."

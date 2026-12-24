@@ -1,0 +1,154 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: "Every rotation matrix R satisfies..."
+    choices:
+    - "RᵀR = I and det R = 1"
+    - "R = Rᵀ"
+    - "all entries between 0 and 1"
+    answer: 0
+    explain: "Columns of length 1, at right angles."
+    review: s41-t03
+  - prompt: "Newton IK started near a solution usually returns..."
+    choices:
+    - "that nearby solution"
+    - "every solution"
+    - "a random solution"
+    answer: 0
+    explain: "So the starting guess keeps the arm on one branch."
+    review: s44-t05
+steps:
+- id: two
+  title: "Two kinds of straight"
+  "builds_on":
+  - ticket: s45-t06
+    fact: "a straight line in joint space"
+  body: |
+    Hold your arm out and swing it from left to right using only the shoulder. The joint did the simplest thing there is, and your hand drew an arc. To move your hand along the edge of a table, shoulder and elbow have to cooperate in a much less simple way.
+
+    A robot has the same two options. **Joint space**: interpolate the angles. It is cheap, it needs no IK on the way, and the gripper follows some curve. **Task space**: interpolate the gripper's pose, and work out the angles afterwards. The gripper goes straight, and the joints do whatever that takes. Robot languages offer both. On Universal Robots arms the commands are called movej and movel.
+  check:
+    prompt: "Which kind of move needs IK at every sample?"
+    choices:
+    - "The straight line in task space"
+    - "The straight line in joint space"
+    - "Both"
+    answer: 0
+    explain: "It starts from poses, so angles have to be solved for."
+- id: position
+  title: "Position is the easy half"
+  "builds_on":
+  - step: two
+  body: |
+    A straight line from p0 to p1, driven by the same s(t) as always:
+
+    ```text
+    p(s) = p0 + s (p1 - p0)
+    ```
+
+    With a quintic s(t) the gripper starts gently, runs along the line and stops gently. Three numbers, blended one by one. That works because positions are vectors, and halfway between two vectors is a sensible place.
+  check:
+    prompt: "The gripper goes from (0.2, 0, 0.4) to (0.6, 0, 0.2). Where is it at s = 0.5?"
+    choices:
+    - "(0.4, 0, 0.3)"
+    - "(0.4, 0, 0.2)"
+    - "(0.3, 0, 0.4)"
+    answer: 0
+    explain: "Halfway in every coordinate."
+- id: turn
+  title: "Orientation is one turn, done in part"
+  "builds_on":
+  - step: position
+  body: |
+    Orientations are not vectors. Average two rotation matrices entry by entry and the columns get shorter than 1: the result squashes the gripper. (A real arm can't do that. The solver gets an impossible target and picks some orientation nearby.)
+
+    What takes R0 to R1 is a single turn about one axis, which Module 1 can find:
+
+    ```text
+    R0ᵀ R1 = rot(axis, θ)            the whole turn, seen from the starting frame
+    R(s) = R0 rot(axis, s θ)         the first fraction s of it
+    ```
+
+    At s = 0 that is R0. At s = 1 it is R0 R0ᵀ R1 = R1. In between it is always a rotation, and the angle grows in proportion to s. Slerp on quaternions gives the same path.
+  check:
+    prompt: "Why is R0 rot(axis, s θ) always a valid orientation?"
+    choices:
+    - "It is a product of two rotations"
+    - "Its entries are averages of valid entries"
+    - "Because s is between 0 and 1"
+    answer: 0
+    explain: "A product of rotations is a rotation, for any s."
+- id: example
+  title: "Halfway through a 120° turn"
+  "builds_on":
+  - step: turn
+  body: |
+    From no turn to 120° about z. Compare the entry-by-entry average with half of the turn, looking at the length of the first column and the angle it points at:
+
+    ```python
+    import math
+
+    def rot_z(a):
+        return [[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]]
+
+    R0, R1 = rot_z(0), rot_z(math.radians(120))
+    for s in (0.25, 0.5):
+        mixed = [[(1 - s) * a + s * b for a, b in zip(r0, r1)] for r0, r1 in zip(R0, R1)]
+        turned = rot_z(s * math.radians(120))
+        for name, R in (("mixed", mixed), ("turned", turned)):
+            print(s, name, round(math.hypot(R[0][0], R[1][0]), 3), round(math.degrees(math.atan2(R[1][0], R[0][0])), 1))
+    # Output:
+    # 0.25 mixed 0.661 19.1
+    # 0.25 turned 1.0 30.0
+    # 0.5 mixed 0.5 60.0
+    # 0.5 turned 1.0 60.0
+    ```
+
+    The mix has a column of length 0.5 at the middle, and after a quarter of the way it has turned 19° where it should have turned 30°. Both arrive at 120°, so a test of the end points sees nothing.
+  check:
+    prompt: "In the example, what betrays the entry-by-entry mix?"
+    choices:
+    - "Its columns are shorter than 1"
+    - "It ends at the wrong angle"
+    - "It has negative entries"
+    answer: 0
+    explain: "Length 0.5 halfway through. A rotation never changes lengths."
+- id: ik
+  title: "IK at every sample, from the last one"
+  "builds_on":
+  - step: turn
+  body: |
+    Now solve IK for each pose along the line. Start every solve from the previous sample's answer. The next pose is close by, so Newton needs only a few steps, and it stays on the same branch: elbow up remains elbow up.
+
+    Take enough samples. Between them the controller interpolates joint angles, so the gripper drifts slightly off the line and comes back. Halving the spacing cuts that drift by about four.
+  check:
+    prompt: "Why start each IK solve from the previous sample's joints?"
+    choices:
+    - "It is close to the answer and keeps the arm on the same branch"
+    - "Newton can't start anywhere else"
+    - "It makes the path straighter"
+    answer: 0
+    explain: "Fewer steps and no flips between elbow up and elbow down."
+- id: check
+  title: "Look in the middle"
+  "builds_on":
+  - step: example
+  body: |
+    Interpolation bugs hide between the end points. When an AI gives you a pose interpolator, test s = 0.25 and not only 0 and 1. Check that RᵀR is the identity, and that a quarter of the way along, a quarter of the turn is done. Entry-by-entry mixing fails both. Normalised mixing, a popular shortcut, passes the first and fails the second.
+  check:
+    prompt: "An interpolator passes at s = 0 and s = 1. What have you learned about the middle?"
+    choices:
+    - "Nothing yet"
+    - "That it is a rotation too"
+    - "That it turns at a steady rate"
+    answer: 0
+    explain: "Both wrong versions in this lesson pass at the ends."
+challenge:
+  prompt: "R0 is a 170° turn about z and R1 is a 190° turn about z. Where is R(0.5), following the turn R0ᵀR1?"
+  choices:
+  - "180° about z"
+  - "0°: the average of 170 and -170"
+  - "20° about z"
+  - "-180° about x"
+  answer: 0
+  explain: "R0ᵀR1 is a 20° turn about z. Half of it on top of 170° is 180°. Working with the turn between them avoids the wrap at 180°."

@@ -1,0 +1,35 @@
+predict:
+- code: |
+    D = [2.0, 0.5, 1.0]
+    vmax = [2.0, 0.25, 3.0]
+    furthest = D.index(max(D))
+    print(vmax[furthest] / D[furthest], min(v / d for v, d in zip(vmax, D)))
+  question: "Two ways to pick the limit on ds/dt: ask the joint with the furthest to go, or take the lowest ceiling. What does it print?"
+  answer: "1.0 0.5"
+  choices:
+  - "1.0 0.5"
+  - "1.0 1.0"
+  - "0.5 0.5"
+  - "1.0 0.25"
+  explain: "Joint 2 has the shortest way to go and a very slow motor. At ds/dt = 1 it would turn at 0.5 rad/s, twice its limit."
+"break_it":
+- says: "Speed limit for the shared clock: lowest ceiling wins. Tested on distances 0.9, 0.6 and 1.6. Works."
+  code: |
+    def v_limit(D):
+        vmax = [0.8, 2.0, 2.5]
+        return min(v / d for v, d in zip(vmax, D))
+  spec: "For any three joint distances (0 or more, at least one above 0), return the largest ds/dt that keeps every joint within its limit. It must not crash."
+  call: "v_limit({input})"
+  "input_hint": "[d1, d2, d3], e.g. [0.9, 0.6, 1.6]"
+  helpers: |
+    def spec_ok(D, v_s):
+        vmax = [0.8, 2.0, 2.5]
+        if len(D) != 3 or max(D) <= 0 or min(D) < 0:
+            return True
+        return all(v_s * d <= v + 1e-9 for v, d in zip(vmax, D))
+  check: "spec_ok({input}, result)"
+  "crash_counts": true
+  "normal_input": "[0.9, 0.6, 1.6]"
+  "example_input": "[0.9, 0.0, 1.6]"
+  miss: "That one works. Think of a perfectly ordinary move that one of the joints takes no part in."
+  explain: "A joint that stays put has distance 0, and Byte divides by it. Moves like that happen all day: turning only the base is one."

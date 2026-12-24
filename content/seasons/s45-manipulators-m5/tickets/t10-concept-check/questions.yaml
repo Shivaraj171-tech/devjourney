@@ -1,0 +1,67 @@
+questions:
+- prompt: "The same path is run in 3 s instead of 1.5 s. What happens to peak speed and peak acceleration?"
+  choices:
+  - "Speed halves, acceleration drops to a quarter"
+  - "Both halve"
+  - "Speed halves, acceleration stays, because the path's shape decides it"
+  - "Neither changes"
+  answer: 0
+  explain: "1/T and 1/T²."
+- prompt: "Which timing has no jump in acceleration at the start?"
+  choices:
+  - "The rest-to-rest quintic"
+  - "The trapezoid"
+  - "The rest-to-rest cubic"
+  answer: 0
+  explain: "The quintic starts with zero acceleration. The other two start at their peak."
+- prompt: "vmax = 2 rad/s, amax = 4 rad/s², D = 0.25 rad, trapezoidal profile. How long does it take?"
+  choices:
+  - "0.5 s"
+  - "0.625 s"
+  - "0.125 s"
+  - "0.25 s"
+  answer: 0
+  explain: "vmax²/amax = 1 rad, so it's a triangle: 2 sqrt(0.25/4) = 0.5 s. (0.625 s comes from the trapezoid formula.)"
+- prompt: "Distances 1.2 and 0.3 rad, speed limits 2.4 and 0.3 rad/s. Which joint sets the pace?"
+  choices:
+  - "Joint 2: it allows ds/dt up to 1, joint 1 up to 2"
+  - "Joint 1, because it has four times as far to go as joint 2"
+  - "Both equally"
+  answer: 0
+  explain: "The lowest vmax/|D| wins."
+- prompt: "A cubic must pass a waypoint at 0.6 rad/s. Which conditions meet there?"
+  choices:
+  - "Position and speed on both legs"
+  - "Position only, since a cubic can't control anything else"
+  - "Position, speed and acceleration"
+  answer: 0
+  explain: "A cubic has four coefficients per leg, two for each end."
+- prompt: "Halfway between two orientations 90° apart, what should the gripper have turned?"
+  choices:
+  - "45° about one fixed axis"
+  - "45° about each of the three axes"
+  - "It depends on the entries of the two matrices, averaged one by one"
+  answer: 0
+  explain: "Half of the single turn R0ᵀR1."
+- prompt: "The gripper's speed along a line is within its limit. Is the move safe?"
+  choices:
+  - "Not known until the joint speeds are checked"
+  - "Yes, the joints can't be faster than the gripper"
+  - "Yes, provided the line is straight"
+  answer: 0
+  explain: "Near a singularity a slow gripper needs fast joints."
+- prompt: "r_v = 2 and r_a = 9. By how much do you stretch the move?"
+  choices:
+  - '3'
+  - '9'
+  - '2'
+  - "4.5"
+  answer: 0
+  explain: "max(1, 2, sqrt(9)) = 3."
+- prompt: "The last set-point was 183° and IK reports -174°. What do you send?"
+  choices:
+  - "186°"
+  - "-174°"
+  - "177°"
+  answer: 0
+  explain: "wrap(-174 - 183) = wrap(-357) = 3, so 183 + 3."

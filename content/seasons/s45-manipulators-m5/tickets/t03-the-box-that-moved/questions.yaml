@@ -1,0 +1,29 @@
+questions:
+- prompt: "How many coefficients does a quintic have, and what do they pay for?"
+  choices:
+  - "6: position, speed and acceleration at both ends"
+  - "5: one for each power of t, so one condition has to be left out"
+  - "6: position and speed at three points, which includes the middle of the move"
+  answer: 0
+  explain: "Powers 0 to 5 make six coefficients, matching six end conditions."
+- prompt: "Compared with the cubic over the same distance and time, the rest-to-rest quintic has..."
+  choices:
+  - "a higher peak speed and no jump in acceleration"
+  - "a lower peak speed and no jump in acceleration"
+  - "the same peak speed"
+  answer: 0
+  explain: "1.875 D/T against 1.5 D/T. The gentle start and stop are paid for in the middle."
+- prompt: "The controller asks for a0 = 1.5 and the arm starts with 3.0. Which row is suspect?"
+  choices:
+  - "The one for x''(0): the factor 2 is missing"
+  - "The one for x(0)"
+  - "The one for x'(T): the powers of T are shifted by one"
+  answer: 0
+  explain: "A c2 of 1.5 instead of 0.75 gives twice the acceleration."
+- prompt: "When a box moves, why not simply start a new rest-to-rest move from the current position?"
+  choices:
+  - "The commanded speed would drop to zero in one tick"
+  - "It would work, but the new move would need more coefficients than the old one"
+  - "Because the box may move again"
+  answer: 0
+  explain: "The arm is moving when the plan changes. The new plan has to start with that speed and acceleration."

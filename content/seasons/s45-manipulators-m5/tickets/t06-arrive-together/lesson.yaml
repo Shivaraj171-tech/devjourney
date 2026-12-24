@@ -1,0 +1,152 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: "A trapezoid over distance D takes..."
+    choices:
+    - "D/vmax + vmax/amax, when there's room to cruise"
+    - "D/vmax"
+    - "2 D/vmax"
+    answer: 0
+    explain: "Full-speed time, plus the cost of starting and stopping."
+    review: s45-t05
+  - prompt: "If all joints follow the same s(t), a joint's speed is..."
+    choices:
+    - "ds/dt times its own distance"
+    - "the same for every joint"
+    - "ds/dt"
+    answer: 0
+    explain: "q(s) = q0 + s D for each joint."
+    review: s45-t01
+steps:
+- id: rowers
+  title: "Everyone rows to the slowest stroke"
+  "builds_on":
+  - ticket: s45-t01
+    fact: "path and timing kept apart"
+  body: |
+    Three friends walk to the station and want to arrive together. They could each walk at their own pace and wait around at the end. Or they walk side by side, at a pace all three can manage.
+
+    For an arm the first option has a catch. If every joint runs its own trapezoid, the short moves finish early and the long ones carry on alone. The gripper's route then depends on who finishes first, and changing one speed limit changes the route. Walk side by side and the route stays fixed: a straight line in joint space, whatever the limits are.
+  check:
+    prompt: "Each joint runs its own fastest trapezoid. What goes wrong?"
+    choices:
+    - "They finish at different times, so the route depends on the limits"
+    - "The arm misses the goal"
+    - "A joint goes over its limit"
+    answer: 0
+    explain: "Everybody arrives, nobody breaks a limit, but the path bends."
+- id: ceilings
+  title: "Every joint puts a ceiling on s"
+  "builds_on":
+  - step: rowers
+  body: |
+    All joints share one s(t) from 0 to 1, with D_j the distance joint j has to go:
+
+    ```text
+    q_j(t) = q0_j + s(t) D_j          speed of joint j = |D_j| ds/dt
+    ```
+
+    Joint j's own limit then becomes a limit on s:
+
+    ```text
+    |D_j| ds/dt   <= vmax_j        gives      ds/dt   <= vmax_j / |D_j|
+    |D_j| d²s/dt² <= amax_j        gives      d²s/dt² <= amax_j / |D_j|
+    ```
+
+    s has to stay under every ceiling, so it gets the lowest: v_s is the minimum of vmax_j / |D_j| over the joints, and a_s the minimum of amax_j / |D_j|. Then run ticket 5's trapezoid with distance 1, top speed v_s and acceleration a_s.
+  check:
+    prompt: "Joint 1 allows ds/dt up to 0.9, joint 2 up to 3, joint 3 up to 1.6. What is v_s?"
+    choices:
+    - "0.9"
+    - '3'
+    - "1.83, the average"
+    answer: 0
+    explain: "Only the lowest ceiling respects all three."
+- id: example
+  title: "The slow base against the fast elbow"
+  "builds_on":
+  - step: ceilings
+  body: |
+    The move from the ticket: distances 0.9, 0.6 and 1.6 rad. The elbow goes furthest, the base has the lowest limits.
+
+    ```python
+    D = [0.9, 0.6, 1.6]
+    vmax = [0.8, 2.0, 2.5]
+    amax = [3.0, 8.0, 10.0]
+
+    v_ceilings = [v / d for v, d in zip(vmax, D)]
+    a_ceilings = [a / d for a, d in zip(amax, D)]
+    v_s, a_s = min(v_ceilings), min(a_ceilings)
+    print([round(c, 2) for c in v_ceilings], round(v_s, 3))
+    print([round(c, 2) for c in a_ceilings], round(a_s, 3))
+    print("speeds", [round(v_s * d, 2) for d in D], "T", round(1 / v_s + v_s / a_s, 3))
+    # Output:
+    # [0.89, 3.33, 1.56] 0.889
+    # [3.33, 13.33, 6.25] 3.333
+    # speeds [0.8, 0.53, 1.42] T 1.392
+    ```
+
+    At v_s the base runs at exactly 0.8 rad/s and the others stay below their limits. Let the elbow decide instead, with 1.56, and the base is asked for 1.41.
+  check:
+    prompt: "In the example, which joint runs at its speed limit?"
+    choices:
+    - "The base"
+    - "The elbow, it goes furthest"
+    - "All three"
+    answer: 0
+    explain: "The base has the lowest ceiling: 0.8 / 0.9."
+- id: still
+  title: "The joint that isn't going anywhere"
+  "builds_on":
+  - step: ceilings
+  body: |
+    Many moves leave a joint where it is. Its distance is 0, its speed is 0 whatever s does, so it puts no ceiling on s at all. In code the ceiling is a division by zero. Leave such joints out before taking the minimum, and compare with a small tolerance and not with exactly 0, because a computed distance is often something like 1e-17.
+
+    If no joint moves, there is no move. Say so (duration 0) before dividing anything.
+  check:
+    prompt: "A joint has |D_j| = 0. What ceiling does it put on ds/dt?"
+    choices:
+    - "None"
+    - "Zero"
+    - "Its own vmax"
+    answer: 0
+    explain: "It never moves, so no speed of s can push it over its limit."
+- id: who
+  title: "Speed from one joint, acceleration from another"
+  "builds_on":
+  - step: ceilings
+  body: |
+    The two minimums are independent. The base may set the speed while the shoulder, which lifts everything, sets the acceleration. So don't look for "the slowest joint" once and use its numbers twice.
+
+    The result is the fastest move along this path when s has one speed limit and one acceleration limit. It's also a fair choice of T for the polynomial timings: ticket 4's "neediest joint" is the same idea seen from the clock's side.
+  check:
+    prompt: "Why can't you pick one 'slowest joint' and use both of its limits?"
+    choices:
+    - "The speed ceiling and the acceleration ceiling can come from different joints"
+    - "Joints don't have acceleration limits"
+    - "You can, it is always the same joint"
+    answer: 0
+    explain: "Take each minimum separately."
+- id: check
+  title: "A move where one joint stays home"
+  "builds_on":
+  - step: ceilings
+  body: |
+    When an AI writes joint synchronisation, give it a move where one joint doesn't move, one where the joint with the shortest distance has the lowest limit, and one where speed and acceleration are decided by different joints. Then check two things in the result: no joint is over its own limit, and exactly one limit is touched. A version that is merely safe will pass the first check and fail the second.
+  check:
+    prompt: "No joint is over a limit, but none gets above 60% either. What is the verdict?"
+    choices:
+    - "Safe, and slower than it should be"
+    - "Perfect"
+    - "Broken: it will trip a drive"
+    answer: 0
+    explain: "The fastest synchronised move touches one limit."
+challenge:
+  prompt: "Distances 1.0 and 0.1 rad, speed limits 2.0 and 0.1 rad/s. What is v_s, and who sets it?"
+  choices:
+  - "1.0, set by joint 2"
+  - "2.0, set by joint 1"
+  - "0.1, set by joint 2"
+  - "1.0, set by joint 1"
+  answer: 0
+  explain: "Joint 1 allows 2.0 / 1.0 = 2, joint 2 allows 0.1 / 0.1 = 1. The short move with the slow motor decides."

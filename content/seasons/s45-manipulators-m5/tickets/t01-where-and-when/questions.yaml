@@ -1,0 +1,31 @@
+questions:
+- prompt: "A 3 second move is run again in 6 seconds, same path. What happens to the joint speeds?"
+  choices:
+  - "They halve"
+  - "They stay the same, because the path is the same"
+  - "They double"
+  - "They drop to a quarter"
+  answer: 0
+  explain: "dq/dt = (q1 - q0) ds/dt, and ds/dt = 1/T halves when T doubles."
+- prompt: "At t = 2.5 s of a 2 s move, what should the controller get?"
+  choices:
+  - "The goal pose and speed 0"
+  - "The goal pose, and the speed the arm had while it was moving"
+  - "A pose 25% past the goal"
+  - "Nothing: the function should raise an error"
+  answer: 0
+  explain: "The move is over. The arm holds the goal, standing still."
+- prompt: "Why keep the path and the timing apart?"
+  choices:
+  - "You can re-time a path without checking its geometry again"
+  - "It makes the maths of forward kinematics shorter"
+  - "Because joints can't follow a path without a timing table stored in memory"
+  answer: 0
+  explain: "Slowing down moves no pose, so a path that cleared the shelf still clears it."
+- prompt: "s has no unit. What is the unit of ds/dt?"
+  choices:
+  - "1/s"
+  - "rad/s"
+  - "None"
+  answer: 0
+  explain: "Per second. Multiplied by a distance in rad it gives rad/s."

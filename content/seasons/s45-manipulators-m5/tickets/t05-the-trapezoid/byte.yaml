@@ -1,0 +1,18 @@
+suggestion:
+  file: "traj/trapezoid.py"
+  find: |2
+        ta = vmax / amax
+  replace: |2
+        if D < vmax ** 2 / amax:  # no room to reach vmax: a triangle
+            ta = math.sqrt(D / amax)
+            return 2 * ta, ta, amax * ta
+        ta = vmax / amax
+  correct: true
+  why:
+    choices:
+    - "Accept: below vmax²/amax there is no room for a cruise, and two ramps of sqrt(D/amax) cover exactly D."
+    - "Reject: capping the speed is enough. Keep the ramp time at vmax/amax and lower the cruise speed for short moves."
+    - "Accept: a triangle is always faster than a trapezoid, so short moves should use one whenever they can."
+    answer: 0
+  says: "0.2 rad is too short to reach 2 rad/s. Speed up for half of it, brake for the other half."
+  explain: "Right. Each half covers D/2 = amax ta²/2, so ta = sqrt(D/amax). At D = vmax²/amax the triangle's peak is exactly vmax and the two formulas give the same time, so nothing jumps at the switch-over either."

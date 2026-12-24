@@ -1,0 +1,17 @@
+suggestion:
+  file: "traj/sync.py"
+  find: |2
+        v_s = vmax[slowest] / D[slowest]
+        a_s = amax[slowest] / D[slowest]
+  replace: |2
+        v_s = min(v / d for v, d in zip(vmax, D))
+        a_s = min(a / d for a, d in zip(amax, D))
+  correct: false
+  why:
+    choices:
+    - "Reject: the minimum is the right idea, but a joint that doesn't move has distance 0 and this divides by it."
+    - "Accept: every joint sets a ceiling on s, and the minimum respects all of them."
+    - "Reject: the joint with the furthest to go is always the one that needs the most time, so the lookup was right."
+    answer: 0
+  says: "Distance alone doesn't decide it. Take the tightest limit over all the joints."
+  explain: "The idea is exactly right, which is what makes it easy to wave through. But plenty of moves leave a joint where it is, and there d is 0: ZeroDivisionError in the middle of a shift. A joint that stays put sets no ceiling, so it has to be left out of the minimum."

@@ -435,7 +435,7 @@ class RealManipulatorsM2Tests(unittest.TestCase):
 
 
 class _RealModuleChecks:
-    """Shared checks for the real Module 3 and 4 floors (mixin: set SEASON, REQUIRES, SHORT, PREVIOUS)."""
+    """Shared checks for the real Module 3, 4 and 5 floors (mixin: set SEASON, REQUIRES, SHORT, PREVIOUS)."""
 
     SEASON = None
     REQUIRES = SHORT = PREVIOUS = PACKAGES = None
@@ -545,6 +545,38 @@ class RealManipulatorsM4Tests(_RealModuleChecks, unittest.TestCase):
         for ticket in ("t07-damped-least-squares", "t09-edge-of-reach"):
             arm = next(i for i in self.viz_of(ticket) if i["kind"] == "frames3d")
             self.assertTrue(all(len(e) == 1 for e in arm["ellipsoids"]), f"{ticket}: the velocity ellipsoid in every frame")
+
+
+class RealManipulatorsM5Tests(_RealModuleChecks, unittest.TestCase):
+    """The real Module 5 floor (trajectories): opens after Module 4's last ticket."""
+
+    SEASON = REPO_ROOT / "content" / "seasons" / "s45-manipulators-m5"
+    REQUIRES, SHORT = "s44-t10", "Manipulators · M5"
+    PREVIOUS = REPO_ROOT / "content" / "seasons" / "s44-manipulators-m4" / "tickets" / "t10-concept-check"
+    PACKAGES = ("rigid", "kin", "vel", "ik")
+
+    def chart_of(self, ticket, folder="solution"):
+        return next(i for i in self.viz_of(ticket, folder) if i["kind"] == "chart")
+
+    def test_the_straight_line_is_straight_and_the_joint_move_is_not(self):
+        line, joint = (max(s["ys"]) for s in self.chart_of("t07-a-straight-line")["series"])
+        self.assertLess(line, 0.001)  # cm
+        self.assertGreater(joint, 8)
+
+    def test_the_slowed_move_just_touches_the_limit(self):
+        planned, slowed = (max(s["ys"]) for s in self.chart_of("t08-past-the-base")["series"])
+        self.assertGreater(planned, 4)
+        self.assertAlmostEqual(slowed, 1.0, places=2)
+        still_too_fast = max(self.chart_of("t08-past-the-base", "starter")["series"][1]["ys"])
+        self.assertGreater(still_too_fast, 1.5)
+
+    def test_joint_1_carries_on_past_180_degrees(self):
+        def biggest_step(folder):
+            ys = self.chart_of("t09-the-long-way-round", folder)["series"][0]["ys"]
+            return max(abs(b - a) for a, b in zip(ys, ys[1:]))
+
+        self.assertLess(biggest_step("solution"), 5)
+        self.assertGreater(biggest_step("starter"), 40)
 
 
 if __name__ == "__main__":

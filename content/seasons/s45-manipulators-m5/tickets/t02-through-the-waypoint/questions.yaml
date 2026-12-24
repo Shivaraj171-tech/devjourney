@@ -1,0 +1,30 @@
+questions:
+- prompt: "For a cubic from rest to rest over distance D in time T, what is a2?"
+  choices:
+  - "3D/T²"
+  - "2D/T³"
+  - "D/T²"
+  - "6D/T²"
+  answer: 0
+  explain: "From a2 = (3D - (2 v0 + v1) T) / T² with both speeds zero. (6D/T² is the acceleration 2 a2 at the start.)"
+- prompt: "Leg 1 ends at the waypoint at 0.8 rad/s and leg 2 is planned from rest. What happens there?"
+  choices:
+  - "The commanded speed drops from 0.8 to 0 in one tick"
+  - "Nothing: the position is the same on both legs, so the motion is smooth"
+  - "The arm waits at the waypoint until its speed has died down"
+  answer: 0
+  explain: "Position alone isn't enough. The speeds on the two sides have to agree too."
+- prompt: "How many conditions can one cubic satisfy?"
+  choices:
+  - '4'
+  - '3'
+  - '6'
+  answer: 0
+  explain: "One per coefficient."
+- prompt: "A joint reaches its highest point exactly at the waypoint and comes back down. Which waypoint speed suits it?"
+  choices:
+  - '0'
+  - "The average speed of the first leg"
+  - "As fast as the motor allows"
+  answer: 0
+  explain: "It turns round there. Any other speed makes it overshoot the waypoint and come back."

@@ -1,0 +1,30 @@
+questions:
+- prompt: "Cubic timing, D = 1 rad, vmax = 0.5 rad/s, plenty of acceleration. Shortest T?"
+  choices:
+  - "3 s"
+  - "2 s"
+  - "1.33 s"
+  - "3.75 s"
+  answer: 0
+  explain: "1.5 D / vmax = 3 s. (2 s forgets the peak factor, 3.75 s is the quintic.)"
+- prompt: "You halve the duration of a move. What happens to its peak acceleration?"
+  choices:
+  - "It becomes 4 times as large"
+  - "It doubles, like the peak speed"
+  - "It stays the same"
+  answer: 0
+  explain: "Acceleration goes with 1/T²."
+- prompt: "Why take the larger of the two bounds and not their sum?"
+  choices:
+  - "Each is a minimum for the same T, and the larger satisfies both"
+  - "The sum would be correct too, but it takes longer to compute"
+  - "Because speed always matters more than acceleration"
+  answer: 0
+  explain: "T has to be at least each of them. The larger one is at least both, and nothing shorter is."
+- prompt: "A formula gives T = c_a D / amax. What gives it away without running it?"
+  choices:
+  - "Its unit is s², not s"
+  - "It doesn't mention vmax"
+  - "c_a is larger than c_v, and a duration can never depend on the larger factor"
+  answer: 0
+  explain: "rad / (rad/s²) = s². A time needs the square root."

@@ -1,0 +1,17 @@
+predict:
+- code: |
+    def wrap(a):
+        return (a + 180) % 360 - 180
+    prev, out = 170, []
+    for a in (179, -172, -165):
+        prev = prev + wrap(a - prev)
+        out.append(prev)
+    print(out)
+  question: "A joint at 170° gets three more reported angles. What are the continuous ones?"
+  answer: "[179, 188, 195]"
+  choices:
+  - "[179, 188, 195]"
+  - "[179, -172, -165]"
+  - "[179, 172, 165]"
+  - "[179, 188, -165]"
+  explain: "-172° is 188° and -165° is 195°: the joint kept turning the same way, 9° and then 7°."

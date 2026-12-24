@@ -1,0 +1,10 @@
+id: s45-t08
+title: "Past the base"
+type: bug
+level: senior
+track: robotics
+concepts: [cartesian-line, singularities, path-speed-limits]
+"new_concept": path-speed-limits
+"estimated_minutes": 30
+"tests_visible": true
+"files_editable": ["traj/pace.py"]

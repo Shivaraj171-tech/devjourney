@@ -1,0 +1,151 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: "At the quintic's shortest duration, how long does the joint spend at its limit?"
+    choices:
+    - "Only an instant"
+    - "The whole move"
+    - "Half the move"
+    answer: 0
+    explain: "The peak is touched once or twice."
+    review: s45-t04
+  - prompt: "Which limit decides very short moves?"
+    choices:
+    - "Acceleration"
+    - "Speed"
+    - "Neither"
+    answer: 0
+    explain: "There is no room to build up speed."
+    review: s45-t04
+steps:
+- id: race
+  title: "Drive it like a drag race with a stop line"
+  "builds_on":
+  - ticket: s45-t04
+    fact: "peaks and limits"
+  body: |
+    You have to cover a distance in the least time, starting and ending at rest, with a limited engine, limited brakes and a speed limit. Nobody needs a formula for this one. Floor it until you hit the speed limit, hold it there, then brake as hard and as late as you can.
+
+    Plot the speed against time and you get a trapezoid: a ramp up, a flat top, a ramp down. Nothing within the same limits is faster, because at every moment you are using all of one limit. The cubic and the quintic only touch theirs.
+  check:
+    prompt: "Why is the trapezoid the fastest profile within the two limits?"
+    choices:
+    - "At every moment it uses all of one limit"
+    - "It has no acceleration"
+    - "It is the smoothest"
+    answer: 0
+    explain: "Full acceleration, full speed or full braking, always."
+- id: area
+  title: "Distance is the area under the speed curve"
+  "builds_on":
+  - step: race
+  body: |
+    The ramp up takes ta = vmax / amax and covers a triangle of area vmax ta / 2. The ramp down covers the same. Slide one triangle onto the other and the trapezoid becomes a rectangle of height vmax and width T - ta:
+
+    ```text
+    D = vmax (T - ta)          so          T = D / vmax + vmax / amax
+    ```
+
+    The first term is the time at full speed the whole way. The second is what starting and stopping costs, and it is the same for every long move.
+  check:
+    prompt: "vmax = 2, amax = 4, D = 6. How long does the trapezoid take?"
+    choices:
+    - "3.5 s"
+    - "3 s"
+    - "4 s"
+    answer: 0
+    explain: "6/2 + 2/4 = 3.5."
+- id: triangle
+  title: "When there's no room to cruise"
+  "builds_on":
+  - step: area
+  body: |
+    Reaching vmax and braking again uses a distance of 2 · vmax ta / 2 = vmax² / amax. If the move is shorter than that, the flat top disappears and the plot is a triangle: speed up for half the distance, brake for the other half.
+
+    ```text
+    D/2 = amax ta² / 2       so       ta = sqrt(D / amax),   v_peak = amax ta = sqrt(D amax),   T = 2 ta
+    ```
+
+    Forget this case and the trapezoid formulas still return numbers. They give T < 2 ta, a cruise phase of negative length. The arm is told to accelerate for longer than the first half of the move, and the position jumps when the braking formula takes over.
+  check:
+    prompt: "How do you recognise a move with no cruise phase?"
+    choices:
+    - "D is less than vmax² / amax"
+    - "D is less than vmax"
+    - "T is less than 1 s"
+    answer: 0
+    explain: "That's the distance used up by speeding up to vmax and braking again."
+- id: example
+  title: "A swing and a nudge"
+  "builds_on":
+  - step: triangle
+  body: |
+    With vmax = 2 rad/s and amax = 8 rad/s² the switch-over distance is 0.5 rad. A 1.4 rad swing, exactly 0.5, and a 0.2 rad nudge:
+
+    ```python
+    import math
+
+    def profile(D, vmax=2.0, amax=8.0):
+        if D < vmax ** 2 / amax:
+            ta = math.sqrt(D / amax)
+            return 2 * ta, ta, amax * ta
+        ta = vmax / amax
+        return D / vmax + ta, ta, vmax
+
+    for D in (1.4, 0.5, 0.2):
+        T, ta, v = profile(D)
+        print(D, "T", round(T, 3), "ta", round(ta, 3), "peak", round(v, 3), "cruise", round(abs(T - 2 * ta), 3))
+    # Output:
+    # 1.4 T 0.95 ta 0.25 peak 2.0 cruise 0.45
+    # 0.5 T 0.5 ta 0.25 peak 2.0 cruise 0.0
+    # 0.2 T 0.316 ta 0.158 peak 1.265 cruise 0.0
+    ```
+
+    The nudge peaks at 1.26 rad/s. At 0.5 rad the cruise has shrunk to nothing and both formulas agree.
+  check:
+    prompt: "In the example, what is the cruise time of the 0.5 rad move?"
+    choices:
+    - "0: it just reaches top speed, then brakes"
+    - "0.25 s"
+    - "0.5 s"
+    answer: 0
+    explain: "0.5 is exactly vmax²/amax, the border between the two shapes."
+- id: corners
+  title: "Fast has a price"
+  "builds_on":
+  - step: race
+  body: |
+    The acceleration jumps at every corner of the trapezoid: 0 to amax, amax to 0, 0 to -amax, and back to 0. Those are the clunks ticket 3 got rid of. For an empty gripper that is usually acceptable. For a full cup of something it isn't.
+
+    A controller can round the corners by limiting the **jerk**, the rate of change of acceleration, which gives an S-shaped speed curve. It takes a little longer than the trapezoid and is a lot kinder to gearboxes.
+  check:
+    prompt: "What does an S-curve profile limit that the trapezoid doesn't?"
+    choices:
+    - "The jerk"
+    - "The speed"
+    - "The distance"
+    answer: 0
+    explain: "Jerk is how fast the acceleration changes. At the trapezoid's corners it is infinite."
+- id: check
+  title: "Ask for a tiny move"
+  "builds_on":
+  - step: triangle
+  body: |
+    AI-written trapezoid code often covers only the long case, and it looks finished: three phases, neat formulas, a correct plot for the example. Ask it for a very small move. Then sample the position finely and look for the biggest step between neighbours. It should never be more than vmax times the tick. While you're there, try a negative distance and a distance of zero.
+  check:
+    prompt: "Which single test catches a trapezoid without the triangle case?"
+    choices:
+    - "A distance below vmax²/amax, checking for jumps in position"
+    - "A very long distance"
+    - "A distance of exactly 10 vmax"
+    answer: 0
+    explain: "Only short moves need the missing case."
+challenge:
+  prompt: "vmax = 3 rad/s, amax = 9 rad/s², D = 0.25 rad. How long does the move take?"
+  choices:
+  - "0.333 s"
+  - "0.417 s"
+  - "0.083 s"
+  - "0.167 s"
+  answer: 0
+  explain: "The switch-over is 9/9 = 1 rad, so it's a triangle: 2 sqrt(0.25/9) = 0.333 s. (0.417 s is the trapezoid formula.)"

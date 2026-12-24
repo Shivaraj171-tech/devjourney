@@ -1,0 +1,32 @@
+predict:
+- code: |
+    import math
+    def shortest(D, vmax, amax):
+        return max(1.5 * D / vmax, math.sqrt(6 * D / amax))
+    print(shortest(4, 2, 6), shortest(1, 2, 6), shortest(0.25, 2, 6))
+  question: "Cubic timing with vmax = 2 and amax = 6. Three distances: 4, 1 and 0.25 rad. What does it print?"
+  answer: "3.0 1.0 0.5"
+  choices:
+  - "3.0 1.0 0.5"
+  - "3.0 0.75 0.1875"
+  - "2.0 1.0 0.5"
+  - "3.0 1.0 0.25"
+  explain: "4 rad is limited by speed (3 s against 2 s). The other two are limited by acceleration: a quarter of the distance takes half the time."
+"break_it":
+- says: "Shortest duration for a cubic move, vmax = 2 rad/s, amax = 8 rad/s². Tried it on a 4 rad swing, right on the limit."
+  code: |
+    def shortest(D):
+        return 1.5 * D / 2.0
+  spec: "The move must keep its peak speed (1.5 D / T) at or below 2 rad/s AND its peak acceleration (6 D / T²) at or below 8 rad/s². Give a distance D in rad, more than 0."
+  call: "shortest({input})"
+  "input_hint": "D, e.g. 4.0"
+  helpers: |
+    def spec_ok(D, T):
+        if D <= 0:
+            return True
+        return 1.5 * D / T <= 2.0 + 1e-9 and 6 * D / T ** 2 <= 8.0 + 1e-9
+  check: "spec_ok({input}, result)"
+  "normal_input": "4.0"
+  "example_input": "0.2"
+  miss: "That one is limited by speed, which is the only limit this code knows. What kind of move never reaches top speed?"
+  explain: "Short moves are limited by acceleration. At 0.2 rad this code allows 0.15 s, which needs 53 rad/s² from a motor that has 8."

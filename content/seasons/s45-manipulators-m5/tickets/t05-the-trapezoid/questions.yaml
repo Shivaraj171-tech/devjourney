@@ -1,0 +1,30 @@
+questions:
+- prompt: "vmax = 1 rad/s, amax = 2 rad/s², D = 3 rad. How long does the trapezoid take?"
+  choices:
+  - "3.5 s"
+  - "3 s"
+  - "4 s"
+  - "2.45 s"
+  answer: 0
+  explain: "D/vmax + vmax/amax = 3 + 0.5. The switch-over distance is 0.5 rad, so there is a cruise."
+- prompt: "Same limits, D = 0.5 rad. What does the speed plot look like?"
+  choices:
+  - "A triangle that just reaches 1 rad/s"
+  - "A trapezoid with a long flat top"
+  - "A triangle peaking at 0.5 rad/s"
+  answer: 0
+  explain: "0.5 is exactly vmax²/amax: it reaches top speed and brakes at once."
+- prompt: "For a short move you double the acceleration limit. How does T change?"
+  choices:
+  - "It shrinks by a factor of about 1.41"
+  - "It halves"
+  - "It doesn't change, since only vmax matters for short moves"
+  answer: 0
+  explain: "T = 2 sqrt(D/amax), so twice the acceleration divides T by the square root of 2."
+- prompt: "When would you pick the quintic over the trapezoid?"
+  choices:
+  - "When a jump in acceleration would spill or shake the load"
+  - "When the move has to be as short as possible"
+  - "When the distance is short, because the quintic never reaches its top speed"
+  answer: 0
+  explain: "The trapezoid is faster, the quintic is gentler."

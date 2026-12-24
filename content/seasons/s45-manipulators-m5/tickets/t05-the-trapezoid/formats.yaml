@@ -1,0 +1,31 @@
+predict:
+- code: |
+    def cruise(D, vmax, amax):
+        ta = vmax / amax
+        T = D / vmax + ta
+        return T - 2 * ta
+    print(cruise(4, 2, 4), cruise(1, 2, 4), cruise(0.5, 2, 4))
+  question: "The trapezoid formulas, used for every distance. How long is the cruise phase for 4, 1 and 0.5 rad?"
+  answer: "1.5 0.0 -0.25"
+  choices:
+  - "1.5 0.0 -0.25"
+  - "1.5 0.0 0.0"
+  - "2.0 0.5 0.25"
+  - "1.5 0.5 0.25"
+  explain: "vmax²/amax = 1 rad is the border. Below it the formulas quietly return a negative cruise time, and that's your sign to use the triangle."
+trace:
+- code: |
+    def speeds(ticks, amax, vmax, brake_at):
+        v = 0
+        for k in range(ticks):
+            if k >= brake_at:
+                v = v - amax
+            elif v < vmax:
+                v = v + amax
+        return v
+
+    end = speeds(6, 1, 2, 4)
+  watch:
+  - v
+  rows: 5
+  explain: "Up, up, two ticks of cruising at 2 where v is left alone, then down, down: a trapezoid in whole numbers, ending at 0."

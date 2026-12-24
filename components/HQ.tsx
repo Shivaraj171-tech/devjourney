@@ -112,6 +112,7 @@ const SIDE_PREVIEW: Record<string, string> = {
   s42: "Module 2: forward kinematics, up to a real six-joint Universal Robots UR7e arm in 3D.",
   s43: "Module 3: Jacobians, singularities and how fast the gripper can move.",
   s44: "Module 4: inverse kinematics, from the law of cosines to Newton-Raphson on the UR7e.",
+  s45: "Module 5: trajectories, from smooth timings to straight lines the joints can keep up with.",
   s39: "The Python the robot floors use, in six short tickets. Open from day one.",
   s49: "Twenty-two exam-style manipulator problems done by hand, one checked step at a time. Open from day one.",
 };
@@ -542,7 +543,7 @@ function LockedSideFloors({ sideFloors, bounties }: { sideFloors: SideFloorSumma
       id: "manipulators",
       icon: sideFloorIcon(modules[0].id),
       name: modules.length > 1 ? `Manipulators, modules 1 to ${modules.length}` : modules[0].label,
-      inside: "A real robot arm (the UR7e) in a 3D viewer: rotations, forward and inverse kinematics, Jacobians. Deep lessons with the maths step by step.",
+      inside: "A real robot arm (the UR7e) in a 3D viewer: rotations, forward and inverse kinematics, Jacobians, trajectories. Deep lessons with the maths step by step.",
       opens: modules.length > 1 ? "Open now. Module 1 first is the suggested order." : "Open now.",
       size: `${n} tickets`,
       open: true,

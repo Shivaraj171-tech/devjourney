@@ -1,0 +1,13 @@
+suggestion:
+  file: "traj/quintic.py"
+  find: "[0, 0, 1, 0, 0, 0],"
+  replace: "[0, 0, 2, 0, 0, 0],"
+  correct: true
+  why:
+    choices:
+    - "Accept: the second derivative of c2 t² is 2 c2, so the row that asks for x''(0) = a0 needs a 2."
+    - "Accept: a larger entry in the matrix makes the start of the move softer."
+    - "Reject: rest-to-rest moves already come out right, so the matrix is correct and the clunk must come from the camera's timing."
+    answer: 0
+  says: "Row three is x''(0). The second derivative of t² is 2, not 1."
+  explain: "Right, and it explains the evidence exactly: the delivered acceleration was twice the one asked for. Rest-to-rest moves have a0 = 0, and 0 times anything is still 0, so they never showed it."

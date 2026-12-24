@@ -1,0 +1,15 @@
+suggestion:
+  file: "traj/stream.py"
+  find: |2
+            out.append([wrap(x) for x in q])
+  replace: |2
+            out.append([p + wrap(x - p) for x, p in zip(q, out[-1])])
+  correct: true
+  why:
+    choices:
+    - "Accept: wrapping the difference picks the version of each angle nearest to the last one, so no step is over 180°."
+    - "Reject: the angles can now go past 180°, and an angle over 180° isn't a valid joint position."
+    - "Accept: it is the same calculation as before, only written so that the rounding errors cancel."
+    answer: 0
+  says: "I wrapped the angles. I should have wrapped the steps between them."
+  explain: "Right. The poses don't change, because only whole turns are added, and joint 1 goes 177.6°, 180.6°, 183.9° and on to 201.3°. That is within this arm's ±360°. On a joint with stops at ±180° it would not be, and the planner would need a different IK solution."
