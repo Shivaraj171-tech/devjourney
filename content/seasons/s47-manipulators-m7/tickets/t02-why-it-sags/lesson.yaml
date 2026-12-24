@@ -37,6 +37,7 @@ steps:
     explain: "The torque is zero there and the weight isn't."
 - id: balance
   title: "Where the spring wins"
+  figure: spring-vs-weight
   "builds_on":
   - step: scale
   body: |

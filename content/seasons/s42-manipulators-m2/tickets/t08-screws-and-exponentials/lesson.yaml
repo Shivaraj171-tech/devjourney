@@ -68,6 +68,7 @@ steps:
 
   - id: exponential
     title: "The exponential, block by block"
+    figure: screw-turn
     builds_on:
       - step: screw
       - ticket: s41-t05

@@ -75,6 +75,7 @@ steps:
 
   - id: numbers
     title: "Two quarter turns you can picture"
+    figure: order-matters
     builds_on:
       - step: right-to-left
     body: |

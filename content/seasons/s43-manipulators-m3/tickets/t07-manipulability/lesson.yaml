@@ -37,6 +37,7 @@ steps:
 
   - id: flat
     title: "It goes flat at a singularity"
+    figure: velocity-ellipse
     builds_on:
       - step: budget
       - ticket: s43-t06

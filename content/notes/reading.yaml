@@ -1,0 +1,55 @@
+# Free places to read further, per Manipulators module, for the notes pages (/notes/<module>/).
+# Links only: nothing from these is copied into DevJourney. `terms` is what each site said about
+# reuse when it was last checked (2026-12-24, by reading the page); check again before copying.
+sources:
+  mr:
+    title: "Modern Robotics: Mechanics, Planning, and Control"
+    by: Kevin Lynch and Frank Park
+    url: https://hades.mech.northwestern.edu/index.php/Modern_Robotics
+    what: A full textbook as a free PDF, with short videos for every chapter and code in Python.
+    terms: "Free to download. The page states no open licence, so link to it and don't copy from it."
+  asada:
+    title: "Introduction to Robotics (MIT 2.12), lecture notes"
+    by: Harry Asada and John Leonard
+    url: https://ocw.mit.edu/courses/2-12-introduction-to-robotics-fall-2005/pages/lecture-notes
+    what: Short chapters as PDFs, with many worked two-link examples.
+    terms: "CC BY-NC-SA 4.0: reuse with credit, not for profit, under the same licence."
+  tedrake:
+    title: "Robotic Manipulation: Perception, Planning, and Control"
+    by: Russ Tedrake
+    url: https://manipulation.mit.edu/
+    what: Online course notes from MIT with notebooks you can run. Harder, and about real arms picking real things.
+    terms: "Free to read online. Copyright Russ Tedrake, no open licence stated on the page."
+  quaternions:
+    title: Quaternions and 3d rotation, explained interactively
+    by: Grant Sanderson (3Blue1Brown)
+    url: https://www.3blue1brown.com/lessons/quaternions-and-3d-rotation
+    what: A video on why quaternions turn things, from the maker of a well-known maths channel.
+    terms: "Free to watch. The page states no licence that we found, so link only."
+
+modules:
+  m1:
+    - {source: mr, part: "Chapter 3, Rigid-Body Motions"}
+    - {source: quaternions}
+  m2:
+    - {source: mr, part: "Chapter 4, Forward Kinematics"}
+    - {source: asada, part: "Chapter 4, Planar Kinematics"}
+  m3:
+    - {source: mr, part: "Chapter 5, Velocity Kinematics and Statics"}
+    - {source: asada, part: "Chapters 5 and 6, Differential Motion and Statics"}
+  m4:
+    - {source: mr, part: "Chapter 6, Inverse Kinematics"}
+    - {source: asada, part: "Chapter 4, Planar Kinematics"}
+  m5:
+    - {source: mr, part: "Chapter 9, Trajectory Generation"}
+    - {source: mr, part: "Chapter 10, Motion Planning, for paths around obstacles"}
+  m6:
+    - {source: mr, part: "Chapter 8, Dynamics of Open Chains"}
+    - {source: asada, part: "Chapter 7, Dynamics"}
+  m7:
+    - {source: mr, part: "Chapter 11, Robot Control"}
+    - {source: asada, part: "Chapter 9, Force and Compliance Controls"}
+    - {source: tedrake, part: "Manipulator Control"}
+  m8:
+    - {source: mr, part: "Chapter 12, Grasping and Manipulation"}
+    - {source: tedrake, part: "Bin Picking, for friction cones and antipodal grasps"}

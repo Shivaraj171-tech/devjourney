@@ -13,12 +13,16 @@
 //      without it.
 //   4. Challenge (optional): once every step is checked, one harder check that combines them.
 // No XP: the lesson is free, like concept.md. "Read it as one page" still shows concept.md.
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { LessonBasis, Question, SteppedLesson as Lesson } from "@/lib/content/types";
 import { shuffledOrder } from "@/lib/game/shuffle";
 import Markdown, { InlineMarkdown } from "./Markdown";
 import Icon from "@/components/icons/Icon";
+
+// Loaded with the first step that has a figure, so tickets without one don't pay for them.
+const LessonFigure = dynamic(() => import("./figures/LessonFigure"), { ssr: false });
 
 type Saved = { warmup: Record<number, number>; warmupDone: boolean; done: string[]; notes: Record<string, string>; challenge: boolean };
 const EMPTY: Saved = { warmup: {}, warmupDone: false, done: [], notes: {}, challenge: false };
@@ -158,6 +162,7 @@ export default function SteppedLesson({ ticketId, lesson, onePage }: { ticketId:
               </p>
             )}
             <Markdown text={step.body} />
+            {step.figure && <LessonFigure id={step.figure} />}
             <div className="border-l-2 border-slate-700 py-1 pl-3">
               <Check
                 testId={`step-check-${i}`}

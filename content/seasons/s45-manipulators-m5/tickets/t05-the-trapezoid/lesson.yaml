@@ -57,6 +57,7 @@ steps:
     explain: "6/2 + 2/4 = 3.5."
 - id: triangle
   title: "When there's no room to cruise"
+  figure: trapezoid-to-triangle
   "builds_on":
   - step: area
   body: |

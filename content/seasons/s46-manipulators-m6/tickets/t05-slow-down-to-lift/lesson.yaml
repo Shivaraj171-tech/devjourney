@@ -60,6 +60,7 @@ steps:
     explain: "Motion in, torques out."
 - id: scaling
   title: "What k times slower does to each term"
+  figure: slow-down
   "builds_on":
   - step: equation
   - ticket: s45-t08

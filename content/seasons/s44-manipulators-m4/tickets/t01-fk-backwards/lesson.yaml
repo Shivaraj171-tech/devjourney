@@ -75,6 +75,7 @@ steps:
 
   - id: count
     title: "Counting solutions"
+    figure: reach-ring
     builds_on:
       - step: ring
     body: |

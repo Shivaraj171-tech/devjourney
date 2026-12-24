@@ -39,6 +39,7 @@ steps:
 
   - id: split
     title: "Along the axis and across it"
+    figure: axis-turn
     builds_on:
       - step: euler
       - ticket: s41-t01

@@ -59,6 +59,7 @@ steps:
     explain: "2 · 9.81 · 0.25. The centre is halfway along."
 - id: beyond
   title: "A joint carries everything beyond it"
+  figure: gravity-torque
   "builds_on":
   - step: lever
   body: |

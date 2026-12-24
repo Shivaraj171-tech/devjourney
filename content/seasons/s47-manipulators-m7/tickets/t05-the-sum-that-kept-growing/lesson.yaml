@@ -61,6 +61,7 @@ steps:
     explain: "The error is zero now. The sum remembers."
 - id: limit
   title: "At the limit"
+  figure: windup
   "builds_on":
   - step: i
   body: |

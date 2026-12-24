@@ -21,6 +21,7 @@ warmup:
 steps:
   - id: bag
     title: "A shopping bag at arm's length"
+    figure: lever-arms
     builds_on:
       - ticket: s43-t03
         fact: "Jacobian columns are the joints' motions"

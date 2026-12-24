@@ -65,6 +65,7 @@ steps:
 
   - id: chain
     title: "Two links: the matrices add the angles"
+    figure: two-link-frames
     builds_on:
       - step: one-link
     body: |
