@@ -6,9 +6,10 @@ idea: "Inverse kinematics of a two-link arm"
 lengths: [0.5, 0.4]
 # A step-by-step maths figure in the Explain step (components/prototype/IkMathExplainer.tsx).
 explainer: ik
+primer_label: "Need a refresher on atan2?"
 
 intro: >
-  Last time you worked out where Grabby's hand is from its two joint angles. Real
+  Knowing the joint angles tells you where Grabby's hand is. Real
   jobs ask the opposite question: the box is at (0.6, 0.3), so which joint angles
   put the hand there? Going backwards like this is called inverse kinematics.
 
@@ -137,7 +138,7 @@ code:
 recall:
   delay_days: 2
   intro: >
-    Two days ago you sent Grabby's hand to a box. Four quick questions, no notes.
+    A few minutes ago you sent Grabby's hand to a box. Four quick questions, no notes.
     Not sure is a fine answer.
   questions:
     - id: r1

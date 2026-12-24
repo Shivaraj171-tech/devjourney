@@ -181,3 +181,12 @@ export function decodeMany(text: string): ProtoSession[] {
     return s ? [s] : [];
   });
 }
+
+export type LessonStatus = "new" | "started" | "solved" | "done";
+
+/** Where a learner is in one lesson, from their saved session (null = never opened). */
+export function lessonStatus(s: ProtoSession | null, recallQuestions = 4): LessonStatus {
+  if (!s) return "new";
+  if (s.recallDoneAt !== null || s.events.filter((e) => e.k === "recall").length >= recallQuestions) return "done";
+  return s.solvedAt !== null ? "solved" : "started";
+}

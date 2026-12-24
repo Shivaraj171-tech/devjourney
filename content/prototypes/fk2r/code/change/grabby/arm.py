@@ -3,7 +3,7 @@
 import math
 
 L1 = 0.5  # upper arm, metres
-L2 = 0.3  # forearm, metres (measured before the new forearm was fitted)
+L2 = 0.3  # forearm, metres
 
 
 def elbow(q1):

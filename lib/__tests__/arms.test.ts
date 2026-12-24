@@ -1,0 +1,82 @@
+// The robot arms road: the toys' maths and goals (lib/arms/toys.ts) and "Carry on" (lib/arms/road.ts).
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { aboutTime, currentStop, ROAD } from "../arms/road.ts";
+import { BOX, distance, grip, gripNeeded, hand, handSpeeds, holdTorque, labelUp, onBox, rad, reach, restful, rot2, smooth, smoothSpeed, stuck, topSpeed, TURN, verdict, wellTimed, wellTuned } from "../arms/toys.ts";
+
+const near = (a: number, b: number, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} is not ${b}`);
+const steps = (from: number, to: number, by: number) => Array.from({ length: Math.round((to - from) / by) + 1 }, (_, i) => from + i * by);
+
+test("turn: a quarter turn sends the label up, and only near 90°", () => {
+  near(rot2(TURN)[1][0], 1);
+  assert.deepEqual(steps(-180, 180, 1).filter((a) => labelUp(rad(a))), [87, 88, 89, 90, 91, 92, 93]);
+});
+
+test("hand: the box can be reached with whole-degree sliders, in both elbow poses", () => {
+  const hits = steps(0, 150, 1).flatMap((a) => steps(-150, 150, 1).filter((b) => onBox(rad(a), rad(b))).map((b) => [a, b]));
+  assert.ok(hits.some(([, b]) => b > 0) && hits.some(([, b]) => b < 0));
+  assert.ok(!onBox(rad(20), rad(30)), "the starting pose is not already the answer");
+});
+
+test("speed: the straight arm loses a direction, the bent one doesn't", () => {
+  near(handSpeeds(0).least, 0, 1e-7);
+  near(handSpeeds(0).most, Math.hypot(0.9, 0.4), 1e-9);
+  assert.ok(stuck(0) && !stuck(rad(5)) && !stuck(rad(90)) && !stuck(rad(150)));
+});
+
+test("reach: the angles put the hand on the box for both elbows, and null out of reach", () => {
+  for (const up of [false, true]) {
+    const q = reach([0.5, 0.4], up);
+    assert.ok(q);
+    near(distance(hand(q[0], q[1]).tip, [0.5, 0.4]), 0);
+  }
+  assert.ok(reach(BOX, false));
+  assert.equal(reach([0.8, 0.5], false), null);
+  assert.equal(reach([0.05, 0], false), null);
+});
+
+test("time: the smooth move ends where it should, and peaks at 15/8 of the average", () => {
+  near(smooth(0), 0);
+  near(smooth(1), 1);
+  near(topSpeed(2), (1.875 * TURN) / 2);
+  near((smooth(0.5001) - smooth(0.4999)) / 0.0002, 1.875, 1e-6);
+  near(smoothSpeed(0, 2), 0);
+  const good = steps(0.8, 4, 0.05).filter(wellTimed);
+  assert.ok(good.length >= 2 && good.length <= 4, `${good}`);
+});
+
+test("weight: heaviest stretched out, free straight up", () => {
+  near(holdTorque(0, 0), 9.81 * (2 * 0.25 + 1.5 * 0.7));
+  assert.ok(restful(TURN, 0) && !restful(0, 0));
+});
+
+test("spring: the closed form's overshoot, and only some settings are well tuned", () => {
+  const zeta = 4 / (2 * Math.sqrt(40));
+  near(verdict(40, 4).overshoot, Math.exp((-Math.PI * zeta) / Math.sqrt(1 - zeta * zeta)), 0.01);
+  assert.equal(verdict(40, 0).settled, null);
+  assert.ok(wellTuned(60, 12) && !wellTuned(40, 1) && !wellTuned(10, 25));
+});
+
+test("grip: slips, held, crushed, and the slipperiest box can't be held", () => {
+  near(gripNeeded(0.5), 9.81);
+  assert.deepEqual([4, 10, 15].map((f) => grip(f, 0.5)), ["slips", "held", "crushed"]);
+  assert.ok(steps(0, 20, 0.5).every((f) => grip(f, 0.3) !== "held"));
+});
+
+test("carry on: the furthest stop with work left, never back to one skipped on purpose", () => {
+  const s = (...d: number[]) => d.map((done) => ({ done, total: 3 }));
+  assert.equal(currentStop(s(0, 0, 0)), 0);
+  assert.equal(currentStop(s(1, 0, 0)), 0);
+  assert.equal(currentStop(s(3, 0, 0)), 1);
+  assert.equal(currentStop(s(3, 0, 2)), 2);
+  assert.equal(currentStop(s(3, 0, 3)), 1);
+  assert.equal(currentStop(s(3, 3, 3)), -1);
+  assert.equal(aboutTime(90), "about 2 hours");
+  assert.equal(aboutTime(40), "about 40 minutes");
+});
+
+test("the road has all eight modules in order, each with its own toy", () => {
+  const modules = ROAD.filter((s) => s.toy);
+  assert.deepEqual(modules.map((s) => s.floor), ["s41", "s42", "s43", "s44", "s45", "s46", "s47", "s48"]);
+  assert.equal(new Set(modules.map((s) => s.toy)).size, 8);
+});

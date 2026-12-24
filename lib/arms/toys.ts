@@ -1,0 +1,117 @@
+// The maths behind the "play first" toys on the robot arms road (/robot-arms/): one small
+// thing to move per Manipulators module, before any code. Pure functions, unit-tested
+// (lib/__tests__/arms.test.ts), so the pictures, the numbers and the goals agree.
+// Metres, radians, newtons and seconds; the components turn degrees into radians.
+
+export type Pt = [number, number];
+/** The road's flat arm: upper arm and forearm, in metres. */
+export const ARM = { l1: 0.5, l2: 0.4 } as const;
+export const G = 9.81;
+export const rad = (deg: number) => (deg * Math.PI) / 180;
+export const deg = (r: number) => (r * 180) / Math.PI;
+
+// ---------- module 1: a turned box ----------
+/** The rotation matrix of a turn by q, as rows. */
+export const rot2 = (q: number): [Pt, Pt] => [
+  [Math.cos(q), -Math.sin(q)],
+  [Math.sin(q), Math.cos(q)],
+];
+/** The label must face up: a quarter turn, within 3°. */
+export const labelUp = (q: number) => Math.abs(deg(q) - 90) <= 3;
+
+// ---------- module 2: from joint angles to the hand ----------
+export function hand(q1: number, q2: number): { elbow: Pt; tip: Pt } {
+  const elbow: Pt = [ARM.l1 * Math.cos(q1), ARM.l1 * Math.sin(q1)];
+  return { elbow, tip: [elbow[0] + ARM.l2 * Math.cos(q1 + q2), elbow[1] + ARM.l2 * Math.sin(q1 + q2)] };
+}
+export const BOX: Pt = [0.2, 0.7];
+export const distance = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+/** On the box: within 4 cm. */
+export const onBox = (q1: number, q2: number) => distance(hand(q1, q2).tip, BOX) <= 0.04;
+
+// ---------- module 3: how fast the hand can move ----------
+/** The hand's velocity per joint speed, as rows (the 2R Jacobian). */
+export function jac(q1: number, q2: number): [Pt, Pt] {
+  const { elbow, tip } = hand(q1, q2);
+  return [
+    [-tip[1], -(tip[1] - elbow[1])],
+    [tip[0], tip[0] - elbow[0]],
+  ];
+}
+/** The largest and smallest hand speed when the two joint speeds together have length 1 rad/s. */
+export function handSpeeds(q2: number): { most: number; least: number } {
+  const [[a, b], [c, d]] = jac(0, q2);
+  const s = a * a + b * b + c * c + d * d;
+  const det = a * d - b * c;
+  const root = Math.sqrt(Math.max(0, s * s - 4 * det * det));
+  return { most: Math.sqrt((s + root) / 2), least: Math.sqrt(Math.max(0, (s - root) / 2)) };
+}
+/** Stuck: in its worst direction the hand gets under 1 cm/s. */
+export const stuck = (q2: number) => handSpeeds(q2).least < 0.01;
+
+// ---------- module 4: from a point back to joint angles ----------
+/** Joint angles that put the hand on p, or null out of reach. `up` picks the other elbow. */
+export function reach(p: Pt, up: boolean): Pt | null {
+  const { l1, l2 } = ARM;
+  const c2 = (p[0] ** 2 + p[1] ** 2 - l1 * l1 - l2 * l2) / (2 * l1 * l2);
+  if (Math.abs(c2) > 1) return null;
+  const q2 = (up ? -1 : 1) * Math.acos(c2);
+  return [Math.atan2(p[1], p[0]) - Math.atan2(l2 * Math.sin(q2), l1 + l2 * Math.cos(q2)), q2];
+}
+
+// ---------- module 5: a move in time ----------
+export const TURN = Math.PI / 2;
+/** The motor's fastest turn, rad/s. */
+export const SPEED_LIMIT = 1.5;
+/** Fraction of the move done at fraction u of the time: rest to rest, smooth (the quintic). */
+export const smooth = (u: number) => u ** 3 * (10 - 15 * u + 6 * u * u);
+/** Joint speed at fraction u of a move of TURN in `seconds`. */
+export const smoothSpeed = (u: number, seconds: number) => (TURN / seconds) * 30 * u * u * (1 - u) ** 2;
+/** The top speed of the smooth move: 15/8 of the average, halfway. */
+export const topSpeed = (seconds: number) => smoothSpeed(0.5, seconds);
+/** Quick but allowed: under the limit, and no more than 0.15 s longer than it has to be. */
+export const wellTimed = (seconds: number) => topSpeed(seconds) <= SPEED_LIMIT && seconds <= (1.875 * TURN) / SPEED_LIMIT + 0.15;
+
+// ---------- module 6: what holding still costs ----------
+export const MASS = { m1: 2, m2: 1.5 } as const;
+/** Shoulder torque (N m) that holds the arm still; each link's weight acts at its middle. */
+export function holdTorque(q1: number, q2: number): number {
+  const { l1, l2 } = ARM;
+  const x1 = (l1 / 2) * Math.cos(q1);
+  const x2 = l1 * Math.cos(q1) + (l2 / 2) * Math.cos(q1 + q2);
+  return G * (MASS.m1 * x1 + MASS.m2 * x2);
+}
+export const restful = (q1: number, q2: number) => Math.abs(holdTorque(q1, q2)) < 0.5;
+
+// ---------- module 7: a spring and a damper ----------
+/** A joint of inertia 1 pulled to 1 by a spring k and slowed by a damper d: its position over `seconds`. */
+export function settle(k: number, d: number, seconds = 3, dt = 0.002): number[] {
+  const xs = [0];
+  let x = 0;
+  let v = 0;
+  for (let i = 0; i < Math.round(seconds / dt); i++) {
+    v += (k * (1 - x) - d * v) * dt;
+    x += v * dt;
+    xs.push(x);
+  }
+  return xs;
+}
+/** How far past the goal it swings (share of the move), and when it last enters the 5% band (s, null if never). */
+export function verdict(k: number, d: number): { overshoot: number; settled: number | null } {
+  const dt = 0.002;
+  const xs = settle(k, d, 3, dt);
+  const last = xs.findLastIndex((x) => Math.abs(x - 1) > 0.05);
+  return { overshoot: Math.max(0, Math.max(...xs) - 1), settled: last === xs.length - 1 ? null : (last + 1) * dt };
+}
+export function wellTuned(k: number, d: number): boolean {
+  const v = verdict(k, d);
+  return v.overshoot <= 0.05 && v.settled !== null && v.settled <= 0.8;
+}
+
+// ---------- module 8: two fingers and a box ----------
+/** The toy's 1 kg box is crushed above this squeeze per finger (N). */
+export const CRUSH = 14;
+/** Squeeze per finger (N) that two fingers need to hold 1 kg still. */
+export const gripNeeded = (mu: number) => G / (2 * mu);
+export type Grip = "slips" | "held" | "crushed";
+export const grip = (squeeze: number, mu: number): Grip => (squeeze > CRUSH ? "crushed" : squeeze >= gripNeeded(mu) ? "held" : "slips");
