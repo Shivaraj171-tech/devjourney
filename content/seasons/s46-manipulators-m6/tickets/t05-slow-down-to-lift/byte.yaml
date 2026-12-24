@@ -1,0 +1,9 @@
+suggestion:
+  file: "dyn/inverse2.py"
+  find: |2
+        return [t / k ** 2 for t in tau]
+  replace: |2
+        return [g + (t - g) / k ** 2 for t, g in zip(tau, gravity_torques(q))]
+  correct: true
+  says: "Gravity doesn't get lighter when we slow down. Only the rest scales with 1/k²."
+  explain: "Right, and it changes the plan from 1.45 to 2.27 times slower. It also makes the function honest about weak motors: below 15.2 N m at the shoulder no slowdown helps, because holding the arm level already takes that much, and `slow_down` now says so."

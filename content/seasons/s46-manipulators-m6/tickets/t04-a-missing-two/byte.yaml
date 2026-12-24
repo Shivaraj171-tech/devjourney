@@ -1,0 +1,15 @@
+suggestion:
+  file: "dyn/coriolis2.py"
+  find: |2
+        return [[h * qdot[1], h * qdot[1]],
+  replace: |2
+        return [[2 * h * qdot[1], h * qdot[1]],
+  correct: false
+  why:
+    choices:
+    - "Reject: the torque comes out right, but the matrix doesn't. With 2h qd2 on the diagonal, Mdot - 2C stops being skew."
+    - "Accept: the first row times qdot now gives h (2 qd1 qd2 + qd2²), which is exactly the missing 2."
+    - "Reject: the 2 belongs in the second row, because the Coriolis torque acts on the elbow and not on the shoulder."
+    answer: 0
+  says: "Coriolis needs a factor 2 on qd1 qd2. Put it on the diagonal and the torque is exact."
+  explain: "Every torque test passes with this. Many matrices give the same C qdot, and only the one from the Christoffel symbols has Mdot - 2C skew-symmetric. A controller's stability proof leans on that property, so a C with the right product and the wrong entries fails later, somewhere else."

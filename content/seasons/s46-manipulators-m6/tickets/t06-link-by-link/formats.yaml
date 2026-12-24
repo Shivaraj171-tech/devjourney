@@ -1,0 +1,29 @@
+predict:
+- code: |
+    def cross(a, b):
+        return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+    r, f = [2, 0, 0], [0, 0, 5]
+    print(cross(r, f), cross([0, 0, 2], f), cross([4, 0, 0], f))
+  question: "An upward force of 5 N, acting at three places seen from a joint: 2 m along x, 2 m straight above, 4 m along x. What are its moments?"
+  answer: "[0, -10, 0] [0, 0, 0] [0, -20, 0]"
+  choices:
+  - "[0, -10, 0] [0, 0, 0] [0, -20, 0]"
+  - "[0, 10, 0] [0, 10, 0] [0, 20, 0]"
+  - "[10, 0, 0] [0, 0, 10] [20, 0, 0]"
+  - "[0, -10, 0] [0, -10, 0] [0, -20, 0]"
+  explain: "The moment lies along the y axis, grows with the distance, and vanishes when the force points straight at or away from the joint."
+trace:
+- code: |
+    def inward(links):
+        f = 0
+        n = 0
+        for weight, r_com, r_next in links:
+            n = n + r_com * weight + r_next * f
+            f = f + weight
+        return n
+
+    shoulder = inward([(1, 1, 2), (2, 1, 3), (4, 2, 4)])
+  watch:
+  - n
+  rows: 4
+  explain: "Tip first. Each joint adds its own link's weight at its centre, and everything further out at the end of the link. n has to be updated before f, or the link's own weight gets counted twice."

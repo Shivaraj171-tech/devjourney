@@ -1,0 +1,10 @@
+id: s46-t02
+title: "Easier with the elbow bent"
+type: bug
+level: mid
+track: robotics
+concepts: [gravity-torque, parallel-axis]
+"new_concept": parallel-axis
+"estimated_minutes": 20
+"tests_visible": true
+"files_editable": ["dyn/inertia.py"]

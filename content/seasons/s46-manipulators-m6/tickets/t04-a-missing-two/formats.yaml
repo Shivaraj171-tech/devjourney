@@ -1,0 +1,16 @@
+predict:
+- code: |
+    h = -1
+    def shoulder(qd1, qd2):
+        return h * (2 * qd1 * qd2 + qd2 ** 2)
+    def elbow(qd1, qd2):
+        return -h * qd1 ** 2
+    print(shoulder(2, 0), elbow(2, 0), shoulder(1, 1), shoulder(1, -2))
+  question: "Velocity torques for a few speeds, in round numbers. What does it print?"
+  answer: "0 4 -3 0"
+  choices:
+  - "0 4 -3 0"
+  - "0 4 -2 -2"
+  - "4 0 -3 -8"
+  - "0 -4 -3 0"
+  explain: "In the last case the elbow folds exactly twice as fast as the shoulder turns, and the two terms cancel."

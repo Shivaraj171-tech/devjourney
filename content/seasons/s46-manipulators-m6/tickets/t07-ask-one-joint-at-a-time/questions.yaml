@@ -1,0 +1,29 @@
+questions:
+- prompt: "What is the bias of a moving arm?"
+  choices:
+  - "C qdot + g: the torque for carrying on without speeding up"
+  - "The error of the torque sensors"
+  - "The difference between the torque that was planned and the torque that was measured"
+  answer: 0
+  explain: "Everything in the equation that has no qddot."
+- prompt: "Column 3 of M(q) is asked for with qddot = (0, 0, 1). What does its first entry mean?"
+  choices:
+  - "The torque joint 1 supplies while joint 3 speeds up at 1 rad/s²"
+  - "How much joint 1 weighs"
+  - "The acceleration of joint 1 when joint 3 is given a torque of 1 N m"
+  answer: 0
+  explain: "Row: whose motor. Column: whose acceleration."
+- prompt: "Speeds were left at some non-zero value while computing M. What goes wrong?"
+  choices:
+  - "Every column gets C qdot added"
+  - "Nothing, because M depends only on q"
+  - "The matrix comes out twice as large"
+  answer: 0
+  explain: "The same leak, from a different term."
+- prompt: "M qddot + bias equals the direct call at rest, but not while the arm moves. Where do you look?"
+  choices:
+  - "At the bias: the speeds are probably not passed on"
+  - "At gravity"
+  - "At the columns of M"
+  answer: 0
+  explain: "At rest C qdot is zero, so its absence doesn't show."

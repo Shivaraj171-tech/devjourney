@@ -1,0 +1,10 @@
+id: s46-t03
+title: "Two joints, one matrix"
+type: bug
+level: senior
+track: robotics
+concepts: [parallel-axis, jacobian-2link, mass-matrix]
+"new_concept": mass-matrix
+"estimated_minutes": 25
+"tests_visible": true
+"files_editable": ["dyn/mass2.py"]

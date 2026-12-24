@@ -1,0 +1,164 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: "With motors off and no friction, an arm's total energy..."
+    choices:
+    - "stays the same"
+    - "slowly drops"
+    - "rises while it falls"
+    answer: 0
+    explain: "It only swaps between height and speed."
+    review: s46-t08
+  - prompt: "Forward dynamics gives..."
+    choices:
+    - "the acceleration right now"
+    - "the position one second later"
+    - "the torque"
+    answer: 0
+    explain: "Turning that into a motion is this ticket."
+    review: s46-t08
+steps:
+- id: map
+  title: "Walking by compass with your eyes shut"
+  "builds_on":
+  - ticket: s46-t08
+    fact: "the acceleration at one instant"
+  body: |
+    You walk round a hill, always along the slope. Look at the compass, close your eyes, walk ten steps in that direction, open them, look again. On a curved path each leg takes you slightly to the outside, because the direction was only right at its beginning. After a full round you are further out than where you started.
+
+    A simulator walks like that. It knows the acceleration at this instant, holds it for a small time dt, and then looks again. That is **numerical integration**. The errors per step are tiny. What matters is whether they cancel or pile up.
+  check:
+    prompt: "Why do you end up outside the circle?"
+    choices:
+    - "Each leg uses the direction from its start, and the path keeps curving away"
+    - "The steps are too long to count"
+    - "The compass is wrong"
+    answer: 0
+    explain: "Always the same side, so the errors add up."
+- id: euler
+  title: "Two versions of the same idea"
+  "builds_on":
+  - step: map
+  body: |
+    The simplest step is **explicit Euler**. Both updates use the old state:
+
+    ```text
+    q_new    = q    + dt qdot
+    qdot_new = qdot + dt qddot(q, qdot)
+    ```
+
+    **Semi-implicit Euler** changes one thing. It updates the speed first and moves with the new one:
+
+    ```text
+    qdot_new = qdot + dt qddot(q, qdot)
+    q_new    = q    + dt qdot_new
+    ```
+
+    The cost is the same, one evaluation of the dynamics per step. Both have an error of the same order: halve dt and it roughly halves. The difference shows when things go round and round, or back and forth.
+  check:
+    prompt: "How many evaluations of the dynamics does semi-implicit Euler need per step?"
+    choices:
+    - "One, the same as explicit Euler"
+    - "Two"
+    - "Four"
+    answer: 0
+    explain: "Only the order of the updates changes."
+- id: example
+  title: "A swing in ten lines"
+  "builds_on":
+  - step: euler
+  body: |
+    A mass on a spring, with qddot = -q. Its energy (q² + v²)/2 should stay at 0.5:
+
+    ```python
+    def run(new_speed_first, dt, seconds=20):
+        q, v = 1.0, 0.0
+        worst = 0.0
+        for _ in range(round(seconds / dt)):
+            a = -q
+            if new_speed_first:
+                v = v + dt * a
+                q = q + dt * v
+            else:
+                q, v = q + dt * v, v + dt * a
+            worst = max(worst, abs((q * q + v * v) / 2 - 0.5))
+        return round((q * q + v * v) / 2, 3), round(worst, 3)
+
+    for dt in (0.1, 0.05, 0.01):
+        print(dt, "explicit", run(False, dt), "new speed first", run(True, dt))
+    # Output:
+    # 0.1 explicit (3.658, 3.158) new speed first (0.484, 0.026)
+    # 0.05 explicit (1.357, 0.857) new speed first (0.491, 0.013)
+    # 0.01 explicit (0.611, 0.111) new speed first (0.498, 0.003)
+    ```
+
+    Each pair is the energy at the end and the worst error on the way. Explicit Euler only ever gains. The other version wobbles round the right value.
+  check:
+    prompt: "At dt = 0.1, what has explicit Euler done to the energy after 20 seconds?"
+    choices:
+    - "Multiplied it by more than 7"
+    - "Doubled it"
+    - "Kept it within 10%"
+    answer: 0
+    explain: "From 0.5 to 3.66, on a system that should keep it."
+- id: why
+  title: "Where the extra energy comes from"
+  "builds_on":
+  - step: euler
+  body: |
+    For the spring you can do it exactly. One explicit step gives
+
+    ```text
+    q_new² + v_new² = (q + dt v)² + (v - dt q)² = (1 + dt²) (q² + v²)
+    ```
+
+    The cross terms cancel and a factor 1 + dt² is left. It's tiny, it's always above 1, and it applies at every step. So the swing grows for any dt, however small. A smaller step only makes it slower.
+
+    With the new speed in the position update, the step keeps a slightly bent version of the energy exactly, so the real energy can't run away. For an arm, whose M changes with the pose, that is no longer a guarantee. In ordinary swings it works very well. From a wild, high-energy start the energy can still drift, so check it.
+  check:
+    prompt: "Does a smaller dt cure explicit Euler's growth?"
+    choices:
+    - "No, it slows it down"
+    - "Yes, below 1 ms"
+    - "Yes, if the motors are off"
+    answer: 0
+    explain: "1 + dt² is above 1 for every dt."
+- id: better
+  title: "When one look per step isn't enough"
+  "builds_on":
+  - step: euler
+  body: |
+    If you need real accuracy, look more than once per step. The classical **Runge-Kutta method (RK4)** evaluates the dynamics four times per step and averages the results cleverly. Halve dt and its error shrinks 16 times, where Euler's halves. It costs four evaluations, so it pays off when you want many correct digits.
+
+    Physics engines mostly choose something close to semi-implicit Euler, because it is cheap, doesn't blow up in normal use, and gets along with contacts. The names differ, so look up what "Euler" means in the engine you use.
+  check:
+    prompt: "You halve dt with RK4. What happens to the error?"
+    choices:
+    - "About 16 times smaller"
+    - "About 2 times smaller"
+    - "About 4 times smaller"
+    answer: 0
+    explain: "Fourth order: 2 to the power of 4."
+- id: check
+  title: "Run it long, with the motors off"
+  "builds_on":
+  - step: why
+  body: |
+    Byte's change passed its test, because the test swung the arm for one second and compared two step sizes. A steady leak needs time to show. When an AI touches an integrator, let the system run unpowered for many swings and plot the energy. A flat line with a small wobble is fine. A line that only ever goes up is a bug, whatever the pictures look like. And check that no pendulum returns higher than it started.
+  check:
+    prompt: "Which test would have stopped the change?"
+    choices:
+    - "Ten seconds unpowered, checking the energy"
+    - "One second, comparing 5 ms and 1 ms"
+    - "A check that the arm moves downwards at first"
+    answer: 0
+    explain: "The leak is slow and never reverses."
+challenge:
+  prompt: "Explicit Euler on q'' = -q with dt = 0.1. By what factor does the energy grow in 100 steps, about?"
+  choices:
+  - "2.7"
+  - "1.01"
+  - '11'
+  - "2.0"
+  answer: 0
+  explain: "1.01 to the power of 100 is about 2.70."

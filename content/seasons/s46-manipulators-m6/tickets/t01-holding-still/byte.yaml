@@ -1,0 +1,10 @@
+suggestion:
+  file: "dyn/gravity.py"
+  find: |2
+        elbow = M2 * G * LC2 * math.cos(q[1])
+  replace: |2
+        elbow = M2 * G * LC2 * math.cos(q[0] + q[1])
+  correct: true
+  partial: true
+  says: "Gravity cares about the angle to the floor. For the forearm that's q1 + q2."
+  explain: "Right for the elbow, in every pose. The shoulder still thinks the forearm's weight hangs from the elbow and stops there. Stretched out level it asks for 7.8 N m where 15.2 are needed."

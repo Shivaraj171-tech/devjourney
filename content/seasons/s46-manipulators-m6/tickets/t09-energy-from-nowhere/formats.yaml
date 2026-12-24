@@ -1,0 +1,33 @@
+predict:
+- code: |
+    q, v = 1.0, 0.0
+    a, b = 1.0, 0.0
+    dt = 0.5
+    for _ in range(2):
+        q, v = q + dt * v, v - dt * q
+        b = b - dt * a
+        a = a + dt * b
+    print(q, v, a, b)
+  question: "A spring with qddot = -q, two steps each: (q, v) by explicit Euler, (a, b) with the speed first. What does it print?"
+  answer: "0.75 -1.0 0.3125 -0.875"
+  choices:
+  - "0.75 -1.0 0.3125 -0.875"
+  - "0.75 -1.0 0.75 -1.0"
+  - "0.3125 -0.875 0.75 -1.0"
+  - "1.0 -1.0 0.5 -0.5"
+  explain: "q² + v² is 1.5625 for the first and about 0.86 for the second, starting from 1. Explicit Euler only climbs. The other one swings around the true value."
+trace:
+- code: |
+    def swing(steps):
+        q = 4
+        v = 0
+        for _ in range(steps):
+            v = v - q
+            q = q + v
+        return q
+
+    end = swing(6)
+  watch:
+  - q
+  rows: 5
+  explain: "A spring with dt = 1, a crude step, speed first. After six steps it is back exactly where it began: q = 4, v = 0. Update both from the old values and the numbers grow without end."

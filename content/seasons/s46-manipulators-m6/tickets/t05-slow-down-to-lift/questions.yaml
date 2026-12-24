@@ -1,0 +1,30 @@
+questions:
+- prompt: "What does inverse dynamics compute?"
+  choices:
+  - "Torques, from a known motion"
+  - "The motion, from known torques"
+  - "The inverse of the mass matrix, for use in the controller later"
+  answer: 0
+  explain: "The other direction is forward dynamics, in ticket 8."
+- prompt: "A move takes 0.8 s and is slowed to 1.6 s. The shoulder's peak was 34 N m, 14 of it gravity in that pose. What is it now?"
+  choices:
+  - "19 N m"
+  - "8.5 N m"
+  - "17 N m"
+  - "24 N m"
+  answer: 0
+  explain: "14 + 20/4."
+- prompt: "Why does the C(q, qdot) qdot term scale like the acceleration term?"
+  choices:
+  - "It multiplies two speeds, each divided by k"
+  - "It contains the acceleration as a hidden factor"
+  - "Because the Coriolis effect is caused by gravity in a turning frame"
+  answer: 0
+  explain: "1/k times 1/k."
+- prompt: "On which robot would scaling everything by 1/k² be right?"
+  choices:
+  - "One floating in space, far from any planet"
+  - "A very light one"
+  - "One with strong motors, since they don't notice the weight of the arm"
+  answer: 0
+  explain: "Without gravity there is no term that stays."

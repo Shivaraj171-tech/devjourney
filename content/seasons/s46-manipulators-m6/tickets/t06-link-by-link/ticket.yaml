@@ -1,0 +1,10 @@
+id: s46-t06
+title: "Link by link"
+type: bug
+level: senior
+track: robotics
+concepts: [inverse-dynamics, geometric-jacobian, newton-euler]
+"new_concept": newton-euler
+"estimated_minutes": 30
+"tests_visible": true
+"files_editable": ["dyn/newton_euler.py"]

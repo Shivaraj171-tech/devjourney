@@ -1,0 +1,29 @@
+questions:
+- prompt: "In the log the energy gain drops from 3.97 J to 0.48 J when dt goes from 5 ms to 1 ms. What does that tell you?"
+  choices:
+  - "The stepping causes it, since the physics doesn't know dt"
+  - "The physics is wrong by a constant factor"
+  - "The arm needs a stronger brake, because it gains energy even in a more accurate run"
+  answer: 0
+  explain: "An error that follows the step size belongs to the integrator."
+- prompt: "What exactly does semi-implicit Euler change?"
+  choices:
+  - "The position uses the speed after its update"
+  - "The acceleration is computed twice"
+  - "The step size adapts to the speed, so that fast motion gets smaller steps"
+  answer: 0
+  explain: "One word in one line."
+- prompt: "A simulated arm loses energy steadily, with friction switched off. Is that fine, since it is on the safe side?"
+  choices:
+  - "No: a clearance test would report swings that are too small"
+  - "Yes"
+  - "Yes, because real arms have friction anyway and lose energy too"
+  answer: 0
+  explain: "Then the real arm swings higher than the report says, which is the dangerous direction."
+- prompt: "Why not simply use a much smaller dt with explicit Euler?"
+  choices:
+  - "It costs more time and the energy still climbs"
+  - "A small dt makes the arm move more slowly"
+  - "Python can't add such small numbers"
+  answer: 0
+  explain: "Slower growth is still growth, and every halving doubles the work."

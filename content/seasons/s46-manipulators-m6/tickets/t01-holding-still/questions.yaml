@@ -1,0 +1,30 @@
+questions:
+- prompt: "You bend the elbow of a level arm so the forearm points straight up. What happens to the shoulder's holding torque?"
+  choices:
+  - "It drops, because the forearm's weight comes closer"
+  - "It stays the same, since the shoulder still carries the same two links"
+  - "It rises"
+  answer: 0
+  explain: "The forearm's centre moves from 0.7 m to 0.5 m sideways from the shoulder."
+- prompt: "Which of these changes g(q)?"
+  choices:
+  - "Changing the pose"
+  - "Moving through the same pose at twice the speed"
+  - "Accelerating harder"
+  answer: 0
+  explain: "It has only q in it. Speed and acceleration come in later tickets."
+- prompt: "A 1 kg box goes into the gripper, 0.9 m out, arm level, g = 9.81. How much more must the shoulder hold?"
+  choices:
+  - "8.8 N m"
+  - "1.0 N m"
+  - "4.4 N m"
+  - "9.8 N m"
+  answer: 0
+  explain: "1 · 9.81 · 0.9. A box at the tip adds its weight times its own horizontal distance."
+- prompt: "The gravity torque of a joint comes out negative. What does that mean?"
+  choices:
+  - "The motor has to pull the joint back the other way"
+  - "The formula has a sign mistake, since a weight can't be negative"
+  - "The joint needs no motor in that pose"
+  answer: 0
+  explain: "The weight beyond the joint leans over to the other side."

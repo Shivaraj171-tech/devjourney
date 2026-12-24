@@ -1,0 +1,172 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: "The mass matrix of the two-link arm changes when..."
+    choices:
+    - "the elbow angle changes"
+    - "the shoulder angle changes"
+    - "the arm speeds up"
+    answer: 0
+    explain: "Only q2 changes the shape."
+    review: s46-t03
+  - prompt: "With the elbow locked at a right angle, the inertia about the shoulder is..."
+    choices:
+    - "lower than stretched out"
+    - "higher than stretched out"
+    - "the same"
+    answer: 0
+    explain: "Mass closer to the axis."
+    review: s46-t02
+steps:
+- id: bucket
+  title: "The bucket and the skater"
+  "builds_on":
+  - ticket: s46-t02
+    fact: "inertia changes with the elbow"
+  body: |
+    Swing a bucket of water round in a circle at a steady speed. The bucket pulls outwards the whole time, and your hand has to pull it in. That is the **centrifugal** effect: speed squared, one joint.
+
+    A skater spinning with arms out pulls them in and spins faster, with nobody pushing. If the skater wanted to keep the same speed, the ice would have to brake them. That is the **Coriolis** effect: it needs two motions at once, the spin and the arms moving in or out.
+
+    A robot arm does both all the time.
+  check:
+    prompt: "Which effect needs two joints moving at the same time?"
+    choices:
+    - "Coriolis"
+    - "Centrifugal"
+    - "Gravity"
+    answer: 0
+    explain: "It is a product of two different joint speeds."
+- id: where
+  title: "Where the torques come from"
+  "builds_on":
+  - step: bucket
+  body: |
+    Turn the shoulder at constant speed qd1 while the elbow stretches. The inertia about the shoulder grows, so the angular momentum M11 qd1 grows, and that takes torque:
+
+    ```text
+    d/dt (M11 qd1) = (dM11/dt) qd1
+    ```
+
+    M11 contains 2 m2 l1 lc2 cos(q2). Its rate of change is 2 h qd2, with
+
+    ```text
+    h = - m2 l1 lc2 sin(q2)
+    ```
+
+    So the shoulder needs **2 h qd1 qd2**. There is the 2: it comes from the 2 in the law of cosines. The elbow's own motion adds h qd2² through M12.
+  check:
+    prompt: "The elbow angle is not changing (qd2 = 0). What is the shoulder's Coriolis torque?"
+    choices:
+    - '0'
+    - "2 h qd1"
+    - "h qd1²"
+    answer: 0
+    explain: "Every term in the shoulder's row has qd2 in it."
+- id: matrix
+  title: "Packed into a matrix"
+  "builds_on":
+  - step: where
+  body: |
+    Lagrange's equations give both joints at once. For our arm:
+
+    ```text
+    shoulder:   h (2 qd1 qd2 + qd2²)
+    elbow:     -h qd1²
+    ```
+
+    The elbow's term is the bucket: with the elbow bent, sin(q2) > 0, h is negative, and the motor supplies a positive torque to stop the forearm flying out straight.
+
+    It is usual to write these as a matrix times qdot. The recipe with **Christoffel symbols** (half the sum of three derivatives of M) gives
+
+    ```text
+    C = [[ h qd2,   h (qd1 + qd2) ],
+         [ -h qd1,  0             ]]
+    ```
+
+    Multiply it out and both lines above come back.
+  check:
+    prompt: "The elbow is stretched out, q2 = 0. How large are these torques?"
+    choices:
+    - "Zero: h contains sin(q2)"
+    - "At their maximum"
+    - "It depends on the speeds"
+    answer: 0
+    explain: "At q2 = 0 the inertia is at its peak, so it isn't changing."
+- id: example
+  title: "One joint, then two"
+  "builds_on":
+  - step: matrix
+  body: |
+    Elbow bent at 90°, so h = -0.15. The correct C next to the one with the missing qd1:
+
+    ```python
+    h = -1.5 * 0.5 * 0.2 * 1.0   # -m2 l1 lc2 sin(90 deg)
+
+    def times(C, v):
+        return [round(sum(c * x for c, x in zip(row, v)), 3) + 0.0 for row in C]
+
+    for qd1, qd2 in ((2, 0), (0, 2), (2, 2)):
+        good = [[h * qd2, h * (qd1 + qd2)], [-h * qd1, 0]]
+        bad = [[h * qd2, h * qd2], [-h * qd1, 0]]
+        print((qd1, qd2), "good", times(good, (qd1, qd2)), "missing", times(bad, (qd1, qd2)))
+    # Output:
+    # (2, 0) good [0.0, 0.6] missing [0.0, 0.6]
+    # (0, 2) good [-0.6, 0.0] missing [-0.6, 0.0]
+    # (2, 2) good [-1.8, 0.6] missing [-1.2, 0.6]
+    ```
+
+    With one joint moving the two agree. With both moving the shoulder is short by h qd1 qd2, here a third of the whole.
+  check:
+    prompt: "Which test in the example shows the bug?"
+    choices:
+    - "Both joints moving"
+    - "Only the shoulder"
+    - "Only the elbow"
+    answer: 0
+    explain: "The missing term is a product of both speeds."
+- id: skew
+  title: "Torques that do no work"
+  "builds_on":
+  - step: matrix
+  body: |
+    Take the kinetic energy 1/2 qdotᵀ M qdot and ask how these torques change it. They don't. The energy they seem to put in is exactly the energy the changing M accounts for. In matrix form:
+
+    ```text
+    N = Mdot - 2C     is skew-symmetric:   zeros on the diagonal,  N21 = -N12
+    ```
+
+    A skew matrix gives qdotᵀ N qdot = 0 for every qdot. Controllers in the next module use this to prove that they settle.
+
+    It is a property of **this** C. Shuffle terms between the entries and C qdot can stay the same while N is no longer skew. So check the matrix as well as the torque.
+  check:
+    prompt: "Two different matrices C give the same C qdot. Which one belongs in a controller that relies on Mdot - 2C being skew?"
+    choices:
+    - "The Christoffel one"
+    - "Either one"
+    - "The one with more zeros"
+    answer: 0
+    explain: "The property holds for that choice."
+- id: check
+  title: "Move both joints, then check the matrix"
+  "builds_on":
+  - step: skew
+  body: |
+    An AI's Coriolis term is easy to test in the wrong way. One joint at a time never touches the cross terms. Move both, with different speeds, and one of them negative. Then compute Mdot by nudging the pose along qdot and look at Mdot - 2C: zeros on the diagonal, opposite signs across it. Those two checks together leave little room for a mistake.
+  check:
+    prompt: "Which pair of checks covers both the torque and the matrix?"
+    choices:
+    - "Both joints moving, and Mdot - 2C skew"
+    - "Shoulder alone, and elbow alone"
+    - "C symmetric, and M symmetric"
+    answer: 0
+    explain: "C is not symmetric in general."
+challenge:
+  prompt: "h = -0.1, qd1 = 3 rad/s, qd2 = -1 rad/s. What is the shoulder's velocity torque?"
+  choices:
+  - "0.5 N m"
+  - "0.2 N m"
+  - "-0.7 N m"
+  - "0.9 N m"
+  answer: 0
+  explain: "h (2 qd1 qd2 + qd2²) = -0.1 (-6 + 1)."

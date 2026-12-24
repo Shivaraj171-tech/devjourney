@@ -1,0 +1,13 @@
+predict:
+- code: |
+    def slowed(tau, g, k):
+        return g + (tau - g) / k ** 2
+    print(slowed(20, 4, 1), slowed(20, 4, 2), slowed(-12, 4, 2), slowed(4, 4, 9))
+  question: "Torque now, gravity's share, and how many times slower. What does it print?"
+  answer: "20.0 8.0 0.0 4.0"
+  choices:
+  - "20.0 8.0 0.0 4.0"
+  - "20.0 5.0 -3.0 0.05"
+  - "20.0 8.0 -3.0 4.0"
+  - "20.0 12.0 -4.0 4.0"
+  explain: "In the third pose the motor pushes down to brake the arm. At half the speed gravity alone brakes it, and the motor's torque is exactly zero. The last pose is pure gravity and doesn't change."

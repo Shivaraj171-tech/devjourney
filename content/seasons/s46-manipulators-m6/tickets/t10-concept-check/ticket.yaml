@@ -1,0 +1,10 @@
+id: s46-t10
+title: "Module 6 concept check"
+type: read
+level: mid
+track: robotics
+concepts: [gravity-torque, parallel-axis, mass-matrix, coriolis-centrifugal, inverse-dynamics, newton-euler, mass-matrix-any-arm, forward-dynamics, numerical-integration, dynamics-module]
+"new_concept": dynamics-module
+"estimated_minutes": 20
+"tests_visible": true
+"files_editable": []

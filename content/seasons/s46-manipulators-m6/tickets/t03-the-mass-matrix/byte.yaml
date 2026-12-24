@@ -1,0 +1,15 @@
+suggestion:
+  file: "dyn/mass2.py"
+  find: |2
+        Jw2 = [[0.0, 1.0]]
+  replace: |2
+        Jw2 = [[1.0, 1.0]]
+  correct: true
+  why:
+    choices:
+    - "Accept: the shoulder carries the forearm round with it, so the forearm turns at the sum of both speeds."
+    - "Reject: the forearm is turned by the elbow motor. The shoulder's share is already in Jv, so this counts it twice."
+    - "Accept: a Jacobian must not contain zeros, or the mass matrix can't be inverted when we need it."
+    answer: 0
+  says: "The forearm turns when the shoulder does. Its row should be [1, 1]."
+  explain: "Right. Jv covers how the forearm's centre moves, Jw how the forearm itself turns, and a locked elbow doesn't stop it from turning with the shoulder. The missing piece was I2 = 0.02 kg m² in M11 and M12: small, and wrong in every pose."

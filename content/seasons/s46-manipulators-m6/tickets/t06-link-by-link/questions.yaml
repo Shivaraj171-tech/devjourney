@@ -1,0 +1,29 @@
+questions:
+- prompt: "The outward pass starts with the base accelerating upwards at g. Why?"
+  choices:
+  - "It makes the weights of all links appear by themselves"
+  - "The base of a real robot vibrates upwards while the motors run"
+  - "To make the torques positive"
+  answer: 0
+  explain: "The lift without a window."
+- prompt: "How does the work grow when an arm gets twice as many joints?"
+  choices:
+  - "About twice, one step out and one in per link"
+  - "Four times, as every joint affects all the other joints"
+  - "It stays the same"
+  answer: 0
+  explain: "One loop out, one loop in."
+- prompt: "The force from the next link is known. What else does its effect on this joint depend on?"
+  choices:
+  - "The vector from this joint to the next one"
+  - "The mass of this link"
+  - "The speed of the next joint"
+  answer: 0
+  explain: "r x f: where a force acts matters as much as how large it is."
+- prompt: "A base joint with a vertical axis, arm standing still in any pose. Its torque is..."
+  choices:
+  - zero
+  - "the weight of the arm times its reach"
+  - "small, but it grows with how far the arm stretches out"
+  answer: 0
+  explain: "Gravity's moment about a vertical axis is always zero. The bearings carry it."

@@ -1,0 +1,10 @@
+id: s46-t07
+title: "Negative inertia"
+type: bug
+level: senior
+track: robotics
+concepts: [newton-euler, mass-matrix, mass-matrix-any-arm]
+"new_concept": mass-matrix-any-arm
+"estimated_minutes": 25
+"tests_visible": true
+"files_editable": ["dyn/terms.py"]

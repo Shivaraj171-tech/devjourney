@@ -1,0 +1,30 @@
+predict:
+- code: |
+    M = [[5, 2], [2, 1]]
+    def torque(a1, a2):
+        return M[0][0] * a1 + M[0][1] * a2, M[1][0] * a1 + M[1][1] * a2
+    print(torque(1, 0), torque(0, 1), torque(1, -2))
+  question: "Torques without gravity for three choices of accelerations. What does it print?"
+  answer: "(5, 2) (2, 1) (1, 0)"
+  choices:
+  - "(5, 2) (2, 1) (1, 0)"
+  - "(5, 0) (0, 1) (5, -2)"
+  - "(5, 2) (2, 1) (9, 4)"
+  - "(7, 3) (7, 3) (1, 0)"
+  explain: "The columns of M come out one at a time. In the last case the forearm does what it would do on its own: the elbow needs no torque at all."
+parsons:
+- goal: "Write `add_link(M, Jv, Jw, m, I)`: add one link's share m JvᵀJv + I JwᵀJw to the 2x2 matrix M. Jv has two rows, Jw is a list of two numbers. One line in the pile is wrong. Leave it out."
+  lines:
+  - "def add_link(M, Jv, Jw, m, I):"
+  - "    for i in range(2):"
+  - "        for j in range(2):"
+  - "            moving = Jv[0][i] * Jv[0][j] + Jv[1][i] * Jv[1][j]"
+  - "            M[i][j] += m * moving + I * Jw[i] * Jw[j]"
+  - "    return M"
+  distractors:
+  - line: "            moving = Jv[i][0] * Jv[j][0] + Jv[i][1] * Jv[j][1]"
+    replaces: 3
+    explain: "That's Jv Jvᵀ: rows with rows. JᵀJ pairs up columns, one column per joint."
+  check: |
+    assert add_link([[0, 0], [0, 0]], [[1, 0], [2, 3]], [1, 1], 2, 1) == [[11, 13], [13, 19]]
+  explain: "Entry (i, j) pairs joint i's column with joint j's column."

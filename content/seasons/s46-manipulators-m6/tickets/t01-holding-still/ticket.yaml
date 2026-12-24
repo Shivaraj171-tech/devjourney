@@ -1,0 +1,10 @@
+id: s46-t01
+title: "Holding still isn't free"
+type: bug
+level: mid
+track: robotics
+concepts: [statics-jacobian-transpose, gravity-torque]
+"new_concept": gravity-torque
+"estimated_minutes": 20
+"tests_visible": true
+"files_editable": ["dyn/gravity.py"]

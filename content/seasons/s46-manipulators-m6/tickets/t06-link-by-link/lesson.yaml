@@ -1,0 +1,177 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: "In tau = M qddot + C qdot + g, which term is left when nothing moves?"
+    choices:
+    - g
+    - "M qddot"
+    - "C qdot"
+    answer: 0
+    explain: "Holding still."
+    review: s46-t05
+  - prompt: "A joint's axis z and a vector r from the joint to a point give that point's velocity as..."
+    choices:
+    - "z x r, per rad/s"
+    - "z + r"
+    - "r x z, per rad/s"
+    answer: 0
+    explain: "The column of the geometric Jacobian."
+    review: s43-t03
+steps:
+- id: chain
+  title: "A line of people passing a rope"
+  "builds_on":
+  - ticket: s46-t01
+    fact: "a joint carries everything beyond it"
+  body: |
+    Picture people standing in a row, each leaning on the next. To know how hard the first one is pushed you start at the far end. The last one only has their own weight. The one before has their own weight plus the push from the last. And so on, back to the front.
+
+    An arm is such a row. The last link needs whatever force its own motion takes. The joint before it supplies that, plus what its own link takes. If you know how every link moves, one walk from tip to base gives every torque.
+
+    So there are two walks: **outward** to find the motion, **inward** to add up the forces. That is the recursive Newton-Euler algorithm.
+  check:
+    prompt: "Why does the force pass go from the tip to the base?"
+    choices:
+    - "The last link carries nothing beyond itself, so its force is known first"
+    - "The motors are numbered from the tip"
+    - "Gravity acts on the gripper first"
+    answer: 0
+    explain: "Each joint needs the answer of the next one out."
+- id: out
+  title: "Outward: how each link moves"
+  "builds_on":
+  - step: chain
+  - ticket: s46-t04
+    fact: "centrifugal effects"
+  body: |
+    Start at the base, which stands still. Every joint adds its own turning about its axis z:
+
+    ```text
+    w     = w_prev + z qd
+    alpha = alpha_prev + z qdd + w_prev x (z qd)
+    ```
+
+    w is the link's angular velocity and alpha its angular acceleration. The last term is there because the axis z itself is swung round by the links before it.
+
+    Points on a rigid link accelerate differently. A point r away from the joint has
+
+    ```text
+    a_point = a_joint + alpha x r + w x (w x r)
+    ```
+
+    The middle part speeds the point up along its circle, the last one pulls it towards the axis. Use it for the centre of mass, and for the next joint, where the next link starts.
+  check:
+    prompt: "What does w x (w x r) describe?"
+    choices:
+    - "The pull towards the axis of a point going round"
+    - "The speed of the point"
+    - "The effect of gravity"
+    answer: 0
+    explain: "The bucket on the string from ticket 4."
+- id: elevator
+  title: "Gravity in one line"
+  "builds_on":
+  - step: out
+  body: |
+    Stand in a lift that starts upwards and you feel heavier. Without a window you couldn't tell a lift accelerating upwards at 9.81 m/s² in empty space from a lift standing on Earth.
+
+    The algorithm uses that. Instead of adding a weight to every link it starts the outward walk with the base accelerating **upwards** at g:
+
+    ```text
+    a_base = (0, 0, +9.81)
+    ```
+
+    From there the ordinary equations carry it to every link, and the weights come out by themselves. Set g to 0 and you have the same arm floating in space, which will be useful in the next ticket.
+  check:
+    prompt: "The arm stands still on Earth. Which acceleration does the algorithm give its centres of mass?"
+    choices:
+    - "9.81 m/s² upwards"
+    - '0'
+    - "9.81 m/s² downwards"
+    answer: 0
+    explain: "Standing still in gravity counts as accelerating upwards."
+- id: in
+  title: "Inward: force, moment, and a lever arm"
+  "builds_on":
+  - step: chain
+  body: |
+    For each link, Newton and Euler say what its motion takes, about its centre of mass:
+
+    ```text
+    F = m a_com                      N = I alpha + w x (I w)
+    ```
+
+    Now walk inwards. Let f and n be the force and moment that the **next** link out asks of this one, at the next joint. About this joint, the total is
+
+    ```text
+    n_here = N + r_com x F + n + r_next x f
+    f_here = F + f
+    tau    = z · n_here
+    ```
+
+    The term r_next x f is a lever arm: the next link pulls at the far end of this one, and a force at a distance makes a moment. The bearings take most of n_here. The motor supplies only the part along its own axis z.
+  check:
+    prompt: "Which part of the moment n does the motor supply?"
+    choices:
+    - "The part along the joint's axis"
+    - "All of it"
+    - "The part at right angles to the axis"
+    answer: 0
+    explain: "The bearings hold the rest."
+- id: example
+  title: "The level arm, by hand"
+  "builds_on":
+  - step: in
+  body: |
+    Two rods held level, upper arm 0.4 m and 2.0 kg, forearm 0.3 m and 1.2 kg. Walk inwards, with and without the lever arm of the forearm's force:
+
+    ```python
+    g = 9.81
+    links = [(1.2, 0.15, 0.3), (2.0, 0.20, 0.4)]   # tip first: mass, centre, length
+
+    for with_lever in (True, False):
+        f = n = 0.0
+        out = []
+        for m, r_com, r_next in links:
+            F = m * g
+            n = r_com * F + n + (r_next * f if with_lever else 0.0)
+            f = F + f
+            out.append(round(n, 2))
+        print("elbow", out[0], "shoulder", out[1], "force on the shoulder", round(f, 2))
+    # Output:
+    # elbow 1.77 shoulder 10.4 force on the shoulder 31.39
+    # elbow 1.77 shoulder 5.69 force on the shoulder 31.39
+    ```
+
+    The force on the shoulder is right both times. Only the moment is wrong: 1.2 kg at the end of a 0.4 m link is 4.71 N m that nobody accounts for.
+  check:
+    prompt: "In the example, why is the elbow right even without the lever arm?"
+    choices:
+    - "Nothing hangs from the forearm, so f is 0 there"
+    - "The forearm is lighter"
+    - "The elbow's axis is horizontal"
+    answer: 0
+    explain: "Zero times any distance."
+- id: check
+  title: "Three arms you already know"
+  "builds_on":
+  - step: in
+  body: |
+    Newton-Euler code has a dozen places for a small slip, and AI-written versions often have one. So test against answers that come from somewhere else. Standing still, the torques must equal the slope of the potential energy. For the two-link arm, the numbers must match the formulas from tickets 1 to 5, with both joints moving. And a joint with a vertical axis must need no torque to hold still. If all three agree in a few untidy poses, a remaining bug has very few places to hide.
+  check:
+    prompt: "Which test does NOT depend on Newton-Euler being right?"
+    choices:
+    - "The slope of the potential energy, from the heights alone"
+    - "Running the code twice"
+    - "Comparing the elbow with the shoulder"
+    answer: 0
+    explain: "An independent source, using only positions."
+challenge:
+  prompt: "A link has mass 2 kg, centre 0.2 m from its joint, length 0.5 m, all level. The next link asks for a force of 10 N upwards and a moment of 1 N m. With g = 10, what is the torque at this joint?"
+  choices:
+  - "10 N m"
+  - "5 N m"
+  - "9 N m"
+  - "6 N m"
+  answer: 0
+  explain: "0.2 · 20 + 1 + 0.5 · 10."

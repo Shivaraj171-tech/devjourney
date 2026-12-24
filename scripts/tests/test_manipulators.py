@@ -435,7 +435,7 @@ class RealManipulatorsM2Tests(unittest.TestCase):
 
 
 class _RealModuleChecks:
-    """Shared checks for the real Module 3, 4 and 5 floors (mixin: set SEASON, REQUIRES, SHORT, PREVIOUS)."""
+    """Shared checks for the real Module 3 to 6 floors (mixin: set SEASON, REQUIRES, SHORT, PREVIOUS)."""
 
     SEASON = None
     REQUIRES = SHORT = PREVIOUS = PACKAGES = None
@@ -577,6 +577,46 @@ class RealManipulatorsM5Tests(_RealModuleChecks, unittest.TestCase):
 
         self.assertLess(biggest_step("solution"), 5)
         self.assertGreater(biggest_step("starter"), 40)
+
+
+class RealManipulatorsM6Tests(_RealModuleChecks, unittest.TestCase):
+    """The real Module 6 floor (dynamics): opens after Module 5's last ticket."""
+
+    SEASON = REPO_ROOT / "content" / "seasons" / "s46-manipulators-m6"
+    REQUIRES, SHORT = "s45-t10", "Manipulators · M6"
+    PREVIOUS = REPO_ROOT / "content" / "seasons" / "s45-manipulators-m5" / "tickets" / "t10-concept-check"
+    PACKAGES = ("rigid", "kin", "vel", "ik", "traj")
+
+    def chart_of(self, ticket, folder="solution"):
+        return next(i for i in self.viz_of(ticket, folder) if i["kind"] == "chart")
+
+    def test_the_two_curves_agree_only_once_the_ticket_is_solved(self):
+        for ticket in ("t01-holding-still", "t02-the-folded-arm", "t03-the-mass-matrix", "t04-a-missing-two"):
+            def gap(folder):
+                yours, measured = (s["ys"] for s in self.chart_of(ticket, folder)["series"])
+                return max(abs(a - b) for a, b in zip(yours, measured))
+
+            self.assertLess(gap("solution"), 0.001, ticket)
+            self.assertGreater(gap("starter"), 0.02, ticket)
+
+    def test_the_slowed_move_comes_right_up_to_the_motor_limit(self):
+        chart = self.chart_of("t05-slow-down-to-lift")
+        fast, slowed = (max(s["ys"]) for s in chart["series"])
+        self.assertGreater(fast, 2 * chart["hline"])
+        self.assertTrue(0.98 * chart["hline"] < slowed <= chart["hline"] + 1e-3, slowed)
+
+    def test_the_ur5e_has_a_positive_shoulder_inertia(self):
+        self.assertGreater(min(self.chart_of("t07-ask-one-joint-at-a-time")["series"][0]["ys"]), 1)
+        self.assertLess(min(self.chart_of("t07-ask-one-joint-at-a-time", "starter")["series"][0]["ys"]), -50)
+
+    def test_energy_is_kept_without_motors(self):
+        for ticket, limit in (("t08-motors-off", 0.15), ("t09-energy-from-nowhere", 0.2)):
+            def drift(folder):
+                ys = self.chart_of(ticket, folder)["series"][0]["ys"]
+                return max(abs(y - ys[0]) for y in ys)
+
+            self.assertLess(drift("solution"), limit, ticket)
+            self.assertGreater(drift("starter"), 3, ticket)
 
 
 if __name__ == "__main__":

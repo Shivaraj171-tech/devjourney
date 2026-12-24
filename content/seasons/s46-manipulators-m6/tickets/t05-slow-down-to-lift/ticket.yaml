@@ -1,0 +1,10 @@
+id: s46-t05
+title: "Slower is not lighter"
+type: bug
+level: mid
+track: robotics
+concepts: [time-scaling, mass-matrix, inverse-dynamics]
+"new_concept": inverse-dynamics
+"estimated_minutes": 25
+"tests_visible": true
+"files_editable": ["dyn/inverse2.py"]

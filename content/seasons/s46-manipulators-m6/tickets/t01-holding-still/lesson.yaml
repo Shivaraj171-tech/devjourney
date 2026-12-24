@@ -1,0 +1,162 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: "Joint torques that hold a force F at the gripper are..."
+    choices:
+    - "Jᵀ F"
+    - "J F"
+    - "J⁻¹ F"
+    answer: 0
+    explain: "Power in equals power out."
+    review: s43-t08
+  - prompt: "After a move is over, the trajectory from Module 5 tells the joints to..."
+    choices:
+    - "stay at the goal with speed 0"
+    - "switch off"
+    - "drift back"
+    answer: 0
+    explain: "Staying there is this module's first question."
+    review: s45-t01
+steps:
+- id: bag
+  title: "A shopping bag at arm's length"
+  "builds_on":
+  - ticket: s43-t08
+    fact: "torques that hold a force"
+  body: |
+    Hold a heavy bag close to your body and you can chat for ten minutes. Hold it out at arm's length and your shoulder gives up in one. The bag weighs the same. What changed is how far, sideways, the weight is from your shoulder.
+
+    Now raise that straight arm until the bag is above your head. The bag is as far from the shoulder as before, and the shoulder has a much easier time. Only the **horizontal** distance counts, because gravity pulls straight down.
+  check:
+    prompt: "You lift a straight arm from level to vertical, holding a bag. What happens to the shoulder's torque?"
+    choices:
+    - "It drops to zero"
+    - "It stays the same"
+    - "It grows"
+    answer: 0
+    explain: "Vertical, the weight is right above the joint: no horizontal distance."
+- id: lever
+  title: "Weight times horizontal distance"
+  "builds_on":
+  - step: bag
+  body: |
+    Take one link that makes an angle a with the floor. Its centre of mass is lc along the link, so it sits lc cos(a) sideways from the joint. The motor has to supply
+
+    ```text
+    torque = m g · lc cos(a)
+    ```
+
+    Level (a = 0) that is the full m g lc. Pointing up or hanging down (a = ±90°) it is zero. Past vertical the cosine turns negative, and the motor has to pull the other way to stop the link falling backwards.
+
+    The whole mass acts as if it sat at the centre of mass. For a uniform rod that is the middle.
+  check:
+    prompt: "A 2 kg rod, 0.5 m long, is held level at one end. What torque does that take (g = 9.81)?"
+    choices:
+    - "4.9 N m"
+    - "9.8 N m"
+    - "2.5 N m"
+    answer: 0
+    explain: "2 · 9.81 · 0.25. The centre is halfway along."
+- id: beyond
+  title: "A joint carries everything beyond it"
+  "builds_on":
+  - step: lever
+  body: |
+    The elbow holds up the forearm. The shoulder holds up the upper arm **and** the forearm, and the forearm's centre of mass is a long way out.
+
+    Which angle goes into the cosine? The one to the floor. Joint angles are measured from the previous link, so the forearm's angle to the floor is q1 + q2:
+
+    ```text
+    elbow     = m2 g · lc2 cos(q1 + q2)
+    shoulder  = m1 g · lc1 cos(q1)  +  m2 g · ( l1 cos(q1) + lc2 cos(q1 + q2) )
+    ```
+
+    The last bracket is the horizontal distance from the shoulder to the forearm's centre of mass: along the upper arm first, then along the forearm. Together the two torques are called **g(q)**. They depend on the pose and on nothing else.
+  check:
+    prompt: "The upper arm points straight up and q2 = -90°. What does the elbow hold?"
+    choices:
+    - "The forearm's full m2 g lc2, since the forearm is level"
+    - "Nothing, because cos(-90°) = 0"
+    - "Half of it"
+    answer: 0
+    explain: "q1 + q2 = 0: level."
+- id: example
+  title: "Four poses of the two-link arm"
+  "builds_on":
+  - step: beyond
+  body: |
+    Our arm has rods of 2.0 kg (0.5 m) and 1.5 kg (0.4 m). Stretched out level, upper arm raised with the forearm level, folded back over the shoulder, and hanging down:
+
+    ```python
+    import math
+
+    def hold(q1, q2, g=9.81):
+        a, b = math.radians(q1), math.radians(q1 + q2)
+        elbow = 1.5 * g * 0.2 * math.cos(b)
+        shoulder = 2.0 * g * 0.25 * math.cos(a) + 1.5 * g * 0.5 * math.cos(a) + elbow
+        return round(shoulder, 2), round(elbow, 2)
+
+    for pose in ((0, 0), (90, -90), (30, 150), (-90, 0)):
+        shoulder, elbow = hold(*pose)
+        print(pose, "shoulder", shoulder, "elbow", elbow + 0.0)
+    # Output:
+    # (0, 0) shoulder 15.21 elbow 2.94
+    # (90, -90) shoulder 2.94 elbow 2.94
+    # (30, 150) shoulder 7.68 elbow -2.94
+    # (-90, 0) shoulder 0.0 elbow 0.0
+    ```
+
+    In the third pose the forearm points backwards. It pulls the other way at the elbow and even helps the shoulder a little.
+  check:
+    prompt: "In the level pose, how much of the shoulder's 15.21 N m comes from the forearm?"
+    choices:
+    - "10.3 N m"
+    - "2.94 N m"
+    - "4.9 N m"
+    answer: 0
+    explain: "1.5 · 9.81 · 0.7. The light, far link costs more than the heavy, near one."
+- id: energy
+  title: "The same answer from energy"
+  "builds_on":
+  - step: beyond
+  body: |
+    Lift a joint by a tiny angle and the weights rise a little. The work done is torque times angle, and it has to equal the potential energy gained:
+
+    ```text
+    torque_j = change in P / change in q_j          with  P = g (m1 z1 + m2 z2)
+    ```
+
+    So g(q) is the slope of the potential energy, one slope per joint. That makes a handy check, because it needs only the heights of the centres of mass. The chart in this ticket is made that way.
+
+    Holding still does no work, since nothing moves. The motor heats up all the same: torque takes current.
+  check:
+    prompt: "The arm hangs straight down. Why is g(q) zero there?"
+    choices:
+    - "The potential energy is at its lowest, so its slope is zero"
+    - "The links weigh nothing in that pose"
+    - "The motors are off"
+    answer: 0
+    explain: "The bottom of a valley is flat."
+- id: check
+  title: "Test a pose with the upper arm off level"
+  "builds_on":
+  - step: beyond
+  body: |
+    AI-written gravity code often gets the angles wrong in a way the obvious test can't see. Stretched out level, cos(q2) and cos(q1 + q2) are both 1. Raise the upper arm and level the forearm, and they are 0 and 1. Then nudge each joint and compare with the change in potential energy, in a few poses you didn't pick for being tidy.
+  check:
+    prompt: "Why does the pose q = (0, 0) not catch cos(q2) used for cos(q1 + q2)?"
+    choices:
+    - "Both cosines are 1 there"
+    - "The arm weighs nothing there"
+    - "The elbow torque is always 0 there"
+    answer: 0
+    explain: "With q1 = 0 the two angles are equal."
+challenge:
+  prompt: "Upper arm at 60°, forearm level. m2 = 1.5 kg, lc2 = 0.2 m, l1 = 0.5 m, g = 10. How much shoulder torque does the FOREARM cause?"
+  choices:
+  - "6.75 N m"
+  - "3 N m"
+  - "10.5 N m"
+  - "3.75 N m"
+  answer: 0
+  explain: "Horizontal distance 0.5 cos 60° + 0.2 = 0.45 m, times 15 N."

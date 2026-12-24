@@ -1,0 +1,15 @@
+suggestion:
+  file: "dyn/inertia.py"
+  find: |2
+        return L1 + LC2
+  replace: |2
+        return L1 + LC2 * math.cos(q2)
+  correct: false
+  why:
+    choices:
+    - "Reject: that is only how far the centre of mass sits along the upper arm. The sideways part is missing."
+    - "Accept: the cosine shortens the forearm's share as it folds, and at q2 = 0 it gives 0.7 m."
+    - "Reject: the inertia of the arm belongs to the arm, so it shouldn't depend on the elbow angle at all."
+    answer: 0
+  says: "The forearm's contribution shrinks with the cosine of the elbow. One factor was missing."
+  explain: "At 0° and at 180° it is exactly right, which makes it convincing. At 90° it says 0.5 m. The centre of mass is 0.5 m along and 0.2 m up, so 0.539 m from the shoulder. Inertia needs the true distance, in whatever direction."

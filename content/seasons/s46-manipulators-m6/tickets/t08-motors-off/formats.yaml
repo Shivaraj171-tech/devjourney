@@ -1,0 +1,15 @@
+predict:
+- code: |
+    def solve2(M, b):
+        (a, c), (d, e) = M
+        det = a * e - c * d
+        return (e * b[0] - c * b[1]) / det, (a * b[1] - d * b[0]) / det
+    print(solve2([[3, 1], [1, 1]], [0, 2]), solve2([[3, 0], [0, 1]], [0, 2]))
+  question: "The same push at joint 2, on an arm with coupling and on one without. What does it print?"
+  answer: "(-1.0, 3.0) (0.0, 2.0)"
+  choices:
+  - "(-1.0, 3.0) (0.0, 2.0)"
+  - "(0.0, 2.0) (0.0, 2.0)"
+  - "(1.0, 1.0) (0.0, 2.0)"
+  - "(-1.0, 3.0) (-1.0, 3.0)"
+  explain: "With coupling joint 1 is kicked back, and joint 2 speeds up more than it would alone."

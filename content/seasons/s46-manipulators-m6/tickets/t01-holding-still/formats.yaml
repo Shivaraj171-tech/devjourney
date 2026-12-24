@@ -1,0 +1,13 @@
+predict:
+- code: |
+    def cos(deg):
+        return {0: 1, 90: 0, -90: 0, 180: -1}[deg]
+    for q1, q2 in ((0, 0), (90, -90), (90, 90)):
+        print(cos(q2), cos(q1 + q2), end=" | ")
+  question: "Two candidates for the forearm's cosine, in three poses. Which poses tell them apart? What does it print?"
+  answer: "1 1 | 0 1 | 0 -1 |"
+  choices:
+  - "1 1 | 0 1 | 0 -1 |"
+  - "1 1 | 0 0 | 0 0 |"
+  - "1 1 | 1 0 | -1 0 |"
+  explain: "In the first pose they agree. In the second the forearm is level, in the third it points backwards, and cos(q2) says 0 both times."
