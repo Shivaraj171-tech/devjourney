@@ -1,0 +1,32 @@
+id: past-the-posts
+stop: m9
+title: "Past the posts"
+goal: "Get an arm through a cell full of posts, with a planner that is all yours."
+minutes: 90
+file: way.py
+needs: "Module 5 and Module 9."
+story: >
+  A new cell, new posts, and nobody tells you which planner to use. `cell.py` has the arm's
+  geometry and a strict referee. It stops the move when a link touches a post, when a joint is too fast,
+  and when a joint jerks. Your code has to work for cells it has never seen.
+steps:
+  - title: "Does the arm touch a post?"
+    checks: [test_touches_sees_both_links, test_touches_lets_free_poses_pass]
+    body: |
+      Write `touches(q1, q2, posts)`. It returns True when any link comes closer to a post than the post's radius plus `cell.HALF_WIDTH`. Each post is `(x, y, radius)`.
+  - title: "A free way"
+    checks: [test_an_empty_cell, test_a_way_past_one_post, test_no_way_is_none]
+    body: |
+      Write `find_way(start, goal, posts)`. It returns a list of poses `(q1, q2)` from start to goal, so that the straight joint move between two neighbours is free and stays inside `cell.LOW` and `cell.HIGH`. When there is no way it returns `None`. A search on a grid of poses is the easiest to get right.
+  - title: "Drive it"
+    checks: [test_drive_is_gentle]
+    body: |
+      Write `drive(way)`. It returns one `(q1, q2)` per tick of `cell.DT`, along the way, starting and ending at rest. It keeps to `cell.MAX_SPEED` and `cell.MAX_ACCEL`. Stopping at every corner is fine.
+  - title: "Cells you haven't seen"
+    checks: [test_two_posts, test_other_cells]
+    body: |
+      Nothing new to write. The referee plays your whole move in other cells. When it complains, it says when and why.
+hints:
+  - "For the search, start with a grid of 6° steps that has the start pose on it. Two neighbours are joined when the small move between them is free, so check that move and not only its ends."
+  - "Leave some air: search with posts that are 1 cm bigger. The referee measures the real ones."
+  - "In `drive`, give each straight piece its own cubic, 3s² - 2s³. Its top speed is 1.5 · distance / T and its largest acceleration is 6 · distance / T². Choose T so that both fit, and round it up to whole ticks."

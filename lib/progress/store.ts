@@ -17,6 +17,7 @@ import {
   type AttemptKind,
   type FormatRecord,
 } from "../game/formats";
+import { betterExam, projectsXp, type ArmsProgress } from "../arms/finish";
 import type { SkillsAttempt, SkillsCheckProgress, SkillsCheckResult } from "../game/skillsCheck";
 import { mergeWarmupHistory, type WarmupAttempt } from "../game/warmups";
 import { appendRun, cleanRunLog, runEntry, type RunLike, type RunLogEntry } from "../game/runLog";
@@ -92,6 +93,8 @@ export type Progress = {
   onboarded?: boolean;
   /** The 12-question skills check: baseline and final results (optional: older saves have none). */
   skillsCheck?: SkillsCheckProgress;
+  /** The robot arm exam and the finished projects (lib/arms/finish.ts). Optional: older saves have none. */
+  arms?: ArmsProgress;
   /**
    * Tickets the learner has opened at least once (the first visit shows the story
    * unfolded, above Byte's card). Optional: older saves have none.
@@ -308,7 +311,7 @@ export function totalXp(p: Progress): number {
     0,
   );
   const warmups = warmupHistory(p).filter((w) => w.correct).length * WARMUP_XP;
-  return tickets + warmups;
+  return tickets + warmups + projectsXp(p.arms);
 }
 
 /** Every warm-up answered (old one-a-day saves included), oldest first. */
@@ -554,6 +557,18 @@ export const skillsCheckActions = {
   /** "Skip for now" on the baseline offer. */
   skipBaseline() {
     update((p) => ({ ...p, skillsCheck: { ...p.skillsCheck, baselineSkipped: true } }));
+  },
+};
+
+// ---------- the end of the robot arms road (lib/arms/finish.ts) ----------
+
+export const armsActions = {
+  exam(now: NonNullable<ArmsProgress["exam"]>) {
+    update((p) => ({ ...p, arms: { ...p.arms, exam: betterExam(p.arms?.exam, now) } }));
+  },
+  /** A project's checks all passed. Only the first time counts. */
+  projectDone(id: string) {
+    update((p) => (p.arms?.projects?.[id] ? p : { ...p, arms: { ...p.arms, projects: { ...p.arms?.projects, [id]: new Date().toISOString() } } }));
   },
 };
 

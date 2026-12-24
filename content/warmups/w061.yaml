@@ -1,0 +1,16 @@
+id: w061
+title: Can it reach?
+concept: analytic-ik
+after: s44-t02
+code: |
+  def reaches(d, a=0.5, b=0.4):
+      return abs(a - b) <= d <= a + b
+
+  print(reaches(0.95), reaches(0.05), reaches(0.6))
+question: What does this print?
+choices:
+- False False True
+- False True True
+- True False True
+answer: 0
+explain: Too far is out of reach, and so is too close to the shoulder.

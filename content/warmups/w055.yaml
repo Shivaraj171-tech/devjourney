@@ -1,0 +1,17 @@
+id: w055
+title: Two quarter turns
+concept: rotation-matrices-3d
+after: s41-t03
+code: |
+  def turn(p):
+      x, y = p
+      return (-y, x)
+
+  print(turn(turn((2, 1))))
+question: What does this print?
+choices:
+- (-2, -1)
+- (2, 1)
+- (-1, 2)
+answer: 0
+explain: Each call turns by 90 degrees to the left. Two of them make half a turn, so both signs flip.

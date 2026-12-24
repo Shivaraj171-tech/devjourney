@@ -194,8 +194,11 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
   const returning = solved.length > 0 || sideFloors.some((f) => f.tickets.some((t) => isSolved(t.id)));
 
   // Today's warm-up session: ready, done, or not unlocked yet (hidden until there is one).
-  const ticketConcepts = Object.fromEntries(allTickets.map((t) => [t.id, t.newConcept]));
-  const warmupPlan = now ? warmupSession(warmups, progress, solvedIds, ticketConcepts, now, personal.mastery) : null;
+  // Robot arm tickets unlock theirs too, not only the story's.
+  const warmupTickets = [...allTickets, ...sideFloors.flatMap((f) => f.tickets)];
+  const warmupSolved = new Set(warmupTickets.filter((t) => isSolved(t.id)).map((t) => t.id));
+  const ticketConcepts = Object.fromEntries(warmupTickets.map((t) => [t.id, t.newConcept]));
+  const warmupPlan = now ? warmupSession(warmups, progress, warmupSolved, ticketConcepts, now, personal.mastery) : null;
   const warmupAvailable = !!warmupPlan && warmupPlan.items.length > 0;
   const warmupStatus = warmupPlan?.done ? "done" : warmupAvailable ? "ready" : "none";
 
@@ -467,7 +470,7 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
         {now && <BackupReminder ticketsMerged={solved.length} startedAt={progress.startedAt} now={now} />}
 
         {/* Today's warm-up, near the top for returning players (it was at the very bottom). */}
-        {now && warmupAvailable && <DailyWarmup warmups={warmups} progress={progress} solvedTicketIds={solvedIds} ticketConcepts={ticketConcepts} now={now} mastery={personal.mastery} />}
+        {now && warmupAvailable && <DailyWarmup warmups={warmups} progress={progress} solvedTicketIds={warmupSolved} ticketConcepts={ticketConcepts} now={now} mastery={personal.mastery} />}
 
         {showSkillsCard && <SkillsCheckCard skillsCheck={progress.skillsCheck} finalUnlocked={finalReached} certificateReady={certificate.eligible} />}
 

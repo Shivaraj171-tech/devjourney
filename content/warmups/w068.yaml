@@ -1,0 +1,21 @@
+id: w068
+title: What is left over
+concept: control-module
+after: s47-t10
+code: |
+  torque_needed = 10
+  for kp in (50, 100):
+      print(torque_needed / kp)
+question: What does this print?
+choices:
+- '0.1
+
+  0.2'
+- '0.2
+
+  0.1'
+- '0.2
+
+  0.4'
+answer: 1
+explain: A joint with only a spring sags by torque over stiffness, so twice the stiffness halves the sag.

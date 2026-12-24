@@ -1,0 +1,21 @@
+id: w060
+title: Close to a singularity
+concept: velocity-kinematics-module
+after: s43-t10
+code: |
+  hand_speed = 0.1
+  for weakest in (0.5, 0.05):
+      print(hand_speed / weakest)
+question: What does this print?
+choices:
+- '0.05
+
+  0.005'
+- '0.2
+
+  0.2'
+- '0.2
+
+  2.0'
+answer: 2
+explain: The same hand speed needs ten times the joint speed when the arm is ten times weaker in that direction.

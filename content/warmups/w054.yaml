@@ -1,0 +1,15 @@
+id: w054
+title: A push square to the move
+concept: dot-product
+after: s38-t04
+code: |
+  push = (0, 7)
+  move = (2, 0)
+  print(push[0] * move[0] + push[1] * move[1])
+question: What does this print?
+choices:
+- '14'
+- '9'
+- '0'
+answer: 2
+explain: The push is at right angles to the move, so none of it lies along the move.

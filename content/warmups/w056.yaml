@@ -1,0 +1,19 @@
+id: w056
+title: Move, then turn
+concept: rigid-body-motion
+after: s41-t11
+code: |
+  def turn(p):
+      return (-p[1], p[0])
+
+  def shift(p):
+      return (p[0] + 1, p[1])
+
+  print(turn(shift((1, 0))), shift(turn((1, 0))))
+question: What does this print?
+choices:
+- (1, 1) (0, 2)
+- (0, 2) (1, 1)
+- (0, 2) (0, 2)
+answer: 1
+explain: Shift first gives (2, 0), and turning that gives (0, 2). The other order gives another point.

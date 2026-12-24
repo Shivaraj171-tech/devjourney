@@ -191,6 +191,7 @@ const PROGRESS_FIELDS: Record<string, Check> = {
   warmupLog: (v) => Array.isArray(v) && v.every((a) => isRecord(a) && isStr(a.id) && isStr(a.day) && isBool(a.correct)),
   onboarded: isBool,
   skillsCheck: isRecord,
+  arms: (v) => isRecord(v) && (v.exam === undefined || (isRecord(v.exam) && isNum(v.exam.score) && isNum(v.exam.total) && isStr(v.exam.takenAt))) && (v.projects === undefined || (isRecord(v.projects) && Object.values(v.projects).every(isStr))),
   openedTickets: isStrArray,
   track: isStr,
   tickets: isRecord,

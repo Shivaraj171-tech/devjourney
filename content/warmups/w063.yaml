@@ -1,0 +1,16 @@
+id: w063
+title: Half the time
+concept: time-scaling
+after: s45-t01
+code: |
+  def share(s):
+      return 3 * s**2 - 2 * s**3
+
+  print(share(0), share(0.5), share(1))
+question: What does this print?
+choices:
+- 0 0.25 1
+- 0 0.75 1
+- 0 0.5 1
+answer: 2
+explain: The cubic starts at 0, ends at 1, and is half done at half the time.

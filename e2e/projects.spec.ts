@@ -93,7 +93,7 @@ test("playground: runs, draws, explains an error, survives an endless loop, and 
 
 test("the robot arms road links each module to its project", async ({ page }) => {
   await page.goto("/robot-arms/");
-  for (let m = 1; m <= 8; m++) await expect(page.getByTestId(`stop-m${m}-project`).first()).toBeVisible();
+  for (let m = 1; m <= 9; m++) await expect(page.getByTestId(`stop-m${m}-project`).first()).toBeVisible();
   await page.getByTestId("stop-m4-project").getByRole("link").click();
   await expect(page).toHaveURL(/\/build\/reach-anything\/?$/);
 });

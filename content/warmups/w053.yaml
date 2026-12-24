@@ -1,0 +1,16 @@
+id: w053
+title: The arrow to the box
+concept: vectors
+after: s38-t03
+code: |
+  gripper = (3, 1)
+  box = (5, 4)
+  way = (box[0] - gripper[0], box[1] - gripper[1])
+  print(way)
+question: What does this print?
+choices:
+- (-2, -3)
+- (2, 3)
+- (8, 5)
+answer: 1
+explain: 'End minus start: 5 - 3 and 4 - 1.'

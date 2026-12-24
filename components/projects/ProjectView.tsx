@@ -10,6 +10,7 @@ import Markdown, { InlineMarkdown } from "@/components/Markdown";
 import TestResults from "@/components/TestResults";
 import type { Project, ProjectLink } from "@/lib/projects/load";
 import { parseSavedProject, playTest, projectKey, readKey, writeKey, type SavedProject } from "@/lib/projects/saved";
+import { armsActions } from "@/lib/progress/store";
 import type { RunResult } from "@/lib/runner/types";
 import { usePython } from "@/lib/runner/usePython";
 import { useIsClient } from "@/lib/useIsClient";
@@ -66,7 +67,10 @@ function Workspace({ project, next }: { project: Project; next: ProjectLink | nu
     setRunning(null);
     if (!result) return;
     setRan({ kind, result });
-    if (kind === "checks" && result.passed) update({ solved: true });
+    if (kind === "checks" && result.passed) {
+      update({ solved: true });
+      armsActions.projectDone(project.id);
+    }
   };
 
   const checked = ran?.kind === "checks" && !ran.result.error ? ran.result : null;
