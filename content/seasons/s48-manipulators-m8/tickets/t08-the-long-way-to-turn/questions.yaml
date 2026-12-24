@@ -1,0 +1,29 @@
+questions:
+- prompt: "In R = Rz(yaw) Rx(180°), what would the other order do?"
+  choices:
+  - "Turn the opposite way as seen from above"
+  - "Nothing, since the two rotations can be swapped"
+  - "Point the gripper up"
+  answer: 0
+  explain: "Rx(180°) Rz(yaw) = Rz(-yaw) Rx(180°)."
+- prompt: "Which object gives the wrist the most freedom from above?"
+  choices:
+  - "A round tin"
+  - "A cube"
+  - "A long bar"
+  answer: 0
+  explain: "Any yaw fits."
+- prompt: "The largest turn for a three-sided prism (looks the same every 120°) is..."
+  choices:
+  - "60°"
+  - "120°"
+  - "45°"
+  answer: 0
+  explain: "Half the spacing between two candidates."
+- prompt: "The short way would break the wrist's joint limit. What now?"
+  choices:
+  - "Take the next best side of the cube"
+  - "Take it anyway, slowly"
+  - "Ignore the cube"
+  answer: 0
+  explain: "The symmetry gives you four chances."

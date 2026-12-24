@@ -1,0 +1,18 @@
+suggestion:
+  file: "grasp/internal.py"
+  find: |2
+        return f1, f2
+  replace: |2
+        d = math.dist(p1, p2)
+        line = [(b - a) / d for a, b in zip(p1, p2)]
+        squeeze = math.hypot(*load[:2]) / mu
+        return [f + squeeze * x for f, x in zip(f1, line)], [f + squeeze * x for f, x in zip(f2, line)]
+  correct: false
+  why:
+    choices:
+    - "Reject: both fingers push the same way, so the box is shoved sideways and finger 2 pulls."
+    - "Accept: a squeeze along the line between the contacts is what was missing, and the load divided by mu is plenty."
+    - "Reject: adding any force at all destroys the balance, because the smallest forces already cancel the load."
+    answer: 0
+  says: "No push, no friction. I add a squeeze along the line between the fingers."
+  explain: "Good idea, wrong sign for one finger. A squeeze is two forces that face each other. With a plus on both, their sum is twice the squeeze instead of zero, and finger 2 is told to pull away from its own surface."

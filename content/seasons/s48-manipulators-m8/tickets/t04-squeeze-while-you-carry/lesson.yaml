@@ -1,0 +1,156 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: "Two forces, equal and opposite, on one line. Their total wrench is..."
+    choices:
+    - zero
+    - "twice the force"
+    - "a pure moment"
+    answer: 0
+    explain: "The object doesn't notice them."
+    review: s48-t03
+  - prompt: "A contact holds if..."
+    choices:
+    - "fn >= 0 and |ft| <= mu fn"
+    - "|f| <= mu"
+    - "ft = 0"
+    answer: 0
+    explain: "Push, and don't drag too much."
+    review: s48-t01
+steps:
+- id: hands
+  title: "Two palms and a ball"
+  "builds_on":
+  - ticket: s48-t03
+    fact: "forces that cancel"
+  body: |
+    Hold a ball between your palms. Press harder. The ball doesn't move, it doesn't get heavier or lighter, and somebody watching sees no difference. Press less and less, and at some point it falls.
+
+    So there is something you can change freely that has no effect on the ball's motion, and yet decides whether you keep it.
+  check:
+    prompt: "You press the ball twice as hard from both sides. What does the ball do?"
+    choices:
+    - "Nothing"
+    - "It rises"
+    - "It moves towards the weaker hand"
+    answer: 0
+    explain: "The two extra pushes cancel."
+- id: grasp
+  title: "More unknowns than equations"
+  "builds_on":
+  - step: hands
+  body: |
+    Work in the plane. Each finger gives a force with two entries, so two fingers give four unknown numbers. For the box to stay in balance, three things must add up: the forces in x, the forces in z, and the moments. As a matrix:
+
+    ```text
+    G [f1x, f1z, f2x, f2z]ᵀ = - load            G: 3 rows, 4 columns, the grasp matrix
+    ```
+
+    Each column of G says what one newton of one finger force does to the box. Three equations for four unknowns leave one free choice.
+
+    In space, with two point fingers, it's six equations and six unknowns, and with three fingers nine unknowns. The idea stays the same, with one catch: two points can't resist a turn about the line that joins them.
+  check:
+    prompt: "What does a column of G describe?"
+    choices:
+    - "The effect of one force component on the box"
+    - "The friction at one finger"
+    - "The load"
+    answer: 0
+    explain: "Like the columns of a Jacobian: one input at a time."
+- id: 'null'
+  title: "The part the box doesn't feel"
+  "builds_on":
+  - step: grasp
+  body: |
+    The free choice is the squeeze. Press along the line between the contacts with a force of size s, finger 1 towards finger 2 and finger 2 towards finger 1. G times these forces is zero, for every s. They are called **internal forces**.
+
+    So every solution has two parts:
+
+    ```text
+    f = (smallest forces that balance the load)  +  s · (squeeze along the line)
+    ```
+
+    The first part comes from the pseudo-inverse, Gᵀ (G Gᵀ)⁻¹ (-load). It gives the solution with the smallest sum of squares. It knows nothing about friction, and it happily asks a finger to pull.
+  check:
+    prompt: "Why does the smallest solution never contain a squeeze?"
+    choices:
+    - "A squeeze costs force and doesn't help with the load"
+    - "A squeeze would break the balance"
+    - "It contains one only for heavy loads"
+    answer: 0
+    explain: "Smallest means nothing wasted, and for the equations a squeeze is waste."
+- id: example
+  title: "As much squeeze as friction asks for"
+  "builds_on":
+  - step: 'null'
+  body: |
+    A 6 N box, its weight 1.5 cm to the right of the middle, fingers 4 cm left and right of the middle, mu = 0.4. The drag each finger must give, and what happens as the squeeze goes up:
+
+    ```python
+    weight, off, half, mu = 6.0, 0.015, 0.04, 0.4
+    right = weight * (half + off) / (2 * half)      # moments about finger 1
+    left = weight - right
+    print("drag: left", round(left, 3), "right", round(right, 3))
+    for squeeze in (0.0, 4.0, 8.0, 10.4):
+        ok = [drag <= mu * squeeze for drag in (left, right)]
+        print("squeeze", squeeze, "| left holds:", ok[0], "| right holds:", ok[1])
+    print("needed", round(max(left, right) / mu, 2))
+    # Output:
+    # drag: left 1.875 right 4.125
+    # squeeze 0.0 | left holds: False | right holds: False
+    # squeeze 4.0 | left holds: False | right holds: False
+    # squeeze 8.0 | left holds: True | right holds: False
+    # squeeze 10.4 | left holds: True | right holds: True
+    # needed 10.31
+    ```
+
+    The finger near the heavy side carries more, and it decides about the squeeze. The other one presses harder than it would need to on its own. It has to, since the pushes must cancel.
+  check:
+    prompt: "The weight sits exactly in the middle instead. The squeeze that is needed..."
+    choices:
+    - "goes down"
+    - "goes up"
+    - "stays the same"
+    answer: 0
+    explain: "Then each drag is 3 N, and 7.5 N are enough."
+- id: howmuch
+  title: "Least, or a bit more"
+  "builds_on":
+  - step: 'null'
+  body: |
+    The code looks for the smallest squeeze that works, by walking up in small steps. For two fingers that is good enough. With many fingers and forces in space, people hand the question to an optimiser: smallest forces, inside all cones, in balance. It is a well-studied kind of problem, and it can be solved fast enough to run in a control loop.
+
+    Smallest isn't what you'd send to the hand, though. On the edge of the cone anything unexpected makes the box slip. Add the margin from the last ticket.
+
+    And if no squeeze works at all? Then the contacts are in the wrong place. No amount of force repairs that. The next ticket is about it.
+  check:
+    prompt: "The search goes up to 200 N without success. What do you change?"
+    choices:
+    - "Where the fingers touch"
+    - "The step size"
+    - "The limit, to 2000 N"
+    answer: 0
+    explain: "More of a squeeze that slips is still a squeeze that slips."
+- id: check
+  title: "Two questions, never one"
+  "builds_on":
+  - step: example
+  body: |
+    Whoever hands you finger forces, an AI or a colleague, ask two questions. Do they balance the load? Can these fingers give them? The first is a sum, the second is the friction cone, and passing one says nothing about the other. Forces that balance and don't press are fiction. Forces that press well and don't balance send the box across the room.
+  check:
+    prompt: "Finger forces lie deep inside their cones, but the sum with the load isn't zero. What happens?"
+    choices:
+    - "The box accelerates"
+    - "The fingers slip"
+    - "Nothing"
+    answer: 0
+    explain: "The contact holds. The box moves, and the hand with it."
+challenge:
+  prompt: "Two level fingers carry a 12 N box with the weight in the middle, mu = 0.3. Which squeeze is needed, and what does the box feel of it?"
+  choices:
+  - "20 N, and it feels no push or turn from it"
+  - "20 N, and it is pushed sideways by 40 N"
+  - "40 N, and it feels nothing of it"
+  - "3.6 N, and it feels no push or turn from it"
+  answer: 0
+  explain: "6 N of drag per finger, divided by 0.3."

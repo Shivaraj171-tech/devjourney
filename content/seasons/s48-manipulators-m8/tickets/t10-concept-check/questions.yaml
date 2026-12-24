@@ -1,0 +1,65 @@
+questions:
+- prompt: "A finger pushes with 8 N and drags with 5 N, mu = 0.6. Does it hold?"
+  choices:
+  - "No, 4.8 N is the limit"
+  - "Yes, 5 is less than 8"
+  - "Yes, 5 / 8 is less than 1"
+  answer: 0
+  explain: "0.6 · 8."
+- prompt: "0.3 kg, mu = 0.5, two fingers, a = 0, g = 10. The smallest squeeze per finger is..."
+  choices:
+  - "3 N"
+  - "6 N"
+  - "1.5 N"
+  - "0.75 N"
+  answer: 0
+  explain: "0.3 · 10 / (2 · 0.5)."
+- prompt: "Two equal and opposite finger forces, 1 cm out of line, 20 N each. What do they do to the box?"
+  choices:
+  - "Turn it with 0.2 N m"
+  - "Nothing, since they cancel"
+  - "Push it with 40 N"
+  answer: 0
+  explain: "A couple: force times gap."
+- prompt: "The pseudo-inverse gives finger 2 a negative push. What do you do?"
+  choices:
+  - "Add an internal squeeze"
+  - "Leave it, as the balance is exact"
+  - "Set the negative push to zero and keep the rest"
+  answer: 0
+  explain: "The balance stays, and both fingers press."
+- prompt: "Two sides of a block lean towards each other by 40°. Can two fingers with mu = 0.3 hold it?"
+  choices:
+  - "No, 20° is more than friction allows"
+  - "Yes, with enough force"
+  - "Yes, with a level line"
+  answer: 0
+  explain: "atan(0.3) is 16.7°."
+- prompt: "Full rank, but no force closure. Which grasp is that?"
+  choices:
+  - "Three fingers on a lid"
+  - "Two fingers on opposite sides, with friction"
+  - "No such grasp exists"
+  answer: 0
+  explain: "Rank allows negative amounts. Fingers don't."
+- prompt: "Which change can alter epsilon, though the grasp stays the same?"
+  choices:
+  - "Another choice of L"
+  - "Writing all lengths in centimetres, L included"
+  - "Numbering the fingers differently"
+  answer: 0
+  explain: "L sets how much a twist counts."
+- prompt: "The wrist is at 80°, a cube at -5°. What is the smallest turn?"
+  choices:
+  - "5°"
+  - "-85°"
+  - "85°"
+  answer: 0
+  explain: "-5° + 90° = 85°."
+- prompt: "What should start the lift?"
+  choices:
+  - "The measured finger force"
+  - "A timer that was tuned on the first day"
+  - "The moment the close command goes out"
+  answer: 0
+  explain: "Ask the world, not the clock."

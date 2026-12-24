@@ -1,0 +1,29 @@
+questions:
+- prompt: "The fixed wait of 0.5 s used to work. What made it a bad idea?"
+  choices:
+  - "It silently depends on the air pressure"
+  - "Half a second is too long for any packing cell"
+  - "It made the fingers press too hard"
+  answer: 0
+  explain: "When the pressure drops, the same wait is too short."
+- prompt: "The force never reaches what is needed, because the belt is empty and the gripper misses. What should the program do?"
+  choices:
+  - "Stop after a time limit and report it"
+  - "Wait forever"
+  - "Go on as if the box were there, and check the tray later"
+  answer: 0
+  explain: "Waiting for the world needs a plan for when it doesn't come."
+- prompt: "In the log, `arrived` is true from the first tick of `close`. Why?"
+  choices:
+  - "The arm doesn't move in this phase"
+  - "The force sensor is broken, so it reports too early"
+  - "The fingers close within one tick"
+  answer: 0
+  explain: "It was already there, so it says nothing about the grip."
+- prompt: "Why does the lift use the squeeze for the acceleration, and not just for the weight?"
+  choices:
+  - "The box is lost at the fastest moment, or not at all"
+  - "The lift takes more time than all of the other phases"
+  - "The weight isn't known"
+  answer: 0
+  explain: "2 mu N must cover m (g + a) at its largest."

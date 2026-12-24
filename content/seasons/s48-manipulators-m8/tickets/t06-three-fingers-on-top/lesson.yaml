@@ -1,0 +1,147 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: "A wrench in the plane has how many numbers?"
+    choices:
+    - '3'
+    - '2'
+    - '6'
+    answer: 0
+    explain: "Two for the force, one for the moment."
+    review: s48-t03
+  - prompt: "The rank of a matrix tells you..."
+    choices:
+    - "how many independent directions its columns span"
+    - "how large its entries are"
+    - "whether it is symmetric"
+    answer: 0
+    explain: "With plus and minus signs allowed."
+    review: s43-t06
+steps:
+- id: tent
+  title: "Ropes on a tent pole"
+  "builds_on":
+  - ticket: s48-t03
+    fact: "wrenches add up"
+  body: |
+    A tent pole stands because ropes pull on it from several sides. With ropes on one side only, it falls to that side as soon as the wind turns. It doesn't matter how strong the ropes are, or how many. A rope can only pull, so for every direction the wind may come from, there has to be one on the other side.
+
+    Fingers are the same with pushing. For each push from outside, some finger has to be able to push back.
+  check:
+    prompt: "Five strong ropes, all tied down on the north side of the pole. The wind blows from the south. What happens?"
+    choices:
+    - "The pole falls"
+    - "The pole stands, as five ropes are plenty"
+    - "It depends on how strong the wind is"
+    answer: 0
+    explain: "The ropes go slack: they can't push."
+- id: closure
+  title: "Positive amounts only"
+  "builds_on":
+  - step: tent
+  body: |
+    Take the edges of each friction cone. For a flat grasp every contact has two. Each edge, with one newton of push, gives a wrench: a moment and two force entries. Any force inside the cone is a mix of the two edges with **positive** amounts.
+
+    So everything the grasp can do is a sum of these wrenches with positive amounts. If that covers all wrenches there are, the grasp has **force closure**. Whatever pulls or twists the object, there are finger forces that cancel it, as long as the fingers press hard enough.
+
+    Rank asks a different question: can you reach everything with positive **and** negative amounts? Force closure needs full rank, and it needs more than that.
+  check:
+    prompt: "How many wrenches do you need at least, to cover the 3 dimensions of a flat grasp with positive amounts?"
+    choices:
+    - '4'
+    - '3'
+    - '6'
+    answer: 0
+    explain: "With three, one side is always missing. Two contacts with friction give four edges."
+- id: plane
+  title: "One plane is enough to fail"
+  "builds_on":
+  - step: closure
+  body: |
+    When does it fail? When there is a plane through the origin with all wrenches on one side of it. Then nothing you add up ever gets to the other side. And if there is no such plane, everything can be reached.
+
+    There are infinitely many planes, but you don't have to try them all. If a separating plane exists, you can turn it until it touches two of the wrenches, and it still separates. So it's enough to try the planes through each pair: take the cross product u of two wrenches, and look at the sign of u · w for all the others. All of one sign: that's your plane.
+  check:
+    prompt: "For one pair, u · w is positive for three wrenches and negative for one. What do you know?"
+    choices:
+    - "This plane doesn't separate them"
+    - "The grasp has force closure"
+    - "The grasp has no force closure"
+    answer: 0
+    explain: "One harmless plane proves nothing. All pairs have to be checked."
+- id: example
+  title: "Rank says yes, a plane says no"
+  "builds_on":
+  - step: plane
+  body: |
+    Three fingers on the lid of a box, mu = 0.4, and two fingers on its sides. For both: the entries of the wrenches in the lifting direction:
+
+    ```python
+    mu = 0.4
+    def edges(p, n):
+        t = (-n[1], n[0])
+        for s in (1, -1):
+            f = (n[0] + s * mu * t[0], n[1] + s * mu * t[1])
+            yield round((p[0] * f[1] - p[1] * f[0]) / 0.04, 2), round(f[0], 2), round(f[1], 2)
+
+    lid = [w for x in (-0.03, 0.0, 0.03) for w in edges((x, 0.04), (0.0, -1.0))]
+    sides = [w for p, n in (((-0.04, 0.0), (1.0, 0.0)), ((0.04, 0.0), (-1.0, 0.0))) for w in edges(p, n)]
+    print("lid,   upward parts:", [w[2] for w in lid])
+    print("sides, upward parts:", [w[2] for w in sides])
+    print("sides, all wrenches:", sides)
+    # Output:
+    # lid,   upward parts: [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0]
+    # sides, upward parts: [0.4, -0.4, -0.4, 0.4]
+    # sides, all wrenches: [(-0.4, 1.0, 0.4), (0.4, 1.0, -0.4), (-0.4, -1.0, -0.4), (0.4, -1.0, 0.4)]
+    ```
+
+    On the lid all six say -1: every one of them presses down. The plane "no force up or down" has them all on one side. With the fingers on the sides, friction gives two that point up and two that point down.
+  check:
+    prompt: "You add two more fingers on the lid. Does that help?"
+    choices:
+    - "No, they press down as well"
+    - "Yes, five fingers are safer than three"
+    - "Yes, if they are far apart"
+    answer: 0
+    explain: "The missing side stays missing."
+- id: space
+  title: "Flat world, real world"
+  "builds_on":
+  - step: closure
+  body: |
+    Everything here happens in a plane, and in the plane two opposite fingers with friction do have closure. In space they don't. A box between two fingertips can still swing about the line between them, since a force through that line has no lever arm about it. The answer there is a third finger, or a soft pad: a pad touches over an area and can resist a twist as well.
+
+    For the full six-dimensional question the idea is the same, with more wrenches and more planes, and one usually lets a library find the convex hull.
+
+    And closure isn't everything. A hand that carries a tray from below has no closure, and the tray is fine as long as nobody pushes it from beneath.
+  check:
+    prompt: "Two point fingers hold a long bar near one end, in space. What is likely?"
+    choices:
+    - "The bar swings down about the line between the fingers"
+    - "The bar slips out sideways"
+    - "Nothing moves, because of closure"
+    answer: 0
+    explain: "That is the one turn the two points can't resist."
+- id: check
+  title: "Try to break it from all sides"
+  "builds_on":
+  - step: plane
+  body: |
+    A closure test is easy to get nearly right, and an AI's version often handles exactly the examples that it was shown. So check it against brute force. Go through a few thousand directions of trouble, and for each one look for the wrench that answers it best. If the worst direction has no answer at all, there is no closure. It's slow and rough, and it has no clever idea in it that could be wrong.
+  check:
+    prompt: "The quick test says closure, brute force finds a push without an answer. Which one do you believe?"
+    choices:
+    - "Brute force, since it has a counterexample"
+    - "The quick test, since it is exact"
+    - "Neither"
+    answer: 0
+    explain: "One push that nobody can answer settles it."
+challenge:
+  prompt: "On a flat grasp without any friction, what is the smallest number of fingers that can give force closure?"
+  choices:
+  - '4'
+  - '3'
+  - '2'
+  - '6'
+  answer: 0
+  explain: "Without friction each finger gives one wrench, and covering 3 dimensions with positive amounts takes at least 4."

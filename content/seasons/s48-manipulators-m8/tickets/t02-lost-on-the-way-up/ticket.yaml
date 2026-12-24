@@ -1,0 +1,10 @@
+id: s48-t02
+title: "Lost on the way up"
+type: bug
+level: mid
+track: robotics
+concepts: [friction-cone, squeeze-force]
+"new_concept": squeeze-force
+"estimated_minutes": 20
+"tests_visible": true
+"files_editable": ["grasp/squeeze.py"]

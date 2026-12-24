@@ -1,0 +1,30 @@
+predict:
+- code: |
+    def need(mass, a, mu=0.5, g=10):
+        return mass * (g + a) / (2 * mu)
+    print(need(1, 0), need(1, 10), need(1, -10), need(2, 5))
+  question: "Squeeze per finger for a box at rest, lifted hard, falling freely, and a heavier one. What does it print?"
+  answer: "10.0 20.0 0.0 30.0"
+  choices:
+  - "10.0 20.0 0.0 30.0"
+  - "10.0 10.0 10.0 20.0"
+  - "10.0 20.0 20.0 30.0"
+  - "5.0 10.0 0.0 15.0"
+  explain: "In free fall, box and gripper drop side by side, and friction has nothing to do."
+"break_it":
+- says: "Squeeze is weight over two mu. Checked it against the scale with the box hanging still. Works."
+  code: |
+    def squeeze(mass, mu, a):
+        return mass * 9.81 / (2 * mu)
+  spec: "Return the normal force each of two fingers needs, for a box of `mass` kg with friction mu that is being lifted with an upward acceleration a (m/s²)."
+  call: "squeeze(1.0, 0.5, {input})"
+  "input_hint": "an acceleration in m/s², e.g. 0"
+  helpers: |
+    def spec_ok(a, n):
+        return abs(n - 1.0 * (9.81 + a) / (2 * 0.5)) < 1e-9
+  check: "spec_ok({input}, result)"
+  "crash_counts": true
+  "normal_input": '0'
+  "example_input": '4'
+  miss: "That one works. Try a box that is speeding up."
+  explain: "At rest the missing term is zero, so the bench test can't see it."

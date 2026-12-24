@@ -1,0 +1,15 @@
+suggestion:
+  file: "grasp/squeeze.py"
+  find: |2
+        return margin * mass * G / (2 * mu)
+  replace: |2
+        return 2 * margin * mass * G / (2 * mu)
+  correct: false
+  why:
+    choices:
+    - "Reject: it presses too hard on every slow lift, and a faster one would still lose the box."
+    - "Accept: twice the force carries this lift with some room, and more grip never hurts."
+    - "Reject: only one finger should press harder, since the other one just has to hold against it."
+    answer: 0
+  says: "It slips, so it needs more grip. I doubled the force."
+  explain: "For this one lift it works: 12.3 N where 11.1 are needed. But the number has nothing to do with the move. A slow lift of eggs gets twice the pressure it needs, and at an acceleration above 9.81 m/s² the box stays behind again."

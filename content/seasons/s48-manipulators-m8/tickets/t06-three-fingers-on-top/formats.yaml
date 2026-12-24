@@ -1,0 +1,27 @@
+predict:
+- code: |
+    def covers(pushes):
+        return any(p > 0 for p in pushes) and any(p < 0 for p in pushes)
+    print(covers([3, 1, 2]), covers([5, -1]), covers([-4]), covers([2, 0]))
+  question: "Force closure on a line: fingers that push right (+) or left (-). Which sets can answer a push from either side? What does it print?"
+  answer: "False True False False"
+  choices:
+  - "False True False False"
+  - "True True False True"
+  - "False True True False"
+  - "True False True True"
+  explain: "Three strong pushes to the right are worth less than one to each side. How strong they are doesn't matter."
+parsons:
+- goal: "Write `one_sided(W, u)`: True if every wrench in W is on one side of the plane with normal u (or on it). One line in the pile is wrong. Leave it out."
+  lines:
+  - "def one_sided(W, u):"
+  - "    side = [sum(a * b for a, b in zip(u, w)) for w in W]"
+  - "    return min(side) >= 0 or max(side) <= 0"
+  distractors:
+  - line: "    return min(side) >= 0 and max(side) <= 0"
+    replaces: 2
+    explain: "With `and`, all wrenches would have to lie in the plane itself."
+  check: |
+    assert one_sided([(1, 0), (2, 5)], (1, 0)) and one_sided([(-1, 0), (0, 3)], (1, 0))
+    assert not one_sided([(1, 0), (-1, 0)], (1, 0))
+  explain: "It fails if they are all on the front, and it fails if they are all on the back."

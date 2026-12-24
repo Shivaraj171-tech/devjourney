@@ -1,0 +1,10 @@
+suggestion:
+  file: "grasp/cone.py"
+  find: |2
+        return all(abs(x) <= mu * abs(fn) + tol for x in ft)
+  replace: |2
+        return fn >= -tol and all(abs(x) <= mu * fn + tol for x in ft)
+  correct: true
+  partial: true
+  says: "abs() let a pull count as a push. A finger can only push, so fn has to be positive."
+  explain: "Right about the pulling, and no carton gets lifted by its lid any more. The sideways check still looks at x, y and z one by one, so a diagonal drag of 8.5 N passes where the bench says 6."

@@ -1,0 +1,16 @@
+suggestion:
+  file: "grasp/closure.py"
+  find: |2
+        return rank(W) == 3
+  replace: |2
+        reach = all(min(w[i] for w in W) < -1e-9 and max(w[i] for w in W) > 1e-9 for i in range(3))
+        return rank(W) == 3 and reach
+  correct: false
+  why:
+    choices:
+    - "Reject: it tests only pushes along the three axes. The corner grasp passes, and a slanted push still gets through."
+    - "Accept: in each of the three directions there is a wrench with a plus and one with a minus, so everything can be reached."
+    - "Reject: the rank test should go, because friction already makes sure that all directions are covered."
+    answer: 0
+  says: "Fingers can't pull, fair point. Now each axis needs a wrench on both sides."
+  explain: "It gets the three fingers on the lid right. Then look at the corner grasp, one finger from the left and one from above. Every axis has a plus and a minus there, thanks to friction. But shove the box to the right and down at the same time, and the fingers would have to push left and up together. They can't."

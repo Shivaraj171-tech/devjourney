@@ -1,0 +1,10 @@
+id: s48-t06
+title: "Three fingers on the lid"
+type: bug
+level: senior
+track: robotics
+concepts: [contact-wrench, friction-cone, force-closure]
+"new_concept": force-closure
+"estimated_minutes": 25
+"tests_visible": true
+"files_editable": ["grasp/closure.py"]

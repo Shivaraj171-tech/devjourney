@@ -1,0 +1,32 @@
+predict:
+- code: |
+    def pick(push, drag, mu, balanced):
+        holds = push > 0 and abs(drag) <= mu * push
+        return "carried" if holds and balanced else "slips" if balanced else "moves"
+    print(pick(10, 4, 0.5, True), pick(10, 6, 0.5, True), pick(10, 4, 0.5, False), pick(0, 1, 0.5, True))
+  question: "A box in two fingers, four times. What does it print?"
+  answer: "carried slips moves slips"
+  choices:
+  - "carried slips moves slips"
+  - "carried carried moves slips"
+  - "carried slips carried moves"
+  - "carried slips slips slips"
+  explain: "Both questions need a yes: can the fingers give the forces, and do the forces balance?"
+parsons:
+- goal: "Write `shortest(wrist, box)` in degrees: the smallest turn that lines the gripper up with a cube. Byte added a line that forgets about full turns."
+  lines:
+  - "def shortest(wrist, box):"
+  - "    turns = []"
+  - "    for k in range(4):"
+  - "        d = box + 90 * k - wrist"
+  - "        turns.append((d + 180) % 360 - 180)"
+  - "    return min(turns, key=abs)"
+  distractors:
+  - line: "        turns.append(d)"
+    replaces: 4
+    explain: "Without wrapping, a cube at 170 degrees makes the wrist turn by 80 instead of -10."
+  check: |
+    assert shortest(90, 170) == -10
+    assert shortest(90, 360) == 0
+    assert shortest(0, 30) == 30
+  explain: "Wrap every difference first, compare sizes after that."

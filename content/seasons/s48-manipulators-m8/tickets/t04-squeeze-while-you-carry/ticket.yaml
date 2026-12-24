@@ -1,0 +1,10 @@
+id: s48-t04
+title: "Balanced on paper"
+type: bug
+level: senior
+track: robotics
+concepts: [contact-wrench, friction-cone, internal-forces]
+"new_concept": internal-forces
+"estimated_minutes": 25
+"tests_visible": true
+"files_editable": ["grasp/internal.py"]

@@ -1,0 +1,9 @@
+suggestion:
+  file: "grasp/quality.py"
+  find: |2
+                out.append([m, f[0], f[1]])
+  replace: |2
+                out.append([m / L, f[0], f[1]])
+  correct: true
+  says: "I put N m and N into one distance. Divided the moment by the size of the object."
+  explain: "Right. Metres or millimetres now give the same score, and it matches brute force. The choice of L is still a choice: it says how many newtons of knock you consider as bad as one newton metre of twist. Use the same rule for all grasps you compare."

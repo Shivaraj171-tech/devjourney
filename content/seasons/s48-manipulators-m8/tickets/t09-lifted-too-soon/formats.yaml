@@ -1,0 +1,20 @@
+predict:
+- code: |
+    ORDER = ["down", "close", "lift"]
+    def run(forces, needed):
+        phase, out = "down", []
+        for f in forces:
+            done = f >= needed if phase == "close" else True
+            if done and phase != "lift":
+                phase = ORDER[ORDER.index(phase) + 1]
+            out.append(phase)
+        return out
+    print(run([0, 3, 7, 9, 12], 8))
+  question: "A small pick with a force reading at each tick, and a box that needs 8. What does it print?"
+  answer: "['close', 'close', 'close', 'lift', 'lift']"
+  choices:
+  - "['close', 'close', 'close', 'lift', 'lift']"
+  - "['close', 'lift', 'lift', 'lift', 'lift']"
+  - "['down', 'close', 'close', 'close', 'lift']"
+  - "['down', 'close', 'lift', 'lift', 'lift']"
+  explain: "The first tick leaves `down`. 3 and 7 aren't enough, 9 is."

@@ -1,0 +1,153 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: "The friction cone for mu = 0.45 opens by about..."
+    choices:
+    - "24° to each side"
+    - "45° to each side"
+    - "0.45° to each side"
+    answer: 0
+    explain: "atan(0.45)."
+    review: s48-t01
+  - prompt: "Internal forces of two fingers point along..."
+    choices:
+    - "the line between the contacts"
+    - "the surface normals"
+    - "the direction of gravity"
+    answer: 0
+    explain: "Anything else would turn the object."
+    review: s48-t04
+steps:
+- id: soap
+  title: "Wet soap"
+  "builds_on":
+  - ticket: s48-t04
+    fact: "the squeeze runs along the line between the contacts"
+  body: |
+    Squeeze a wet bar of soap between two fingers. If its sides are parallel you can hold it. If they slope towards each other, it shoots away, towards the thick end. The harder you press, the faster it goes.
+
+    Nothing is wrong with your strength. The surface just isn't facing your finger.
+  check:
+    prompt: "A wedge slips out of the fingers. You press twice as hard. What happens?"
+    choices:
+    - "It still slips out"
+    - "It holds"
+    - "It holds if it is light"
+    answer: 0
+    explain: "The direction of the force decides. Its size cancels."
+- id: line
+  title: "One line, two cones"
+  "builds_on":
+  - step: soap
+  body: |
+    Two fingers can only squeeze along the line that joins them. For finger 1 the force points from p1 to p2, for finger 2 from p2 to p1. Each of these forces must lie inside the friction cone of its own contact:
+
+    ```text
+    angle( p2 - p1 , n1 )  <=  atan(mu)
+    angle( p1 - p2 , n2 )  <=  atan(mu)
+    ```
+
+    n1 and n2 are the normals pointing into the object. A pair of contacts that meets both conditions is called **antipodal**.
+
+    The worse of the two decides. A finger that sits perfectly doesn't help one that slips.
+  check:
+    prompt: "At finger 1 the line leans by 5°, at finger 2 by 30°. Friction allows 25°. Does the grasp hold?"
+    choices:
+    - "No, finger 2 slips"
+    - "Yes, the average is 17.5°"
+    - "Yes, finger 1 makes up for it"
+    answer: 0
+    explain: "Both must be inside."
+- id: slope
+  title: "Sharing the slope"
+  "builds_on":
+  - step: line
+  body: |
+    One side of our wedge is vertical, the other leans in by 35°. A level line leans 0° at finger 1 and 35° at finger 2. Tilt the line by t and the leans become t and 35° - t. Whatever you take from one, you give to the other.
+
+    The best you can do is to share: 17.5° each. So a wedge of 35° can be held if atan(mu) is at least 17.5°, which means mu >= 0.32. With a level line you would need mu >= 0.70.
+
+    In general, two flat sides at an angle w to each other need atan(mu) >= w / 2, if the shape has room for the tilted line.
+  check:
+    prompt: "Two sides lean towards each other by 60° in total. Which mu is needed at least?"
+    choices:
+    - "0.58"
+    - "1.73"
+    - "0.30"
+    answer: 0
+    explain: "tan 30°."
+- id: example
+  title: "Seven lines across the wedge"
+  "builds_on":
+  - step: slope
+  body: |
+    How far each finger leans for seven tilts, and what friction with mu = 0.45 says:
+
+    ```python
+    import math
+
+    slope, limit = 35.0, math.degrees(math.atan(0.45))
+    print("friction allows", round(limit, 1), "degrees")
+    for tilt in (0, 5, 11, 17.5, 24, 30, 35):
+        one, two = abs(tilt), abs(slope - tilt)
+        verdict = "holds" if max(one, two) <= limit else "slips"
+        print("tilt", tilt, "| finger 1:", one, "| finger 2:", two, "|", verdict)
+    # Output:
+    # friction allows 24.2 degrees
+    # tilt 0 | finger 1: 0 | finger 2: 35.0 | slips
+    # tilt 5 | finger 1: 5 | finger 2: 30.0 | slips
+    # tilt 11 | finger 1: 11 | finger 2: 24.0 | holds
+    # tilt 17.5 | finger 1: 17.5 | finger 2: 17.5 | holds
+    # tilt 24 | finger 1: 24 | finger 2: 11.0 | holds
+    # tilt 30 | finger 1: 30 | finger 2: 5.0 | slips
+    # tilt 35 | finger 1: 35 | finger 2: 0.0 | slips
+    ```
+
+    There is a window of tilts that work, from about 11° to 24°. The middle of the window is the safest choice, because the real wedge won't stand exactly where the camera says it does.
+  check:
+    prompt: "Why choose 17.5° and not 12°, when both hold?"
+    choices:
+    - "More room for errors on both sides"
+    - "It needs less squeezing force in every case"
+    - "12° would crush the wedge"
+    answer: 0
+    explain: "At 12° finger 2 leans 23°, one degree from slipping."
+- id: find
+  title: "Finding pairs on a real object"
+  "builds_on":
+  - step: line
+  body: |
+    A camera gives you a cloud of surface points with estimated normals. A common and simple recipe is to sample: take a point, shoot a line from it into the object somewhere inside its friction cone, find where the line comes out, and check the second cone there. Keep the good ones, throw away those that are wider than the gripper opens or that the hand can't get to, and rank what is left.
+
+    This recipe doesn't know about weight. A pair near one end of a long bar may be antipodal and still let the bar swing down, because two small contacts can hardly resist a turn about the line between them. The next tickets look at that.
+  check:
+    prompt: "A pair is antipodal. What do you still have to check?"
+    choices:
+    - "That the gripper opens wide enough and gets there"
+    - "That mu is larger than 1"
+    - "Nothing, it will hold any load"
+    answer: 0
+    explain: "Geometry of the hand, and the load."
+- id: check
+  title: "Swap the fingers"
+  "builds_on":
+  - step: example
+  body: |
+    A grasp doesn't change when you call the left finger "2" and the right one "1". So any function an AI writes for a pair of contacts has to give the same answer when you swap them. That test takes one line, needs no drawing, and finds every version that forgot a finger or a sign. Then test an object with sides that aren't parallel. On a box both leans are equal, and half a check looks like a whole one.
+  check:
+    prompt: "On which object does checking only finger 1 give the right answer every time?"
+    choices:
+    - "One with parallel sides"
+    - "A wedge"
+    - "An egg touched at two random points"
+    answer: 0
+    explain: "There, both leans are the same angle."
+challenge:
+  prompt: "A ball is touched at two points. Seen from its centre they are 160° apart. How far does the squeeze line lean at each finger?"
+  choices:
+  - "10°"
+  - "20°"
+  - "0°"
+  - "80°"
+  answer: 0
+  explain: "The line and the two radii make a triangle with equal sides: (180 - 160) / 2."

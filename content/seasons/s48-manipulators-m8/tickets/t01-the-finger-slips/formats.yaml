@@ -1,0 +1,14 @@
+predict:
+- code: |
+    def holds(push, drag, mu=0.5):
+        x, y = drag
+        return push >= 0 and x * x + y * y <= (mu * push) ** 2
+    print(holds(10, (3, 4)), holds(10, (4, 4)), holds(-10, (0, 0)), holds(0, (0, 0)))
+  question: "Four forces, given as push and drag. Which ones hold? What does it print?"
+  answer: "True False False True"
+  choices:
+  - "True False False True"
+  - "True True False True"
+  - "True False True True"
+  - "False False False False"
+  explain: "(3, 4) is exactly 5 long, right on the edge. (4, 4) is longer. A pull never holds. No force at all is fine."

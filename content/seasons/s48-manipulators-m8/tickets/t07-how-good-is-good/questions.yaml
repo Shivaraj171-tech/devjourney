@@ -1,0 +1,29 @@
+questions:
+- prompt: "The origin lies on a face of the hull. What is epsilon, and what does it mean?"
+  choices:
+  - "0: from one side, nothing can be answered"
+  - "0: the grasp is perfectly balanced, and nothing moves it"
+  - "1: the fingers use all of their push"
+  answer: 0
+  explain: "The slightest knock from there wins."
+- prompt: "mu goes up. What happens to epsilon?"
+  choices:
+  - "It grows or stays"
+  - "It shrinks"
+  - "It changes sign"
+  answer: 0
+  explain: "Wider cones give a larger hull."
+- prompt: "You add a finger and share the same one newton of push. epsilon..."
+  choices:
+  - "can't get smaller"
+  - "always doubles"
+  - "gets smaller, since each of the fingers has less push now"
+  answer: 0
+  explain: "More points, so the hull contains the old one."
+- prompt: "Which question does epsilon NOT answer?"
+  choices:
+  - "Can the hand get to this grasp?"
+  - "How strong is the weakest side?"
+  - "Is there force closure?"
+  answer: 0
+  explain: "It only looks at contacts, normals and friction."

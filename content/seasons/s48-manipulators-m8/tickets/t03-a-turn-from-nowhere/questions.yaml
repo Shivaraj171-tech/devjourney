@@ -1,0 +1,29 @@
+questions:
+- prompt: "All forces on a box add up to zero, but the moments don't. What does the box do?"
+  choices:
+  - "It turns in place"
+  - "It stays still"
+  - "It moves sideways"
+  answer: 0
+  explain: "Without a net force the centre of mass stays put."
+- prompt: "Why does our code list the moment before the force?"
+  choices:
+  - "To match the order of our twists"
+  - "Because moments are larger"
+  - "Because the cross product requires that order"
+  answer: 0
+  explain: "It is a convention. Some books and libraries do it the other way round, so check."
+- prompt: "Two fingers press exactly opposite each other with 12 N. How much do these pushes turn the box?"
+  choices:
+  - "Not at all"
+  - "12 N m"
+  - "24 N times the width of the box"
+  answer: 0
+  explain: "They lie on one line, so there is no gap."
+- prompt: "A box has its heavy part on the right. Where does its weight act?"
+  choices:
+  - "At the centre of mass, right of the middle"
+  - "At the middle of the box"
+  - "At the finger that is closer"
+  answer: 0
+  explain: "The shape's middle and the centre of mass are two different things."

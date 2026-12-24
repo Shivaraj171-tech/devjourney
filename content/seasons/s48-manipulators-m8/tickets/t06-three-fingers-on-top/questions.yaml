@@ -1,0 +1,29 @@
+questions:
+- prompt: "The wrenches of a grasp have rank 3 and all have a downward part. Force closure?"
+  choices:
+  - "No, nothing can push up"
+  - "Yes, because the rank is full and fingers can press as hard as needed"
+  - "Only with a heavy box"
+  answer: 0
+  explain: "A plane has them all on one side."
+- prompt: "What does friction do for closure?"
+  choices:
+  - "Each contact gets a cone of directions instead of one"
+  - "It raises the rank of the wrenches above 3"
+  - "It lets the fingers pull a little, as far as mu allows it"
+  answer: 0
+  explain: "Two edges per contact in the plane."
+- prompt: "A grasp has force closure. Can the object still fall?"
+  choices:
+  - "Yes, if the fingers don't press hard enough"
+  - "No, because closure means that the object is held"
+  - "Only without friction"
+  answer: 0
+  explain: "Closure says that suitable forces exist. Someone has to apply them."
+- prompt: "The offset pinch of the chart fails at mu = 0.4 and works at 0.8. What changed?"
+  choices:
+  - "The line between the fingers now fits into both cones"
+  - "The rank of the wrenches went from 2 to 3 at a mu of 0.625"
+  - "The box got lighter"
+  answer: 0
+  explain: "The same condition as for antipodal grasps: its line leans by 32 degrees."

@@ -8,7 +8,7 @@ questions:
   explain: "F is zero, and the arm still has a weight."
 - prompt: "You use J⁻¹ F for the torques. What is the unit of the result?"
   choices:
-  - "N/m, so it can't be a torque"
+  - "N rad/m, so it can't be a torque"
   - "N m, the same as with the transpose"
   - "N"
   answer: 0

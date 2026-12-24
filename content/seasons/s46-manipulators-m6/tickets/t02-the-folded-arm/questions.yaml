@@ -21,10 +21,10 @@ questions:
   - "Because gravity pulls straight down whatever the shoulder does"
   answer: 0
   explain: "Only changes of shape matter, and the shape is q2."
-- prompt: "The drive assumes 0.92 kg m² and the folded arm really has 0.35. What does the arm do when it is told to accelerate?"
+- prompt: "The drive assumes 0.92 kg m² and the folded arm really has 0.32. What does the arm do when it is told to accelerate?"
   choices:
   - "It accelerates over 2.5 times too hard"
   - "It hardly moves"
   - "It accelerates as asked, and only the current is wrong"
   answer: 0
-  explain: "The torque is made for 0.92. Divided by 0.35 it gives far more than was asked for."
+  explain: "The torque is made for 0.92. Divided by 0.32 it gives far more than was asked for."

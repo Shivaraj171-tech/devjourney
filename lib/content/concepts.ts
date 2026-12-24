@@ -144,6 +144,17 @@ const LABELS: Record<string, string> = {
   "impedance-control": "Impedance control",
   "discrete-control": "Gains and the control tick",
   "control-module": "Control (module check)",
+  // Manipulators · Module 8: grasping (side floor, opens after Module 7)
+  "friction-cone": "The friction cone",
+  "squeeze-force": "How hard to squeeze",
+  "contact-wrench": "Contact wrenches (push and turn)",
+  "internal-forces": "Internal forces",
+  "antipodal-grasp": "Antipodal grasps",
+  "force-closure": "Force closure",
+  "grasp-quality": "Grasp quality (epsilon)",
+  "grasp-pose": "Grasp poses and symmetry",
+  "pick-and-place": "Pick and place as phases",
+  "grasping-module": "Grasping (module check)",
 };
 
 /** "mutable-shared-data" → "Mutable shared data". Unknown slugs are tidied, labels pass through. */

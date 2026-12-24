@@ -1,0 +1,29 @@
+questions:
+- prompt: "G times the finger forces is zero, though the forces aren't. They are..."
+  choices:
+  - "internal forces"
+  - "a mistake in G"
+  - "friction forces"
+  answer: 0
+  explain: "The object doesn't notice them."
+- prompt: "The arm brakes hard and the load doubles for a moment. The squeeze was just enough before. What happens?"
+  choices:
+  - "The box slips"
+  - "The box stays, since the squeeze is internal"
+  - "The squeeze doubles by itself"
+  answer: 0
+  explain: "The drags grow with the load, so the squeeze must be there beforehand."
+- prompt: "Fingers can't pull. Where does the pseudo-inverse take that into account?"
+  choices:
+  - "Nowhere"
+  - "In the transpose of G"
+  - "In the load vector"
+  answer: 0
+  explain: "It solves equations. Friction and pushing are inequalities."
+- prompt: "Which finger decides how hard both must press?"
+  choices:
+  - "The one with the larger share of the load"
+  - "The left one"
+  - "The one that touched first"
+  answer: 0
+  explain: "With the same mu on both sides."

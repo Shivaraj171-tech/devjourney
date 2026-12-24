@@ -1,0 +1,13 @@
+predict:
+- code: |
+    def score(pushes):
+        return max(0, min(max(pushes), -min(pushes)))
+    print(score([4, -1]), score([2, -2]), score([5, 3]), score([4, -1, -3]))
+  question: "Epsilon on a line: how far does the reach go on the weaker side? What does it print?"
+  answer: "1 2 0 3"
+  choices:
+  - "1 2 0 3"
+  - "4 2 5 4"
+  - "5 4 2 7"
+  - "1 2 3 1"
+  explain: "[5, 3] has nothing to the left, so 0. In the last one the new finger lifts the weaker side from 1 to 3."

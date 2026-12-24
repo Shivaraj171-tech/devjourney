@@ -1,0 +1,29 @@
+questions:
+- prompt: "Two fingers on opposite faces of a cube, one 2 cm higher than the other, cube 4 cm wide. How far does the line lean?"
+  choices:
+  - "27°"
+  - "0°, because the faces are parallel"
+  - "45°"
+  answer: 0
+  explain: "atan(2/4), at both fingers."
+- prompt: "Which friction does that offset grasp need?"
+  choices:
+  - "mu of 0.5 or more"
+  - "mu of 0.27 or more"
+  - "None, as the faces are parallel"
+  answer: 0
+  explain: "tan of the lean: 2 / 4."
+- prompt: "You squeeze a wedge along a line that is outside one cone. What does more force do?"
+  choices:
+  - "Push the wedge out faster"
+  - "Hold it, once the force is large enough"
+  - "Make the wedge turn until it fits"
+  answer: 0
+  explain: "The part that slips grows with the force too."
+- prompt: "Why are parallel sides so popular with two-finger grippers?"
+  choices:
+  - "A level line faces both of them"
+  - "They have more friction"
+  - "They are lighter"
+  answer: 0
+  explain: "Lean 0° at both contacts."

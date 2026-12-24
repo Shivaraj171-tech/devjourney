@@ -1,0 +1,29 @@
+questions:
+- prompt: "What does the friction coefficient mu = 0.5 tell you?"
+  choices:
+  - "The drag can be up to half the push"
+  - "Half of the force is lost as heat"
+  - "The finger slips half of the time"
+  answer: 0
+  explain: "|ft| <= 0.5 fn."
+- prompt: "The cone's half-angle for mu = 1 is..."
+  choices:
+  - "45°"
+  - "90°"
+  - "60°"
+  answer: 0
+  explain: "atan(1)."
+- prompt: "A force lies exactly on the edge of the cone. The contact..."
+  choices:
+  - "is just about to slip"
+  - "slips at full speed"
+  - "holds with a margin of mu"
+  answer: 0
+  explain: "Any more drag, and it goes."
+- prompt: "Why does a suction cup need a different rule?"
+  choices:
+  - "It can pull as well as push"
+  - "It has no friction"
+  - "It only works on vertical walls"
+  answer: 0
+  explain: "The vacuum adds a pull, so fn may be negative down to some limit."

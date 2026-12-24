@@ -1,0 +1,16 @@
+suggestion:
+  file: "grasp/antipodal.py"
+  find: |2
+        return lean(line, n1)
+  replace: |2
+        back = [-x for x in line]
+        return max(lean(line, n1), lean(back, n2))
+  correct: true
+  why:
+    choices:
+    - "Accept: both fingers squeeze along the same line, and the one that leans more is the one that slips."
+    - "Accept: the average of two fingers is more reliable than one finger alone."
+    - "Reject: finger 2 pushes along the same line, so its lean is the same and the second check is wasted."
+    answer: 0
+  says: "I only checked finger 1. Finger 2 has a surface of its own."
+  explain: "Right. The best line now tilts by 17.6 degrees and shares the slope between the two fingers. Friction allows 24. The third answer would be true for a box with parallel sides, where the two leans are the same."

@@ -1,0 +1,147 @@
+# Step-by-step version of concept.md (same facts): warm-up, then one step and one check at a time.
+warmup:
+  questions:
+  - prompt: "A grasp has force closure. What does that tell you about the size of the forces?"
+    choices:
+    - "Nothing"
+    - "They are small"
+    - "They are equal"
+    answer: 0
+    explain: "It is a yes or no question."
+    review: s48-t06
+  - prompt: "A manipulability score mixes metres and radians. Two such scores can be compared..."
+    choices:
+    - "only if the units are the same"
+    - always
+    - never
+    answer: 0
+    explain: "The same trap, a few modules later."
+    review: s43-t07
+steps:
+- id: tent2
+  title: "The shortest rope decides"
+  "builds_on":
+  - ticket: s48-t06
+    fact: "an answer to every push"
+  body: |
+    Two tents, both with ropes on all sides. Both stand. But one has a thick rope to the north and a piece of string to the south. When the wind comes from the wrong side, the string decides, and the thick rope doesn't help at all.
+
+    To grade a tent, or a grasp, ask for its weakest side.
+  check:
+    prompt: "Grasp A resists 9 N from five sides and 1 N from the sixth. Grasp B resists 3 N from everywhere. Which is better, if you don't know where trouble comes from?"
+    choices:
+    - "B"
+    - "A"
+    - "They are equal"
+    answer: 0
+    explain: "The worst case is 1 N against 3 N."
+- id: hull
+  title: "What one newton can do"
+  "builds_on":
+  - step: tent2
+  body: |
+    Give all fingers together one newton of push to share. Put all of it on one edge of one cone, and you get one of the primitive wrenches. Share it out, and you get a mix. All mixes together fill the **convex hull** of the primitive wrenches: the body you get by stretching a cloth tightly around the points.
+
+    If the origin is strictly inside, the grasp has closure. The distance from the origin to the nearest face of the body is called **epsilon**. Every knock smaller than epsilon can be answered with one newton of push, from whatever side it comes. With ten newtons, ten times as much.
+
+    This measure is often named after Ferrari and Canny, who described it in a paper from 1992.
+  check:
+    prompt: "epsilon = 0.4. The fingers may press with 25 N in total. Which knock can they answer from any side?"
+    choices:
+    - "10 N"
+    - "62.5 N"
+    - "0.4 N"
+    answer: 0
+    explain: "0.4 · 25, with moments counted as newtons."
+- id: units
+  title: "Metres, millimetres, newtons"
+  "builds_on":
+  - step: hull
+  body: |
+    A flat wrench has a moment in N m and two forces in N. A distance squares them and adds them up. But 1 N m plus 1 N isn't anything. Write the carton in millimetres, and the moment number gets a thousand times larger while the forces stay the same. The nearest face changes, and with it the score.
+
+    The way out: divide the moment by a length L, and it becomes a force. Take a length that belongs to the object, such as half its height. Then the score doesn't depend on the units any more.
+
+    It does depend on L. That isn't a flaw you can calculate away. L says how much a twist counts compared with a push, and that is your decision.
+  check:
+    prompt: "A colleague uses L = 1 m, you use L = 0.09 m. Can you compare your scores?"
+    choices:
+    - "No, the twist counts differently"
+    - "Yes, both are in newtons"
+    - "Yes, after multiplying by 0.09"
+    answer: 0
+    explain: "Not every face has the same share of moment, so no single factor repairs it."
+- id: example
+  title: "One grasp, two notebooks"
+  "builds_on":
+  - step: units
+  body: |
+    The primitive wrenches of one finger on the carton, 5 cm above the middle, written down in metres and in millimetres. How long is each arrow, from the origin?
+
+    ```python
+    import math
+
+    mu = 0.5
+    def arrows(scale, L=None):
+        p, out = (-0.03 * scale, 0.05 * scale), []
+        for s in (1, -1):
+            f = (1.0, s * mu)
+            m = p[0] * f[1] - p[1] * f[0]
+            out.append(round(math.hypot(m / L if L else m, *f), 3))
+        return out
+
+    print("moment as it is: metres", arrows(1), "millimetres", arrows(1000))
+    print("moment / L:      metres", arrows(1, 0.09), "millimetres", arrows(1000, 90))
+    # Output:
+    # moment as it is: metres [1.12, 1.119] millimetres [65.01, 35.018]
+    # moment / L:      metres [1.331, 1.184] millimetres [1.331, 1.184]
+    ```
+
+    In metres the moment hardly shows, so a grasp seems to be weak against twists, whatever you do. In millimetres there is almost nothing else.
+  check:
+    prompt: "In metres and without L, all scores of the carton come out tiny. Which side of the hull decides them?"
+    choices:
+    - "The twists"
+    - "The pushes to the left"
+    - "The pushes upwards"
+    answer: 0
+    explain: "The hull is almost flat in the direction of the moment, so the nearest face is there."
+- id: use
+  title: "What the number is good for"
+  "builds_on":
+  - step: hull
+  body: |
+    In the chart epsilon goes from 0.16, with both fingers in the middle, to 0.50, with the fingers 8 cm off it. Spreading them gives the hand a longer lever against twists.
+
+    Use epsilon to rank grasps on one object. Don't read it as a promise. It assumes that trouble comes from all sides with equal strength, while for a carried box the load mostly points down. It knows nothing about soft pads, about errors in the camera's position, or about how the hand gets there. Planners usually combine it with other scores, or they shake each grasp a little in simulation and count how often it survives.
+  check:
+    prompt: "Two grasps have epsilon 0.31 and 0.33. What do you do?"
+    choices:
+    - "Look at other things, like how easy they are to reach"
+    - "Take 0.33 in every case"
+    - "Throw both away"
+    answer: 0
+    explain: "The difference is smaller than what the model leaves out."
+- id: check
+  title: "Change the units and see"
+  "builds_on":
+  - step: units
+  body: |
+    This test works on far more than grasps. Give the function the same object in other units, with every length multiplied by 1000, and compare. A score that changes had apples and oranges in it. It takes one line, needs no reference value, and it finds a whole family of mistakes in code from an AI, since numbers don't carry their units with them.
+  check:
+    prompt: "The score passes the unit test. What could still be wrong with it?"
+    choices:
+    - "The formula itself, for example a missing face of the hull"
+    - "Only rounding"
+    - "Nothing"
+    answer: 0
+    explain: "That is what brute force is for."
+challenge:
+  prompt: "Fingers on a line: one can push right with 2 per newton, one left with 0.5 per newton. How large is epsilon for this one-dimensional grasp?"
+  choices:
+  - "0.5"
+  - '2'
+  - "1.25"
+  - "2.5"
+  answer: 0
+  explain: "The hull is the stretch from -0.5 to 2, and the nearer end is at 0.5."
