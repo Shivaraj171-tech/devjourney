@@ -1,0 +1,27 @@
+id: s51
+title: "Manipulators · Module 9: Moving around obstacles"
+icon: "🦾"
+# A side floor after Module 8 (see README). Unlike Modules 2 to 8 it has a small codebase of
+# its own, the plan/ package, on the flat two-link arm: planning is easiest to see on a map
+# with two axes. Short lessons (no `lesson: long`).
+chain: false
+requires: s48-t10
+short_title: "Manipulators · M9"
+intro: >
+  **Module 9: Moving around obstacles.** Until now the space around the arm was empty.
+  Cell 3 has two steel posts in it, and the arm has to get from one side to the other. You
+  start with one link and one post, draw a map of every pose, and check whole moves. Then
+  you find the way in three different ways. A goal pulls like a magnet, a search counts its
+  steps, and a random tree feels its way in the dark. At the end the way gets shorter, gets
+  some air around it, and gets checked once more, in the shape the arm really drives.
+tickets:
+  - t01-the-post-out-of-reach
+  - t02-the-map-of-poses
+  - t03-five-photos
+  - t04-the-post-that-pulls
+  - t05-the-long-way-round
+  - t06-a-tree-in-the-dark
+  - t07-fewer-corners
+  - t08-some-air
+  - t09-the-cut-corner
+  - t10-concept-check

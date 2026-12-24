@@ -1,7 +1,7 @@
 id: s48
 title: "Manipulators · Module 8: Grasping"
 icon: "🦾"
-# A deep side floor: module 8 of 8, the last of the manipulator track (see README). Its
+# A deep side floor: module 8, the last of the manipulator track (see README). Its
 # codebase starts from Module 7's final ctrl/ + dyn/ + traj/ + ik/ + vel/ + kin/ + rigid/
 # packages and adds grasp/ (friction cones, the squeeze, wrenches, internal forces, antipodal
 # pairs, force closure, a grasp score, grasp poses, pick and place). It opens once Module 7
@@ -11,7 +11,7 @@ requires: s47-t10
 lesson: long
 short_title: "Manipulators · M8"
 intro: >
-  **Module 8 of 8: Grasping.** For seven modules the box was glued to the gripper. Now you
+  **Module 8: Grasping.** For seven modules the box was glued to the gripper. Now you
   find out what holds it. One fingertip on a carton shows what friction allows. Two fingers
   need the right squeeze, and more of it when the arm is in a hurry. Then come forces that
   balance without holding anything, a wedge that shoots out like wet soap, and three

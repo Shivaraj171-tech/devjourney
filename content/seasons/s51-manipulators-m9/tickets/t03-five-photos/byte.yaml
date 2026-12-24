@@ -1,0 +1,16 @@
+suggestion:
+  file: plan/edge.py
+  find: |2
+        steps = 4
+  replace: |2
+        steps = 10
+  correct: false
+  says: Five looks are too few, so take eleven. That finds the post in your recording.
+  explain: It finds that post, but the number is still a habit. On half a turn the looks are 18° apart, and a thin
+    post fits between them. Work the number out from the travel.
+  why:
+    choices:
+    - 'Accept: ten steps are enough for any move'
+    - 'Reject: the number should follow from how far the arm travels'
+    - 'Reject: fewer looks are always better, because planners are slow'
+    answer: 1

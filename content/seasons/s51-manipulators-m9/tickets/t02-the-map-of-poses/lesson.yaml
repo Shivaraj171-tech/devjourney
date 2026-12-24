@@ -1,0 +1,74 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: For a post beyond the end of a link, t should be...
+    choices:
+    - '1'
+    - 1.3, or whatever comes out
+    - '0'
+    answer: 0
+    explain: The end of the link is the nearest point that exists.
+    review: s51-t01
+steps:
+- id: dot
+  title: The arm as one dot
+  figure: pose-map
+  body: |
+    In the cell an arm is a bent shape among round posts. Now draw another picture. Put the shoulder angle on one axis and the elbow angle on the other. Every pose of the arm is one dot on that map. This is **configuration space**, or C-space.
+
+    Move the two sliders. The arm on the left and the dot on the right are the same thing.
+  check:
+    prompt: You turn only the elbow. How does the dot move on the map?
+    choices:
+    - Straight up or down
+    - Along a circle
+    - It stays where it is
+    answer: 0
+    explain: The shoulder angle, the other axis, doesn't change.
+- id: island
+  title: A post turns into a strange island
+  builds_on:
+  - step: dot
+  - ticket: s51-t01
+    fact: '`hits` says if a pose touches a post'
+  body: |
+    Ask `hits` for every square and paint it black where the answer is yes. A small round post becomes a long, slanted band, because it shows every pose in which some part of the arm touches it.
+
+    A move is a line on this map. A free move stays on white.
+  check:
+    prompt: Two free poses have a black band between them. Can the arm go from one to the other?
+    choices:
+    - Yes, if there is a way around the band
+    - No, never
+    - Yes, straight through, since both ends are free
+    answer: 0
+    explain: The straight line is blocked, but a line around the end of the band may not be.
+- id: squares
+  title: Degrees and squares
+  builds_on:
+  - step: island
+  body: |
+    The map has squares of 6°. Row and column have to become angles, and the first row isn't 0 here.
+
+    ```python
+    ELBOW_MIN, STEP = -114, 6
+    print([ELBOW_MIN + row * STEP for row in (0, 1, 19)])   # [-114, -108, 0]
+    ```
+
+    Six joints would need a map with six axes. At 60 squares per axis that is about 47 billion squares, so nobody fills that in. Ticket 6 has the way out.
+  check:
+    prompt: Which elbow angle does row 20 stand for?
+    choices:
+    - 6°
+    - 0°
+    - 120°
+    answer: 0
+    explain: -114 + 20 × 6.
+challenge:
+  prompt: The posts stay, and the arm gets longer links. What happens to the map?
+  choices:
+  - The black area changes, because other poses touch the posts now
+  - Nothing, the posts didn't move
+  - Only the axes change
+  answer: 0
+  explain: The map belongs to this arm in this cell. Change either one and you draw it again.

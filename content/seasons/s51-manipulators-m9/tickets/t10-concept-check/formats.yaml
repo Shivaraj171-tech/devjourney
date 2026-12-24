@@ -1,0 +1,13 @@
+predict:
+- code: |
+    steps = ["plan", "shorten", "round"]
+    for name in list(steps):
+        steps.append("check " + name)
+    print(len(steps), steps[-1])
+  question: What does this print?
+  answer: 6 check round
+  choices:
+  - 6 check round
+  - 3 round
+  - 4 check plan
+  explain: Three steps, then one check for each. The last one looks at the rounded path.

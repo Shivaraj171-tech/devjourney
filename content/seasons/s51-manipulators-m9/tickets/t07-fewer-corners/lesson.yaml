@@ -1,0 +1,76 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: What does an RRT promise about its way?
+    choices:
+    - It is free
+    - It is the shortest
+    - It is the same every time
+    answer: 0
+    explain: Free, and nothing more.
+    review: s51-t06
+steps:
+- id: kinks
+  title: A random way has random kinks
+  builds_on:
+  - ticket: s51-t06
+    fact: every kink is where a dart fell
+  body: |
+    Each kink is there because a dart fell there. Very few of them are there because of a post. So look for poses that one free move can skip.
+  check:
+    prompt: Which kinks can't be removed?
+    choices:
+    - Those that lead around a post
+    - The first three
+    - Those with a large angle
+    answer: 0
+    explain: A straight line would go through the post there.
+- id: jump
+  title: Jump as far as you can see
+  builds_on:
+  - step: kinks
+  body: |
+    Stand on the first pose. Look from the end of the way backwards for the furthest pose you can reach with one free move. Go there and drop everything in between. Repeat.
+
+    ```text
+    way:     A B C D E F G        A to G hits, A to F hits, A to E is free
+    result:  A E ...              now look from E: G is free
+    result:  A E G
+    ```
+  check:
+    prompt: From A only B and D are free, from D everything is. The way is A B C D E. What is the result?
+    choices:
+    - A D E
+    - A B D E
+    - A E
+    answer: 0
+    explain: D is the furthest from A, and E comes next.
+- id: ends
+  title: The next pose always counts as free
+  builds_on:
+  - step: jump
+  body: |
+    The way was checked when it was built, so one pose further is always allowed. That guarantees that the loop moves on.
+
+    ```python
+    way = ["A", "B", "C", "D"]
+    print([way[j] for j in range(len(way) - 1, 0, -1)])   # ['D', 'C', 'B']
+    ```
+
+    Test two promises. Every move of the result is free, and first and last pose are unchanged.
+  check:
+    prompt: A shortcut test only counts the poses. Which broken version would pass?
+    choices:
+    - One that jumps straight from start to goal, through a post
+    - One that returns the way unchanged
+    - One that never ends
+    answer: 0
+    explain: Two poses is the smallest number there is, and the arm hits the post.
+challenge:
+  prompt: After shortening, the way touches almost every post it passes. Why?
+  choices:
+  - The shortest way around a corner runs right along it
+  - Shortening moves the posts
+  - The check has a bug
+  answer: 0
+  explain: A tight string lies against whatever it goes round. The next ticket adds some air.

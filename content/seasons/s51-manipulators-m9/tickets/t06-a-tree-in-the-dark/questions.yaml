@@ -1,0 +1,22 @@
+questions:
+- prompt: Which pose of the tree does a new branch start from?
+  choices:
+  - The one nearest to the dart
+  - The newest one
+  - The one nearest to the goal
+  answer: 0
+  explain: That keeps the branches short and lets the whole tree grow, not one end only.
+- prompt: The branch would touch a post. What happens?
+  choices:
+  - Nothing is added, and the next dart is thrown
+  - The branch is bent around the post
+  - The planning fails
+  answer: 0
+  explain: One lost dart costs very little.
+- prompt: The tree has found nothing after 2,000 darts. What do you know?
+  choices:
+  - Maybe there is no way, maybe it needs more darts
+  - There is no way
+  - The goal is inside a post
+  answer: 0
+  explain: A random tree can show that a way exists. It can't show that none does.

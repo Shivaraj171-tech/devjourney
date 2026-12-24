@@ -12,6 +12,7 @@ import { countSolutions, dlsGain, newton } from "../figures/m4.ts";
 import { cubic, nearest, profile, twoWays, viaLegs } from "../figures/m5.ts";
 import { hold, inertia, slowed, swing } from "../figures/m6.ts";
 import { lidForces, lift, rest, step } from "../figures/m7.ts";
+import { growTree, poseMap, roll, search } from "../figures/m9.ts";
 import { coneEdges, ENOUGH, epsilon, gripForce, hull, liftHeight, wedge, widestGap } from "../figures/m8.ts";
 
 const near = (a: number, b: number, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} is not ${b}`);
@@ -149,4 +150,13 @@ test("m8: the wedge window, closure, the grasp score and the race", () => {
   same([gripForce(0.1), gripForce(0.2), gripForce(0.4)], [5.9, 10.1, 15.4], 0.05);
   same([liftHeight(0.1), liftHeight(0.2), liftHeight(0.4)], [0.012, 0.063, 0.188], 6e-4);
   near(gripForce(ENOUGH), 13.9);
+});
+
+test("m9: the map, both searches and the tree give the numbers the lessons quote", () => {
+  assert.equal(poseMap().flat().filter(Boolean).length, 136);
+  assert.deepEqual([search(true).way.length - 1, search(true).order.length], [56, 708]);
+  assert.equal(search(false).way.length - 1, 106);
+  assert.ok(growTree(640).goal > 0);
+  const stuck = (y: number) => !roll([0.05, 0], [0.7, 0], [0.4, y]).arrived;
+  assert.ok(stuck(0) && !stuck(0.01) && !stuck(-0.01));
 });

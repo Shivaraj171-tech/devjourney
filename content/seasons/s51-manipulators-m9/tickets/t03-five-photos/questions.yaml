@@ -1,0 +1,23 @@
+questions:
+- prompt: Every pose you looked at is free. What do you know about the move?
+  choices:
+  - It is free if the looks are close enough together
+  - It is free
+  - Nothing at all
+  answer: 0
+  explain: Between two looks the arm travels a known distance at most. If that is small against the posts, nothing
+    can hide there.
+- prompt: Why does the shoulder count 0.9 and the elbow only 0.4?
+  choices:
+  - The shoulder swings the whole arm, the elbow only the forearm
+  - The elbow turns more slowly
+  - The shoulder motor is stronger
+  answer: 0
+  explain: The distance travelled is the angle times the length that swings.
+- prompt: Which test shows the bug with five fixed looks?
+  choices:
+  - A long move past a thin post
+  - A move of 2°
+  - A move with no posts in the cell
+  answer: 0
+  explain: The other two are free either way.

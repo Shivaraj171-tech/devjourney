@@ -1,0 +1,22 @@
+questions:
+- prompt: The planned path is free. Why can the rounded one hit a post?
+  choices:
+  - The curve runs through the inside of the corner, where the post is
+  - The rounded path is longer
+  - Curves can't be checked
+  answer: 0
+  explain: The corner is there because of the post.
+- prompt: Which share is always free, if the plan was?
+  choices:
+  - '0'
+  - '0.5'
+  - None
+  answer: 0
+  explain: With share 0 the path is the plan itself, corners and all.
+- prompt: A plan was checked with an empty gripper. Now the arm carries a 40 cm board. What do you do?
+  choices:
+  - Check again, with the board as part of the arm
+  - Nothing, the joints move the same way
+  - Round the corners more
+  answer: 0
+  explain: The thing that moves has changed, so the old check is about another arm.

@@ -1,7 +1,7 @@
 id: s44
 title: "Manipulators · Module 4: Inverse kinematics"
 icon: "🦾"
-# A deep side floor: module 4 of 8 of the manipulator track (see README). Its codebase
+# A deep side floor: module 4 of the manipulator track (see README). Its codebase
 # starts from Module 3's final vel/ + kin/ + rigid/ packages and adds ik/ (reachability,
 # analytic IK by the law of cosines and the wrist centre, Newton-Raphson on position and
 # on the full pose, damped least squares, choosing among solutions). It opens once
@@ -11,7 +11,7 @@ requires: s43-t10
 lesson: long
 short_title: "Manipulators · M4"
 intro: >
-  **Module 4 of 8: Inverse kinematics.** The planner knows where the box is.
+  **Module 4: Inverse kinematics.** The planner knows where the box is.
   Grabby needs the joint angles that put the gripper there. That's forward
   kinematics run backwards, and it's harder: a target can have no solution, one,
   two, four, eight. Rosa takes you from counting solutions to the law of cosines,

@@ -1,0 +1,10 @@
+id: s51-t06
+title: "Plan without a map"
+type: feature
+level: mid
+track: robotics
+concepts: [edge-check, configuration-space, rrt]
+new_concept: rrt
+estimated_minutes: 30
+tests_visible: true
+files_editable: [plan/tree.py]

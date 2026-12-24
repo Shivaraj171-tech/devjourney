@@ -1,0 +1,14 @@
+predict:
+- code: |
+    from heapq import heappush, heappop
+    queue = []
+    for name, g, h in (("P", 10, 5), ("Q", 3, 9), ("R", 1, 13)):
+        heappush(queue, (g + h, name))
+    print(heappop(queue)[1], heappop(queue)[1])
+  question: What does this print?
+  answer: Q R
+  choices:
+  - Q R
+  - P Q
+  - R Q
+  explain: f is 15 for P, 12 for Q and 14 for R. The queue gives the smallest first.

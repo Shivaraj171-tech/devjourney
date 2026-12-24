@@ -10,8 +10,9 @@ import { M5 } from "./m5.ts";
 import { M6 } from "./m6.ts";
 import { M7 } from "./m7.ts";
 import { M8 } from "./m8.ts";
+import { M9 } from "./m9.ts";
 import { MATHS } from "./maths.ts";
 
-export const FIGURES_BY_MODULE: Record<string, Figure[]> = { m1: M1, m2: M2, m3: M3, m4: M4, m5: M5, m6: M6, m7: M7, m8: M8 };
+export const FIGURES_BY_MODULE: Record<string, Figure[]> = { m1: M1, m2: M2, m3: M3, m4: M4, m5: M5, m6: M6, m7: M7, m8: M8, m9: M9 };
 /** MATHS belongs to the floor before Module 1, which has lessons but no notes page. */
 export const FIGURES: Map<string, Figure> = new Map([...MATHS, ...Object.values(FIGURES_BY_MODULE).flat()].map((f) => [f.id, f]));

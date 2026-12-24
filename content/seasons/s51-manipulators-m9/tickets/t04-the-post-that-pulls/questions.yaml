@@ -1,0 +1,22 @@
+questions:
+- prompt: The hand is at (0, 0), the post at (0, 0.1). Where does the push point?
+  choices:
+  - Down, to negative y
+  - Up, to positive y
+  - To the right
+  answer: 0
+  explain: Away from the post is hand minus post, (0, -0.1).
+- prompt: Why is there no push beyond `reach`?
+  choices:
+  - A far post shouldn't pull the hand off its way
+  - Far posts can't be measured
+  - The formula has no value there
+  answer: 0
+  explain: Without the limit every post in the hall would bend every move, and the hand would rest beside the goal.
+- prompt: The hand has stopped, short of the goal. All arrows add up to zero. What is this?
+  choices:
+  - A local minimum
+  - A collision
+  - A rounding error
+  answer: 0
+  explain: Every small step makes things worse, although a way around exists.

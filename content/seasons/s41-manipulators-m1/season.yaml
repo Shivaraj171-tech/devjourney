@@ -1,7 +1,7 @@
 id: s41
 title: "Manipulators · Module 1: Rigid-body motion"
 icon: "🦾"
-# A deep side floor: module 1 of 8 of the manipulator track (see README). Its own
+# A deep side floor: module 1 of the manipulator track (see README). Its own
 # small codebase (the rigid/ package: a tiny matrix helper, rotations, Euler angles,
 # axis-angle, quaternions, homogeneous transforms), opened as a whole once Season 1
 # is done, never gating anything. `lesson: long`: each lesson goes Intuition → The
@@ -11,7 +11,7 @@ requires_any: [s01-t10, s39-t06]
 lesson: long
 short_title: "Manipulators · M1"
 intro: >
-  **Module 1 of 8: Rigid-body motion.** Grabby is moving up from the flat packing
+  **Module 1: Rigid-body motion.** Grabby is moving up from the flat packing
   table to the 3D shelves, and boxes now have to arrive the right way up and
   turned the right way round. Rosa teaches it (and you) how robots describe
   orientation and position: rotation matrices, Euler angles and their gimbal

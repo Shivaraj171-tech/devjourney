@@ -1,0 +1,22 @@
+questions:
+- prompt: Why look from the end backwards?
+  choices:
+  - The first free pose you find is then the furthest
+  - The posts are at the end
+  - It checks fewer moves in every case
+  answer: 0
+  explain: From the front you would take the nearest one and gain nothing.
+- prompt: The planner went round the wrong end of a band. Does `shorten` fix that?
+  choices:
+  - No, it can only cut corners on the same side
+  - Yes, it finds the shortest way
+  - Yes, if you run it twice
+  answer: 0
+  explain: The jump to the other side would go through the band.
+- prompt: What makes sure that the loop ends?
+  choices:
+  - The next pose is always allowed, so it moves on every time
+  - The way has no kinks
+  - '`move_is_free` is always true'
+  answer: 0
+  explain: At worst it returns the way it was given.

@@ -1,0 +1,16 @@
+suggestion:
+  file: plan/margin.py
+  find: |2
+        braking = speed / (2 * deceleration)
+  replace: |2
+        braking = speed ** 2 / (2 * deceleration)
+  correct: true
+  says: The braking part has the wrong unit. Square the speed and it is in metres.
+  explain: Right. (m/s)² divided by m/s² is metres. Below 1 m/s the old line asked for too much air, above 1 m/s
+    for too little.
+  why:
+    choices:
+    - 'Accept: the unit becomes metres, and doubling the speed gives four times the distance'
+    - 'Accept: a larger margin is safer at every speed'
+    - 'Reject: the deceleration has to be squared too'
+    answer: 0

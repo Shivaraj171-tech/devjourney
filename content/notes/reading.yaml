@@ -42,7 +42,6 @@ modules:
     - {source: asada, part: "Chapter 4, Planar Kinematics"}
   m5:
     - {source: mr, part: "Chapter 9, Trajectory Generation"}
-    - {source: mr, part: "Chapter 10, Motion Planning, for paths around obstacles"}
   m6:
     - {source: mr, part: "Chapter 8, Dynamics of Open Chains"}
     - {source: asada, part: "Chapter 7, Dynamics"}
@@ -53,3 +52,6 @@ modules:
   m8:
     - {source: mr, part: "Chapter 12, Grasping and Manipulation"}
     - {source: tedrake, part: "Bin Picking, for friction cones and antipodal grasps"}
+  m9:
+    - {source: mr, part: "Chapter 10, Motion Planning"}
+    - {source: tedrake, part: "Motion Planning"}

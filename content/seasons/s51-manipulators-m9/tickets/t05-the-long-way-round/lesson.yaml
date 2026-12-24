@@ -1,0 +1,76 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: What is black on the map of poses?
+    choices:
+    - Poses in which the arm touches a post
+    - The posts, seen from above
+    - Places the hand can't reach
+    answer: 0
+    explain: It is a map of poses, not of the cell.
+    review: s51-t02
+steps:
+- id: search
+  title: Search instead of rolling
+  builds_on:
+  - ticket: s51-t04
+    fact: a rule that only looks nearby can get stuck
+  body: |
+    On the map, start and goal are two squares. A search keeps a list of squares it could go to next, takes the most promising one, adds its free neighbours, and goes on until it takes the goal.
+
+    It can't get stuck like the rolling ball. If one direction fails, others are still on the list.
+  check:
+    prompt: The list is empty and the goal was never taken. What does that mean?
+    choices:
+    - There is no way on this map
+    - The search needs smaller steps
+    - The goal is the start
+    answer: 0
+    explain: Every square that can be reached was tried.
+- id: f
+  title: Past plus guess
+  builds_on:
+  - step: search
+  figure: a-star-grows
+  body: |
+    ```text
+    g = steps walked from the start to here
+    h = steps still to go, guessed: |rows| + |columns| to the goal
+    f = g + h
+    ```
+
+    **A\*** (say "A star") takes the square with the smallest f.
+
+    With h only the search is greedy. It rushes at the goal, runs into the band and follows it, however long the detour gets. Compare the two below.
+  check:
+    prompt: g = 12, h = 30. What is f?
+    choices:
+    - '42'
+    - '18'
+    - '30'
+    answer: 0
+    explain: Past plus guess.
+- id: safe
+  title: The guess must never be too big
+  builds_on:
+  - step: f
+  body: |
+    If h is never more than the real distance, A\* is certain to return a shortest way. Rows plus columns is safe here, since the search moves one square at a time and black squares only make the way longer.
+
+    Test with a trap: a wall between start and goal that is open at one end. On an empty map greedy search is right too.
+  check:
+    prompt: Steps may now also go diagonally. Is rows plus columns still a safe guess?
+    choices:
+    - No, it can be more than the real number of steps
+    - Yes, it is always safe
+    - Yes, but slower
+    answer: 0
+    explain: One diagonal step covers a row and a column at once, so the real way can be shorter than the guess.
+challenge:
+  prompt: A* and the search with h = 0 return ways of the same length. Why use A*?
+  choices:
+  - It looks at fewer squares
+  - Its way is smoother
+  - It works without a map
+  answer: 0
+  explain: On the map of this ticket it looks at 708 squares, against 1,041 without the guess.

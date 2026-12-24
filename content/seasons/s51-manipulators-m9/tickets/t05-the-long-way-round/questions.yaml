@@ -1,0 +1,23 @@
+questions:
+- prompt: Square P has g = 10 and h = 5, square Q has g = 3 and h = 9. Which one does A* take first?
+  choices:
+  - Q, because 12 is less than 15
+  - P, because it is nearer to the goal
+  - P, because it has walked further
+  answer: 0
+  explain: f = g + h decides.
+- prompt: What happens if h is always 0?
+  choices:
+  - The way is still shortest, but the search looks at more squares
+  - The search never ends
+  - The way gets longer
+  answer: 0
+  explain: Without a guess it spreads evenly in all directions.
+- prompt: Somebody doubles h to make the search faster. What can go wrong?
+  choices:
+  - The way found may not be the shortest
+  - The arm hits a post
+  - The search finds no way at all
+  answer: 0
+  explain: A guess that is too big can make the search skip a square on the best way. Black squares are still never
+    entered.

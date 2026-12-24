@@ -1,0 +1,78 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: The arrow from the box to the gripper is...
+    choices:
+    - gripper minus box
+    - box minus gripper
+    - gripper plus box
+    answer: 0
+    explain: End minus start.
+    review: s38-t03
+steps:
+- id: hill
+  title: A hill to roll down
+  body: |
+    Think of the goal as the bottom of a valley and of each post as a steep hill. The hand is a ball that rolls downhill. This is a **potential field**. It needs no map and it is quick, because each step uses only what is near.
+  check:
+    prompt: Which information does one step need?
+    choices:
+    - Where the goal and the near posts are
+    - The map of all poses
+    - The whole path so far
+    answer: 0
+    explain: It adds a few arrows and goes.
+- id: arrows
+  title: Two arrows
+  builds_on:
+  - step: hill
+  - ticket: s38-t03
+    fact: the arrow from here to there is end minus start
+  body: |
+    ```text
+    pull = goal - hand
+    push = strength · (1/d - 1/reach) / d²  away from the post,   only when d < reach
+    ```
+
+    The push is zero at `reach` and grows fast close to the post. "Away from the post" is hand minus post.
+
+    ```python
+    hand, post = (0.3, 0.2), (0.4, 0.2)
+    print(round(hand[0] - post[0], 2))   # -0.1
+    ```
+
+    The post is to the right, so the push goes left.
+  check:
+    prompt: The hand is exactly at distance `reach`. How strong is the push?
+    choices:
+    - Zero
+    - As strong as the pull
+    - As strong as it gets
+    answer: 0
+    explain: 1/d - 1/reach is 0 there, so the push starts softly.
+- id: stuck
+  title: The ball can stop too early
+  builds_on:
+  - step: arrows
+  figure: field-stuck
+  body: |
+    If a post stands exactly between hand and goal, pull and push point against each other. Where they are equally strong the ball rests, short of the goal. That is a **local minimum**.
+
+    Move the post below and watch when the hand gets round it and when it stays. Then hand the problem to a planner that sees the whole map.
+  check:
+    prompt: What helps a hand out of a local minimum?
+    choices:
+    - A planner that looks at the whole map
+    - Smaller steps
+    - A stronger pull and a stronger push, both doubled
+    answer: 0
+    explain: Doubling both arrows leaves the point where they cancel in the same place.
+challenge:
+  prompt: You remove the limit `d < reach`. The goal stands 30 cm from a post. What happens at the goal?
+  choices:
+  - The hand settles a little beside it
+  - The hand arrives exactly
+  - The hand flies away for ever
+  answer: 0
+  explain: The formula is negative beyond reach, so the post pulls a little there. Pull and push then balance beside
+    the goal.

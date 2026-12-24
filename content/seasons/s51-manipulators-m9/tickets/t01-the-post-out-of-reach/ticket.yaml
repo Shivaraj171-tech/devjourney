@@ -1,0 +1,10 @@
+id: s51-t01
+title: "Stopped by a post it can't reach"
+type: bug
+level: mid
+track: robotics
+concepts: [vectors, dot-product, collision-check]
+new_concept: collision-check
+estimated_minutes: 20
+tests_visible: true
+files_editable: [plan/touch.py]

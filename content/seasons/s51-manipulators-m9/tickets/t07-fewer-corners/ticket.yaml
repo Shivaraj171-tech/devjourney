@@ -1,0 +1,10 @@
+id: s51-t07
+title: "Take out the kinks"
+type: feature
+level: mid
+track: robotics
+concepts: [edge-check, rrt, path-shortcut]
+new_concept: path-shortcut
+estimated_minutes: 20
+tests_visible: true
+files_editable: [plan/shorten.py]

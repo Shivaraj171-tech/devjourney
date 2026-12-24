@@ -1,0 +1,58 @@
+questions:
+- prompt: A link runs from (0, 0) to (0.4, 0). A post stands at (0.7, 0.4). How far is it from the link?
+  choices:
+  - 0.5 m
+  - 0.4 m
+  - 0.81 m
+  answer: 0
+  explain: The end of the link is nearest. The differences are 0.3 and 0.4.
+- prompt: The shoulder turns by 0.5 rad, the elbow by 0.25 rad, lengths 0.9 m and 0.4 m. How many steps of 2 cm
+    at least?
+  choices:
+  - '28'
+  - '5'
+  - '55'
+  answer: 0
+  explain: 0.45 + 0.1 = 0.55 m, and 0.55 / 0.02 = 27.5, rounded up.
+- prompt: What does a post look like on the map of poses?
+  choices:
+  - A band of poses, not round
+  - A circle of the same size
+  - A single dot
+  answer: 0
+  explain: It holds every pose in which some part of the arm touches the post.
+- prompt: The field has brought the hand to a stop in front of a post. What now?
+  choices:
+  - Hand over to a planner that searches
+  - Wait until it moves on
+  - Make the steps smaller
+  answer: 0
+  explain: In a local minimum all small steps lead back.
+- prompt: h guesses 10 steps, and the real way has 8. What can happen to A*?
+  choices:
+  - It may miss the shortest way
+  - It stops with an error
+  - It becomes the same as h = 0
+  answer: 0
+  explain: The promise needs a guess that is never too big.
+- prompt: Which planner fits an arm with six joints best?
+  choices:
+  - A random tree
+  - A grid with 60 squares per joint
+  - A map drawn by hand
+  answer: 0
+  explain: The grid would have about 47 billion squares.
+- prompt: Error 1 cm, reaction 0.1 s, deceleration 2 m/s², speed 1 m/s. How big is the margin?
+  choices:
+  - 36 cm
+  - 11 cm
+  - 61 cm
+  answer: 0
+  explain: 1 + 10 + 25 cm.
+- prompt: In which order do you prepare a move?
+  choices:
+  - Plan, shorten, round, check
+  - Plan, check, round, drive
+  - Round, plan, shorten, check
+  answer: 0
+  explain: The last thing before driving is a check of the path that will be driven.
