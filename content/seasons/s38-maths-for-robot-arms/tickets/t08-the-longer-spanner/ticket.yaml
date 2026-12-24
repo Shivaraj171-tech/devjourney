@@ -1,0 +1,10 @@
+id: s38-t08
+title: "The bolt turns the wrong way"
+type: bug
+level: intern
+track: robotics
+concepts: [functions, vectors, cross-product]
+new_concept: cross-product
+estimated_minutes: 15
+tests_visible: true
+files_editable: [basics/cross.py]

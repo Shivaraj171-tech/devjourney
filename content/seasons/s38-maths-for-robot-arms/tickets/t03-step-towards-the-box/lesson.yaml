@@ -1,0 +1,70 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: From (1, 1) to (4, 5), how far is it?
+    choices:
+    - '5'
+    - '7'
+    - '3'
+    answer: 0
+    explain: Differences 3 and 4, then Pythagoras.
+    review: s38-t02
+steps:
+- id: arrow
+  title: An arrow is a pair of numbers
+  body: |
+    A vector is an arrow: so much across, so much up. (0.3, 0.1) means 0.3 across and 0.1 up, wherever you start.
+
+    To add two arrows, put them end to end. Add the across parts, and add the up parts. The gripper is the upper arm's arrow plus the forearm's arrow.
+  check:
+    prompt: (0.3, 0.4) plus (0.2, -0.1) is...
+    choices:
+    - (0.5, 0.3)
+    - (0.5, 0.5)
+    - (0.06, -0.04)
+    answer: 0
+    explain: 0.3 + 0.2 across and 0.4 - 0.1 up.
+- id: difference
+  title: From here to there is a subtraction
+  builds_on:
+  - step: arrow
+  body: |
+    The arrow from the gripper to the box is **box minus gripper**. End minus start, on each axis.
+
+    ```python
+    gripper, box = (0.4, 0.2), (0.6, 0.6)
+    arrow = (box[0] - gripper[0], box[1] - gripper[1])
+    print(round(arrow[0], 1), round(arrow[1], 1))   # 0.2 0.4
+    ```
+
+    The box's position is the arrow from the origin. The two agree only when the gripper is at the origin.
+  check:
+    prompt: What does gripper minus box give?
+    choices:
+    - The arrow from the box to the gripper
+    - The arrow from the gripper to the box
+    - The point halfway between them
+    answer: 0
+    explain: End minus start, so the gripper is the end here.
+- id: scale
+  title: Scaling makes an arrow longer or shorter
+  builds_on:
+  - step: difference
+  body: |
+    Multiply both parts by the same number. Half of (0.2, 0.4) is (0.1, 0.2), in the same direction. So half a step towards the box is gripper + 0.5 × arrow.
+  check:
+    prompt: Which arrow points the same way as (2, 1) and is three times as long?
+    choices:
+    - (6, 3)
+    - (5, 4)
+    - (6, 1)
+    answer: 0
+    explain: Both parts are multiplied by 3. Adding 3 changes the direction.
+challenge:
+  prompt: Code steps to gripper + 0.5 × box. From which gripper position does it still go halfway to the box?
+  choices:
+  - (0, 0)
+  - (1, 1)
+  - Any position
+  answer: 0
+  explain: Only from the origin is the box's position the same as the way to the box.

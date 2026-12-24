@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FIGURES, FIGURES_BY_MODULE } from "../figures/index.ts";
+import { dotAt, MATHS, slopeOver } from "../figures/maths.ts";
 import { deg, dot, rad, twoLink, X, Y, Z, type Pt } from "../figures/kit.ts";
 import { gimbal, lerpAngle, twoTurns } from "../figures/m1.ts";
 import { DH, dhMoves, PIVOT, screwMove, SCREW_V, wrist } from "../figures/m2.ts";
@@ -17,7 +18,7 @@ const near = (a: number, b: number, tol = 1e-9) => assert.ok(Math.abs(a - b) <= 
 const same = (a: number[], b: number[], tol = 1e-9) => a.forEach((x, i) => near(x, b[i], tol));
 
 test("every figure draws at every slider value, with finite numbers and nothing off the page", () => {
-  assert.equal(FIGURES.size, Object.values(FIGURES_BY_MODULE).flat().length, "ids are unique");
+  assert.equal(FIGURES.size, MATHS.length + Object.values(FIGURES_BY_MODULE).flat().length, "ids are unique");
   for (const f of FIGURES.values()) {
     const start = Object.fromEntries(f.knobs.map((k) => [k.id, k.start]));
     for (const k of f.knobs) {
@@ -39,6 +40,14 @@ test("every figure draws at every slider value, with finite numbers and nothing 
     }
     if (f.play) assert.ok(f.knobs.some((k) => k.id === f.play?.knob), f.id);
   }
+});
+
+test("maths: the dot product changes sign at 90 degrees, and the slope settles on 2", () => {
+  near(dotAt(60), 0.75);
+  near(dotAt(90), 0);
+  assert.ok(dotAt(120) < 0);
+  near(slopeOver(1), 3);
+  near(slopeOver(0.02), 2.02);
 });
 
 test("m1: two quarter turns, gimbal lock, and the blend that rushes the middle", () => {

@@ -33,7 +33,7 @@ import { ticketProgress, totalXp, useProgress, actions } from "@/lib/progress/st
 import type { TicketType, Warmup } from "@/lib/content/types";
 import { correctSeen, hitlScore, wrongSeen } from "@/lib/game/byte";
 import { finalSeasonIndex, previousChainSeasonIndex, seasonReached } from "@/lib/content/order";
-import { homeSections, leadTicket, openNow, roboticsOrder, trackOf, type HomeSection, type Lane } from "@/lib/game/tracks";
+import { homeSections, leadTicket, MATHS_FLOOR_ID, openNow, roboticsOrder, trackOf, type HomeSection, type Lane } from "@/lib/game/tracks";
 import { ROAD } from "@/lib/arms/road";
 import { bountyState } from "@/lib/game/bounty";
 import { certificateStatus } from "@/lib/game/skillsCheck";
@@ -116,6 +116,7 @@ const SIDE_PREVIEW: Record<string, string> = {
   s46: "Module 6: dynamics, from holding an arm up to a simulator you wrote yourself.",
   s47: "Module 7: control, from one joint on a spring to a gripper that presses gently on a lid.",
   s48: "Module 8: grasping, from one fingertip on a carton to a whole pick and place.",
+  s38: "The maths the modules use, in eight short tickets: angles, arrows, matrices and slopes. Open from day one.",
   s39: "The Python the robot floors use, in six short tickets. Open from day one.",
   s49: "Twenty-two exam-style manipulator problems done by hand, one checked step at a time. Open from day one.",
 };
@@ -231,10 +232,10 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
   const season1Done = !!seasons[0] && seasons[0].tickets.every((t) => isSolved(t.id));
   // Robotics: the Python bridge first until Season 1 is done. Other tracks keep the content order.
   const roboticsLabs = bridge ? roboticsOrder(labs, season1Done, bridge.id) : labs;
-  // Phone, python track: the bridge (open from the start) is one sentence under "Side floors", not a
-  // row of its own, so the home stays under its 4,600 px budget. Robotics shows it in its own section.
-  const bridgeInline = compact && track === "python" && bridge ? labs.find((l) => l.id === bridge.id) : undefined;
-  const sideLabs = track === "robotics" ? [] : labs.filter((l) => l !== bridgeInline);
+  // Phone, python track: the two starter floors (the bridge and the maths) share one sentence
+  // under "Side floors", not rows of their own, so the home stays under its 4,600 px budget. Robotics shows it in its own section.
+  const inlineLabs = compact && track === "python" && bridge ? labs.filter((l) => l.id === bridge.id || l.id === MATHS_FLOOR_ID) : [];
+  const sideLabs = track === "robotics" ? [] : labs.filter((l) => !inlineLabs.includes(l));
   // Robotics track: the first open robotics floor with work left starts unfolded, started or not.
   const unfoldedLab = track === "robotics" ? roboticsLabs.find((l) => l.labOpen && l.workLeft)?.id : labs.find((l) => l.candidate)?.lab.id;
   const storyLane: Lane = {
@@ -356,16 +357,17 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
     <section aria-labelledby="side-floors-title" data-testid="side-floors">
       <SectionHead id="side-floors-title" title={track === "robotics" ? "More practice" : "Robot arms and their maths"} link={linkOn === "side-floors" ? trackLink : null} />
       <p className="mt-1 max-w-prose text-slate-300">
-        {track === "robotics" ? "Short mystery bugs, all open now." : "How an arm finds, reaches and grips things, and the maths behind it. All open now, in any order."}
-        {bridgeInline && (
-          <>
-            {" "}
-            <Link href={`/ticket/${(bridgeInline.rooms.find((r) => r.state === "open") ?? bridgeInline.rooms[0]).ticket.id}`} data-testid="bridge-inline" className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4">
-              {bridgeInline.lab.label}
+        {track === "robotics" ? "Short mystery bugs, all open now." : "How an arm finds, reaches and grips things. All open now, in any order."}
+        {/* Reversed: the Python bridge before the maths. */}
+        {[...inlineLabs].reverse().map((l, i) => (
+          <Fragment key={l.id}>
+            {i === 0 ? " Start with " : " or "}
+            <Link href={`/ticket/${(l.rooms.find((r) => r.state === "open") ?? l.rooms[0]).ticket.id}`} data-testid={l.id === bridge?.id ? "bridge-inline" : `inline-${l.id}`} className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4">
+              {l.lab.label}
             </Link>{" "}
-            is open now, {bridgeInline.rooms.filter((r) => r.state === "done").length} of {bridgeInline.rooms.length} merged.
-          </>
-        )}
+            ({l.rooms.filter((r) => r.state === "done").length} of {l.rooms.length} merged){i === inlineLabs.length - 1 && "."}
+          </Fragment>
+        ))}
       </p>
       {returning ? (
         <div className="mt-4 space-y-6">

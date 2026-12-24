@@ -1,0 +1,22 @@
+questions:
+- prompt: A joint goes from 0.2 rad to 0.8 rad in 0.3 s, at a steady speed. How fast is it?
+  choices:
+  - 2 rad/s
+  - 0.6 rad/s
+  - 0.18 rad/s
+  answer: 0
+  explain: The change, 0.6 rad, divided by the time, 0.3 s.
+- prompt: Position against time is a level line. What is the joint doing?
+  choices:
+  - It is standing still
+  - It is turning at a steady speed
+  - It is speeding up
+  answer: 0
+  explain: No rise means no change in position, so the slope is 0.
+- prompt: dq/dt is negative at some moment. What does that mean?
+  choices:
+  - q is getting smaller at that moment
+  - The joint has stopped
+  - The time runs backwards
+  answer: 0
+  explain: The curve goes down there. The joint turns the other way.

@@ -1,0 +1,82 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: Half of the arrow (0.4, -0.2) is...
+    choices:
+    - (0.2, -0.1)
+    - (-0.1, -0.7)
+    - (0.2, -0.2)
+    answer: 0
+    explain: Both parts are multiplied by the same number.
+    review: s38-t03
+steps:
+- id: along
+  title: How much of one lies along the other
+  figure: dot-along
+  body: |
+    Multiply the across parts, multiply the up parts, and add. That one number is the **dot product**.
+
+    ```text
+    a · b = ax bx + ay by      (3, 1) · (2, 0) = 6
+    ```
+
+    It is positive when the arrows point roughly the same way, zero at right angles, and negative when they point apart. Turn the orange arrow and watch the number change sign.
+  check:
+    prompt: (1, 0) · (0, 5) is...
+    choices:
+    - '0'
+    - '5'
+    - '6'
+    answer: 0
+    explain: They are at right angles, so nothing of one lies along the other.
+- id: angle
+  title: It holds an angle and two lengths
+  builds_on:
+  - step: along
+  - ticket: s38-t01
+    fact: cos is the shadow of a stick of length 1
+  body: |
+    ```text
+    a · b = |a| |b| cos θ
+    ```
+
+    Longer arrows give a bigger number for the same angle. To get the angle, divide both lengths away, then undo the cosine with `acos`.
+
+    ```python
+    import math
+    a, b = (0.5, 0.0), (0.4, 0.4)
+    dot = a[0] * b[0] + a[1] * b[1]
+    c = dot / (math.hypot(*a) * math.hypot(*b))
+    print(round(math.degrees(math.acos(c)), 1))   # 45.0
+    ```
+  check:
+    prompt: Two arrows are 2 and 3 long and their dot product is 3. What is cos θ?
+    choices:
+    - '0.5'
+    - '3'
+    - '9'
+    answer: 0
+    explain: 3 / (2 × 3) = 0.5, which is 60°.
+- id: domain
+  title: A cosine never passes 1
+  builds_on:
+  - step: angle
+  body: |
+    `acos` refuses anything above 1 or below -1, and Python calls that a math domain error. It often means the lengths are still in. Arrows of length 1 hide the mistake, so test with others.
+  check:
+    prompt: '`acos(dot(a, b))` works for arrows of length 1. Why?'
+    choices:
+    - Their lengths multiply to 1, so the dot product already is the cosine
+    - acos ignores the lengths
+    - Short arrows are always at right angles
+    answer: 0
+    explain: Dividing by 1 × 1 changes nothing.
+challenge:
+  prompt: Grabby pushes a box with force (10, 0) while it slides along (0, 1). How much of the push is along the
+    slide?
+  choices:
+  - None
+  - '10'
+  - All of it
+  answer: 0
+  explain: (10, 0) · (0, 1) = 0. The push is square to the motion.

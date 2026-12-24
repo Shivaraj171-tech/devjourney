@@ -1,0 +1,10 @@
+id: s38-t07
+title: "Two joints move and only one counts"
+type: feature
+level: intern
+track: robotics
+concepts: [functions, slope, partial-slopes]
+new_concept: partial-slopes
+estimated_minutes: 15
+tests_visible: true
+files_editable: [basics/nudge.py]

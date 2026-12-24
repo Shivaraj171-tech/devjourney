@@ -32,10 +32,10 @@ const GOALS: { stop: string; toy: string; set: [string, string][]; says: RegExp 
   { stop: "m8", toy: "grip", set: [["f", "11"]], says: /Held/ },
 ];
 
-test("a newcomer sees one start button, eleven stops, and every toy can be solved", async ({ page }) => {
+test("a newcomer sees one start button, twelve stops, and every toy can be solved", async ({ page }) => {
   const errors = trackPageErrors(page);
   await page.goto("/robot-arms/");
-  await expect(page.getByTestId("road").locator(":scope > li")).toHaveCount(11);
+  await expect(page.getByTestId("road").locator(":scope > li")).toHaveCount(12);
   await expect(page.getByTestId("road-next")).toContainText("Start:");
   await expect(page.getByTestId("stop-level1")).toHaveAttribute("data-state", "current");
   for (const g of GOALS) {
@@ -60,7 +60,7 @@ test("Carry on follows progress, skips what you skipped, and opens the toy of th
   await expect(page).toHaveURL(/\/ticket\/s42-t01\/?$/);
   // The home card knows too, and a link to one stop opens that stop's toy.
   await page.goto("/");
-  await expect(page.getByTestId("start-arms")).toContainText("Stop 4 of 11");
+  await expect(page.getByTestId("start-arms")).toContainText("Stop 5 of 12");
   await page.goto("/robot-arms/#m6");
   await expect(page.getByTestId("toy-weight")).toBeVisible();
 });

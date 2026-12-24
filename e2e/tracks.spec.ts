@@ -197,8 +197,9 @@ test("mix track: Open now lists each floor's suggested ticket and every ready bo
   const s1 = new Set(season1.map((t) => t.id));
   const openBounties = bounties.filter((b) => !b.requires || s1.has(b.requires));
   // Season 1 done: the bridge moves to the end of the robotics floors.
+  const maths = sideFloor("s38-maths-for-robot-arms");
   const modules = ["s42-manipulators-m2", "s43-manipulators-m3", "s44-manipulators-m4", "s45-manipulators-m5", "s46-manipulators-m6", "s47-manipulators-m7", "s48-manipulators-m8"].map((slug) => sideFloor(slug).tickets[0].id);
-  const expected = [season2[0].id, lab.tickets[0].id, m1.tickets[0].id, ...modules, exam.tickets[0].id, ...(bridge ? [bridge.tickets[0].id] : []), ...openBounties.map((b) => b.id)];
+  const expected = [season2[0].id, lab.tickets[0].id, maths.tickets[0].id, m1.tickets[0].id, ...modules, exam.tickets[0].id, ...(bridge ? [bridge.tickets[0].id] : []), ...openBounties.map((b) => b.id)];
   const rows = list.locator('a[data-testid^="open-now-"]');
   await expect(rows).toHaveCount(expected.length);
   expect(await rows.evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")!.replace("open-now-", "")))).toEqual(expected);
@@ -259,7 +260,8 @@ test.describe("phone", () => {
     await seed(page, season1.slice(0, 2), { track: "python" });
     await expect(page.getByTestId("side-floor-s39")).toHaveCount(0);
     await expect(page.getByTestId("bridge-inline")).toHaveAttribute("href", new RegExp(`/ticket/${bridge!.tickets[0].id}/?$`));
-    await expect(page.getByTestId("side-floors")).toContainText("is open now, 0 of 6 merged.");
+    await expect(page.getByTestId("side-floors")).toContainText("Start with Python for Robotics (0 of 6 merged) or Maths for robot arms (0 of 8 merged).");
+    await expect(page.getByTestId("inline-s38")).toHaveAttribute("href", /\/ticket\/s38-t01\/?$/);
     await seed(page, season1.slice(0, 2), { track: "robotics" });
     await expect(page.getByTestId("robotics-floors").locator('[data-testid^="side-floor-"]').first()).toHaveAttribute("data-testid", "side-floor-s39");
   });

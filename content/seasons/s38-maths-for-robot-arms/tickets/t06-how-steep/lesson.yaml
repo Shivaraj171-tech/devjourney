@@ -1,0 +1,75 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: '[[1, 2], [3, 4]] times (1, 0) is...'
+    choices:
+    - (1, 3)
+    - (1, 2)
+    - (4, 6)
+    answer: 0
+    explain: (1, 0) picks out the first column.
+    review: s38-t05
+steps:
+- id: steep
+  title: Speed is how steep the line is
+  body: |
+    Draw position against time. A fast joint draws a steep line, and a joint at rest a level one. The steepness is the **slope**.
+
+    ```text
+    slope = change in position / change in time
+    ```
+  check:
+    prompt: The line climbs 3 rad in 1.5 s. What is the slope?
+    choices:
+    - 2 rad/s
+    - 4.5 rad/s
+    - 0.5 rad/s
+    answer: 0
+    explain: 3 divided by 1.5.
+- id: curve
+  title: On a curve, look at a short piece
+  builds_on:
+  - step: steep
+  figure: slope-zoom
+  body: |
+    Zoom in far enough and any smooth curve looks straight. The slope of that tiny piece is the **derivative** at that point. When you see dq/dt in a later lesson, read it as "how fast q changes with time".
+
+    Make the gap smaller below, and watch the straight line settle on the curve.
+  check:
+    prompt: dq/dt at t = 2 is 0. What is the joint doing at that moment?
+    choices:
+    - It is momentarily not moving
+    - It is at angle 0
+    - It has no mass
+    answer: 0
+    explain: The curve is level there. The angle itself can be anything.
+- id: gap
+  title: One step back, one step ahead
+  builds_on:
+  - step: curve
+  body: |
+    ```python
+    def q(t):
+        return t ** 2
+
+    h = 0.01
+    print(round((q(3 + h) - q(3 - h)) / (2 * h), 3))   # 6.0
+    ```
+
+    From 3 - h to 3 + h is a gap of **two** steps, so divide by 2h. A steady move is the best test: at exactly 1 rad/s, every correct method says 1.
+  check:
+    prompt: Readings come every 0.1 s. How much time lies between reading 4 and reading 6?
+    choices:
+    - 0.2 s
+    - 0.1 s
+    - 0.6 s
+    answer: 0
+    explain: Two gaps of 0.1 s.
+challenge:
+  prompt: A speedometer divides by dt where it should divide by 2 dt. What does it say for a joint at rest?
+  choices:
+  - 0, so this test can't catch the bug
+  - Twice the real speed, so it catches the bug
+  - It crashes
+  answer: 0
+  explain: Twice 0 is still 0. Test with a joint that moves.

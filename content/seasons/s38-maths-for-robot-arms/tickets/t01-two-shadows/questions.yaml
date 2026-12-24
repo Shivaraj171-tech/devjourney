@@ -1,0 +1,22 @@
+questions:
+- prompt: A stick of length 2 lies at 0°. Where does it end?
+  choices:
+  - (2, 0)
+  - (0, 2)
+  - (1, 1)
+  answer: 0
+  explain: At 0° it lies along x, so its x shadow is the whole length and its y shadow is nothing.
+- prompt: Why did the elbow dot look right at 45°?
+  choices:
+  - At 45° both shadows have the same length, so swapping them changes nothing
+  - At 45° the length of the stick doesn't matter
+  - Python rounds sin and cos to the same number there
+  answer: 0
+  explain: cos 45° and sin 45° are both 0.707. A test at 45° alone can't catch the swap.
+- prompt: The angle grows from 0° to 90°. What happens to the x shadow?
+  choices:
+  - It grows from nothing to the full length
+  - It stays the same
+  - It shrinks from the full length to nothing
+  answer: 2
+  explain: cos falls from 1 to 0 over that quarter turn.

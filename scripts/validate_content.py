@@ -456,7 +456,7 @@ def check_choice_question(q, where):
 
 
 def lesson_figures():
-    """The ids of the live figures a lesson step can show (`id: "..."` in lib/figures/m*.ts)."""
+    """The ids of the live figures a lesson step can show (`id: "..."` in lib/figures/m*.ts, maths.ts too)."""
     folder = Path(__file__).resolve().parents[1] / "lib" / "figures"
     return {m for f in folder.glob("m*.ts") for m in re.findall(r'^  id: "([a-z0-9-]+)",$', f.read_text(encoding="utf-8"), re.M)}
 

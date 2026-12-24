@@ -1,0 +1,73 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: The slope over the readings before and after point i is their difference divided by...
+    choices:
+    - 2 dt
+    - dt
+    - i
+    answer: 0
+    explain: Two gaps lie between them.
+    review: s38-t06
+steps:
+- id: one
+  title: One knob at a time
+  builds_on:
+  - ticket: s38-t06
+    fact: a slope is a small change divided by a small step
+  body: |
+    The height of the hand depends on two angles. Hold q2 still, nudge q1, and see how much the height changes. That is the slope for q1. Then hold q1 still and nudge q2.
+
+    These are **partial derivatives**, written ∂h/∂q1 and ∂h/∂q2. The curly ∂ says the other knob stayed still.
+  check:
+    prompt: h = 3a + ab. At a = 2, b = 5, how fast does h grow with b?
+    choices:
+    - '2'
+    - '3'
+    - '5'
+    answer: 0
+    explain: Hold a at 2. Then h = 6 + 2b, and its slope is 2.
+- id: sum
+  title: Then add up both effects
+  builds_on:
+  - step: one
+  - ticket: s38-t04
+    fact: multiply matching parts and add
+  body: |
+    For small turns, each joint adds its own share.
+
+    ```text
+    change in height ≈ slope1 × turn1 + slope2 × turn2
+    ```
+
+    This is the **chain rule**. It is a dot product of slopes and turns. Module 3 stacks such rows into a matrix, the Jacobian.
+  check:
+    prompt: Slopes 0.9 and 0.4, turns 0.01 and 0.01. How much does the hand rise?
+    choices:
+    - About 0.013 m
+    - About 1.3 m
+    - About 0.0036 m
+    answer: 0
+    explain: 0.009 + 0.004.
+- id: small
+  title: Small turns only
+  builds_on:
+  - step: sum
+  body: |
+    The slopes change as the arm moves. For a turn of 0.01 rad the prediction is excellent. For a turn of 1 rad it is not. Check it against the real function, with both joints moving.
+  check:
+    prompt: Which check would miss a forgotten second joint?
+    choices:
+    - One where only joint 1 turns
+    - One where both joints turn
+    - One where only joint 2 turns
+    answer: 0
+    explain: With turn2 = 0 the missing part would be 0 anyway.
+challenge:
+  prompt: Both slopes are 0 at some pose. What can you say?
+  choices:
+  - For a tiny turn of either joint, the height hardly changes
+  - The hand is on the table
+  - The arm can't move
+  answer: 0
+  explain: The hand can still move sideways. Its height just has no slope there, for example at the top of its swing.

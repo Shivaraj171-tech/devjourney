@@ -1,0 +1,10 @@
+id: s38-t04
+title: "The angle alarm goes off for long arms"
+type: bug
+level: intern
+track: robotics
+concepts: [functions, vectors, dot-product]
+new_concept: dot-product
+estimated_minutes: 15
+tests_visible: true
+files_editable: [basics/dot.py]

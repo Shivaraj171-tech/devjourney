@@ -1,0 +1,71 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: A stick of length 1 at 0° ends at...
+    choices:
+    - (1, 0)
+    - (0, 1)
+    - (1, 1)
+    answer: 0
+    explain: All of its length is along x.
+    review: s38-t01
+steps:
+- id: straight
+  title: The straight way is shorter
+  body: |
+    Walk 3 m across and 4 m up and you have walked 7 m. The straight line is only 5 m. Pythagoras gives it. Square both parts, add them, take the square root.
+
+    ```text
+    length = √(across² + up²)      √(3² + 4²) = √25 = 5
+    ```
+
+    In 3D, add one more square.
+  check:
+    prompt: How long is the line that goes 6 across and 8 up?
+    choices:
+    - '10'
+    - '14'
+    - '100'
+    answer: 0
+    explain: √(36 + 64) = √100 = 10.
+- id: between
+  title: From one point to another
+  builds_on:
+  - step: straight
+  body: |
+    First take the difference on each axis, then use the rule. From (1, 1) to (4, 5) the differences are 3 and 4:
+
+    ```python
+    import math
+    print(math.sqrt((4 - 1) ** 2 + (5 - 1) ** 2))   # 5.0
+    ```
+  check:
+    prompt: Going from (4, 5) to (1, 1), the differences are -3 and -4. How long is it?
+    choices:
+    - '5'
+    - '-5'
+    - '7'
+    answer: 0
+    explain: Squaring removes the signs, so the way back is just as long.
+- id: luck
+  title: Right by luck on an axis
+  builds_on:
+  - step: between
+  body: |
+    Across plus up, without squares, is right whenever one of them is 0. So a box straight ahead proves nothing. Test a point off both axes, and pick one you know, such as 3, 4, 5.
+  check:
+    prompt: Code returns across + up. Which point shows the bug?
+    choices:
+    - (3, 4)
+    - (5, 0)
+    - (0, 5)
+    answer: 0
+    explain: It says 7, and the right answer is 5.
+challenge:
+  prompt: A point is 1 m along x, 2 m along y and 2 m along z. How far is it from the origin?
+  choices:
+  - 3 m
+  - 5 m
+  - 9 m
+  answer: 0
+  explain: √(1 + 4 + 4) = √9 = 3.

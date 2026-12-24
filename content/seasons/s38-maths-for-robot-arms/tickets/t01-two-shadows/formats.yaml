@@ -1,0 +1,25 @@
+predict:
+- code: |
+    import math
+    for deg in (0, 90, 180):
+        print(round(math.cos(math.radians(deg))))
+  question: What does this print?
+  answer: |-
+    1
+    0
+    -1
+  choices:
+  - |-
+    1
+    0
+    -1
+  - |-
+    0
+    1
+    0
+  - |-
+    0
+    90
+    180
+  explain: 'The x shadow of a stick of length 1: all of it at 0°, nothing at 90°, and all of it on the negative
+    side at 180°.'

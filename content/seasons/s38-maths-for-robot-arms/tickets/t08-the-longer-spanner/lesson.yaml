@@ -1,0 +1,78 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: (0.3, 0) · (0, 20) is...
+    choices:
+    - '0'
+    - '6'
+    - '20'
+    answer: 0
+    explain: At right angles the dot product is 0.
+    review: s38-t04
+steps:
+- id: far
+  title: A push far out turns more
+  body: |
+    Push on a door near its hinge and it hardly moves. Push at the handle and it swings. The turning effect is called **torque**. It grows with the distance from the hinge, and only the part of the push that is square to the arm counts.
+  check:
+    prompt: Where is a 10 N push most useful for opening a door?
+    choices:
+    - At the handle, square to the door
+    - Next to the hinge, square to the door
+    - At the handle, along the door
+    answer: 0
+    explain: Furthest from the hinge, and none of it wasted.
+- id: minus
+  title: Two products, one minus sign
+  builds_on:
+  - step: far
+  body: |
+    With r the arrow from the bolt to the hand, and f the push:
+
+    ```text
+    torque = rx fy - ry fx
+    ```
+
+    This is the 2D **cross product**. Plus means anticlockwise.
+
+    ```python
+    r, f = (0.3, 0.0), (0.0, 20.0)
+    print(r[0] * f[1] - r[1] * f[0])   # 6.0
+    ```
+
+    A 0.3 m spanner and a 20 N push give 6 N m.
+  check:
+    prompt: r = (0, 2) and f = (3, 0). What is the torque?
+    choices:
+    - '-6'
+    - '6'
+    - '0'
+    answer: 0
+    explain: 0 × 0 - 2 × 3 = -6. Pushing right at the top turns it clockwise.
+- id: partner
+  title: The partner of the dot product
+  builds_on:
+  - step: minus
+  - ticket: s38-t04
+    fact: the dot product is zero at right angles
+  body: |
+    The dot product is zero for arrows at right angles. The cross product is zero for arrows in one line. Pull straight along the spanner and the bolt doesn't turn.
+
+    The order matters: r × f and f × r have opposite signs. Test one case your hand can feel. Arm to the right, push up, answer plus.
+  check:
+    prompt: The cross product of two arrows is 0 and neither has length 0. What do you know?
+    choices:
+    - They lie in one line
+    - They are at right angles
+    - They have the same length
+    answer: 0
+    explain: Same or opposite direction, nothing turns.
+challenge:
+  prompt: Grabby holds a 2 kg box 0.5 m to the right of the shoulder. Gravity pulls down with about 20 N. What torque
+    does the box put on the shoulder?
+  choices:
+  - About -10 N m, clockwise
+  - About 10 N m, anticlockwise
+  - 0, because the arm isn't moving
+  answer: 0
+  explain: 0.5 × (-20) = -10. The motor has to give +10 to hold it still, which is where Module 6 begins.

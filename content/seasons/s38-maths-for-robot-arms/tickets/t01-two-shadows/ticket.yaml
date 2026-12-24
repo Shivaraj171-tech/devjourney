@@ -1,0 +1,10 @@
+id: s38-t01
+title: "The elbow is in the wrong place"
+type: bug
+level: intern
+track: robotics
+concepts: [functions, sin-and-cos]
+new_concept: sin-and-cos
+estimated_minutes: 15
+tests_visible: true
+files_editable: [basics/shadows.py]

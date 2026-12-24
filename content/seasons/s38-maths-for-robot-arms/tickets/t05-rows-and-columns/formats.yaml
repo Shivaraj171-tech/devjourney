@@ -1,0 +1,21 @@
+predict:
+- code: |
+    M = [[1, 0], [5, 1]]
+    x, y = 2, 3
+    print(M[0][0] * x + M[0][1] * y)
+    print(M[1][0] * x + M[1][1] * y)
+  question: What does this print?
+  answer: |-
+    2
+    13
+  choices:
+  - |-
+    2
+    13
+  - |-
+    17
+    3
+  - |-
+    7
+    3
+  explain: Row 0 keeps x = 2. Row 1 gives 5 × 2 + 3 = 13.
