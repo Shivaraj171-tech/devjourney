@@ -102,7 +102,7 @@ test.describe("slow network", () => {
     const progress = page.getByTestId("python-progress");
     await expect(progress).toBeVisible();
     await expect(progress.getByRole("progressbar", { name: "Loading Python" })).toBeVisible();
-    await expect(progress).toContainText(/Getting Python ready|Downloading Python/);
+    await expect(progress).toContainText(/Getting Python ready|Loading Python/);
     await expect(page.getByTestId("python-loading")).toContainText("You can read the brief meanwhile");
     await waitForPython(page);
     await expect(progress).toHaveCount(0);

@@ -21,6 +21,7 @@ import type { SkillsAttempt, SkillsCheckProgress, SkillsCheckResult } from "../g
 import { mergeWarmupHistory, type WarmupAttempt } from "../game/warmups";
 import { appendRun, cleanRunLog, runEntry, type RunLike, type RunLogEntry } from "../game/runLog";
 import type { Track } from "../game/tracks";
+import { clearExtras, readExtras, replaceExtras, type Extras } from "./extras";
 import {
   createDebouncer,
   openSave,
@@ -386,14 +387,37 @@ export const actions = {
   setName(name: string) {
     update((p) => ({ ...p, playerName: name.trim().slice(0, 24) || "You" }));
   },
+  /** Start over: the progress record and everything saved beside it (lib/progress/extras.ts). */
   resetAll() {
     update(() => fresh());
+    try {
+      clearExtras(window.localStorage);
+    } catch {
+      // Storage is blocked: nothing was saved there.
+    }
   },
   /** Replace everything with restored progress (validated first by lib/progress/backup.ts). */
   replaceAll(next: Progress) {
     update(() => migrate({ ...fresh(), ...next }));
   },
+  /** Restore the work saved beside the progress record. False when it didn't fit (what was there is kept). */
+  replaceExtras(next: Extras): boolean {
+    try {
+      return replaceExtras(window.localStorage, next);
+    } catch {
+      return false;
+    }
+  },
 };
+
+/** Lessons, exam work and flashcards, for a backup. */
+export function currentExtras(): Extras {
+  try {
+    return readExtras(window.localStorage);
+  } catch {
+    return {};
+  }
+}
 
 // ---------- review & incident tickets ----------
 

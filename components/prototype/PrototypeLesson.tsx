@@ -14,6 +14,7 @@ import LineMathExplainer from "@/components/prototype/LineMathExplainer";
 import LabViewer from "@/components/LabViewer";
 import Markdown from "@/components/Markdown";
 import TestResults from "@/components/TestResults";
+import { onRadioGroupKeyDown, radioTabIndex } from "@/components/radioGroup";
 import { listChecks } from "@/lib/content/checks";
 import { parseNumber } from "@/lib/game/walkthrough";
 import { fk, rad, type V2 } from "@/lib/lab/arm2r";
@@ -21,9 +22,12 @@ import type { Explore2RItem } from "@/lib/lab/viz";
 import type { ProtoLesson } from "@/lib/prototype/load";
 import {
   addEvent,
+  codeKey,
   defaultDials,
   encodeSession,
   newSession,
+  parseSavedCode,
+  parseSession,
   pickOrder,
   recallDueAt,
   recallOpen,
@@ -83,10 +87,21 @@ function saveGroup(g: Group) {
 
 function readSaved(lessonId: string): ProtoSession | null {
   try {
-    const s = JSON.parse(localStorage.getItem(storageKey(lessonId)) ?? "null") as ProtoSession | null;
-    return s && s.v === 1 && s.lesson === lessonId ? s : null;
+    const s = parseSession(localStorage.getItem(storageKey(lessonId)));
+    return s?.lesson === lessonId ? s : null;
   } catch {
-    return null;
+    return null; // storage is blocked
+  }
+}
+
+/** The learner's code for each task size: what they last typed here, else the starter. */
+function readCode(lesson: ProtoLesson): CodeState {
+  const { tasks, file } = lesson.code;
+  const starter: CodeState = { change: tasks.change.starter[file], fix: tasks.fix.starter[file], write: tasks.write.starter[file] };
+  try {
+    return { ...starter, ...parseSavedCode(localStorage.getItem(codeKey(lesson.id))) };
+  } catch {
+    return starter;
   }
 }
 
@@ -106,8 +121,15 @@ function Lesson({ lesson, nextLesson }: { lesson: ProtoLesson; nextLesson: NextL
 
   const save = useCallback((s: ProtoSession | null) => {
     setSession(s);
-    if (s) localStorage.setItem(storageKey(lesson.id), JSON.stringify(s));
-    else localStorage.removeItem(storageKey(lesson.id));
+    try {
+      if (s) localStorage.setItem(storageKey(lesson.id), JSON.stringify(s));
+      else {
+        localStorage.removeItem(storageKey(lesson.id));
+        localStorage.removeItem(codeKey(lesson.id));
+      }
+    } catch {
+      /* storage is blocked or full: the lesson still works, it just won't remember */
+    }
   }, [lesson.id]);
 
   if (!session) {
@@ -223,11 +245,17 @@ function Steps({
   const idx = order.indexOf(step);
   const next = order[idx + 1];
   // The editor text lives here, not in the Code step, so peeking at Explain and coming back keeps it.
-  const [code, setCode] = useState<Record<Task, string>>(() => ({
-    change: lesson.code.tasks.change.starter[lesson.code.file],
-    fix: lesson.code.tasks.fix.starter[lesson.code.file],
-    write: lesson.code.tasks.write.starter[lesson.code.file],
-  }));
+  // It is saved in this browser too, so a reload keeps it. It is never part of the results code.
+  const [code, setCode] = useState<CodeState>(() => readCode(lesson));
+  const firstCode = useRef(code);
+  useEffect(() => {
+    if (code === firstCode.current) return; // nothing typed yet
+    try {
+      localStorage.setItem(codeKey(lesson.id), JSON.stringify(code));
+    } catch {
+      /* storage is blocked or full: the code stays in this tab only */
+    }
+  }, [code, lesson.id]);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6" data-testid="proto-lesson" data-order={session.order} data-step={step}>
@@ -243,9 +271,9 @@ function Steps({
                 onClick={() => open(s)}
                 aria-current={s === step ? "step" : undefined}
                 data-testid={`proto-tab-${s}`}
-                className={`w-full rounded-lg border px-2 py-1.5 text-left text-xs ${s === step ? "border-signal bg-signal/10 text-ink" : "border-rule text-slate-300 hover:border-slate-500"}`}
+                className={`h-full w-full rounded-lg border px-1.5 py-1.5 text-left text-xs sm:px-2 ${s === step ? "border-signal bg-signal/10 text-ink" : "border-rule text-slate-300 hover:border-slate-500"}`}
               >
-                <span className="num text-slate-400">{i + 1}</span> <span className="font-semibold">{STEP_LABEL[s]}</span>
+                <span className="num block text-slate-400 sm:inline">{i + 1}</span> <span className="font-semibold">{STEP_LABEL[s]}</span>
                 <span className="hidden text-slate-400 sm:block">{STEP_HINT[s]}</span>
               </button>
             </li>
@@ -398,13 +426,14 @@ function Explain({ lesson, session, log }: StepProps) {
     <div>
       <fieldset>
         <legend className="text-sm text-slate-300">How deep do you want to go? Change it any time.</legend>
-        <div className="mt-2 flex flex-wrap gap-2" role="radiogroup">
-          {DEPTHS.map((d) => (
+        <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="How deep the explanation goes" onKeyDown={onRadioGroupKeyDown}>
+          {DEPTHS.map((d, i) => (
             <button
               key={d.id}
               type="button"
               role="radio"
               aria-checked={depth === d.id}
+              tabIndex={radioTabIndex(i, DEPTHS.findIndex((x) => x.id === depth))}
               data-testid={`proto-depth-${d.id}`}
               onClick={() => {
                 setDepth(d.id);
@@ -458,7 +487,6 @@ type CodeState = Record<Task, string>;
 function Code({ lesson, session, log, code, setCode }: StepProps & { code: CodeState; setCode: React.Dispatch<React.SetStateAction<CodeState>> }) {
   const lastTask = [...session.events].reverse().find((e): e is Extract<ProtoEvent, { k: "task" }> => e.k === "task");
   const [task, setTask] = useState<Task>(lastTask?.task ?? defaultDials(session.group).task);
-  // Code is kept in this tab only (held by Steps): never stored, never in the results code.
   const total = listChecks(lesson.tests).length;
 
   const runnerRef = useRef<PythonRunner | null>(null);
@@ -474,6 +502,14 @@ function Code({ lesson, session, log, code, setCode }: StepProps & { code: CodeS
     );
     return () => runner.dispose();
   }, []);
+  const loadPython = useCallback(() => {
+    setPython("loading");
+    setProgress(null);
+    runnerRef.current?.warmUp().then(
+      () => setPython("ready"),
+      () => setPython("failed"),
+    );
+  }, []);
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<RunResult | null>(null);
 
@@ -486,29 +522,26 @@ function Code({ lesson, session, log, code, setCode }: StepProps & { code: CodeS
     setResult(res);
     setRunning(false);
     if (res.error) {
-      setPython("loading");
-      runner.warmUp().then(
-        () => setPython("ready"),
-        () => setPython("failed"),
-      );
+      loadPython();
       return;
     }
     log({ k: "run", passed: res.results.filter((r) => r.status === "pass").length, total });
     if (res.passed) log({ k: "solved", task });
-  }, [running, lesson, task, code, log, total]);
+  }, [running, lesson, task, code, log, total, loadPython]);
 
   const view = loadingView(progress);
   return (
     <div>
       <fieldset>
         <legend className="text-sm text-slate-300">How big a job do you want? Change it any time.</legend>
-        <div className="mt-2 flex flex-wrap gap-2" role="radiogroup">
-          {TASKS.map((t) => (
+        <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="How big the job is" onKeyDown={onRadioGroupKeyDown}>
+          {TASKS.map((t, i) => (
             <button
               key={t}
               type="button"
               role="radio"
               aria-checked={task === t}
+              tabIndex={radioTabIndex(i, TASKS.indexOf(task))}
               data-testid={`proto-task-${t}`}
               onClick={() => {
                 if (t === task) return;
@@ -551,7 +584,14 @@ function Code({ lesson, session, log, code, setCode }: StepProps & { code: CodeS
             {view.label}… {view.percent}%
           </span>
         )}
-        {python === "failed" && <span className="text-xs text-fail">Python could not load. Reload the page to try again.</span>}
+        {python === "failed" && (
+          <span className="text-sm text-fail" role="alert">
+            Python did not finish downloading.{" "}
+            <button type="button" className="font-semibold text-ink underline underline-offset-4" onClick={loadPython} data-testid="proto-python-retry">
+              Try again
+            </button>
+          </span>
+        )}
       </div>
       <div className="mt-4" data-testid="proto-results">
         <TestResults result={result} running={running} total={total} />

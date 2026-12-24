@@ -2,6 +2,7 @@
 **Ticket:** INC-310: Grabby-6 freezes mid-turn
 
 INC-310 P2. Third freeze today.
+Arm: the UR7e that replaced the Module 2 arm on this line. It kept the name Grabby-6.
 Grabby-6 turning a box on the packing table, wrist tilting. Froze with the box half turned.
 Singularity monitor: "near singularity, motion FROZEN".
 Ops jogged the arm out by hand each time.

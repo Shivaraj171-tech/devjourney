@@ -19,47 +19,7 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    env:
-      NEXT_TELEMETRY_DISABLED: 1
-      # The numpy wheel must download (and match pyodide-lock.json's sha256) in CI;
-      # offline local builds only skip it (scripts/fetch-pyodide-packages.mjs).
-      PYODIDE_PACKAGES_REQUIRED: 1
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Python tools (pyyaml, in a venv put first on PATH)
-        run: |
-          python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install -r requirements-dev.txt
-          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
-      - name: Validate content
-        run: python3 scripts/validate_content.py
-      - name: Python tests (runner, tracer, validator)
-        run: python3 -m unittest discover -s scripts/tests
-      - name: Unit tests
-        run: npm run test:unit
-      - name: Type check
-        # tsc needs the generated route types (PageProps, LayoutProps).
-        run: |
-          npx next typegen
-          npx tsc --noEmit
-      - name: Lint
-        run: npx eslint .
-      - name: Build for the e2e tests (served at /, no base path)
-        run: npm run build
-      - name: Install Chromium for Playwright
-        run: npx playwright install --with-deps chromium
-      - name: End-to-end tests (Playwright, Chromium)
-        # Serves the out/ just built; e2e/global-setup.ts refuses a stale one.
-        run: npm run e2e
-        env:
-          E2E_SKIP_BUILD: 1
+    uses: ./.github/workflows/test.yml
 
   build:
     needs: test

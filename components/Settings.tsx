@@ -17,7 +17,7 @@ import {
   type ImportOk,
 } from "@/lib/progress/backup";
 import { downloadText, markBackedUp, readBackupMeta } from "@/lib/progress/backupMeta";
-import { actions, deleteUnreadableCopy, totalXp, unreadableCopy, useProgress, type Progress } from "@/lib/progress/store";
+import { actions, currentExtras, deleteUnreadableCopy, totalXp, unreadableCopy, useProgress, type Progress } from "@/lib/progress/store";
 import { unreadableFileName, type UnreadableCopy } from "@/lib/progress/persist";
 import { buildReport, encodeReport, NAME_MAX } from "@/lib/teacher/report";
 import { useIsClient } from "@/lib/useIsClient";
@@ -180,7 +180,7 @@ function BackupSection({ progress }: { progress: Progress }) {
   return (
     <Section id="backup-title" title="Back up your progress" testId="backup-section">
       <p className="mt-1 max-w-[52ch] text-sm text-slate-300">
-        Download a file, or copy a backup code and keep it in your notes or email. Either one brings everything back on any browser.
+        Download a file, or copy a backup code and keep it in your notes or email. Either one brings everything back on any browser: tickets, lessons, exam work and flashcards.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button
@@ -189,7 +189,7 @@ function BackupSection({ progress }: { progress: Progress }) {
           className={BTN_PRIMARY}
           onClick={() => {
             const now = new Date();
-            downloadText(backupFileName(now), backupFileJson(progress, now), "application/json");
+            downloadText(backupFileName(now), backupFileJson(progress, now, currentExtras()), "application/json");
             backedUp();
           }}
         >
@@ -200,7 +200,7 @@ function BackupSection({ progress }: { progress: Progress }) {
           data-testid="backup-show-code"
           className={BTN_SECONDARY}
           onClick={async () => {
-            setCode(await encodeBackupCode(progress, new Date()));
+            setCode(await encodeBackupCode(progress, new Date(), { extras: currentExtras() }));
             requestAnimationFrame(() => area.current?.focus());
           }}
         >
@@ -374,7 +374,12 @@ function RestoreSection({ current }: { current: string }) {
           onConfirm={() => {
             actions.replaceAll(preview.progress);
             const who = preview.progress.playerName === "You" ? "" : `, ${preview.progress.playerName}`;
-            setDone(`Progress restored. Welcome back${who}!`);
+            const extrasKept = !preview.extras || actions.replaceExtras(preview.extras);
+            setDone(
+              extrasKept
+                ? `Progress restored. Welcome back${who}!`
+                : "Your tickets are restored, but this browser had no room for the lesson and exam work in the backup, so that part was left as it was.",
+            );
             setPreview(null);
             setText("");
             if (fileRef.current) fileRef.current.value = "";
@@ -541,7 +546,7 @@ function ResetSection() {
   return (
     <Section id="reset-title" title="Reset progress" testId="reset-section">
       <p className="mt-1 max-w-[52ch] text-sm text-slate-300">
-        Start over from day one in this browser. Everything (tickets, XP, streak, skills check) is deleted. Back up first if you might want it back.
+        Start over from day one in this browser. Everything (tickets, XP, streak, lessons, exam work, flashcards) is deleted. Back up first if you might want it back.
       </p>
       <form
         className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end"

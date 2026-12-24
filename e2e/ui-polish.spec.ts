@@ -120,7 +120,7 @@ test.describe("slow network", () => {
     const run = page.getByTestId("run-tests");
     await expect(run).toHaveAttribute("aria-disabled", "true");
     await expect(run).not.toHaveAttribute("disabled", /.*/);
-    await expect(run).toHaveText(/Getting Python ready|Downloading Python|Starting Python|Loading the checks/);
+    await expect(run).toHaveText(/Getting Python ready|Loading Python|Starting Python|Loading the checks/);
     await expect(run).toHaveAccessibleDescription(/Python is still loading/);
     await run.focus();
     await expect(run).toBeFocused();

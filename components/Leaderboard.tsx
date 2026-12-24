@@ -11,7 +11,8 @@ import NameTag from "./icons/NameTag";
 export default function Leaderboard() {
   const progress = useProgress();
   const xp = totalXp(progress);
-  const board = useIsClient() ? leaderboard({ name: progress.playerName, xp }, progress.activeDays.length) : [];
+  const isClient = useIsClient();
+  const board = isClient ? leaderboard({ name: progress.playerName, xp }, progress.activeDays.length) : [];
 
   const myIndex = board.findIndex((b) => b.isYou);
   const above = myIndex > 0 ? board[myIndex - 1] : null;
@@ -53,13 +54,14 @@ export default function Leaderboard() {
           );
         })}
       </ol>
-      <div className="mt-6">
+      {/* Drawn with the board, not before it: otherwise the board pushes it down the page. */}
+      {isClient && <div className="mt-6">
         <HumanInTheLoop score={hitlScore(Object.values(progress.tickets))} />
         <p className="mt-2 text-sm text-slate-300">
           Byte has plenty of XP, but it can&apos;t check its own work. XP says how much you&apos;ve shipped; this score says how
           well you catch an AI&apos;s mistakes.
         </p>
-      </div>
+      </div>}
     </div>
   );
 }

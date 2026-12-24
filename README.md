@@ -235,7 +235,9 @@ That serves `out/` at http://localhost:3000.
 | `npm run e2e` | Playwright end-to-end: plays every ticket of every season in a real browser (Python in Pyodide) |
 | `npm run lint` | ESLint |
 
-The deploy workflow (`.github/workflows/deploy.yml`) runs all of these (plus `npx tsc --noEmit` after `npx next typegen`) in a `test` job on every push to main; the site is built and published only if it passes. The e2e suite refuses to run against an `out/` older than any source or content file, or a server on the port that serves a different `out/` (`e2e/global-setup.ts`): run `npm run build` first, or set `E2E_ALLOW_STALE_OUT=1` to run anyway.
+`.github/workflows/test.yml` runs all of these (plus `npx tsc --noEmit` after `npx next typegen`) on every pull request, and the deploy workflow (`.github/workflows/deploy.yml`) runs it again on every push to main; the site is built and published only if it passes. The e2e suite refuses to run against an `out/` older than any source or content file, or a server on the port that serves a different `out/` (`e2e/global-setup.ts`): run `npm run build` first, or set `E2E_ALLOW_STALE_OUT=1` to run anyway.
+
+Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## How it works
 

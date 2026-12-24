@@ -66,6 +66,10 @@ export class PythonRunner {
       this.ready === ready ? this.start() : new Promise<void>(() => {}),
     );
     this.ready = ready;
+    // A failed load is forgotten, so the next warmUp() tries again from the start.
+    ready.catch(() => {
+      if (this.ready === ready) this.reset();
+    });
     return ready;
   }
 
@@ -139,7 +143,6 @@ export class PythonRunner {
     try {
       await this.warmUp();
     } catch (err) {
-      this.reset();
       return { error: String(err) };
     }
     const id = this.nextId++;

@@ -109,15 +109,15 @@ steps:
     builds_on:
       - step: cost
     body: |
-      No exact solution exists. DLS converges to a pose that balances the remaining error against the damping: stretched out, pointing at the box, a little short of the best possible miss. Plain Newton keeps trying to do the impossible and oscillates.
+      No exact solution exists. With enough damping, DLS settles stretched out, pointing at the box, at the closest point the arm can reach. Damping shortens the steps, it doesn't move the finish line. Plain Newton keeps trying to do the impossible and oscillates.
     check:
       prompt: "The box is out of reach. What does DLS do?"
       choices:
-        - "Settles stretched out, pointing at the box, a little short"
+        - "Settles stretched out, pointing at the box, as close as the arm can get"
         - "Oscillates forever"
         - "Raises an error"
       answer: 0
-      explain: "It balances the miss against the damping; plain Newton is the one that oscillates."
+      explain: "The steps shrink to nothing at the closest point; plain Newton is the one that oscillates."
 
   - id: placement
     title: "λ squared, in the right place"

@@ -109,15 +109,15 @@ steps:
     body: |
       Two shoulder choices × two elbows from the position step, × two wrists from the orientation step: up to 8 solutions for one pose, like the UR7e.
 
-      The UR7e's wrist is NOT spherical: its axes are offset by d4, d5, d6. Its closed form exists but is messier; ticket 6 solves it numerically instead.
+      The UR7e's wrist is NOT spherical: d5, about 10 cm, keeps its three axes from sharing one point. Its closed form exists but is messier; ticket 6 solves it numerically instead.
     check:
       prompt: "Does this wrist-centre split work directly on the UR7e?"
       choices:
-        - "No: its wrist axes are offset by d4, d5, d6, so it isn't spherical"
+        - "No: d5 keeps its three wrist axes from sharing one point, so it isn't spherical"
         - "Yes, the UR7e has a spherical wrist"
         - "Yes, but only at home"
       answer: 0
-      explain: "Offset axes don't meet in one point; ticket 6 solves the UR7e numerically."
+      explain: "The three axes would have to meet in one point; ticket 6 solves the UR7e numerically."
 
   - id: test
     title: "Test with a tilted target"

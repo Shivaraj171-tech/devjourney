@@ -1,12 +1,11 @@
 "use client";
 // Reads, in the browser, how far this learner is in each Level 1 lesson (their saved sessions).
 import { useSyncExternalStore } from "react";
-import { lessonStatus, storageKey, type LessonStatus, type ProtoSession } from "@/lib/prototype/session";
+import { lessonStatus, parseSession, storageKey, type LessonStatus } from "@/lib/prototype/session";
 
 function read(id: string): LessonStatus {
   try {
-    const s = JSON.parse(localStorage.getItem(storageKey(id)) ?? "null") as ProtoSession | null;
-    return lessonStatus(s && s.v === 1 ? s : null);
+    return lessonStatus(parseSession(localStorage.getItem(storageKey(id))));
   } catch {
     return "new";
   }

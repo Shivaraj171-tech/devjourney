@@ -30,7 +30,7 @@ The biggest possible step multiplier is 1/(2λ), at σ = λ: the explosion is ca
 
 Step 4: choosing λ. Too small: little protection. Too large: slow convergence everywhere (every step is shortened). Values like 0.01-0.1 for an arm of about a metre are common; adaptive schemes (Levenberg-Marquardt) shrink λ when steps work and grow it when they don't.
 
-Step 5: out of reach. No exact solution exists; DLS converges to a pose that balances the remaining error against the damping: stretched out, pointing at the box, a little short of the best possible miss. Plain Newton keeps trying to do the impossible and oscillates.
+Step 5: out of reach. No exact solution exists; with enough damping, DLS settles stretched out, pointing at the box, at the closest point the arm can reach. Damping shortens the steps, it doesn't move the finish line: the steps only stop when Jᵀ e = 0, when no small joint move brings the gripper closer. With too little damping it can still overshoot and jitter. Plain Newton keeps trying to do the impossible and oscillates.
 
 **One easy direction, one almost gone**
 

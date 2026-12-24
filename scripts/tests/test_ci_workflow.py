@@ -1,4 +1,4 @@
-"""The deploy workflow must run every check before it publishes anything.
+"""The deploy workflow must run every check before it publishes anything, and pull requests run the same checks.
 
 Run from the repo root:
     python3 -m unittest discover -s scripts/tests -v
@@ -9,7 +9,7 @@ from pathlib import Path
 
 import yaml
 
-WORKFLOW = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "deploy.yml"
+WORKFLOWS = Path(__file__).resolve().parents[2] / ".github" / "workflows"
 
 
 def run_lines(job):
@@ -23,12 +23,21 @@ def run_lines(job):
 class DeployWorkflowTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.wf = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
-        cls.jobs = cls.wf["jobs"]
+        cls.wf = yaml.safe_load((WORKFLOWS / "deploy.yml").read_text(encoding="utf-8"))
+        cls.test_wf = yaml.safe_load((WORKFLOWS / "test.yml").read_text(encoding="utf-8"))
+        # deploy.yml's test job is the whole of test.yml.
+        cls.jobs = {**cls.wf["jobs"], "test": cls.test_wf["jobs"]["test"]}
 
     def test_deploy_waits_for_build_and_build_waits_for_tests(self):
         self.assertEqual(self.jobs["deploy"]["needs"], "build")
         self.assertEqual(self.jobs["build"]["needs"], "test")
+
+    def test_deploys_and_pull_requests_run_the_same_checks(self):
+        self.assertEqual(self.wf["jobs"]["test"], {"uses": "./.github/workflows/test.yml"})
+        on = self.test_wf[True]  # YAML 1.1 reads the key `on` as true
+        self.assertIn("pull_request", on)
+        self.assertIn("workflow_call", on)
+        self.assertEqual(self.test_wf["permissions"], {"contents": "read"})
 
     def test_the_test_job_runs_every_check(self):
         lines = run_lines(self.jobs["test"])
@@ -55,7 +64,7 @@ class DeployWorkflowTests(unittest.TestCase):
     def test_e2e_serves_the_out_it_just_built(self):
         e2e = next(s for s in self.jobs["test"]["steps"] if s.get("run") == "npm run e2e")
         self.assertEqual(str(e2e["env"]["E2E_SKIP_BUILD"]), "1")
-        self.assertNotIn("E2E_ALLOW_STALE_OUT", str(self.wf))
+        self.assertNotIn("E2E_ALLOW_STALE_OUT", str(self.wf) + str(self.test_wf))
 
     def test_ci_requires_the_self_hosted_pyodide_packages(self):
         self.assertEqual(str(self.jobs["test"]["env"]["PYODIDE_PACKAGES_REQUIRED"]), "1")

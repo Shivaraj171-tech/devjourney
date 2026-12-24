@@ -88,11 +88,11 @@ steps:
     builds_on:
       - step: clamp
     body: |
-      For a reachable target: the error goes under the tolerance (more iterations than plain Newton, because damping trades speed for safety). For an unreachable one: the error stops changing, at the best compromise the damping allows, and no joint ever jumped. Both are success. Thrashing is the failure.
+      For a reachable target: the error goes under the tolerance (more iterations than plain Newton, because damping trades speed for safety). For an unreachable one: the error stops changing, as close as the arm can get, and no joint ever jumped. Both are success. Thrashing is the failure.
     check:
       prompt: "The target is 1 cm out of reach. What counts as success?"
       choices:
-        - "The error settles at a best compromise, and no joint ever jumped"
+        - "The error settles at the closest the arm can get, and no joint ever jumped"
         - "The error reaches zero"
         - "The solver raises an error"
       answer: 0

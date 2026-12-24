@@ -14,6 +14,7 @@
 import type { Progress, TicketProgress } from "./store";
 import { base64urlToBytes, base64urlToText, crc32, deflate, inflate, isRecord, textToBase64url, bytesToBase64url } from "./codec.ts";
 import { isTrack } from "../game/tracks.ts";
+import { parseExtras, type Extras } from "./extras.ts";
 
 export const BACKUP_FORMAT = 1;
 export const BACKUP_PREFIX = `DJB${BACKUP_FORMAT}`;
@@ -28,9 +29,14 @@ export type BackupEnvelope = {
   /** Backup files only: CRC-32 of JSON.stringify(progress). */
   checksum?: string;
   progress: Progress;
+  /** Work saved outside the progress record (lib/progress/extras.ts). Older backups have none. */
+  extras?: Extras;
+  /** Backup files only: CRC-32 of JSON.stringify(extras). */
+  extrasChecksum?: string;
 };
 
-export type ImportOk = { ok: true; progress: Progress; exportedAt: string | null };
+/** `extras` is null when the backup was made before extras were included: a restore then leaves them alone. */
+export type ImportOk = { ok: true; progress: Progress; extras: Extras | null; exportedAt: string | null };
 export type ImportResult = ImportOk | { ok: false; error: string };
 
 const ERR = {
@@ -45,13 +51,17 @@ const ERR = {
 
 // ---------- export ----------
 
-export function makeEnvelope(progress: Progress, now: Date): BackupEnvelope {
-  return { app: APP, kind: KIND, format: BACKUP_FORMAT, exportedAt: now.toISOString(), progress };
+export function makeEnvelope(progress: Progress, now: Date, extras?: Extras): BackupEnvelope {
+  return { app: APP, kind: KIND, format: BACKUP_FORMAT, exportedAt: now.toISOString(), progress, ...(extras ? { extras } : {}) };
 }
 
 /** The downloadable backup file: readable JSON with a checksum of the progress. */
-export function backupFileJson(progress: Progress, now: Date): string {
-  const env: BackupEnvelope = { ...makeEnvelope(progress, now), checksum: crc32(JSON.stringify(progress)) };
+export function backupFileJson(progress: Progress, now: Date, extras?: Extras): string {
+  const env: BackupEnvelope = {
+    ...makeEnvelope(progress, now, extras),
+    checksum: crc32(JSON.stringify(progress)),
+    ...(extras ? { extrasChecksum: crc32(JSON.stringify(extras)) } : {}),
+  };
   return JSON.stringify(env, null, 2);
 }
 
@@ -60,8 +70,8 @@ export function backupFileName(now: Date): string {
 }
 
 /** The copyable backup code (compressed when the browser can). */
-export async function encodeBackupCode(progress: Progress, now: Date, opts: { compress?: boolean } = {}): Promise<string> {
-  const json = JSON.stringify(makeEnvelope(progress, now));
+export async function encodeBackupCode(progress: Progress, now: Date, opts: { compress?: boolean; extras?: Extras } = {}): Promise<string> {
+  const json = JSON.stringify(makeEnvelope(progress, now, opts.extras));
   const packed = opts.compress === false ? null : await deflate(json);
   const head = `${BACKUP_PREFIX}.${packed ? "z" : "j"}`;
   const body = packed ? bytesToBase64url(packed) : textToBase64url(json);
@@ -119,7 +129,7 @@ export async function readBackupText(text: string): Promise<ImportResult> {
   }
   if (isRecord(parsed) && parsed.kind === undefined && "tickets" in parsed) {
     const v = validateProgress(parsed);
-    return v.ok ? { ok: true, progress: v.progress, exportedAt: null } : v;
+    return v.ok ? { ok: true, progress: v.progress, extras: null, exportedAt: null } : v;
   }
   return readEnvelope(parsed);
 }
@@ -128,13 +138,16 @@ function readEnvelope(parsed: unknown): ImportResult {
   if (!isRecord(parsed) || parsed.app !== APP || parsed.kind !== KIND) return { ok: false, error: ERR.notOurs };
   if (typeof parsed.format !== "number" || parsed.format > BACKUP_FORMAT) return { ok: false, error: ERR.newer };
   if (parsed.format !== BACKUP_FORMAT) return { ok: false, error: ERR.notOurs };
-  if (parsed.checksum !== undefined && parsed.checksum !== crc32(JSON.stringify(parsed.progress))) {
+  const changed = (sum: unknown, value: unknown) => sum !== undefined && sum !== crc32(JSON.stringify(value) ?? "");
+  if (changed(parsed.checksum, parsed.progress) || changed(parsed.extrasChecksum, parsed.extras)) {
     return { ok: false, error: "This backup file was changed after it was saved (the checksum doesn't match), so it isn't safe to load." };
   }
   const v = validateProgress(parsed.progress);
   if (!v.ok) return v;
+  const extras = parsed.extras === undefined ? null : parseExtras(parsed.extras);
+  if (parsed.extras !== undefined && !extras) return { ok: false, error: "This backup's lesson and exam work isn't in a form this page can read." };
   const exportedAt = typeof parsed.exportedAt === "string" && !Number.isNaN(Date.parse(parsed.exportedAt)) ? parsed.exportedAt : null;
-  return { ok: true, progress: v.progress, exportedAt };
+  return { ok: true, progress: v.progress, extras, exportedAt };
 }
 
 // ---------- validation ----------

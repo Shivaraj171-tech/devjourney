@@ -203,7 +203,7 @@ function Question({ item, seed, picked, onPick }: { item: SkillsCheckItem; seed:
               {codeChoices ? (
                 <>
                   <span className="mb-1 block text-xs font-semibold text-slate-400">Answer {String.fromCharCode(65 + shown)}</span>
-                  <pre className="overflow-x-auto font-mono text-xs leading-relaxed whitespace-pre">{item.choices[ci]}</pre>
+                  <pre className="font-mono text-xs leading-relaxed break-words whitespace-pre-wrap">{item.choices[ci]}</pre>
                 </>
               ) : (
                 <code className="font-mono break-words">{item.choices[ci]}</code>

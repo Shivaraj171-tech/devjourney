@@ -24,7 +24,7 @@ m = max_i |dq_i|        if m > MAX_STEP:  dq ← dq · MAX_STEP / m
 
 Scaling (not clipping each joint separately) keeps the step pointing where the solver wanted to go.
 
-Step 4: what "success" means now. For a reachable target: the error goes under the tolerance (more iterations than plain Newton, because damping trades speed for safety). For an unreachable one: the error stops changing, at the best compromise the damping allows, and no joint ever jumped. Both are success. Thrashing is the failure.
+Step 4: what "success" means now. For a reachable target: the error goes under the tolerance (more iterations than plain Newton, because damping trades speed for safety). For an unreachable one: the error stops changing, as close as the arm can get, and no joint ever jumped. Both are success. Thrashing is the failure.
 
 Step 5: why plain Newton thrashes. Out of reach, Newton aims each step at a point that doesn't exist. Near the singularity its step along the stretched direction is ~1/σ: huge. It overshoots to a sharply bent elbow, the next step overshoots back, and every so often σ is tiny enough for a step of several radians: the log's joint 3 at -9.1 rad.
 

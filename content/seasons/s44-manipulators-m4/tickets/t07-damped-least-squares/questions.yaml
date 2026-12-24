@@ -14,13 +14,13 @@ questions:
       - "Because adding the identity to any matrix makes it invertible"
     answer: 0
     explain: "J Jᵀ has eigenvalues σ² ≥ 0; adding λ² I lifts every one of them by λ². (Adding I to just any matrix can still give a singular one: try -I.)"
-  - prompt: "The box is 5 cm out of reach. What does DLS converge to?"
+  - prompt: "The box is 5 cm out of reach. With enough damping, what does DLS converge to?"
     choices:
-      - "A stretched pose pointing at the box, a little short of the closest possible point"
+      - "A stretched pose pointing at the box, at the closest point the arm can reach"
       - "The exact box, slowly"
       - "Nothing: it oscillates like plain Newton"
     answer: 0
-    explain: "No exact solution exists; DLS settles where the remaining error balances the damping, close to the best possible miss."
+    explain: "No exact solution exists; DLS settles where Jᵀ e = 0: no small joint move brings the gripper closer. Damping changes how fast it gets there, not where it ends."
   - prompt: "What happens if λ is far too large (say 10 for a 1 m arm)?"
     choices:
       - "Every step is tiny: very slow convergence, even far from singularities"
