@@ -29,6 +29,8 @@ test("#orbit-team welcomes a new hire and points at the first ticket", async ({ 
 
 test("rooms merged or unlocked since the last visit get a one-time flourish", async ({ page }) => {
   await seedSolved(page, season1.slice(0, 3));
+  // The page records this visit once it has loaded: wait for that, or it can overwrite the value set below.
+  await page.waitForFunction((k) => window.localStorage.getItem(k) !== null, SEEN_KEY);
   // Pretend the last visit was before tickets 2 and 3 were merged.
   await page.evaluate(
     ({ key, seen }) => window.localStorage.setItem(key, JSON.stringify(seen)),
