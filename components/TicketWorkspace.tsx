@@ -304,7 +304,6 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
     return () => window.removeEventListener("keydown", onKey);
   }, [runTests, noRunner]);
 
-  const quizUnlocked = isRead || tp.solved;
   const hasQuiz = ticket.questions.length > 0;
   const checks = useMemo(() => listChecks(ticket.tests), [ticket.tests]);
 
@@ -318,10 +317,9 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
 
   // ----- left-pane tabs: only what's useful right now -----
   const tabs: TabItem<Tab>[] = [{ id: "ticket", label: "Ticket" }];
-  // The quiz is part of the "after merge" flow (read tickets: it *is* the task).
-  if (hasQuiz && quizUnlocked) tabs.push({ id: "quiz", label: tp.quizDone ? "Quiz, done" : "Quiz" });
-  // On review tickets the prompt card could hint at the bug, so it opens after the review.
-  if (ticket.byte?.prompt && !exam && !(review && !tp.solved)) tabs.push({ id: "byte", label: "Ask Byte" });
+  // The quiz is offered after the merge (read tickets: it *is* the task), but it is open from the start.
+  if (hasQuiz) tabs.push({ id: "quiz", label: tp.quizDone ? "Quiz, done" : "Quiz" });
+  if (ticket.byte?.prompt && !exam) tabs.push({ id: "byte", label: "Ask Byte" });
   const activeTab: Tab = tabs.some((t) => t.id === tab) ? tab : "ticket";
   const openQuiz = () => {
     setTab("quiz");
@@ -362,7 +360,7 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
       <>
         <p className="mt-1 text-slate-200">
           Solve the exam problem {isDesktop ? "on the right" : "in the Problem step"}, one step at a time: work each step out on paper, then type your result to
-          check it. The next step opens when this one is right.
+          check it. The next step unfolds when this one is right, and you can open any other step yourself.
         </p>
         <p className="mt-2 text-sm text-slate-300">No code to write. At the end you get the full worked answer and the Python that checks it.</p>
       </>
@@ -627,7 +625,7 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
               questions={ticket.questions}
               firstPicks={tp.quizFirstPick}
               done={tp.quizDone}
-              intro={isRead ? "Answer every question correctly to close this ticket." : "Lock in what you just fixed. Each answer right on the first try is +15 XP."}
+              intro={isRead ? "Answer every question correctly to close this ticket." : `${tp.solved ? "Lock in what you just fixed." : "You can take this now, but it is easier once you have done the ticket."} Each answer right on the first try is +15 XP.`}
               onAnswer={(i, c) => actions.answerQuestion(ticket.id, i, c, ticket.questions.length)}
               onComplete={(firstTry) => {
                 if (isRead) {
@@ -693,7 +691,7 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
                       }`}
                       title={canEdit ? "You can edit this file" : "Read-only"}
                     >
-                      <Icon name={canEdit ? "pencil" : "lock"} className="mr-1.5" />
+                      <Icon name={canEdit ? "pencil" : "book"} className="mr-1.5" />
                       {path}
                     </button>
                   );
@@ -709,7 +707,7 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
                       "Hide read-only files"
                     ) : (
                       <>
-                        <Icon name="lock" className="mr-1" />+{otherFiles.length} read-only file{otherFiles.length === 1 ? "" : "s"}
+                        <Icon name="book" className="mr-1" />+{otherFiles.length} read-only file{otherFiles.length === 1 ? "" : "s"}
                       </>
                     )}
                   </button>
@@ -846,7 +844,7 @@ export default function TicketWorkspace({ ticket, prevTicketId, prevTicket = nul
           variant={ticket.type}
           walkthrough={!!walk}
           ticket={{ number: ticket.number, title: ticket.title }}
-          hasQuiz={hasQuiz && !isRead}
+          hasQuiz={hasQuiz && !isRead && !tp.quizDone}
           nextTicket={nextTicket}
           reveal={bounty ? <BountyReveal bounty={bounty} solved compact /> : undefined}
           onQuiz={() => {
@@ -1157,7 +1155,7 @@ function Lesson({ ticket, concept, newConcept, deep, defaultOpen = false }: { ti
         <div id="ticket-lesson" className="space-y-3 border-t border-rule px-3 pt-2 pb-3">
           <p className="text-xs text-slate-300">
             {ticket.steppedLesson
-              ? "New concept for this ticket, one step at a time: each step ends with a quick check, and the next one opens when you get it right. Free, no XP cost."
+              ? "New concept for this ticket, one step at a time: each step ends with a quick check, and the next one unfolds when you get it right. You can open any step yourself. Free, no XP cost."
               : deep
                 ? "New concept for this ticket: intuition first, then the maths step by step, a worked example, and what to watch out for. Free to read, no XP cost."
                 : "New concept for this ticket. Free to read, no XP cost."}

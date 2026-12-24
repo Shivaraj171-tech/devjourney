@@ -70,9 +70,7 @@ export default function DailyWarmup({ warmups, progress, solvedTicketIds, ticket
           {items.length > 1 ? `${items.length} quick questions` : "2 minutes"}. Keeps your streak going, +{WARMUP_XP} XP each if right first try.
         </span>
       </div>
-      {items.length === 0 ? (
-        <p className="mt-2 text-sm text-slate-400">Daily warm-ups start after your first merged ticket.</p>
-      ) : showDone ? (
+      {showDone ? (
         <WarmupDone session={session} history={warmupHistory(progress)} />
       ) : current ? (
         <>

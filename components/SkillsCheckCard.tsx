@@ -26,7 +26,7 @@ export default function SkillsCheckCard({ skillsCheck, finalUnlocked, certificat
         </h2>
         <p className="mt-0.5 text-sm text-slate-300">
           {state === "offer-baseline" && "Optional: 12 quick questions (about 6 minutes) to see where you're starting from. You'll retake it before the final exam."}
-          {state === "baseline-done" && "Your starting point is saved. You'll take the same check again before the final exam."}
+          {state === "baseline-done" && "Your starting point is saved. Take the same check again any time; just before the final exam shows how far you've come."}
           {state === "offer-final" && "The final exam is open. Take the final skills check and see how far you've come."}
           {state === "done" && (certificateReady ? "Final exam passed. Your certificate is ready." : "Finish the final exam's tickets to earn your certificate.")}
         </p>

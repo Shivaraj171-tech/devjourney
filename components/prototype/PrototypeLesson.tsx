@@ -290,17 +290,12 @@ function Steps({
         {step === "recall" && <Recall lesson={lesson} session={session} log={log} tester={tester} />}
       </section>
 
-      {next && (next !== "recall" || (step === "code" && session.solvedAt !== null)) && (
+      {next && (
         <div className="mt-6">
           <button type="button" className={btnMain} onClick={() => open(next)} data-testid="proto-next">
             Next: {STEP_LABEL[next]}
           </button>
         </div>
-      )}
-      {step === "code" && (
-        <p className="mt-6 text-sm text-slate-300">
-          {session.solvedAt ? "" : "The last step, Recall, opens once every check is green."}
-        </p>
       )}
       {step === "code" && session.solvedAt !== null && !session.events.some((e) => e.k === "solved" && e.task !== "change") && (
         <p className="mt-3 text-sm text-slate-300" data-testid="proto-go-further">
@@ -613,8 +608,7 @@ function Code({ lesson, session, log, code, setCode }: StepProps & { code: CodeS
   );
 }
 
-// For now every learner can take Recall right after Code, so the whole lesson can be seen in one
-// sitting. Set to false to bring back the two-day wait (spaced recall, the point of the step).
+// Recall is open from the start, like everything else. Set to false to bring back the wait: Code first, then two days (spaced recall).
 const RECALL_OPEN_NOW = true;
 
 function Recall({ lesson, session, log, tester }: StepProps & { tester: boolean }) {
@@ -623,8 +617,9 @@ function Recall({ lesson, session, log, tester }: StepProps & { tester: boolean 
   const answered = new Map<string, Extract<ProtoEvent, { k: "recall" }>>();
   for (const e of session.events) if (e.k === "recall" && !answered.has(e.id)) answered.set(e.id, e);
 
-  if (due === null) return <p className="text-slate-200">Recall opens once every check in the Code step is green.</p>;
-  if (!recallOpen(session, lesson.recall.delayDays, now, tester || RECALL_OPEN_NOW)) {
+  const open = tester || RECALL_OPEN_NOW;
+  if (due === null && !open) return <p className="text-slate-200">Recall opens once every check in the Code step is green.</p>;
+  if (due !== null && !recallOpen(session, lesson.recall.delayDays, now, open)) {
     return (
       <p className="text-slate-200" data-testid="proto-recall-wait">
         Recall opens on <strong>{new Date(due).toLocaleString(undefined, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}</strong>. Come
