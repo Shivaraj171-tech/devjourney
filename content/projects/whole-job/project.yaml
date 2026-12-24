@@ -4,7 +4,7 @@ title: "The whole job, from an empty file"
 goal: "Pick up a box and put it somewhere else, with code that is all yours."
 minutes: 90
 file: job.py
-needs: "All eight modules, or the projects before this one."
+needs: "Modules 1 to 8, or the projects before this one."
 story: >
   No starter code and no arm library this time. You plan every tick of a
   pick and place, seen from above, and `world.py` plays your plan and tells you what

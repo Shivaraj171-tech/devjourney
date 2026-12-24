@@ -1,0 +1,15 @@
+id: w067
+title: A spring at the joint
+concept: pd-gains
+after: s47-t01
+code: |
+  kp, kd = 50, 5
+  error, speed = 0.2, 1.0
+  print(kp * error - kd * speed)
+question: What does this print?
+choices:
+- '5.0'
+- '15.0'
+- '10.0'
+answer: 0
+explain: The spring pushes with 10 and the damper takes 5 away.

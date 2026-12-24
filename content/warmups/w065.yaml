@@ -1,0 +1,15 @@
+id: w065
+title: Holding a box out
+concept: gravity-torque
+after: s46-t01
+code: |
+  g = 10
+  mass, arm = 2.0, 0.5
+  print(mass * g * arm, mass * g * 0)
+question: What does this print?
+choices:
+- 20.0 0.0
+- 10.0 0.0
+- 10.0 20.0
+answer: 1
+explain: Torque is weight times the sideways distance. Straight above the shoulder that distance is 0.

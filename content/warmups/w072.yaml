@@ -1,0 +1,15 @@
+id: w072
+title: Which square first?
+concept: a-star
+after: s51-t05
+code: |
+  squares = {"P": (10, 5), "Q": (3, 9)}  # walked, guessed
+  total = lambda name: sum(squares[name])
+  print(min(squares, key=total))
+question: What does this print?
+choices:
+- P
+- '15'
+- Q
+answer: 2
+explain: 'A* takes the smallest sum of steps walked and steps guessed: 12 beats 15.'

@@ -1,0 +1,16 @@
+id: w059
+title: The hand of a straight arm
+concept: hand-derived-jacobian
+after: s43-t02
+code: |
+  L1, L2 = 0.5, 0.4
+  q1_speed, q2_speed = 1.0, 0.0
+  hand_speed = (L1 + L2) * q1_speed + L2 * q2_speed
+  print(round(hand_speed, 1))
+question: What does this print?
+choices:
+- '0.5'
+- '0.9'
+- '0.4'
+answer: 1
+explain: With the arm straight, the shoulder swings the whole 0.9 m.

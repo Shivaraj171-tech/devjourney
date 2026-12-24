@@ -102,6 +102,13 @@ export default function ArmsRoad({ stops, projects }: { stops: RoadStop[]; proje
           );
         })}
       </ol>
+      <p className="mt-6 max-w-prose text-slate-200">
+        At the end:{" "}
+        <Link href="/robot-arms/finish/" data-testid="road-finish" className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4">
+          the exam and your certificate
+        </Link>
+        .
+      </p>
     </>
   );
 }

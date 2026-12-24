@@ -1,0 +1,15 @@
+id: w057
+title: Angles add up
+concept: fk-composition
+after: s42-t02
+code: |
+  q1, q2, q3 = 30, 45, -15
+  angles = [q1, q1 + q2, q1 + q2 + q3]
+  print(angles)
+question: What does this print?
+choices:
+- '[30, 45, -15]'
+- '[30, 75, 90]'
+- '[30, 75, 60]'
+answer: 2
+explain: Each joint is measured from the link before it, so the direction of a link is the sum so far.

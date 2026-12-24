@@ -1,0 +1,21 @@
+id: w070
+title: Enough squeeze
+concept: squeeze-force
+after: s48-t02
+code: |
+  mass, g, mu = 1.0, 10, 0.5
+  for lift in (0, 5):
+      print(mass * (g + lift) / (2 * mu))
+question: What does this print?
+choices:
+- '10.0
+
+  15.0'
+- '10.0
+
+  10.0'
+- '5.0
+
+  7.5'
+answer: 0
+explain: A box that speeds up on the way up needs more squeeze than one that hangs still.

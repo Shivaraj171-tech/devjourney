@@ -1,5 +1,6 @@
 import SkillTree, { type Skill } from "@/components/SkillTree";
-import { storySeasons } from "@/lib/content/load";
+import { ROAD } from "@/lib/arms/road";
+import { sideFloorSeasons, storySeasons } from "@/lib/content/load";
 
 export const metadata = { title: "Skills · Orbit Orders HQ" };
 
@@ -16,5 +17,12 @@ export default function SkillsPage() {
       lesson: t.concept,
     })),
   );
-  return <SkillTree skills={skills} />;
+  // The robot arms road, floor by floor. The lessons are long, so these link to the ticket only.
+  const byId = new Map(sideFloorSeasons().map((s) => [s.id, s]));
+  const arms: Skill[] = ROAD.flatMap((stop) =>
+    stop.floor && stop.id !== "exam"
+      ? (byId.get(stop.floor)?.tickets ?? []).map((t) => ({ ticketId: t.id, ticketTitle: t.title, seasonTitle: stop.subject, concept: t.newConcept, track: t.track, lesson: null }))
+      : [],
+  );
+  return <SkillTree skills={skills} arms={arms} />;
 }

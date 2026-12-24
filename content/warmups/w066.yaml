@@ -1,0 +1,17 @@
+id: w066
+title: Twice as far out
+concept: dynamics-module
+after: s46-t10
+code: |
+  mass = 1.0
+  def inertia(r):
+      return mass * r**2
+
+  print(inertia(1.0) / inertia(0.5))
+question: What does this print?
+choices:
+- '2.0'
+- '0.5'
+- '4.0'
+answer: 2
+explain: Inertia grows with the square of the distance.

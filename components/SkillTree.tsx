@@ -27,11 +27,33 @@ const TRACK_COLOR: Record<string, string> = {
   ai: "text-pink-300 bg-pink-500/10",
 };
 
-export default function SkillTree({ skills }: { skills: Skill[] }) {
+export default function SkillTree({ skills, arms }: { skills: Skill[]; arms: Skill[] }) {
+  const progress = useProgress();
+  const isClient = useIsClient();
+  const all = [...skills, ...arms];
+  const learned = isClient ? all.filter((s) => ticketProgress(progress, s.ticketId).solved).length : 0;
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-8">
+      <h1 className="text-3xl font-bold text-white">Skill tree</h1>
+      <p className="mt-2 text-slate-300">
+        Every ticket teaches exactly one new idea. Here&apos;s everything you&apos;ve learned so far ({learned}/{all.length}),
+        with the lessons to re-read whenever you like. Jump to <a href="#robot-arms" className="text-ink underline underline-offset-4">robot arms</a>.
+      </p>
+      <Groups skills={skills} name={(title, floor) => `Floor ${floor}: ${title}`} id="floor" testId="skill-tree" />
+      <h2 id="robot-arms" className="mt-12 scroll-mt-20 text-2xl font-bold text-white">
+        Robot arms and their maths
+      </h2>
+      <Groups skills={arms} name={(title) => title} id="arms" level={3} testId="skill-tree-arms" />
+    </div>
+  );
+}
+
+/** One list per floor, numbered across all of them. */
+function Groups({ skills, name, id, level = 2, testId }: { skills: Skill[]; name: (title: string, floor: number) => string; id: string; level?: 2 | 3; testId: string }) {
   const progress = useProgress();
   const isClient = useIsClient();
   const [open, setOpen] = useState<string | null>(null);
-  const learned = isClient ? skills.filter((s) => ticketProgress(progress, s.ticketId).solved).length : 0;
+  const H = level === 2 ? "h2" : "h3";
   // Grouped by floor (season), numbered across the whole roadmap.
   const groups: { title: string; items: { skill: Skill; n: number }[] }[] = [];
   skills.forEach((skill, i) => {
@@ -41,21 +63,15 @@ export default function SkillTree({ skills }: { skills: Skill[] }) {
   });
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="text-3xl font-bold text-white">Skill tree</h1>
-      <p className="mt-2 text-slate-300">
-        Every ticket teaches exactly one new idea. Here&apos;s everything you&apos;ve learned so far ({learned}/{skills.length}),
-        with the lessons to re-read whenever you like.
-      </p>
-      <div className="mt-8 space-y-8" data-testid="skill-tree">
+      <div className="mt-8 space-y-8" data-testid={testId}>
         {groups.map((g, floor) => {
           const groupDone = isClient ? g.items.filter(({ skill }) => ticketProgress(progress, skill.ticketId).solved).length : 0;
           return (
-            <section key={g.title} aria-labelledby={`skills-floor-${floor + 1}`}>
-              <h2 id={`skills-floor-${floor + 1}`} className="mb-3 flex flex-wrap items-baseline gap-x-3 text-lg font-bold text-white">
-                Floor {floor + 1}: {g.title}
+            <section key={g.title} aria-labelledby={`skills-${id}-${floor + 1}`}>
+              <H id={`skills-${id}-${floor + 1}`} className="mb-3 flex flex-wrap items-baseline gap-x-3 text-lg font-bold text-white">
+                {name(g.title, floor + 1)}
                 <span className="text-sm font-normal text-slate-300">{groupDone}/{g.items.length} learned</span>
-              </h2>
+              </H>
               <ol className="relative space-y-3 border-l-2 border-slate-800 pl-6">
                 {g.items.map(({ skill: s, n }) => {
                   const done = isClient && ticketProgress(progress, s.ticketId).solved;
@@ -95,6 +111,5 @@ export default function SkillTree({ skills }: { skills: Skill[] }) {
           );
         })}
       </div>
-    </div>
   );
 }

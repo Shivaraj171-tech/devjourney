@@ -1,0 +1,21 @@
+id: w069
+title: Will it slip?
+concept: friction-cone
+after: s48-t01
+code: |
+  mu = 0.5
+  for push, drag in ((10, 4), (10, 6)):
+      print("holds" if drag <= mu * push else "slips")
+question: What does this print?
+choices:
+- 'slips
+
+  holds'
+- 'holds
+
+  holds'
+- 'holds
+
+  slips'
+answer: 2
+explain: Friction allows 0.5 x 10 = 5 newtons of drag.

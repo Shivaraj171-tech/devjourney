@@ -331,6 +331,11 @@ ALLOWED = {
 
 
 WARMUP_CONCEPTS = {
+    # Robot arms and their maths (seasons 38 to 51)
+    "sin-and-cos", "vectors", "dot-product", "rotation-matrices-3d", "rigid-body-motion", "fk-composition",
+    "hand-derived-jacobian", "velocity-kinematics-module", "analytic-ik", "inverse-kinematics-module",
+    "time-scaling", "trajectories-module", "gravity-torque", "dynamics-module", "pd-gains", "control-module",
+    "friction-cone", "squeeze-force", "collision-check", "a-star",
     "strings", "numbers", "conditionals", "loops", "lists", "dictionaries",
     "None", "functions", "mutable-shared-data", "reading-code",
     # Season 2

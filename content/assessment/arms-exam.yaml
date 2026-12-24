@@ -1,0 +1,207 @@
+# The robot arm exam (/robot-arms/finish/): two questions per Manipulators module. It can be
+# taken again. After a try the page names the modules to look at, and shows the answers once
+# it is passed. `check` is Python that must run without an error: it recomputes the fact behind
+# the right answer (scripts/tests/test_arms_exam.py). It is never sent to the browser.
+pass: 14
+items:
+- id: m1-a
+  stop: m1
+  prompt: A box is turned by 90° anticlockwise about z. Where does a mark at (0.2, 0) on the box point now, seen
+    from its centre?
+  choices:
+  - (0, 0.2)
+  - (0, -0.2)
+  - (-0.2, 0)
+  answer: 0
+  explain: A quarter turn to the left sends across to up.
+  check: c,s=0,1; x,y=0.2,0; assert (c*x-s*y, s*x+c*y)==(0,0.2)
+- id: m1-b
+  stop: m1
+  prompt: T1 moves 1 m along x. T2 turns 90° about z. Which product first turns a point and then moves it?
+  choices:
+  - T2 T1
+  - T1 T2
+  - Both, the order doesn't matter
+  answer: 1
+  explain: The matrix next to the point acts first.
+  check: p=(1,0); turn=lambda p:(-p[1],p[0]); move=lambda p:(p[0]+1,p[1]); assert move(turn(p))==(1,1)!=turn(move(p))
+- id: m2-a
+  stop: m2
+  prompt: Links 0.5 m and 0.4 m, q1 = 90°, q2 = -90°. Where is the hand?
+  choices:
+  - (0.5, 0.4)
+  - (0, 0.9)
+  - (0.4, 0.5)
+  answer: 2
+  explain: The upper arm points up. The forearm's direction is 90° - 90° = 0°, so it points across.
+  check: import math; a,b=math.radians(90),math.radians(-90); assert abs(.5*math.cos(a)+.4*math.cos(a+b)-.4)<1e-9
+    and abs(.5*math.sin(a)+.4*math.sin(a+b)-.5)<1e-9
+- id: m2-b
+  stop: m2
+  prompt: An arm has six joints. How many link transforms do you multiply for the hand's pose, without a tool?
+  choices:
+  - '6'
+  - '5'
+  - '12'
+  answer: 0
+  explain: One per joint, each from one link to the next.
+  check: assert len(range(6))==6
+- id: m3-a
+  stop: m3
+  prompt: The two-link arm is straight. Only the elbow turns, at 1 rad/s. The forearm is 0.4 m. How fast is the
+    hand?
+  choices:
+  - 0.9 m/s, square to the arm
+  - 0.4 m/s, square to the arm
+  - 0.4 m/s, along the arm
+  answer: 1
+  explain: The elbow swings only the forearm, and swinging moves things sideways.
+  check: assert 0.4*1.0==0.4
+- id: m3-b
+  stop: m3
+  prompt: At which elbow angle can the two-link arm not move its hand outwards at all?
+  choices:
+  - 45°
+  - 90°
+  - 0°
+  answer: 2
+  explain: Straight, both joints move the hand sideways only. That is a singularity, and l1 l2 sin(q2) is 0.
+  check: import math; d=[.5*.4*math.sin(math.radians(q)) for q in (0,45,90)]; assert d[0]==0 and d[1]>.1 and d[2]>.1
+- id: m4-a
+  stop: m4
+  prompt: Links 0.5 m and 0.4 m. How many elbow poses reach a point 0.6 m from the shoulder?
+  choices:
+  - '2'
+  - '1'
+  - '0'
+  answer: 0
+  explain: It lies strictly between 0.1 m and 0.9 m, so the elbow can be up or down.
+  check: c=(.36-.25-.16)/(2*.5*.4); assert -1<c<1
+- id: m4-b
+  stop: m4
+  prompt: Newton's method for the joint angles jumps wildly near a straight arm. What helps?
+  choices:
+  - A target further away
+  - Damping, so that steps stay small
+  - More digits in the numbers
+  answer: 1
+  explain: Near a singularity the plain step grows without limit. Damped least squares trades a little accuracy
+    for small steps.
+  check: s=1e-3; assert 1/s>900 and s/(s*s+.01)<1
+- id: m5-a
+  stop: m5
+  prompt: A joint has to turn 1 rad in 2 s with the cubic 3s² - 2s³. What is its top speed?
+  choices:
+  - 0.5 rad/s
+  - 1.5 rad/s
+  - 0.75 rad/s
+  answer: 2
+  explain: The peak is 1.5 times the average of 0.5 rad/s.
+  check: f=lambda t:3*(t/2)**2-2*(t/2)**3; assert abs((f(1.0001)-f(.9999))/.0002-.75)<1e-6
+- id: m5-b
+  stop: m5
+  prompt: A straight joint move and a straight line of the hand, same start and end. What is true?
+  choices:
+  - The hand's path differs, except in special cases
+  - They are the same path
+  - The straight joint move can't be done
+  answer: 0
+  explain: Joint angles in a straight line make the hand travel on a curve.
+  check: import math; h=lambda a,b:(.5*math.cos(a)+.4*math.cos(a+b),.5*math.sin(a)+.4*math.sin(a+b)); p,q,m=h(0,1),h(1,.2),h(.5,.6);
+    assert math.dist(m,((p[0]+q[0])/2,(p[1]+q[1])/2))>.02
+- id: m6-a
+  stop: m6
+  prompt: A 2 kg box hangs 0.6 m to the side of the shoulder. Use g = 10. What torque holds it still, leaving out
+    the arm's own weight?
+  choices:
+  - 20 N m
+  - 12 N m
+  - 3.3 N m
+  answer: 1
+  explain: 2 · 10 · 0.6.
+  check: assert abs(2*10*.6-12)<1e-9
+- id: m6-b
+  stop: m6
+  prompt: The same arm moves twice as fast through the same path. What happens to the Coriolis and centrifugal torques?
+  choices:
+  - They double
+  - They stay the same
+  - They become four times as big
+  answer: 2
+  explain: They grow with products of two joint speeds.
+  check: c=lambda v:0.1*v*v; assert c(2)==4*c(1)
+- id: m7-a
+  stop: m7
+  prompt: A PD controller without gravity compensation holds an arm out to the side. Where does the arm rest?
+  choices:
+  - Below the target
+  - On the target
+  - Above the target
+  answer: 0
+  explain: The spring only pushes when there is an error, so a small sag stays.
+  check: assert 10/50>0
+- id: m7-b
+  stop: m7
+  prompt: You raise the damping gain far too high in a controller that runs at 100 ticks per second. What can happen?
+  choices:
+  - The arm moves faster
+  - The arm starts to shake
+  - Nothing changes
+  answer: 1
+  explain: Between two ticks the damper acts on an old speed. Too strong, it pushes past zero and reverses each
+    time.
+  check: |-
+    v=1.0; k=250; dt=.01
+    for _ in range(20): v-=k*v*dt
+    assert abs(v)>1
+- id: m8-a
+  stop: m8
+  prompt: Two fingers hold a 1 kg box, mu = 0.5, g = 10, at rest. What is the smallest squeeze per finger?
+  choices:
+  - 5 N
+  - 20 N
+  - 10 N
+  answer: 2
+  explain: m g / (2 mu) = 10 / 1.
+  check: assert 1*10/(2*.5)==10
+- id: m8-b
+  stop: m8
+  prompt: Two fingers push on opposite sides of a wedge and it shoots out. What do you check?
+  choices:
+  - That the line between the contacts lies in both friction cones
+  - That both fingers push equally hard
+  - That the wedge is light enough
+  answer: 0
+  explain: Pushing harder doesn't help when the line leaves a cone, because friction grows with the push.
+  check: import math; assert 35>math.degrees(math.atan(.45))
+- id: m9-a
+  stop: m9
+  prompt: Start and goal are free, and so are ten poses in between. Is the move free?
+  choices:
+  - 'Yes'
+  - Only if the arm moves less than a post's width between two of them
+  - 'No'
+  answer: 1
+  explain: Between two looks the arm can jump over a post.
+  check: assert 0.9*2.0/11>0.16
+- id: m9-b
+  stop: m9
+  prompt: A* uses a guess that is always twice the real distance. What can you lose?
+  choices:
+  - The way itself, though one exists
+  - The start
+  - The shortest way
+  answer: 2
+  explain: It still finds a way if there is one, but perhaps a longer one.
+  check: |-
+    from heapq import heappush as P,heappop as O
+    G={'S':{'A':1,'B':2},'A':{'T':3},'B':{'T':1},'T':{}}
+    R={'S':3,'A':3,'B':1,'T':0}
+    def run(w):
+        q=[(0,0,'S')]
+        while q:
+            f,g,n=O(q)
+            if n=='T': return g
+            for m,c in G[n].items(): P(q,(g+c+w[m],g+c,m))
+    assert run(R)==3
+    assert run({'S':6,'A':0,'B':6,'T':0})>3

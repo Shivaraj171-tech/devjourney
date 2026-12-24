@@ -1,0 +1,15 @@
+id: w062
+title: Which answer is nearer?
+concept: inverse-kinematics-module
+after: s44-t10
+code: |
+  now = (0, 90)
+  answers = [(60, -70), (10, 70)]
+  print(min(answers, key=lambda q: abs(q[0] - now[0]) + abs(q[1] - now[1])))
+question: What does this print?
+choices:
+- (60, -70)
+- (10, 70)
+- (0, 90)
+answer: 1
+explain: The first one is 60 + 160 degrees away, the second 10 + 20.
