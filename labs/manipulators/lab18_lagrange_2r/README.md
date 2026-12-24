@@ -1,6 +1,6 @@
 # Lab 18 · Lagrangian dynamics of the 2-link arm
 
-Module 6 (dynamics) · 200 XP · browser twin: Module 6 of the web track (planned) ·
+Module 6 (dynamics) · 200 XP · browser twin: Module 6 of the web track (`s46-manipulators-m6`) ·
 MuJoCo part runs if `mujoco` is installed
 
 ## Intuition

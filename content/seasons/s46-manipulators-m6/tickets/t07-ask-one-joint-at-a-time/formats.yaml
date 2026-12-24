@@ -1,0 +1,32 @@
+predict:
+- code: |
+    M = [[4, 1], [1, 2]]
+    g = [10, 3]
+    def torque(a, gravity=True):
+        return [sum(m * x for m, x in zip(row, a)) + (gi if gravity else 0) for row, gi in zip(M, g)]
+    print(torque([1, 0]), torque([1, 0], gravity=False), torque([0, 0]))
+  question: "A two-joint arm at rest, asked three questions. What does it print?"
+  answer: "[14, 4] [4, 1] [10, 3]"
+  choices:
+  - "[14, 4] [4, 1] [10, 3]"
+  - "[4, 1] [4, 1] [0, 0]"
+  - "[14, 4] [4, 1] [0, 0]"
+  - "[14, 11] [4, 1] [10, 3]"
+  explain: "The first answer is the other two added together: a column of M plus the holding torque."
+parsons:
+- goal: "Write `columns(torque, n)`: ask `torque(qddot, g)` for each column of the mass matrix and return the list of columns. One line in the pile is wrong. Leave it out."
+  lines:
+  - "def columns(torque, n):"
+  - "    out = []"
+  - "    for j in range(n):"
+  - "        unit = [1.0 if i == j else 0.0 for i in range(n)]"
+  - "        out.append(torque(unit, 0.0))"
+  - "    return out"
+  distractors:
+  - line: "        out.append(torque(unit, 9.81))"
+    replaces: 4
+    explain: "Gravity on: every column comes back with g(q) added to it."
+  check: |
+    t = lambda a, g: [4 * a[0] + a[1] + g, a[0] + 2 * a[1] + g / 2]
+    assert columns(t, 2) == [[4.0, 1.0], [1.0, 2.0]]
+  explain: "One joint at a time, at 1 rad/s², with nothing else going on."

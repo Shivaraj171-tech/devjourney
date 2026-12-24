@@ -1,0 +1,9 @@
+suggestion:
+  file: "dyn/newton_euler.py"
+  find: |2
+            n = add(moment, cross(to_com, force), n)
+  replace: |2
+            n = add(moment, cross(to_com, force), n, cross(to_next, f))
+  correct: true
+  says: "The next link's force acts at the next joint. Its lever arm was missing."
+  explain: "Right. For the last link f is zero, so the elbow was correct all along and only the joints further in were wrong. That is also why a test on a one-joint arm would never have found it."

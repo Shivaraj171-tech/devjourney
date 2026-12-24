@@ -1,0 +1,28 @@
+predict:
+- code: |
+    def torque(qdd, qd, moving=0.5, h=2, g=10):
+        return moving * qdd + h * qd ** 2 + g
+    print(torque(0, 0), torque(4, 0), torque(4, 1), torque(4, 1, g=0))
+  question: "A one-line toy version of the equation of motion, asked four times. What does it print?"
+  answer: "10.0 12.0 14.0 4.0"
+  choices:
+  - "10.0 12.0 14.0 4.0"
+  - "0.0 2.0 4.0 4.0"
+  - "10.0 14.0 16.0 6.0"
+  - "10.0 12.0 12.0 2.0"
+  explain: "Holding, then speeding up, then speeding up while moving, then the same without gravity. Each call switches one more term on or off."
+parsons:
+- goal: "Write `step(q, v, accel, dt)` for ONE joint: one tick of a simulator that doesn't pump in energy. `accel(q, v)` gives the acceleration. Byte added a line that uses the old speed."
+  lines:
+  - "def step(q, v, accel, dt):"
+  - "    a = accel(q, v)"
+  - "    v_new = v + dt * a"
+  - "    q_new = q + dt * v_new"
+  - "    return q_new, v_new"
+  distractors:
+  - line: "    q_new = q + dt * v"
+    replaces: 3
+    explain: "That's explicit Euler. On anything that swings, the energy climbs with every step."
+  check: |
+    assert step(1.0, 0.0, lambda q, v: -q, 0.5) == (0.75, -0.5)
+  explain: "Speed first, then the position with the new speed."

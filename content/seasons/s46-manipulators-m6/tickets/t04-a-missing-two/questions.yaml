@@ -1,0 +1,29 @@
+questions:
+- prompt: "You double all joint speeds. What happens to C(q, qdot) qdot?"
+  choices:
+  - "It grows 4 times"
+  - "It doubles"
+  - "It stays the same, since the pose is the same"
+  answer: 0
+  explain: "Every term is a product of two speeds."
+- prompt: "The shoulder spins at constant speed, elbow bent and held at its angle. What does the elbow motor do?"
+  choices:
+  - "It holds the forearm in, with -h qd1²"
+  - "Nothing: no joint is accelerating"
+  - "It pushes the forearm outwards, in the direction it wants to go"
+  answer: 0
+  explain: "Positive for q2 > 0, which is towards more bend. The bucket on the string."
+- prompt: "At which elbow angle are the velocity torques of the two-link arm largest, at given speeds?"
+  choices:
+  - "90°"
+  - "0°"
+  - "180°"
+  answer: 0
+  explain: "h goes with sin(q2)."
+- prompt: "Why isn't a correct C qdot enough proof that C is right?"
+  choices:
+  - "Several matrices give the same product, and only one kind makes Mdot - 2C skew"
+  - "Because C qdot is always zero when the arm is moving at constant speed"
+  - "C can't be tested"
+  answer: 0
+  explain: "The product hides how the terms are split between the entries."

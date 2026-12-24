@@ -1,0 +1,14 @@
+2026-12-14 10:15:22 INFO  deploy   dyn: simulate.py "update joints and speeds together from the same state, cleaner" (author: Byte)
+2026-12-14 10:16:03 INFO  tests    simulate: 1 s swing, 5 ms against 1 ms steps, 0.02 rad apart. Passed
+2026-12-14 22:00:00 INFO  nightly  brake test, upright arm: release at q = (-1.0, 0.2), motors off, 10 s, dt = 5 ms
+2026-12-14 22:00:00 DEBUG sim      t =  0 s  energy = -12.43 J  gripper at z = -0.708 m
+2026-12-14 22:00:00 DEBUG sim      t =  2 s  energy = -11.94 J
+2026-12-14 22:00:00 DEBUG sim      t =  4 s  energy = -11.35 J
+2026-12-14 22:00:01 DEBUG sim      t =  6 s  energy = -10.67 J
+2026-12-14 22:00:01 DEBUG sim      t =  8 s  energy =  -9.72 J
+2026-12-14 22:00:01 DEBUG sim      t = 10 s  energy =  -8.46 J
+2026-12-14 22:00:01 WARN  nightly  highest gripper position -0.429 m, 0.279 m ABOVE the release height
+2026-12-14 22:00:01 INFO  nightly  re-run with dt = 1 ms: energy at 10 s = -11.95 J, highest position -0.676 m
+2026-12-14 22:00:02 ERROR safety   released arm may swing 28 cm higher than its release point: clearance zone violated
+2026-12-14 22:00:02 ERROR safety   cell 2 not cleared for the night shift. Packing line STOPPED
+2026-12-14 22:00:03 WARN  alerts   brake test failed, paging on-call developer

@@ -1,0 +1,29 @@
+questions:
+- prompt: "The shoulder accelerates and the elbow is meant to stay locked at its angle. What must the elbow motor do?"
+  choices:
+  - "Push with M21 times the shoulder's acceleration"
+  - "Nothing, as its own acceleration is zero"
+  - "Push with M22 times the shoulder's acceleration"
+  answer: 0
+  explain: "The coupling. Left alone, the forearm would lag."
+- prompt: "Which quantity does M11 equal?"
+  choices:
+  - "The inertia about the shoulder with the elbow locked"
+  - "The mass of the upper arm"
+  - "The largest torque the shoulder motor can give in the current pose"
+  answer: 0
+  explain: "Set qd2 = 0 in the kinetic energy."
+- prompt: "When does a forearm with Jw2 = [1, 1] not turn relative to the floor?"
+  choices:
+  - "When the elbow turns back exactly as fast as the shoulder turns forward"
+  - "When the elbow is locked"
+  - "When the shoulder is locked, because then nothing carries the forearm round"
+  answer: 0
+  explain: "qd1 + qd2 = 0."
+- prompt: "Can M(q) be singular, like a Jacobian?"
+  choices:
+  - "No: any motion of real links has energy above 0"
+  - "Yes, when the arm is stretched out"
+  - "Yes, whenever the coupling term M12 passes through zero"
+  answer: 0
+  explain: "A singular M would mean some motion costs no energy."

@@ -1,0 +1,17 @@
+suggestion:
+  file: "dyn/forward.py"
+  find: |2
+        M = mass_matrix(arm, q)
+        return [x / M[i][i] for i, x in enumerate(left)]
+  replace: |2
+        pushed = solve(mass_matrix(arm, q), tau)
+        return [a - b for a, b in zip(pushed, bias(arm, q, qdot))]
+  correct: false
+  why:
+    choices:
+    - "Reject: it subtracts a torque from an acceleration. The bias has to come off before the system is solved."
+    - "Accept: solving the full system brings in the coupling, and the bias is still taken away."
+    - "Reject: solve can fail when M is singular, and that happens whenever the arm is stretched out straight."
+    answer: 0
+  says: "Solve the coupled system for the motor torques, then take the bias off."
+  explain: "The solve is the right tool and it is in the wrong place. The bias is in N m and `pushed` is in rad/s², so the subtraction mixes units. Even the simplest check fails: with exactly the holding torque the arm should stay put, and this version accelerates."

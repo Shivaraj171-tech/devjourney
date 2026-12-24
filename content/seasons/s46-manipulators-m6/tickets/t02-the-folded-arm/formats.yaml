@@ -1,0 +1,34 @@
+predict:
+- code: |
+    def about_axis(I_com, m, d):
+        return I_com + m * d ** 2
+    print(about_axis(1, 2, 0), about_axis(1, 2, 3), about_axis(1, 2, -3))
+  question: "The same body about three axes, one of them on the other side. What does it print?"
+  answer: "1 19 19"
+  choices:
+  - "1 19 19"
+  - "1 7 -5"
+  - "0 18 18"
+  - "1 19 -17"
+  explain: "d is squared: which side the axis is on makes no difference."
+"break_it":
+- says: "Distance from the shoulder to the forearm's middle: 0.5 plus 0.2 times the cosine. Tested stretched and folded. Works."
+  code: |
+    import math
+    def distance(deg):
+        return 0.5 + 0.2 * math.cos(math.radians(deg))
+  spec: "For any elbow angle in degrees (0 = stretched out), return the straight-line distance from the shoulder to the forearm's centre of mass: upper arm 0.5 m, then 0.2 m along the forearm."
+  call: "distance({input})"
+  "input_hint": "an angle in degrees, e.g. 0"
+  helpers: |
+    def spec_ok(deg, d):
+        import math
+        x = 0.5 + 0.2 * math.cos(math.radians(deg))
+        y = 0.2 * math.sin(math.radians(deg))
+        return abs(d - math.hypot(x, y)) < 1e-6
+  check: "spec_ok({input}, result)"
+  "crash_counts": true
+  "normal_input": '0'
+  "example_input": '90'
+  miss: "That one works. Try an angle where the forearm sticks out to the side."
+  explain: "Only when the forearm lies along the upper arm is there no sideways part to miss."

@@ -122,6 +122,17 @@ const LABELS: Record<string, string> = {
   "path-speed-limits": "Joint limits along a path",
   "continuous-joint-angles": "Continuous joint angles (unwrapping)",
   "trajectories-module": "Trajectories (module check)",
+  // Manipulators · Module 6: dynamics (side floor, opens after Module 5)
+  "gravity-torque": "Gravity torques (holding still)",
+  "parallel-axis": "Moment of inertia and the parallel-axis theorem",
+  "mass-matrix": "The mass matrix M(q)",
+  "coriolis-centrifugal": "Coriolis and centrifugal torques",
+  "inverse-dynamics": "Inverse dynamics (torques of a motion)",
+  "newton-euler": "Recursive Newton-Euler",
+  "mass-matrix-any-arm": "M(q) and g(q) of any arm",
+  "forward-dynamics": "Forward dynamics (motion from torques)",
+  "numerical-integration": "Numerical integration and energy",
+  "dynamics-module": "Dynamics (module check)",
 };
 
 /** "mutable-shared-data" → "Mutable shared data". Unknown slugs are tidied, labels pass through. */

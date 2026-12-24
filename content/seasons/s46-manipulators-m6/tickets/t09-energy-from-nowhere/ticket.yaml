@@ -1,0 +1,11 @@
+id: s46-t09
+title: "Energy from nowhere"
+type: incident
+level: senior
+track: robotics
+concepts: [forward-dynamics, numerical-integration]
+"new_concept": numerical-integration
+"estimated_minutes": 30
+"tests_visible": true
+"files_editable": ["dyn/simulate.py"]
+"time_limit_minutes": 30

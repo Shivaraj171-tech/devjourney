@@ -1,0 +1,29 @@
+questions:
+- prompt: "Which of these is forward dynamics?"
+  choices:
+  - "A power cut: where does the arm end up?"
+  - "A planned lift: does the motor manage it?"
+  - "Where is the gripper for these joint angles, and which way does it point?"
+  answer: 0
+  explain: "Forces are known (none from the motors), motion is wanted."
+- prompt: "The motors are off and the arm is at rest, not hanging straight down. What drives it?"
+  choices:
+  - "-g(q)"
+  - "C qdot"
+  - "Nothing, so it stays where it is"
+  answer: 0
+  explain: "tau = 0 and qdot = 0 leave M qddot = -g(q)."
+- prompt: "Why is M always solvable, while a Jacobian sometimes isn't?"
+  choices:
+  - "Any motion of links with mass has positive kinetic energy"
+  - "M is always square, and a square matrix can always be inverted"
+  - "M doesn't depend on the pose"
+  answer: 0
+  explain: "A Jacobian can be square and singular. M is positive definite."
+- prompt: "You push the elbow of a level arm upwards with a motor. What does a free shoulder do?"
+  choices:
+  - "It is kicked downwards"
+  - "It stays where it is"
+  - "It moves up together with the forearm"
+  answer: 0
+  explain: "The skateboard."

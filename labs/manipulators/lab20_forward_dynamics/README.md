@@ -1,6 +1,6 @@
 # Lab 20 · Forward dynamics: write your own simulator
 
-Module 6 (dynamics) · 250 XP (boss lab) · browser twin: Module 6 of the web track (planned) ·
+Module 6 (dynamics) · 250 XP (boss lab) · browser twin: Module 6 of the web track (`s46-manipulators-m6`) ·
 MuJoCo part runs if `mujoco` is installed
 
 ## Intuition

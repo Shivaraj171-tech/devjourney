@@ -1,0 +1,17 @@
+suggestion:
+  file: "dyn/simulate.py"
+  find: |2
+        q_new = [x + dt * v for x, v in zip(q, qdot)]
+        qdot_new = [v + dt * a for v, a in zip(qdot, qddot)]
+  replace: |2
+        qdot_new = [v + dt * a for v, a in zip(qdot, qddot)]
+        q_new = [x + dt * v for x, v in zip(q, qdot_new)]
+  correct: true
+  why:
+    choices:
+    - "Accept: moving with the new speed stops the steady gain, at the same step size and the same cost."
+    - "Reject: the joints would use a speed from the future, so cause and effect are the wrong way round."
+    - "Accept: with the new speed the integration has no error left, so the energy is constant to the last digit."
+    answer: 0
+  says: "My tidy version used the old speed for the joints. Speeds first, then joints."
+  explain: "Right. The energy now stays within 0.09 J of the start over 10 seconds, against 3.97 J before. It isn't exact: it wobbles and creeps a little, and the error shrinks with dt. For an arm whose mass matrix changes with the pose there is no guarantee for every start, so the nightly test should keep an eye on the energy."

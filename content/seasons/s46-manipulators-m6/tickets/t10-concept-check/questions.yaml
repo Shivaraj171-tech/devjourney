@@ -1,0 +1,66 @@
+questions:
+- prompt: "An arm holds perfectly still, stretched out level. Which terms of the equation are not zero?"
+  choices:
+  - "Only g(q)"
+  - "Only M(q) qddot"
+  - "All three, though the first two are small"
+  answer: 0
+  explain: "No speed, no acceleration."
+- prompt: "A rod's inertia about its centre is 0.1 kg m², its mass 3 kg. About an axis 0.2 m from the centre it is..."
+  choices:
+  - "0.22 kg m²"
+  - "0.70 kg m²"
+  - "0.12 kg m²"
+  - "0.10 kg m²"
+  answer: 0
+  explain: "0.1 + 3 · 0.04."
+- prompt: "M12 is 0.2 kg m². The elbow accelerates at 5 rad/s² while the shoulder holds its angle. What does the shoulder motor add for that?"
+  choices:
+  - "1 N m"
+  - "0 N m, because the shoulder doesn't accelerate"
+  - "25 N m"
+  answer: 0
+  explain: "M12 times the elbow's acceleration."
+- prompt: "Both joints run twice as fast through the same pose, at constant speed. The velocity torques are now..."
+  choices:
+  - "4 times as large"
+  - "twice as large"
+  - "the same, since nothing accelerates"
+  answer: 0
+  explain: "Products of two speeds."
+- prompt: "A pose needs 26 N m, 10 of them for gravity. The move is slowed to half speed. What is needed now?"
+  choices:
+  - "14 N m"
+  - "6.5 N m"
+  - "13 N m"
+  - "18 N m"
+  answer: 0
+  explain: "10 + 16/4."
+- prompt: "In Newton-Euler's inward pass, what does r_next x f add?"
+  choices:
+  - "The moment of the next link's force about this joint"
+  - "The weight of the next link"
+  - "A correction for the turning of the frames between the two joints"
+  answer: 0
+  explain: "A force at a distance makes a moment."
+- prompt: "A computed mass matrix isn't symmetric. Which mistake fits best?"
+  choices:
+  - "Gravity was left on while asking for its columns"
+  - "The arm has an odd number of joints"
+  - "The arm was too close to a singularity of its Jacobian"
+  answer: 0
+  explain: "Each column then has g(q) added to it."
+- prompt: "Which quantity do you divide out, or rather solve with, to get from leftover torque to acceleration?"
+  choices:
+  - "The full mass matrix"
+  - "Its diagonal"
+  - "The total mass of the links"
+  answer: 0
+  explain: "The joints are coupled."
+- prompt: "A simulated pendulum without friction climbs a little higher with every swing. What is the first suspect?"
+  choices:
+  - "The integrator"
+  - "Gravity"
+  - "The mass matrix, because it changes with the pose"
+  answer: 0
+  explain: "A steady gain that depends on dt is typical of explicit Euler."

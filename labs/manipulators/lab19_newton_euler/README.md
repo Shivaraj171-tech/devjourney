@@ -1,6 +1,6 @@
 # Lab 19 · Recursive Newton–Euler inverse dynamics
 
-Module 6 (dynamics) · 220 XP · browser twin: Module 6 of the web track (planned) ·
+Module 6 (dynamics) · 220 XP · browser twin: Module 6 of the web track (`s46-manipulators-m6`) ·
 MuJoCo part runs if `mujoco` is installed
 
 ## Intuition

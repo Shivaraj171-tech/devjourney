@@ -1,0 +1,30 @@
+id: s46
+title: "Manipulators · Module 6: Dynamics"
+icon: "🦾"
+# A deep side floor: module 6 of 8 of the manipulator track (see README). Its codebase
+# starts from Module 5's final traj/ + ik/ + vel/ + kin/ + rigid/ packages and adds dyn/
+# (gravity torques, inertia, the mass matrix, Coriolis torques, inverse dynamics, Newton-Euler
+# for any arm, forward dynamics, a small simulator). It opens once Module 5 is done.
+chain: false
+requires: s45-t10
+lesson: long
+short_title: "Manipulators · M6"
+intro: >
+  **Module 6 of 8: Dynamics.** So far the motors have done whatever they were told. This
+  module asks what that costs. Rosa starts with an arm that sinks to the table when it is
+  told to hold still. Then come the inertia of a bent arm, two joints that push on each
+  other, torques that appear only when both move, and a lift that stays too heavy however
+  much you slow it down. After that one recipe covers any arm, up to a real UR5e, and you
+  turn it round into a simulator, until an incident where the simulated arm swings higher
+  than the point it was dropped from.
+tickets:
+  - t01-holding-still
+  - t02-the-folded-arm
+  - t03-the-mass-matrix
+  - t04-a-missing-two
+  - t05-slow-down-to-lift
+  - t06-link-by-link
+  - t07-ask-one-joint-at-a-time
+  - t08-motors-off
+  - t09-energy-from-nowhere
+  - t10-concept-check
