@@ -17,6 +17,8 @@ export const EXTRA_PREFIXES = [
   "devjourney.mock.", // mock papers (lib/game/mockSaved.ts)
   "devjourney.cards.", // flashcards (lib/game/flashcards.ts)
   "devjourney.derive.", // written derivations (lib/game/derivations.ts)
+  "devjourney.project.", // write-it-yourself projects (lib/projects/saved.ts)
+  "devjourney.playground.", // the playground's program (lib/projects/saved.ts)
 ] as const;
 
 const isExtraKey = (key: string) => EXTRA_PREFIXES.some((p) => key.startsWith(p));

@@ -1,0 +1,38 @@
+id: reach-anything
+stop: m4
+title: "Reach for anything"
+goal: "Write a solver that finds its own way to a point, for a three-joint arm."
+minutes: 60
+file: solver.py
+needs: "Module 4, up to damped least squares."
+story: >
+  Three joints and a point on a table: there are endless ways to reach it, and no
+  neat formula. So you write a solver that steps closer until it arrives, and says
+  so honestly when it can't.
+steps:
+  - title: "Find the hand"
+    checks: [test_hand_of_three_links]
+    body: |
+      The links are in `LINKS`. Write `hand(q)` for a list of three joint angles. It returns `(x, y)`. Each angle is measured from the link before it.
+  - title: "Write the Jacobian"
+    checks: [test_jacobian_matches_small_nudges]
+    body: |
+      Write `jacobian(q)`. It returns two rows of three numbers: how x and y change with each joint.
+  - title: "Take one damped step"
+    checks: [test_step_gets_closer, test_step_stays_calm_when_stretched]
+    body: |
+      Write `step(q, target)`. It returns a new list of three angles, closer to the target. With e the vector from the hand to the target and λ = 0.1:
+
+      ```text
+      dq = Jᵀ (J Jᵀ + λ² I)⁻¹ e
+      ```
+
+      J Jᵀ is only 2x2, so you can invert it by hand.
+  - title: "Keep going until it's there"
+    checks: [test_reach_arrives, test_reach_is_honest_about_far_targets]
+    body: |
+      Write `reach(target, q)`. Repeat `step` until the hand is within 0.001 m, or 200 steps have passed. Return `(q, True)` when it arrived and `(q, False)` when it didn't.
+hints:
+  - "Keep a running angle: add each joint to it, then add that link's cos and sin. `hand` is that loop."
+  - "Joint j moves every link from j outwards. So column j is (-(y - y_j), x - x_j), where (x_j, y_j) is where joint j sits."
+  - "Solve the 2x2 system for a vector w first: (J Jᵀ + λ² I) w = e. Then dq[j] = J[0][j] w[0] + J[1][j] w[1]."

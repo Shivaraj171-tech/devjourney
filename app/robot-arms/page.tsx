@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ArmsRoad from "@/components/arms/ArmsRoad";
 import { loadRoad } from "@/lib/arms/load";
+import { projectLinks } from "@/lib/projects/load";
 
 export const metadata: Metadata = {
   title: "Learn robot arms, from zero · DevJourney",
@@ -22,7 +23,18 @@ export default function RobotArmsPage() {
         </Link>{" "}
         have the formulas, pictures you can move and free courses for every module.
       </p>
-      <ArmsRoad stops={loadRoad()} />
+      <p className="mt-2 text-slate-300">
+        Rather write your own code?{" "}
+        <Link href="/build/" data-testid="road-build" className="text-ink underline underline-offset-4">
+          The projects
+        </Link>{" "}
+        start from an empty file, and{" "}
+        <Link href="/playground/" data-testid="road-playground" className="text-ink underline underline-offset-4">
+          the playground
+        </Link>{" "}
+        has no task at all.
+      </p>
+      <ArmsRoad stops={loadRoad()} projects={projectLinks()} />
     </div>
   );
 }

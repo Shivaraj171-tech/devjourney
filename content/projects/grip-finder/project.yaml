@@ -1,0 +1,32 @@
+id: grip-finder
+stop: m8
+title: "Find the best grip"
+goal: "Look at a part's outline and choose where the two fingers go."
+minutes: 45
+file: grip.py
+needs: "Module 8, up to antipodal grasps."
+story: >
+  A camera gives you points around the edge of a part. Each comes with a direction
+  that points straight into the part. Your code picks the two points to squeeze, and
+  how hard.
+steps:
+  - title: "Will the finger slip?"
+    checks: [test_inside_cone]
+    body: |
+      Write `inside_cone(push, inward, mu)`. `push` is the direction a finger pushes and `inward` is the unit direction into the part, both `(x, y)`. Return True when the sideways part of the push is at most mu times its inward part. A finger that pulls never holds.
+  - title: "Do two fingers hold?"
+    checks: [test_opposite_sides_hold, test_neighbouring_sides_do_not]
+    body: |
+      A contact is a pair `(point, inward)`. Write `holds(a, b, mu)`. The fingers push straight at each other, along the line between their points. Both pushes must be inside their cones.
+  - title: "How hard to squeeze"
+    checks: [test_squeeze]
+    body: |
+      Write `squeeze(kg, mu)`: the force for each finger, in newtons, to carry the part by friction on both sides, with twice the force that is just enough. Use g = 9.81.
+  - title: "Choose the best pair"
+    checks: [test_best_grip_on_a_box, test_best_grip_respects_the_opening, test_no_grip_gives_none]
+    body: |
+      Write `best_grip(contacts, centre, mu, opening)`. Look at every pair that holds and is no further apart than `opening`. Return the pair whose middle is nearest to `centre`, as `(a, b)`, or `None` if there is none.
+hints:
+  - "The inward part of a push is its dot product with `inward`. The sideways part is the size of the 2D cross product: |px ny - py nx|."
+  - "From a to b is (bx - ax, by - ay). Finger a pushes that way, and finger b pushes the opposite way."
+  - "Two loops give every pair: i over all contacts, j from i + 1. Keep the best pair and its distance so far, as in a search for the smallest number."

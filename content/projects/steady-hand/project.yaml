@@ -1,0 +1,34 @@
+id: steady-hand
+stop: m3
+title: "Drive the hand"
+goal: "Steer the hand at a steady speed, and stop before the arm gets stuck."
+minutes: 45
+file: drive.py
+needs: "Module 3, up to forces."
+story: >
+  Rosa wants a joystick for Grabby: push it and the hand moves that way, at that
+  speed. The arm has two links, 0.5 m and 0.4 m. You write everything between the
+  joystick and the motors.
+steps:
+  - title: "Write the Jacobian"
+    checks: [test_jacobian_matches_small_nudges]
+    body: |
+      Write `jacobian(q1, q2)`. It returns the 2x2 matrix that turns joint speeds into hand speed, as two rows: the x row, then the y row.
+  - title: "Turn a hand speed into joint speeds"
+    checks: [test_joint_speeds_give_the_wanted_hand_speed, test_joint_speeds_refuses_a_stuck_arm]
+    body: |
+      Write `joint_speeds(q1, q2, vx, vy)`. It returns the pair of joint speeds that move the hand at (vx, vy).
+
+      When the determinant is smaller than 0.01 in size, the arm is nearly stuck. Return `None` then.
+  - title: "Feel the load"
+    checks: [test_torques_hold_a_force]
+    body: |
+      Write `torques(q1, q2, fx, fy)`. It returns the two joint torques that make the hand push with force (fx, fy).
+  - title: "Follow the joystick"
+    checks: [test_follow_draws_a_straight_line, test_follow_stops_in_time]
+    body: |
+      Write `follow(q1, q2, vx, vy, seconds, dt)`. Move in small steps of `dt`: ask for the joint speeds, then add speed times `dt` to each angle. Return the list of `(q1, q2)` pairs, with the start first. If the arm is nearly stuck, stop there and return what you have.
+hints:
+  - "The hand is at x = 0.5 cos q1 + 0.4 cos(q1 + q2), and y is the same with sin. Column 1 is how that changes with q1, column 2 with q2."
+  - "For a 2x2 matrix [[a, b], [c, d]] the inverse is [[d, -b], [-c, a]] divided by a d - b c. Torques need the transpose, not the inverse."
+  - "`follow` runs `round(seconds / dt)` times. Call `joint_speeds` afresh in every step, because the Jacobian changes as the arm moves."

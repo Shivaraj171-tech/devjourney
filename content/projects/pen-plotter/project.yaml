@@ -1,0 +1,32 @@
+id: pen-plotter
+stop: m5
+title: "Draw a square"
+goal: "Make Grabby draw a clean square that slows down for every corner."
+minutes: 40
+file: plotter.py
+needs: "Module 5, up to straight gripper lines."
+story: >
+  Rosa taped a pen to the gripper. A square looks easy, but an arm that takes
+  corners at full speed shakes and rounds them off. You plan the whole drawing,
+  one point per tick. `arm.py` already has the arm's forward and inverse kinematics.
+steps:
+  - title: "Ease in and out"
+    checks: [test_share_starts_and_stops_gently]
+    body: |
+      Write `share(t, T)`: how much of a move of length T is done at time t, from 0 to 1. Use the cubic 3s² - 2s³ with s = t / T. Before the start it is 0, and after the end it is 1.
+  - title: "Plan one side"
+    checks: [test_side_goes_from_a_to_b, test_side_is_slow_at_the_ends]
+    body: |
+      Write `side(a, b, T, dt)`. It returns the list of `(x, y)` points from `a` to `b`, one every `dt` seconds, with both ends included.
+  - title: "Plan the square"
+    checks: [test_square_closes, test_square_has_no_double_points]
+    body: |
+      Write `square(corner, size, T, dt)`. Start at the bottom left `corner`, go right, up, left and down again, taking T seconds per side. A corner must appear only once, so the pen never waits there.
+  - title: "Hand it to the arm"
+    checks: [test_the_arm_draws_it]
+    body: |
+      Write `joint_plan(points)`. It returns one `(q1, q2)` pair per point. Use `arm.inverse`.
+hints:
+  - "Clamp s first: `min(max(t / T, 0), 1)`. Then the cubic needs no special cases."
+  - "A side has `round(T / dt) + 1` points. Each is a plus the share times (b - a), once for x and once for y."
+  - "Every side starts where the last one ended. Drop the first point of sides 2, 3 and 4 with a slice."

@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { aboutTime } from "@/lib/arms/road";
+import type { ProjectLink } from "@/lib/projects/load";
 import PlayFirst from "./Toys";
 import { useRoad, type RoadStop } from "./useRoad";
 
@@ -12,7 +13,7 @@ const onHash = (cb: () => void) => {
   return () => window.removeEventListener("hashchange", cb);
 };
 
-export default function ArmsRoad({ stops }: { stops: RoadStop[] }) {
+export default function ArmsRoad({ stops, projects }: { stops: RoadStop[]; projects: ProjectLink[] }) {
   const { state, current, started, next } = useRoad(stops);
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   // A link to one stop (/robot-arms/#m3, from its board on the home page) opens that stop's toy.
@@ -80,6 +81,16 @@ export default function ArmsRoad({ stops }: { stops: RoadStop[] }) {
                       {done} of {total} done, {aboutTime(s.minutes)}
                     </span>
                   </div>
+                  {projects
+                    .filter((p) => p.stop === s.id)
+                    .map((p) => (
+                      <p key={p.id} className="mt-3 text-sm text-slate-300" data-testid={`stop-${s.id}-project`}>
+                        Then write it yourself:{" "}
+                        <Link href={`/build/${p.id}/`} className="text-ink underline underline-offset-4">
+                          {p.title}
+                        </Link>
+                      </p>
+                    ))}
                   {s.toy && open && (
                     <div className="mt-4">
                       <PlayFirst toy={s.toy} />

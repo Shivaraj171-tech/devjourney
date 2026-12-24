@@ -1,0 +1,45 @@
+id: logbook
+stop: python
+title: "Grabby's logbook"
+goal: "Turn a day of picks into a short report."
+minutes: 30
+file: logbook.py
+needs: "Lists, dictionaries, loops and functions."
+story: >
+  Grabby writes down every pick, but nobody reads the raw list. Rosa wants four
+  lines she can take in at a glance. You start with an empty file.
+steps:
+  - title: "Count the good picks"
+    checks: [test_picked_counts_the_good_picks]
+    body: |
+      Each pick is a dictionary like this:
+
+      ```python
+      {"box": "bolts", "grams": 1200, "ok": True}
+      ```
+
+      Write `picked(log)`. It returns how many picks have `ok` set to True.
+  - title: "Add up the weight"
+    checks: [test_total_kg_adds_only_what_was_lifted]
+    body: |
+      Write `total_kg(log)`. It returns the weight of the good picks in kilograms. Failed picks don't count, because the box never left the table.
+  - title: "Find the heaviest box"
+    checks: [test_heaviest_names_the_box, test_heaviest_of_an_empty_day_is_none]
+    body: |
+      Write `heaviest(log)`. It returns the name of the heaviest box that was lifted, or `None` when nothing was.
+  - title: "Write the report"
+    checks: [test_report_reads_well]
+    body: |
+      Write `report(log)`. It returns this text, with your own numbers in it:
+
+      ```text
+      Picks: 2 of 3
+      Lifted: 2.0 kg
+      Heaviest: bolts
+      ```
+
+      Show the weight with one decimal. When nothing was lifted, the last line is `Heaviest: none`.
+hints:
+  - "Start with a counter at 0 and a `for` loop over the log. Get one function green before you begin the next."
+  - "`total_kg` is the same loop, adding grams and not ones. Divide by 1000 once, at the end."
+  - "For `heaviest`, keep the best pick so far in a variable that starts as None. Replace it when you meet a heavier one that is ok."
