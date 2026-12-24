@@ -105,7 +105,7 @@ function Live({ fig }: { fig: Figure }) {
       <p className="num mt-2 min-h-10 text-sm text-slate-100" data-testid="figure-reading">
         {frame.reading}
       </p>
-      <div className="mt-2 grid gap-x-5 gap-y-1 print:hidden sm:grid-cols-2">
+      <div className="mt-2 grid gap-x-5 gap-y-1 print:hidden grid-cols-[repeat(auto-fit,minmax(min(100%,210px),1fr))]">
         {fig.knobs.map((k) => (
           <div key={k.id}>
             <label htmlFor={`${ids}-${k.id}`} className="flex justify-between gap-3 text-sm text-slate-300">

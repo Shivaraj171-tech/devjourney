@@ -14,10 +14,8 @@ test("a lesson shows its figure at the right step, and the slider changes the nu
   const t = seasonTickets("s41-manipulators-m1")[3];
   const steps = (load(readFileSync(join(t.dir, "lesson.yaml"), "utf-8")) as Lesson).steps;
   const at = steps.findIndex((s) => s.figure === "gimbal-lock");
-  await page.goto(ticketUrl(t.id));
-  await page.evaluate(({ key, done }) => localStorage.setItem(key, JSON.stringify({ warmup: {}, warmupDone: true, done, notes: {} })), { key: `devjourney.lesson.${t.id}`, done: steps.slice(0, at).map((s) => s.id) });
+  await page.addInitScript(({ key, done }) => localStorage.setItem(key, JSON.stringify({ warmup: {}, warmupDone: true, done, notes: {} })), { key: `devjourney.lesson.${t.id}`, done: steps.slice(0, at).map((s) => s.id) });
   await page.goto(`${ticketUrl(t.id)}#lesson`);
-  await page.reload();
   const fig = page.getByTestId(`lesson-step-${at}`).getByTestId("figure-gimbal-lock");
   await expect(fig.getByTestId("figure-reading")).toContainText("70° apart");
   await fig.getByTestId("figure-gimbal-lock-pitch").fill("90");
@@ -37,6 +35,28 @@ test("Play runs to the end and stops, and moving a slider pauses it", async ({ p
   await fig.getByTestId("figure-play").click();
   await expect(fig.getByTestId("figure-reading")).toContainText("All four moves done");
   await expect(fig).not.toHaveAttribute("data-playing", "true");
+});
+
+test("notes print dark on white, with the long formulas wrapped, and the theme comes back", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/notes/m7/");
+  // The page is in the static HTML, so wait until a slider answers: then the print listeners are on too.
+  const fig = page.getByTestId("figure-damping-ratio");
+  await expect(async () => {
+    await fig.getByTestId("figure-damping-ratio-z").fill("1");
+    await expect(fig.getByTestId("figure-reading")).toContainText("ζ = 1.0", { timeout: 500 });
+    await fig.getByTestId("figure-damping-ratio-z").fill("2");
+    await expect(fig.getByTestId("figure-reading")).toContainText("ζ = 2.0", { timeout: 500 });
+  }).toPass();
+  const lightness = () => page.evaluate(() => Number(/[\d.]+/.exec(getComputedStyle(document.querySelector("article h1")!).color)![0]));
+  const onScreen = await lightness();
+  await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+  await page.emulateMedia({ media: "print", colorScheme: "dark" });
+  await expect.poll(lightness).toBeLessThan(onScreen / 2);
+  expect(await page.locator("article pre").evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).length)).toBe(0);
+  await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+  await page.emulateMedia({ media: "screen", colorScheme: "dark" });
+  await expect.poll(lightness).toBe(onScreen);
 });
 
 for (const scheme of ["dark", "light"] as const) {
