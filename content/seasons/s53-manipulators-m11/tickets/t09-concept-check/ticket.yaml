@@ -1,0 +1,10 @@
+id: s53-t09
+title: "Module 11 concept check"
+type: read
+level: mid
+track: robotics
+concepts: [joint-names, urdf, urdf-chain, check-before-sending, trajectory-message, stale-data, ros-action, time-scaling-real, real-robot-module]
+new_concept: real-robot-module
+estimated_minutes: 15
+tests_visible: true
+files_editable: []

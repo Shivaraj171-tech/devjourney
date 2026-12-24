@@ -1,0 +1,17 @@
+suggestion:
+  file: real/run.py
+  find: |2
+                return f"goal {i} rejected"
+  replace: |2
+                return f"goal {i} rejected"
+            server.wait()
+  correct: false
+  says: It goes too fast. Wait a moment after each goal and the controller can keep up.
+  explain: A fixed pause is a guess. A short move finishes in it and a long one doesn't, and a failed one looks
+    the same as a finished one. Wait for the result.
+  why:
+    choices:
+    - 'Accept: a tenth of a second is plenty for a controller that runs hundreds of ticks a second'
+    - 'Reject: a pause doesn''t know when the move is over, the result does'
+    - 'Reject: waiting is never needed with an action'
+    answer: 1

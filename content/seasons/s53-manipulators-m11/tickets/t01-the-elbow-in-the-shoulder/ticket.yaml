@@ -1,0 +1,10 @@
+id: s53-t01
+title: "The elbow is in the shoulder's place"
+type: bug
+level: mid
+track: robotics
+concepts: [dicts, joint-names]
+new_concept: joint-names
+estimated_minutes: 15
+tests_visible: true
+files_editable: [real/state.py]

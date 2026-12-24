@@ -1,0 +1,76 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: '`{"a": 1, "b": 2}["b"]` is...'
+    choices:
+    - '2'
+    - '1'
+    - '"b"'
+    answer: 0
+    explain: A dict looks up by key.
+    review: s39-t04
+steps:
+- id: talk
+  title: A robot talks in messages
+  body: |
+    Many robots run **ROS**, a set of programs that send each other small messages. The arm's driver sends one called `JointState` over and over:
+
+    ```text
+    stamp      when it was measured
+    name       ["elbow_joint", "shoulder_lift_joint", ...]
+    position   [1.57, -1.20, ...]        radians, in the order of name
+    ```
+  check:
+    prompt: '`name[2]` is wrist_1_joint. Where is its angle?'
+    choices:
+    - position[2]
+    - position[0]
+    - In the next message
+    answer: 0
+    explain: Both lists have the same order.
+- id: names
+  title: The names carry the order
+  builds_on:
+  - step: talk
+  body: |
+    Some drivers go from base to hand. Others sort by the alphabet. A gripper can add a joint of its own. So look up by name:
+
+    ```python
+    name = ["elbow_joint", "shoulder_lift_joint", "shoulder_pan_joint"]
+    position = [1.57, -1.2, 0.3]
+    angle = dict(zip(name, position))
+    print([angle[j] for j in ("shoulder_pan_joint", "shoulder_lift_joint", "elbow_joint")])
+    # [0.3, -1.2, 1.57]
+    ```
+  check:
+    prompt: Which joint comes first in the alphabet?
+    choices:
+    - elbow_joint
+    - shoulder_pan_joint
+    - wrist_1_joint
+    answer: 0
+    explain: e comes before s and w.
+- id: hides
+  title: Why it hides
+  builds_on:
+  - step: names
+  body: |
+    In a simulator the order may happen to fit. Then the same code meets a real driver, and all the numbers are fine and in the wrong place. No error appears.
+
+    Test with a shuffled message.
+  check:
+    prompt: All six angles are 0. Does the test find the mix-up?
+    choices:
+    - 'No'
+    - 'Yes'
+    - Only for the elbow
+    answer: 0
+    explain: Swapping equal numbers changes nothing. Use six different ones.
+challenge:
+  prompt: You send angles to the arm. Does the same rule hold?
+  choices:
+  - Yes, send the names along, in the order of your numbers
+  - No, the arm knows the order
+  - No, only for reading
+  answer: 0
+  explain: A trajectory message has a list of joint names too.

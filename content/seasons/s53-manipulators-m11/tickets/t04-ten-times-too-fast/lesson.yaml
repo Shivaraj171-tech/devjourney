@@ -1,0 +1,76 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: No axis tag in a URDF joint means the axis is...
+    choices:
+    - x
+    - z
+    - none
+    answer: 0
+    explain: The default is 1 0 0.
+    review: s53-t02
+steps:
+- id: gate
+  title: The last gate
+  body: |
+    A real arm protects itself. When a move asks for too much, it stops with the brakes, and somebody has to walk over. So check every move against the limits in the robot file **before** you send it.
+
+    The angle has to stay between `lower` and `upper`. The speed has to stay below `velocity`, in radians per **second**.
+  check:
+    prompt: Which limit does the file give in radians per second?
+    choices:
+    - velocity
+    - upper
+    - effort
+    answer: 0
+    explain: effort is in newton metres for a turning joint.
+- id: step
+  title: A step isn't a speed
+  builds_on:
+  - step: gate
+  body: |
+    ```text
+    speed = |q[k+1] - q[k]| / (t[k+1] - t[k])
+    ```
+
+    ```python
+    step, limit = 1.2, 3.14
+    for dt in (0.1, 1.0):
+        print(round(step / dt, 1), step / dt <= limit)
+    # 12.0 False
+    # 1.2 True
+    ```
+
+    The same step is far too fast in a tenth of a second and easy in a whole one.
+  check:
+    prompt: Points every 0.02 s, a step of 0.05 rad. How fast is that?
+    choices:
+    - 2.5 rad/s
+    - 0.05 rad/s
+    - 0.001 rad/s
+    answer: 0
+    explain: 0.05 / 0.02.
+- id: room
+  title: It's an average
+  builds_on:
+  - step: step
+  body: |
+    Between two points the arm can be faster than the average says. For a cubic from rest to rest the peak is 1.5 times the average. So leave room, or use many points.
+
+    When the points are one second apart, a missing division is invisible. Test with several time steps.
+  check:
+    prompt: A cubic turns 2 rad in 1 s, from rest to rest. How fast is it at its peak?
+    choices:
+    - 3 rad/s
+    - 2 rad/s
+    - 1 rad/s
+    answer: 0
+    explain: 1.5 · 2.
+challenge:
+  prompt: The check passes and the arm still stops. What could be missing?
+  choices:
+  - The acceleration, or the load in the gripper
+  - The colour of the box
+  - The joint names
+  answer: 0
+  explain: A URDF has no limit for acceleration. The controller has its own settings for that.

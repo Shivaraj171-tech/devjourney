@@ -34,6 +34,13 @@ export default function RobotArmsPage() {
         </Link>{" "}
         has no task at all.
       </p>
+      <p className="mt-2 text-slate-300">
+        Want a physics simulator?{" "}
+        <Link href="/robot-arms/laptop/" data-testid="road-laptop" className="text-ink underline underline-offset-4">
+          28 labs for your own laptop
+        </Link>{" "}
+        go with Modules 1 to 8.
+      </p>
       <ArmsRoad stops={loadRoad()} projects={projectLinks()} />
     </div>
   );

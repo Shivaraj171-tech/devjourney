@@ -1,0 +1,10 @@
+id: s53-t07
+title: "Accepted is not done"
+type: bug
+level: mid
+track: robotics
+concepts: [trajectory-message, while-loops, ros-action]
+new_concept: ros-action
+estimated_minutes: 20
+tests_visible: true
+files_editable: [real/run.py]

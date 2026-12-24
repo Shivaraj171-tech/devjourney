@@ -1,0 +1,74 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: '`time_from_start` counts from...'
+    choices:
+    - the start of the move
+    - the point before
+    - the end
+    answer: 0
+    explain: So it is the sum of the gaps.
+    review: s53-t05
+steps:
+- id: silence
+  title: Nobody tells you when a message is missing
+  body: |
+    Messages arrive on a **topic**, a named channel that anybody can write to and anybody can listen to. When the arm's state stops coming, nothing happens at all. Your variable still holds the last pose and looks perfectly healthy.
+  check:
+    prompt: How do you notice a loose cable?
+    choices:
+    - The last message gets older and older
+    - The numbers turn to zero
+    - ROS stops your program
+    answer: 0
+    explain: Only the stamp gives it away.
+- id: stamp
+  title: Look at the stamp
+  builds_on:
+  - step: silence
+  body: |
+    The age of a message is now minus its stamp.
+
+    ```python
+    now = 50.00
+    for stamp in (49.99, 48.0, 57.0):
+        age = now - stamp
+        print(round(age, 2), 0 <= age <= 0.1)
+    # 0.01 True
+    # 2.0 False
+    # -7.0 False
+    ```
+
+    The last one is from the future. The clocks of the two computers disagree, and then no age means anything.
+  check:
+    prompt: The limit is 0.1 s, the stamp 20.00, now is 20.25. Fresh?
+    choices:
+    - 'No'
+    - 'Yes'
+    - Only if the arm stands still
+    answer: 0
+    explain: 0.25 s old.
+- id: late
+  title: Messages can overtake each other
+  builds_on:
+  - step: stamp
+  body: |
+    On a poor network an old message can arrive after a newer one. Keep the one with the later stamp.
+
+    What to do with old news is simple. Don't steer by it. Let the arm come to rest and say why.
+  check:
+    prompt: Stamps arrive in the order 5.00, 5.04, 5.02. Which one do you hold at the end?
+    choices:
+    - '5.04'
+    - '5.02'
+    - '5.00'
+    answer: 0
+    explain: The latest measurement, not the latest arrival.
+challenge:
+  prompt: You stop when the news is old. The message flow comes back. Do you go on at once?
+  choices:
+  - Only after checking where the arm is now
+  - Yes, from the old plan
+  - Never again
+  answer: 0
+  explain: The arm may stand elsewhere. Plan from the pose it reports.

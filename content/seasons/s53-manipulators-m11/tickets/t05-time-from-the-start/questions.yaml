@@ -1,0 +1,22 @@
+questions:
+- prompt: Gaps of 0.5, 0.5 and 2.0 seconds. When is the last point due?
+  choices:
+  - At 3.0 s
+  - At 2.0 s
+  - At 0.5 s
+  answer: 0
+  explain: The sum of all gaps.
+- prompt: Your points are 1 s apart. Who works out where the arm is at 0.37 s?
+  choices:
+  - The controller
+  - Your program, a moment later
+  - Nobody, the arm jumps
+  answer: 0
+  explain: It fills in the angles between the points.
+- prompt: Why send the names of the joints in every message?
+  choices:
+  - So that the numbers can't land on the wrong joint
+  - To make the message longer
+  - Because the controller forgets them
+  answer: 0
+  explain: The order of the numbers is yours, and the names say what it is.

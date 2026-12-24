@@ -1,0 +1,10 @@
+id: s53-t08
+title: "Slower, first"
+type: bug
+level: mid
+track: robotics
+concepts: [trajectory-message, slope, time-scaling-real]
+new_concept: time-scaling-real
+estimated_minutes: 20
+tests_visible: true
+files_editable: [real/slower.py]

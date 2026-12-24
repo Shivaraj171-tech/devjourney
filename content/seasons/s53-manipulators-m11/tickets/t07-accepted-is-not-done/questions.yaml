@@ -1,0 +1,22 @@
+questions:
+- prompt: The controller accepts your goal. What do you know?
+  choices:
+  - It will try
+  - The arm has arrived
+  - The path is free
+  answer: 0
+  explain: The result comes at the end.
+- prompt: Goal 2 of 5 is aborted. What should the program do?
+  choices:
+  - Stop, and say which goal failed
+  - Go on with goal 3
+  - Send all five again
+  answer: 0
+  explain: Goal 3 assumes that the arm is where goal 2 ends.
+- prompt: What is feedback good for?
+  choices:
+  - To see how far along the move is, and to cancel in time
+  - To know if the goal was accepted
+  - To send the next goal
+  answer: 0
+  explain: It arrives while the arm moves.

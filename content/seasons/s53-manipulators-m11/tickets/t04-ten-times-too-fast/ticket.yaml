@@ -1,0 +1,10 @@
+id: s53-t04
+title: "Ten times too fast, and nobody said so"
+type: bug
+level: mid
+track: robotics
+concepts: [urdf, slope, check-before-sending]
+new_concept: check-before-sending
+estimated_minutes: 20
+tests_visible: true
+files_editable: [real/limits.py]

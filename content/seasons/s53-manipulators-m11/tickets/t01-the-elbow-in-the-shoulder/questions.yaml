@@ -1,0 +1,22 @@
+questions:
+- prompt: A message has 7 names and your arm has 6 joints. What do you do?
+  choices:
+  - Take the six you know by name
+  - Take the first six
+  - Stop with an error
+  answer: 0
+  explain: The seventh may be a gripper. It can stand anywhere in the list.
+- prompt: Your code works in the simulator and mixes up joints on the real arm. What do you look at first?
+  choices:
+  - The names in the message
+  - The gravity setting
+  - The colour of the arm
+  answer: 0
+  explain: Another driver may send another order.
+- prompt: One of your six names is missing in the message. What is best?
+  choices:
+  - Raise an error with its name
+  - Use 0 for it
+  - Use the angle of its neighbour
+  answer: 0
+  explain: 0 is a real pose. The arm would act on an angle nobody measured.

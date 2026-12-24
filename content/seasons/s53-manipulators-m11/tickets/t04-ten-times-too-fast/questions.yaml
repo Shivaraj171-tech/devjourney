@@ -1,0 +1,22 @@
+questions:
+- prompt: A joint turns 0.5 rad in 0.1 s. The limit is 3.14 rad/s. Is that allowed?
+  choices:
+  - No, it is 5 rad/s
+  - Yes, 0.5 is below 3.14
+  - Yes, 0.05 rad/s
+  answer: 0
+  explain: 0.5 / 0.1.
+- prompt: Why check on the computer when the arm checks too?
+  choices:
+  - The arm's check is an emergency stop in the middle of the move
+  - The arm's check is always wrong
+  - It's faster to check twice
+  answer: 0
+  explain: It protects the arm, and your job is over all the same.
+- prompt: Which move does the faulty check reject for no reason?
+  choices:
+  - A turn of 4 rad in 10 s
+  - A turn of 0.1 rad in 0.01 s
+  - No turn at all
+  answer: 0
+  explain: 4 is above 3.14, but the speed is only 0.4 rad/s.

@@ -147,3 +147,13 @@ export function lookAt(x: number, y: number, z: number) {
 }
 /** The box fills the marked square. */
 export const framed = (p: ReturnType<typeof lookAt>) => Math.hypot(p.u - LOOK.w / 2, p.v - LOOK.h / 2) <= 16 && Math.abs(p.side - LOOK.want) <= 16;
+
+// ---------- module 11: the first run ----------
+/** The hand's usual top speed while people stand close and drive the arm by hand (m/s). */
+export const CLOSE_SPEED = 0.25;
+/** The planned swing: a straight arm of 0.9 m turns by this much in 2 s, smoothly. */
+export const SWING = { angle: rad(100), seconds: 2, reach: ARM.l1 + ARM.l2 };
+/** The hand's top speed (m/s) with the speed slider at `percent`. A smooth move peaks at 1.5 times its average. */
+export const handPeak = (percent: number) => (1.5 * SWING.angle * SWING.reach * percent) / 100 / SWING.seconds;
+/** Slow enough for a first run, and not slower than it has to be. */
+export const goodOverride = (percent: number) => handPeak(percent) <= CLOSE_SPEED && handPeak(percent) > CLOSE_SPEED * 0.8;
