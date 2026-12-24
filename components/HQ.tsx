@@ -119,6 +119,7 @@ const SIDE_PREVIEW: Record<string, string> = {
   s38: "The maths the modules use, in eight short tickets: angles, arrows, matrices and slopes. Open from day one.",
   s51: "Module 9: planning, from one link and one post to a way through a cell with two of them.",
   s52: "Module 10: cameras, from one pixel to an arm that follows a box by looking at it.",
+  s53: "Module 11: to a real robot, from the file that describes an arm to a slow and checked first run.",
   s39: "The Python the robot floors use, in six short tickets. Open from day one.",
   s49: "Twenty-two exam-style manipulator problems done by hand, one checked step at a time. Open from day one.",
 };
@@ -570,7 +571,7 @@ function NewcomerSideFloors({ sideFloors, bounties }: { sideFloors: SideFloorSum
       id: "manipulators",
       icon: sideFloorIcon(modules[0].id),
       name: modules.length > 1 ? `Manipulators, modules 1 to ${modules.length}` : modules[0].label,
-      inside: "A real robot arm (the UR7e) in a 3D viewer: rotations, forward and inverse kinematics, Jacobians, trajectories, dynamics, control, grasping, planning, cameras. Deep lessons with the maths step by step.",
+      inside: "A real robot arm (the UR7e) in a 3D viewer: rotations, forward and inverse kinematics, Jacobians, trajectories, dynamics, control, grasping, planning, cameras, and how to talk to a real one. Deep lessons with the maths step by step.",
       opens: modules.length > 1 ? "Open now. Module 1 first is the suggested order." : "Open now.",
       size: `${n} tickets`,
       links: modules.flatMap((m, i) => (first(m) ? [{ href: first(m)!, label: `Module ${i + 1}` }] : [])),

@@ -1,0 +1,10 @@
+id: s53-t02
+title: "The arm in a file"
+type: feature
+level: mid
+track: robotics
+concepts: [joint-names, urdf]
+new_concept: urdf
+estimated_minutes: 25
+tests_visible: true
+files_editable: [real/urdf.py]

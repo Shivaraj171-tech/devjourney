@@ -1,0 +1,81 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: A . B applied to a point does...
+    choices:
+    - B first, then A
+    - A first, then B
+    - both at once
+    answer: 0
+    explain: The matrix next to the point goes first.
+    review: s41-t08
+steps:
+- id: two
+  title: One joint, two steps
+  builds_on:
+  - ticket: s41-t08
+    fact: a chain multiplies from the base outwards
+  figure: joint-origin
+  body: |
+    A URDF joint says where it sits on its parent (origin) and which line it turns about (axis). So the way from parent to child is
+
+    ```text
+    T_parent_child = origin(xyz, rpy) · turn(axis, q)
+    ```
+
+    First go to the joint, then turn there. Turn the joint below and compare the two orders.
+  check:
+    prompt: The elbow turns. Which point must stay where it is?
+    choices:
+    - The elbow
+    - The hand
+    - The base's zero point, and only that
+    answer: 0
+    explain: A joint can't move itself. In the wrong order it does.
+- id: zero
+  title: Why zero says nothing
+  builds_on:
+  - step: two
+  body: |
+    ```python
+    import math
+    def turn(p, q): return (math.cos(q) * p[0] - math.sin(q) * p[1], math.sin(q) * p[0] + math.cos(q) * p[1])
+    at, tip, q = (0.4, 0.0), (0.3, 0.0), math.pi / 2
+    a, b = turn(tip, q), turn((at[0] + tip[0], at[1] + tip[1]), q)
+    print(round(at[0] + a[0], 2), round(at[1] + a[1], 2))   # 0.4 0.3
+    print(round(b[0], 2), round(b[1], 2))                   # 0.0 0.7
+    ```
+
+    With q = 0 both lines print the same point.
+  check:
+    prompt: Which angles make a good test?
+    choices:
+    - Six different ones, none of them zero
+    - All zero
+    - All 360°
+    answer: 0
+    explain: 360° is as blind as 0.
+- id: sources
+  title: Two sources, one arm
+  builds_on:
+  - step: zero
+  body: |
+    The file and the DH table put their frames in different places on the way. At the hand they must agree, for any angles. Such a comparison is worth more than any hand-made test.
+
+    `rpy` turns about the parent's fixed axes, first x, then y, then z. As a product that is Rz · Ry · Rx.
+  check:
+    prompt: The elbow's frame differs between file and table. Is that a mistake?
+    choices:
+    - No, only the hand has to agree
+    - Yes, all frames must agree
+    - Yes, the table is wrong
+    answer: 0
+    explain: Frames in between are a choice of whoever wrote them down.
+challenge:
+  prompt: Somebody mounts a longer tool. What do you change?
+  choices:
+  - Add a fixed joint with the tool's origin at the end
+  - The elbow's origin
+  - The order of the product
+  answer: 0
+  explain: The rest of the arm stays as it is.

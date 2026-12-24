@@ -14,6 +14,7 @@ import { hold, inertia, slowed, swing } from "../figures/m6.ts";
 import { lidForces, lift, rest, step } from "../figures/m7.ts";
 import { growTree, poseMap, roll, search } from "../figures/m9.ts";
 import { lateOffset, pixel, seemsAt, servoRun } from "../figures/m10.ts";
+import { child, driven } from "../figures/m11.ts";
 import { coneEdges, ENOUGH, epsilon, gripForce, hull, liftHeight, wedge, widestGap } from "../figures/m8.ts";
 
 const near = (a: number, b: number, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} is not ${b}`);
@@ -174,4 +175,14 @@ test("m10: pixels, the parallax miss, the late offset and the servo match the ti
   assert.ok(Math.min(...servoRun(1.5, 0.2)) >= 0);
   assert.ok(Math.min(...servoRun(5, 0.2)) < -20);
   assert.ok(Math.max(...servoRun(10, 0.2).slice(-100).map(Math.abs)) > 200);
+});
+
+test("m11: both orders and the slow move give the numbers the lessons quote", () => {
+  same(child(Math.PI / 2, true)[1], [0.4, 0.3]);
+  same(child(Math.PI / 2, false)[1], [0, 0.7]);
+  same(child(0, true)[1], child(0, false)[1]);
+  const planned = driven(1, true);
+  same(driven(0.25, true).map((p) => p[1]), planned.map((p) => p[1]));
+  same(driven(0.25, true).map((p) => p[0] / 4), planned.map((p) => p[0]));
+  assert.ok(Math.max(...driven(0.25, false).map((p, i) => Math.abs(p[1] - planned[i][1]))) > 0.25);
 });

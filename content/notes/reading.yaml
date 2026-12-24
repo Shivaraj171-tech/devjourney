@@ -38,6 +38,18 @@ sources:
     url: https://docs.opencv.org/3.4/dc/dbb/tutorial_py_calibration.html
     what: A tutorial in Python that calibrates a real camera with a printed chessboard, lens distortion included.
     terms: "Free to read. The page states no licence, so link only."
+  ros:
+    title: ROS 2 documentation
+    by: Open Robotics and the ROS community
+    url: https://docs.ros.org/
+    what: The official guides, with first tutorials on topics, actions and robot files.
+    terms: "Free to read. Terms not checked, so link only."
+  jtc:
+    title: "ros2_control: joint_trajectory_controller"
+    by: the ros2_control maintainers
+    url: https://control.ros.org/rolling/doc/ros2_controllers/joint_trajectory_controller/doc/userdoc.html
+    what: What the controller that receives your moves does with them, and when it refuses.
+    terms: "Free to read. Terms not checked, so link only."
 
 modules:
   m1:
@@ -70,3 +82,6 @@ modules:
   m10:
     - {source: fpcv, part: "Camera Calibration"}
     - {source: opencv, part: "the whole page, with a camera of your own"}
+  m11:
+    - {source: ros, part: "the beginner tutorials"}
+    - {source: jtc, part: "the whole page"}

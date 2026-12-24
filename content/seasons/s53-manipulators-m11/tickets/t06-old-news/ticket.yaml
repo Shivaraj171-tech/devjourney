@@ -1,0 +1,10 @@
+id: s53-t06
+title: "Steering by old news"
+type: feature
+level: mid
+track: robotics
+concepts: [joint-names, stale-data]
+new_concept: stale-data
+estimated_minutes: 20
+tests_visible: true
+files_editable: [real/watch.py]

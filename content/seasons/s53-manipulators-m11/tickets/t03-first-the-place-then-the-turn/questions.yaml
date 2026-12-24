@@ -1,0 +1,22 @@
+questions:
+- prompt: Why do all tests pass at zero angles?
+  choices:
+  - The turn is the identity, and that commutes with everything
+  - The arm is straight there
+  - The file is only valid at zero
+  answer: 0
+  explain: Test with six different angles that aren't zero.
+- prompt: In which frame is the axis given?
+  choices:
+  - The joint's own, after the origin's rotation
+  - The base frame
+  - The camera's frame
+  answer: 0
+  explain: That is why all six axes of this arm read 0 0 1 although they point in different directions.
+- prompt: The file and the table differ by exactly 180° about z, at every pose. What is likely?
+  choices:
+  - Their base frames are turned against each other
+  - A wrong link length
+  - A broken motor
+  answer: 0
+  explain: Universal Robots' description has two such base frames, and they are easy to mix up.

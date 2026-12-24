@@ -1,0 +1,79 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: The last message is 2 s old. Do you steer by it?
+    choices:
+    - 'No'
+    - 'Yes'
+    - Yes, if it looks healthy
+    answer: 0
+    explain: Old news looks as healthy as new.
+    review: s53-t06
+steps:
+- id: three
+  title: Three answers to one goal
+  body: |
+    A move takes seconds and can fail, so ROS uses an **action**. You send a goal and get three kinds of answers:
+
+    ```text
+    accepted or rejected     at once: will it try?
+    feedback                 on the way: how far along?
+    result                   at the end: succeeded, or aborted
+    ```
+
+    "Accepted" means that the controller has started. It says nothing about the end.
+  check:
+    prompt: Which answer tells you that the arm has arrived?
+    choices:
+    - The result
+    - Accepted
+    - The first feedback
+    answer: 0
+    explain: It comes at the end, once.
+- id: one
+  title: A new goal replaces the old one
+  builds_on:
+  - step: three
+  body: |
+    The usual controller handles one goal at a time. When the next one arrives early, the first is aborted. So wait for the result:
+
+    ```python
+    status = iter(["active", "active", "succeeded"])
+    now, looks = next(status), 1
+    while now == "active":
+        now, looks = next(status), looks + 1
+    print(now, looks)
+    # succeeded 3
+    ```
+  check:
+    prompt: You send goals A, B and C without waiting. Which one does the arm reach?
+    choices:
+    - C
+    - A
+    - All three in turn
+    answer: 0
+    explain: B replaces A, and C replaces B.
+- id: fail
+  title: Don't go on after a failure
+  builds_on:
+  - step: one
+  body: |
+    If "down to the box" fails, "close the gripper" must not happen. Each step counts on the one before.
+
+    In real ROS code the calls have other names, and they run beside your program. The three answers and their order are the same.
+  check:
+    prompt: The result is "aborted". Where is the arm?
+    choices:
+    - Somewhere on the way
+    - At the goal
+    - At the start
+    answer: 0
+    explain: Read the joint state before you plan the next move.
+challenge:
+  prompt: Your loop waits for a result that never comes, because the network is gone. What helps?
+  choices:
+  - A time limit on the wait
+  - A faster loop
+  - A second goal
+  answer: 0
+  explain: A move of 3 seconds that isn't over after 10 has a problem.

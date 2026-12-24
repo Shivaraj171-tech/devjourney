@@ -1,0 +1,25 @@
+id: s53
+title: "Manipulators · Module 11: To a real robot"
+icon: "🦾"
+# A side floor after Module 10 (see README). Like Modules 9 and 10 it has a small codebase of its
+# own, the real/ package, and short lessons (no `lesson: long`). ROS itself doesn't run in the
+# browser: the messages are plain Python classes with ROS's field names.
+chain: false
+requires: s52-t09
+short_title: "Manipulators · M11"
+intro: >
+  **Module 11: To a real robot.** The simulator forgave a lot. A real arm has a maker, a file that
+  describes it, limits, and a way of talking. You read its joints by name, build the arm from its
+  URDF and compare it with your own table. You check a move before it leaves, pack it into a ROS
+  message and wait until it is really done. You also notice when the arm has gone silent, and you
+  make the first run a slow one.
+tickets:
+  - t01-the-elbow-in-the-shoulder
+  - t02-the-arm-in-a-file
+  - t03-first-the-place-then-the-turn
+  - t04-ten-times-too-fast
+  - t05-time-from-the-start
+  - t06-old-news
+  - t07-accepted-is-not-done
+  - t08-slower-first
+  - t09-concept-check

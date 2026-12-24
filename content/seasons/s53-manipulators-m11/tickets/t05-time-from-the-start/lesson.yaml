@@ -1,0 +1,77 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: 0.6 rad in 0.2 s. How fast?
+    choices:
+    - 3 rad/s
+    - 0.12 rad/s
+    - 0.6 rad/s
+    answer: 0
+    explain: Step divided by time.
+    review: s53-t04
+steps:
+- id: whole
+  title: A whole move in one message
+  body: |
+    Your program doesn't steer the motors. It sends the whole move at once, and a **controller** near the arm carries it out, hundreds of ticks a second. It fills in the angles between your points by itself.
+
+    ```text
+    joint_names    which joints, in which order
+    points         positions, velocities, time_from_start
+    ```
+  check:
+    prompt: Your program hangs for 0.3 s in the middle of a move. What does the arm do?
+    choices:
+    - It goes on, the controller has the whole move
+    - It stops at once
+    - It falls
+    answer: 0
+    explain: That is one reason for sending the whole move.
+- id: start
+  title: Counted from the start
+  builds_on:
+  - step: whole
+  body: |
+    `time_from_start` is the time since the start of the whole move. It isn't the time since the point before.
+
+    ```python
+    gaps = [1.0, 0.5, 1.0]       # seconds from each point to the next
+    t, times = 0.0, [0.0]
+    for g in gaps:
+        t += g
+        times.append(t)
+    print(times)
+    # [0.0, 1.0, 1.5, 2.5]
+    ```
+  check:
+    prompt: Points are due at 0, 2 and 5 s. How long does the second leg take?
+    choices:
+    - 3 s
+    - 5 s
+    - 2 s
+    answer: 0
+    explain: 5 - 2.
+- id: grow
+  title: It has to grow, and end at rest
+  builds_on:
+  - step: start
+  body: |
+    Each point must come later than the one before. Two points due at the same time would mean two poses at once. The usual ROS controller refuses such a message.
+
+    By default it also rejects a move whose last velocity isn't zero.
+  check:
+    prompt: Which list of times will be refused?
+    choices:
+    - 0, 1, 1, 2
+    - 0, 0.1, 0.2, 0.3
+    - 0, 5, 5.1, 20
+    answer: 0
+    explain: 1 comes twice.
+challenge:
+  prompt: The first point is due at 0 s, and the arm stands 20° away from it. What is dangerous here?
+  choices:
+  - The controller tries to close 20° in no time
+  - Nothing, it starts from where it is
+  - The names no longer fit
+  answer: 0
+  explain: Start from the pose the arm reports, or give the first point some seconds.

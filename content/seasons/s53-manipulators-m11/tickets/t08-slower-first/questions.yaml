@@ -1,0 +1,22 @@
+questions:
+- prompt: You run a move at 50 %. By what do you multiply the accelerations?
+  choices:
+  - '0.25'
+  - '0.5'
+  - '2'
+  answer: 0
+  explain: s². The speed is halved, and so is the rate at which it changes.
+- prompt: At 100 % the bug can't be seen. Why?
+  choices:
+  - All factors are 1
+  - The arm is too fast to look at
+  - The controller ignores velocities then
+  answer: 0
+  explain: Test at a speed that isn't 100 %.
+- prompt: Does a slow run show everything that can go wrong at full speed?
+  choices:
+  - No, at full speed inertia and vibration are larger
+  - Yes, the path is the same
+  - Yes, if it ran twice
+  answer: 0
+  explain: It shows wrong paths, wrong joints and things in the way. Speed up in steps.

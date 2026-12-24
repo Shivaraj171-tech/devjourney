@@ -2,7 +2,7 @@
 # taken again. After a try the page names the modules to look at, and shows the answers once
 # it is passed. `check` is Python that must run without an error: it recomputes the fact behind
 # the right answer (scripts/tests/test_arms_exam.py). It is never sent to the browser.
-pass: 15
+pass: 17
 items:
 - id: m1-a
   stop: m1
@@ -232,3 +232,34 @@ items:
     import math
     det = lambda a, b: (math.cos(a)-math.cos(b))**2 + (math.sin(a)-math.sin(b))**2
     assert det(0.5, 0.5) == 0 and det(0, math.pi/2) > 1.9
+- id: m11-a
+  stop: m11
+  prompt: The pose from the robot file and the pose from your DH table agree when all joints are at zero, and nowhere else.
+    What is the most likely mistake?
+  choices:
+  - One link has the wrong length
+  - The file belongs to another arm
+  - Each joint turns before it moves to its origin
+  answer: 2
+  explain: At zero the turn is the identity, so its order can't be seen. A wrong length would show at zero too.
+  check: |-
+    import math
+    r = lambda p, q: (math.cos(q)*p[0]-math.sin(q)*p[1], math.sin(q)*p[0]+math.cos(q)*p[1])
+    good = lambda q: (0.4 + r((0.3, 0), q)[0], r((0.3, 0), q)[1])
+    bad = lambda q: r((0.7, 0), q)
+    assert math.dist(good(0), bad(0)) < 1e-9 and math.dist(good(1), bad(1)) > 0.1
+- id: m11-b
+  stop: m11
+  prompt: A move has a velocity of 0.8 rad/s at one of its points. You run it at 25 % of its speed. What do you send for that
+    point?
+  choices:
+  - 0.2 rad/s, due four times as late
+  - 0.8 rad/s, due four times as late
+  - 0.2 rad/s, due at the planned time
+  answer: 0
+  explain: The times are divided by 0.25 and the velocities multiplied by it.
+  check: |-
+    s = 0.25
+    f = lambda t: 0.4*t*t  # an angle over time, 0.8 rad/s at t = 1
+    h = 1e-6
+    assert abs((f((4+h)*s) - f((4-h)*s))/(2*h) - 0.2) < 1e-6

@@ -1,0 +1,17 @@
+suggestion:
+  file: real/chain.py
+  find: |2
+            T = mul(T, turn(joint["axis"], q))
+            T = mul(T, origin(joint["xyz"], joint["rpy"]))
+  replace: |2
+            T = mul(T, mul(origin(joint["xyz"], joint["rpy"]), turn(joint["axis"], q)))
+  correct: true
+  says: First to the joint, then turn. One line does it.
+  explain: 'Yes. The product reads from parent to child: go to where the joint sits, then turn about its axis. Brackets
+    don''t matter, the order does.'
+  why:
+    choices:
+    - 'Accept: you must be at the joint before you turn about it'
+    - 'Reject: the brackets change the result'
+    - 'Reject: it should be turn first and origin second, as the name of the matrix says'
+    answer: 0

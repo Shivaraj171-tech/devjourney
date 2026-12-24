@@ -1,0 +1,82 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: The numbers in a joint message follow the order of...
+    choices:
+    - the names in the same message
+    - the alphabet, always
+    - the arm, always
+    answer: 0
+    explain: Look up by name.
+    review: s53-t01
+steps:
+- id: links
+  title: Links and joints
+  body: |
+    A **URDF** describes a robot as links (the solid parts) held together by joints:
+
+    ```text
+    <joint name="elbow_joint" type="revolute">
+      <parent link="upper_arm_link"/>
+      <child link="forearm_link"/>
+      <origin xyz="-0.425 0 0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="-3.14" upper="3.14" velocity="3.14" effort="150"/>
+    </joint>
+    ```
+
+    Lengths are in metres, angles in radians, speeds in radians per second.
+  check:
+    prompt: How long is the upper arm, from shoulder to elbow?
+    choices:
+    - 0.425 m
+    - 0.392 m
+    - 3.14 m
+    answer: 0
+    explain: The elbow sits 0.425 m along the upper arm.
+- id: default
+  title: What isn't there has a default
+  builds_on:
+  - step: links
+  body: |
+    No `xyz` or no `rpy` means zeros. No `axis` means (1, 0, 0), the x axis. A joint of type `fixed` doesn't move and needs no limit.
+  check:
+    prompt: The origin tag has xyz and no rpy. How is the child turned against its parent?
+    choices:
+    - Not at all
+    - By 90°
+    - Nobody can tell
+    answer: 0
+    explain: Left out means zero.
+- id: python
+  title: Read it with Python
+  builds_on:
+  - step: default
+  body: |
+    ```python
+    import xml.etree.ElementTree as ET
+    joint = ET.fromstring('<joint name="elbow" type="revolute"><origin xyz="-0.425 0 0"/></joint>')
+    o = joint.find("origin")
+    print(joint.get("name"), [float(x) for x in o.get("xyz", "0 0 0").split()], o.get("rpy", "0 0 0"))
+    print(joint.find("axis"))
+    # elbow [-0.425, 0.0, 0.0] 0 0 0
+    # None
+    ```
+
+    `find` gives None when the tag is missing, and `get` takes a default.
+  check:
+    prompt: What happens with `joint.find("axis").get("xyz")` here?
+    choices:
+    - An error, because find gave None
+    - It returns "1 0 0"
+    - It returns an empty text
+    answer: 0
+    explain: None has no get. That is why `numbers` checks first.
+challenge:
+  prompt: A maker's file and its data sheet disagree by 0.4 mm. Where can that come from?
+  choices:
+  - Each arm is measured in the factory and differs a little
+  - Files round to whole metres
+  - Steel grows in files
+  answer: 0
+  explain: Universal Robots stores a calibration in each arm, and its ROS driver has a tool to read it out.

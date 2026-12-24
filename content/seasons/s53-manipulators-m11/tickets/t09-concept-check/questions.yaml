@@ -1,0 +1,58 @@
+questions:
+- prompt: name = ["elbow_joint", "shoulder_pan_joint"], position = [1.2, 0.1]. What is the angle of the shoulder?
+  choices:
+  - '0.1'
+  - '1.2'
+  - Both
+  answer: 0
+  explain: It is second in both lists.
+- prompt: A URDF joint has the axis "0 0 1" and rpy "1.5708 0 0". Which way does its axis point in the parent's
+    frame?
+  choices:
+  - Along -y
+  - Along z
+  - Along x
+  answer: 0
+  explain: Roll by 90° about x takes z to -y.
+- prompt: The file and the DH table agree at zero and nowhere else. What is likely?
+  choices:
+  - Origin and turn are the wrong way round
+  - A link length is wrong
+  - The base is turned
+  answer: 0
+  explain: A wrong length or base would show at zero too.
+- prompt: 0.2 rad every 0.05 s, with a limit of 3.14 rad/s. May you send it?
+  choices:
+  - No, that is 4 rad/s
+  - Yes, 0.2 is below 3.14
+  - Yes, that is 0.01 rad/s
+  answer: 0
+  explain: 0.2 / 0.05.
+- prompt: Gaps of 0.4, 0.4 and 0.8 s. What is the time_from_start of the last point?
+  choices:
+  - 1.6 s
+  - 0.8 s
+  - 0.4 s
+  answer: 0
+  explain: The sum.
+- prompt: The last state is 0.4 s old and the limit is 0.1 s. What does the program do?
+  choices:
+  - Stop steering, and say why
+  - Use it once more
+  - Guess where the arm is now
+  answer: 0
+  explain: Nobody knows what happened since.
+- prompt: What tells you that a move has ended well?
+  choices:
+  - The result says succeeded
+  - The goal was accepted
+  - Three seconds have passed
+  answer: 0
+  explain: Accepted is the beginning, and a pause is a guess.
+- prompt: A move at 20 %. The planned velocity at a point is 1 rad/s. What goes into the message?
+  choices:
+  - 0.2 rad/s
+  - 1 rad/s
+  - 5 rad/s
+  answer: 0
+  explain: Velocities scale with the speed.

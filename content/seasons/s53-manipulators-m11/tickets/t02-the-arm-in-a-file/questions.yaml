@@ -1,0 +1,22 @@
+questions:
+- prompt: A joint has no axis tag. What does it turn about?
+  choices:
+  - The x axis
+  - The z axis
+  - Nothing
+  answer: 0
+  explain: The format says so. Many people expect z.
+- prompt: The file says velocity="3.1416". What is that?
+  choices:
+  - Half a turn per second
+  - 3 degrees per second
+  - 3 metres per second
+  answer: 0
+  explain: π radians per second.
+- prompt: Why does the joint need the names of its parent and child?
+  choices:
+  - They say how the joints hang together
+  - For the screen only
+  - To sort them by the alphabet
+  answer: 0
+  explain: The order in the file doesn't have to be the order in the arm. The names build the chain.

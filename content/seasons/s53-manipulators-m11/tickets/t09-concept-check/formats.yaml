@@ -1,0 +1,15 @@
+predict:
+- code: |
+    gaps = [0.5, 1.0, 0.5]
+    t, due = 0.0, []
+    for g in gaps:
+        t += g
+        due.append(t)
+    print(due, all(b > a for a, b in zip(due, due[1:])))
+  question: What does this print?
+  answer: '[0.5, 1.5, 2.0] True'
+  choices:
+  - '[0.5, 1.5, 2.0] True'
+  - '[0.5, 1.0, 0.5] False'
+  - '[0.5, 1.5, 2.0] False'
+  explain: The times add up, and each is later than the one before.

@@ -1,0 +1,10 @@
+id: s53-t03
+title: "Right at zero, wrong everywhere else"
+type: bug
+level: mid
+track: robotics
+concepts: [urdf, homogeneous-transforms, urdf-chain]
+new_concept: urdf-chain
+estimated_minutes: 25
+tests_visible: true
+files_editable: [real/chain.py]

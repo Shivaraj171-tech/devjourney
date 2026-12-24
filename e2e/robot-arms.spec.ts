@@ -32,12 +32,13 @@ const GOALS: { stop: string; toy: string; set: [string, string][]; says: RegExp 
   { stop: "m8", toy: "grip", set: [["f", "11"]], says: /Held/ },
   { stop: "m9", toy: "dodge", set: [["fold", "110"]], says: /cm of air/ },
   { stop: "m10", toy: "look", set: [["x", "22"], ["y", "-12"], ["z", "40"]], says: /240 pixels wide/ },
+  { stop: "m11", toy: "override", set: [["speed", "20"]], says: /24 cm per second/ },
 ];
 
-test("a newcomer sees one start button, fourteen stops, and every toy can be solved", async ({ page }) => {
+test("a newcomer sees one start button, fifteen stops, and every toy can be solved", async ({ page }) => {
   const errors = trackPageErrors(page);
   await page.goto("/robot-arms/");
-  await expect(page.getByTestId("road").locator(":scope > li")).toHaveCount(14);
+  await expect(page.getByTestId("road").locator(":scope > li")).toHaveCount(15);
   await expect(page.getByTestId("road-next")).toContainText("Start:");
   await expect(page.getByTestId("stop-level1")).toHaveAttribute("data-state", "current");
   for (const g of GOALS) {
@@ -62,7 +63,7 @@ test("Carry on follows progress, skips what you skipped, and opens the toy of th
   await expect(page).toHaveURL(/\/ticket\/s42-t01\/?$/);
   // The home card knows too, and a link to one stop opens that stop's toy.
   await page.goto("/");
-  await expect(page.getByTestId("start-arms")).toContainText("Stop 5 of 14");
+  await expect(page.getByTestId("start-arms")).toContainText("Stop 5 of 15");
   await page.goto("/robot-arms/#m6");
   await expect(page.getByTestId("toy-weight")).toBeVisible();
 });
@@ -83,3 +84,14 @@ for (const scheme of ["dark", "light"] as const) {
     expect(found).toEqual([]);
   });
 }
+
+test("the laptop page lists all 28 labs, fits a phone, and has no axe violations", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/robot-arms/");
+  await page.getByTestId("road-laptop").click();
+  await expect(page.getByTestId("laptop-labs").locator("li")).toHaveCount(28);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await page.addScriptTag({ path: AXE });
+  // @ts-expect-error axe is injected above
+  expect(await page.evaluate(async () => (await axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa"] })).violations.map((v: { id: string }) => v.id))).toEqual([]);
+});

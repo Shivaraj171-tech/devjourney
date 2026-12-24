@@ -2,7 +2,7 @@
 // and place, in one order. Copy only; the page adds the tickets and the times from content/.
 // Pure, unit-tested in lib/__tests__/arms.test.ts.
 
-export type ToyId = "turn" | "hand" | "speed" | "reach" | "time" | "weight" | "spring" | "grip" | "dodge" | "look";
+export type ToyId = "turn" | "hand" | "speed" | "reach" | "time" | "weight" | "spring" | "grip" | "dodge" | "look" | "override";
 
 export type StopCopy = {
   id: string;
@@ -126,6 +126,14 @@ export const ROAD: StopCopy[] = [
     subject: "Module 10: Cameras",
     can: "turn a pixel into a place for the gripper, find out where the camera sits, and steer by the picture.",
     toy: "look",
+  },
+  {
+    id: "m11",
+    floor: "s53",
+    title: "Meet the real thing",
+    subject: "Module 11: To a real robot",
+    can: "read a robot file, talk to an arm in ROS's messages, and make a first run that is slow and checked.",
+    toy: "override",
   },
   {
     id: "exam",

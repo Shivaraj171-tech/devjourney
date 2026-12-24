@@ -1,0 +1,77 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: A goal is accepted. Has the arm arrived?
+    choices:
+    - 'No'
+    - 'Yes'
+    - Only if it was the first
+    answer: 0
+    explain: The result tells you.
+    review: s53-t07
+steps:
+- id: same
+  title: Same path, more time
+  body: |
+    A move that works in the simulator can still surprise you on the floor. So run it slowly first. Slowing down keeps the path and stretches the clock:
+
+    ```text
+    time_from_start / s        s = 0.25: four times as long
+    positions                  unchanged
+    velocities · s             the arm really is slower
+    accelerations · s²         if you send them
+    ```
+  check:
+    prompt: A point is due at 3 s. When is it due at 50 %?
+    choices:
+    - 6 s
+    - 1.5 s
+    - 3.5 s
+    answer: 0
+    explain: 3 / 0.5.
+- id: velocity
+  title: What an old velocity does
+  builds_on:
+  - step: same
+  figure: old-velocities
+  body: |
+    The controller draws a smooth curve that leaves each point at the velocity you ask for. If that velocity is four times too large, the curve shoots past the point and has to come back.
+
+    ```python
+    q, t, v, s = 0.6, 2.0, 0.3, 0.25
+    print(q / t, q / (t / s), v * s)
+    # 0.3 0.075 0.075
+    ```
+  check:
+    prompt: Planned 0.8 rad/s. What do you send at 25 %?
+    choices:
+    - 0.2 rad/s
+    - 0.8 rad/s
+    - 3.2 rad/s
+    answer: 0
+    explain: 0.8 · 0.25.
+- id: first
+  title: The first run
+  builds_on:
+  - step: velocity
+  body: |
+    Hands away from the arm, one person at the red button, nothing in the gripper. Slow first, then faster. While people stand close, 25 cm per second is the usual top speed for the hand when a robot is run by hand.
+
+    Your cell's own safety rules come before anything a lesson says.
+  check:
+    prompt: The hand would reach 1 m/s at 100 %. Which setting keeps it at 25 cm/s?
+    choices:
+    - 25 %
+    - 50 %
+    - 4 %
+    answer: 0
+    explain: Speed grows in step with the setting.
+challenge:
+  prompt: The arm's pendant has a speed slider too. You send 25 % and the slider stands at 50 %. How fast is it?
+  choices:
+  - 12.5 % of the plan
+  - 75 %
+  - 25 %
+  answer: 0
+  explain: Both factors multiply. Then the move takes longer than your program expects, so don't set a tight time
+    limit.

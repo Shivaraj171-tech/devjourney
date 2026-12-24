@@ -1,0 +1,10 @@
+id: s53-t05
+title: "Every point at once"
+type: bug
+level: mid
+track: robotics
+concepts: [check-before-sending, joint-names, trajectory-message]
+new_concept: trajectory-message
+estimated_minutes: 20
+tests_visible: true
+files_editable: [real/message.py]

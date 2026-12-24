@@ -20,6 +20,8 @@ import {
   holdTorque,
   jac,
   framed,
+  goodOverride,
+  handPeak,
   labelUp,
   leastAir,
   LOOK,
@@ -35,6 +37,7 @@ import {
   smoothSpeed,
   SPEED_LIMIT,
   stuck,
+  SWING,
   topSpeed,
   TURN,
   verdict,
@@ -505,7 +508,38 @@ function LookToy() {
   );
 }
 
-const TOYS: Record<ToyId, () => ReactNode> = { turn: TurnToy, hand: HandToy, speed: SpeedToy, reach: ReachToy, time: TimeToy, weight: WeightToy, spring: SpringToy, grip: GripToy, dodge: DodgeToy, look: LookToy };
+function OverrideToy() {
+  const [percent, setPercent] = useState(100);
+  const [t, setT] = useState(0.5);
+  const peak = handPeak(percent);
+  const ghost = [0, 0.25, 0.5, 0.75, 1].map((u) => rad(20) + SWING.angle * smooth(u));
+  return (
+    <Toy
+      id="override"
+      goal="The first run on a real arm. People stand close, so the hand may not go faster than 25 cm per second. Set the speed slider as high as that allows. The second slider shows the move."
+      done={goodOverride(percent)}
+      meaning="The path is the same at any setting, only the clock runs slower. So a wrong turn shows up while there is still time to press the red button. Module 11 gets your code ready for that moment."
+      reading={
+        <>
+          The hand reaches {num(peak * 100, 0)} cm per second. The move takes {num((SWING.seconds * 100) / percent, 1)} s.
+        </>
+      }
+      picture={
+        <Scene box={[-0.85, -1.0, 1.85, 1.15]} label={`The arm on its swing, the hand reaches ${num(peak * 100, 0)} cm per second`}>
+          {ghost.map((q) => (
+            <ArmLines key={q} q1={q} q2={0} faint />
+          ))}
+          <ArmLines q1={rad(20) + SWING.angle * smooth(t)} q2={0} />
+        </Scene>
+      }
+    >
+      <Slider label="Speed" value={percent} min={5} max={100} show={`${percent} %`} onChange={setPercent} testId="toy-override-speed" />
+      <Slider label="Where on the way" value={t} min={0} max={1} step={0.01} show={`${num((t * SWING.seconds * 100) / percent, 1)} s`} onChange={setT} testId="toy-override-t" />
+    </Toy>
+  );
+}
+
+const TOYS: Record<ToyId, () => ReactNode> = { turn: TurnToy, hand: HandToy, speed: SpeedToy, reach: ReachToy, time: TimeToy, weight: WeightToy, spring: SpringToy, grip: GripToy, dodge: DodgeToy, look: LookToy, override: OverrideToy };
 
 export default function PlayFirst({ toy }: { toy: ToyId }) {
   const T = TOYS[toy];

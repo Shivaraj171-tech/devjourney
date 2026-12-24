@@ -1,0 +1,22 @@
+questions:
+- prompt: The cable is out. What does the variable with the last pose look like?
+  choices:
+  - As always, with the last numbers
+  - Empty
+  - Full of zeros
+  answer: 0
+  explain: That is the trouble. Only the stamp gives it away.
+- prompt: Your program has just started and heard nothing. Is the state fresh?
+  choices:
+  - 'No'
+  - Yes, it starts at zero
+  - Only after the first move
+  answer: 0
+  explain: Zero is a real pose, and probably not this arm's.
+- prompt: Every message looks 3 seconds old, although the arm reports without a gap. What do you check?
+  choices:
+  - The clocks of the two computers
+  - The gripper
+  - The joint order
+  answer: 0
+  explain: A constant age is a clock that is off. Computers on a robot network should share their time.

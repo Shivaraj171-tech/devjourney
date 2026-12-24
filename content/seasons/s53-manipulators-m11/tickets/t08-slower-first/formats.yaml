@@ -1,0 +1,13 @@
+predict:
+- code: |
+    s = 0.5
+    times = [0.0, 1.0, 3.0]
+    speeds = [0.0, 0.8, 0.0]
+    print([t / s for t in times], [v * s for v in speeds])
+  question: A move at half speed. What does this print?
+  answer: '[0.0, 2.0, 6.0] [0.0, 0.4, 0.0]'
+  choices:
+  - '[0.0, 2.0, 6.0] [0.0, 0.4, 0.0]'
+  - '[0.0, 0.5, 1.5] [0.0, 1.6, 0.0]'
+  - '[0.0, 2.0, 6.0] [0.0, 0.8, 0.0]'
+  explain: Times are divided by s, velocities multiplied by it.
