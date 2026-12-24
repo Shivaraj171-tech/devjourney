@@ -199,9 +199,15 @@ function BackupSection({ progress }: { progress: Progress }) {
           type="button"
           data-testid="backup-show-code"
           className={BTN_SECONDARY}
-          onClick={async () => {
+          onClick={async (e) => {
+            const button = e.currentTarget;
             setCode(await encodeBackupCode(progress, new Date(), { extras: currentExtras() }));
-            requestAnimationFrame(() => area.current?.focus());
+            // Go to the code, unless the learner has moved on (say, to a field below) while it was made:
+            // taking the focus then would swallow what they type. (Safari doesn't focus a clicked button.)
+            requestAnimationFrame(() => {
+              const at = document.activeElement;
+              if (!at || at === document.body || at === button) area.current?.focus();
+            });
           }}
         >
           {code ? "↻ Refresh backup code" : "Show backup code"}
