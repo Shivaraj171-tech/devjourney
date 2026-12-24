@@ -1,8 +1,8 @@
 id: s03
 title: "Month One: Going Live"
 intro: |
-  Two weeks in, the investors liked the demo, and this month Orbit Orders goes
-  live: real customers, and every order packed by a row of Grabbys on the
+  Two weeks in, the demo went well, and this month Grabby goes live: real
+  jobs, all day and all night, for a whole row of Grabbys on the
   packing line. The robot code has to grow up. Packing jobs need a proper shape,
   they need to survive a controller restart, and the team needs tests it can
   trust. Rosa has planned the month. Byte has promised to be careful, more or less.

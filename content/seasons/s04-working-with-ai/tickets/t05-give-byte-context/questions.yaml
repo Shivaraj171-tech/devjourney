@@ -1,11 +1,11 @@
 questions:
 - prompt: Which prompt gives Byte enough context to write heavy_report well?
   choices:
-  - '"Write a heavy trip report."'
-  - '"Write a really good, bug-free heavy trip report for Sofia with every heavy trip and the total. Use best practices, add type hints and docstrings, handle every possible edge case, make it fast, and be careful with the robot!"'
-  - '"In grabby/heavy_report.py, write heavy_report(trips): a list of (job, foam_percent) pairs. Use heavy_counterweight and heavy_line; one line per heavy trip, then ''Total counterweight: N g''; ''No heavy trips today.'' if none."'
+  - '"Write a heavy lift report."'
+  - '"Write a really good, bug-free heavy lift report for Sofia with every heavy lift and the total. Use best practices, add type hints and docstrings, handle every possible edge case, make it fast, and be careful with the robot!"'
+  - '"In grabby/heavy_report.py, write heavy_report(lifts): a list of (job, foam_percent) pairs. Use heavy_counterweight and heavy_line; one line per heavy lift, then ''Total counterweight: N g''; ''No heavy lifts today.'' if none."'
   answer: 2
-  explain: The third prompt names the real functions, the input, the exact output, the edge case and gives an example. "Be careful!" adds no information, and "write a heavy trip report" is how Rosa got a CSV exporter for a database we don't have.
+  explain: The third prompt names the real functions, the input, the exact output, the edge case and gives an example. "Be careful!" adds no information, and "write a heavy lift report" is how Rosa got a CSV exporter for a database we don't have.
 - prompt: Byte's heavy_line looks right and its tests pass. Who is responsible if it tells Grabby the wrong counterweight?
   choices:
   - Byte, because it wrote the code

@@ -5,7 +5,7 @@ chain: false
 intro: |
   Short mystery bugs from all over Grabby's packing cell, posted on the bounty board.
   No lesson and no label: part of the job is working out what KIND of bug it is.
-  Each one opens once you've learned what you need to catch it.
+  All of them are open. Each card names the ticket that teaches what it needs.
 tickets:
   - t01-the-last-move
   - t02-unknown-surface-tags

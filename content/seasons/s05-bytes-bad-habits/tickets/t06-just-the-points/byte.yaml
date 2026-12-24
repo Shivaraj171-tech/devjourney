@@ -1,30 +1,30 @@
 # Correct: after Rosa's review Byte trims its own draft to the request. Check it against the request, not the old draft.
 suggestion:
-  file: grabby/label_screen.py
-  find: "WEEKEND_DAYS = (\"Sat\", \"Sun\")\nWEEKEND_EXTRA_KG = 1\nFIRST_PARCEL_EXTRA_KG = 1\ncustomers_seen = []\n\n\ndef label_message(job, foam_percent=0, weekday=\"Mon\"):\n    \"\"\"The line on Grabby's screen, e.g. 'Label: 2 kg'.\"\"\"\n    kg = label_kg(job, foam_percent)\n    # Improvement 1: weekend vans charge per started kilo, so add one!\n    if weekday in WEEKEND_DAYS:\n        kg = kg + WEEKEND_EXTRA_KG\n    # Improvement 2: a safety margin on every customer's first parcel\n    if job.customer not in customers_seen:\n        customers_seen.append(job.customer)\n        kg = kg + FIRST_PARCEL_EXTRA_KG\n    # Improvement 3: more warning for big parcels\n    if kg >= 10:\n        return f\"HEAVY! Label: {kg} kg ⚠️\"\n    return f\"Label: {kg} kg\""
-  replace: "def label_message(job, foam_percent=0):\n    \"\"\"The line on Grabby's screen, e.g. 'Label: 2 kg'.\"\"\"\n    kg = label_kg(job, foam_percent)\n    return f\"Label: {kg} kg\""
+  file: grabby/pendant_line.py
+  find: "WEEKEND_DAYS = (\"Sat\", \"Sun\")\nWEEKEND_EXTRA_KG = 1\nFIRST_LIFT_EXTRA_KG = 1\ngrippers_seen = []\n\n\ndef pendant_message(job, foam_percent=0, weekday=\"Mon\"):\n    \"\"\"The line on Grabby's screen, e.g. 'Payload: 2 kg'.\"\"\"\n    kg = payload_kg(job, foam_percent)\n    # Improvement 1: the weekend shift is new, so add a safety kilo!\n    if weekday in WEEKEND_DAYS:\n        kg = kg + WEEKEND_EXTRA_KG\n    # Improvement 2: a safety margin on every gripper's first lift\n    if job.gripper not in grippers_seen:\n        grippers_seen.append(job.gripper)\n        kg = kg + FIRST_LIFT_EXTRA_KG\n    # Improvement 3: more warning for big payloads\n    if kg >= 10:\n        return f\"HEAVY! Payload: {kg} kg ⚠️\"\n    return f\"Payload: {kg} kg\""
+  replace: "def pendant_message(job, foam_percent=0):\n    \"\"\"The line on Grabby's screen, e.g. 'Payload: 2 kg'.\"\"\"\n    kg = payload_kg(job, foam_percent)\n    return f\"Payload: {kg} kg\""
   correct: true
   why:
     choices:
-    - 'It''s right: it shows exactly the weight label_kg gives, in Sofia''s words, and nothing else.'
+    - 'It''s right: it shows exactly the weight payload_kg gives, in Sofia''s words, and nothing else.'
     - 'It''s right: shorter code is always better, so the version with fewer lines wins.'
-    - 'It''s wrong: removing the first-parcel margin breaks Sofia''s spec, which promised new customers an extra kilo.'
+    - 'It''s wrong: removing the first-lift margin breaks Sofia''s spec, which promised new grippers an extra kilo.'
     answer: 0
-  says: 'Rosa''s right, I got carried away. Here''s only what Sofia asked for: the weight from label_kg, in her words. The extras can be their own tickets.'
-  explain: 'Correct. Sofia asked for the weight we already print, shown as ''Label: N kg'', and that''s all this does. The first-parcel margin was never in her request (so removing it breaks nothing she asked for), and the customers_seen list made the same job show a different weight depending on who had a parcel before. Fewer lines isn''t the reason it''s right: matching the request is.'
+  says: 'Rosa''s right, I got carried away. Here''s only what Sofia asked for: the weight from payload_kg, in her words. The extras can be their own tickets.'
+  explain: 'Correct. Sofia asked for the number payload_kg already gives, shown as ''Payload: N kg'', and that''s all this does. The first-lift margin was never in her request (so removing it breaks nothing she asked for), and the grippers_seen list made the same job show a different weight depending on which gripper had been used before. Fewer lines isn''t the reason it''s right: matching the request is.'
 prompt:
-  goal: Ask Byte for the label line, and only the label line.
+  goal: Ask Byte for the payload line, and only the payload line.
   options:
-  - prompt: Add a label weight message to Grabby's screen. Make it clear and helpful, operators love extra info!
-    response_code: "def label_message(job, foam_percent=0, rush=False):\n    kg = label_kg(job, foam_percent)\n    if rush:\n        kg = kg + 1\n    return f\"\U0001F4E6 Heads up! Label: {kg} kg \U0001F4E6\"\n"
+  - prompt: Add a payload message to the teach pendant. Make it clear and helpful, operators love extra info!
+    response_code: "def pendant_message(job, foam_percent=0, rush=False):\n    kg = payload_kg(job, foam_percent)\n    if rush:\n        kg = kg + 1\n    return f\"\U0001F4E6 Heads up! Payload: {kg} kg \U0001F4E6\"\n"
     verdict: vague
     feedback: '"Make it helpful" is an open invitation, and Byte takes it: a rush-hour extra and new wording nobody agreed. Vague goals are where scope creep starts.'
-  - prompt: Write label_message and add an extra kilo at weekends too, the weekend vans will like it.
-    response_code: "def label_message(job, foam_percent=0, weekday=\"Mon\"):\n    kg = label_kg(job, foam_percent)\n    if weekday in (\"Sat\", \"Sun\"):\n        kg = kg + 1\n    return f\"Label: {kg} kg\"\n"
+  - prompt: Write pendant_message and add an extra kilo at weekends too, the weekend crew will like it.
+    response_code: "def pendant_message(job, foam_percent=0, weekday=\"Mon\"):\n    kg = payload_kg(job, foam_percent)\n    if weekday in (\"Sat\", \"Sun\"):\n        kg = kg + 1\n    return f\"Payload: {kg} kg\"\n"
     verdict: wrong
     feedback: 'This time the scope creep is yours: you asked for a rule Sofia never agreed to. If an extra is a good idea, it gets its own ticket and Sofia decides.'
-  - prompt: 'In grabby/label_screen.py, write label_message(job, foam_percent=0). Return ''Label: N kg'' with N from label_kg(job, foam_percent). No other changes.'
-    response_code: "def label_message(job, foam_percent=0):\n    kg = label_kg(job, foam_percent)\n    return f\"Label: {kg} kg\"\n"
+  - prompt: 'In grabby/pendant_line.py, write pendant_message(job, foam_percent=0). Return ''Payload: N kg'' with N from payload_kg(job, foam_percent). No other changes.'
+    response_code: "def pendant_message(job, foam_percent=0):\n    kg = payload_kg(job, foam_percent)\n    return f\"Payload: {kg} kg\"\n"
     verdict: good
     feedback: The file, the function, the exact output, where the number comes from, and "no other changes". Byte's answer is two lines you can review in ten seconds. Small, reviewable changes.
   best: 2

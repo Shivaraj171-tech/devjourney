@@ -7,11 +7,11 @@ code: |
       return text.upper()  # fix: "glass" -> "GLASS"
 
   print(label("glass"))
-  print(label("Ana's Bakery"))
-question: label used to return the text exactly as given, and the stickers also use it for customer names. The fix makes box labels uppercase. What does the second print show?
+  print(label("SoftGrip 2"))
+question: label used to return the text exactly as given, and the tool screen also uses it for gripper names. The fix makes box labels uppercase. What does the second print show?
 choices:
-- Ana's Bakery
-- ANA'S BAKERY
-- Ana's bakery
+- SoftGrip 2
+- SOFTGRIP 2
+- Softgrip 2
 answer: 1
-explain: 'upper() changes every letter, so the customer name that used to show as "Ana''s Bakery" now shouts "ANA''S BAKERY". The fix worked for box labels, but every other caller of label changed too: that''s a regression.'
+explain: 'upper() changes every letter, so the gripper name that used to show as "SoftGrip 2" now shouts "SOFTGRIP 2". The fix worked for box labels, but every other caller of label changed too: that''s a regression.'

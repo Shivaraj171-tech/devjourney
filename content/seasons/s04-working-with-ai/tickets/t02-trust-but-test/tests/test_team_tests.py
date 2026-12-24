@@ -13,36 +13,36 @@ import team_tests.test_slowdown as your_tests
 REAL_HEAVY_SLOWDOWN = grabby.slowdown.heavy_slowdown
 
 
-def bytes_attempt_1(trip_g):
-    """Byte's first attempt: >= 4500, so a trip of exactly 4500 g already slows down."""
-    if trip_g > 6000:
+def bytes_attempt_1(payload_g):
+    """Byte's first attempt: >= 4500, so a lift of exactly 4500 g already slows down."""
+    if payload_g > 6000:
         return 5
-    if trip_g >= 4500:
+    if payload_g >= 4500:
         return 3
     return 0
 
 
-def bytes_attempt_2(trip_g):
+def bytes_attempt_2(payload_g):
     """Byte's second attempt: >= 6000, so exactly 6000 g gets the big slowdown."""
-    if trip_g >= 6000:
+    if payload_g >= 6000:
         return 5
-    if trip_g > 4500:
+    if payload_g > 4500:
         return 3
     return 0
 
 
-def swapped_amounts(trip_g):
+def swapped_amounts(payload_g):
     """The two slowdowns the wrong way round."""
-    if trip_g > 6000:
+    if payload_g > 6000:
         return 3
-    if trip_g > 4500:
+    if payload_g > 4500:
         return 5
     return 0
 
 
-def no_big_slowdown(trip_g):
-    """Someone forgot the big slowdown: every heavy trip slows down by 3."""
-    if trip_g > 4500:
+def no_big_slowdown(payload_g):
+    """Someone forgot the big slowdown: every heavy lift slows down by 3."""
+    if payload_g > 4500:
         return 3
     return 0
 
@@ -83,7 +83,7 @@ def check_caught(slowdown_function, what):
     failed = run_your_tests(slowdown_function)
     assert failed, (
         f"Your tests didn't notice this wrong version: {what}. Every one of your tests still passed. "
-        f"Add a test with a trip weight where this version gives a different slowdown than the spec says."
+        f"Add a test with a payload where this version gives a different slowdown than the spec says."
     )
 
 
@@ -104,7 +104,7 @@ def test_your_tests_pass_on_the_real_code():
 
 
 def test_your_tests_catch_bytes_first_attempt():
-    check_caught(bytes_attempt_1, "Byte's first attempt, where a trip of exactly 4500 g already slows down by 3")
+    check_caught(bytes_attempt_1, "Byte's first attempt, where a lift of exactly 4500 g already slows down by 3")
 
 
 def test_your_tests_catch_bytes_second_attempt():
@@ -116,4 +116,4 @@ def test_your_tests_catch_swapped_amounts():
 
 
 def test_your_tests_catch_a_missing_big_slowdown():
-    check_caught(no_big_slowdown, "every heavy trip slows down by 3, even a 9000 g one")
+    check_caught(no_big_slowdown, "every heavy lift slows down by 3, even a 9000 g one")

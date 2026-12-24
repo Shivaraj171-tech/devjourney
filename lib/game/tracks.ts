@@ -1,8 +1,8 @@
 // Learning tracks: what the learner wants the home screen to put first.
-//   python    the Orbit Orders story (Seasons 1-5), today's layout
-//   robotics  the Robotics Lab and the Manipulators floors first, the story below
-//   mix       every open track side by side, as an "Open now" list
-// Reinforcement learning is shown as "Coming soon" only: it is not a track you can pick.
+//   python    Python for robot arms (Seasons 1-5) first: Grabby's own code
+//   robotics  the Robotics Lab and the Manipulators floors first, the Python floors below
+//   mix       every floor side by side, as an "Open now" list
+// They are starting points in one course about robot arms, not separate subjects.
 // The choice is saved in progress (`track`); saves without one are the Python story.
 // Switching never touches progress: it only changes the order of the home screen.
 // Pure functions only, so node can unit-test them.
@@ -15,9 +15,9 @@ export const DEFAULT_TRACK: Track = "python";
 export const BRIDGE_FLOOR_ID = "s39";
 
 /** Short names, for Settings, the teacher view and the CSV. */
-export const TRACK_LABEL: Record<Track, string> = { python: "Python", robotics: "Robotics", mix: "Mix freely" };
+export const TRACK_LABEL: Record<Track, string> = { python: "Python", robotics: "Robot arms", mix: "Mix freely" };
 
-/** "Robotics", or "" when unknown (a report made before tracks). */
+/** "Robot arms", or "" when unknown (a report made before tracks). */
 export function trackLabel(track: Track | null | undefined): string {
   return track ? TRACK_LABEL[track] : "";
 }
@@ -29,14 +29,14 @@ const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eig
  * Python bridge has on this build (a side floor with `opens: start` that opens robotics), 0 without one.
  */
 export function trackBlurb(track: Track, bridgeTickets: number): string {
-  if (track === "python") return "The Orbit Orders story. Five seasons of Python, fixing and checking what Byte writes.";
-  if (track === "mix") return "All tracks side by side. Pick any open ticket next.";
+  if (track === "python") return "New to coding? Start here. Five floors of Python, all of it code that runs a robot arm.";
+  if (track === "mix") return "Python, maths and robot arms side by side. Pick any ticket next.";
   const n = WORDS[bridgeTickets] ?? String(bridgeTickets);
   const start =
     bridgeTickets > 0
-      ? `Starts with ${n} short Python ticket${bridgeTickets === 1 ? "" : "s"} made for robots, or after Floor 1 of the Python story.`
-      : "Opens after Floor 1 of the Python story.";
-  return `Grabby the packing arm, then the maths of real robot arms in 3D. ${start}`;
+      ? `Starts with ${n} short Python ticket${bridgeTickets === 1 ? "" : "s"} made for robots.`
+      : "Best once you know a little Python.";
+  return `Already code a little? Teach an arm to reach and grasp, then learn the maths of a real six-joint arm in 3D. ${start}`;
 }
 
 export function isTrack(v: unknown): v is Track {

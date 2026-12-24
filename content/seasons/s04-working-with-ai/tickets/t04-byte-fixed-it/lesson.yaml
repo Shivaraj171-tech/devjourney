@@ -27,16 +27,16 @@ steps:
     answer: 0
     explain: The old case changed while the new one got fixed.
 - id: example
-  title: Iphone
+  title: Ur7e
   builds_on:
   - step: regression
-  body: "```python\ndef shout(word):\n    return word.capitalize()  # fix for \"hi\" -> \"Hi\"\n\nprint(shout(\"hi\"))      # Hi\nprint(shout(\"iPhone\"))  # Iphone\n```\n\nThe fix works for `\"hi\"`, but `\"iPhone\"` used to stay as typed and now doesn't: `capitalize()` also lowercases the rest.\n"
+  body: "```python\ndef shout(word):\n    return word.capitalize()  # fix for \"hi\" -> \"Hi\"\n\nprint(shout(\"hi\"))      # Hi\nprint(shout(\"UR7e\"))  # Ur7e\n```\n\nThe fix works for `\"hi\"`, but `\"UR7e\"` used to stay as typed and now doesn't: `capitalize()` also lowercases the rest.\n"
   check:
-    prompt: What does `"iPhone".capitalize()` give?
+    prompt: What does `"UR7e".capitalize()` give?
     choices:
-    - Iphone
-    - IPhone
-    - iPhone
+    - Ur7e
+    - UR7E
+    - UR7e
     answer: 0
     explain: capitalize also lowercases everything after the first letter.
 - id: safety-net
@@ -64,4 +64,4 @@ challenge:
   - 'Nothing: lowercase is harmless'
   - Revert it
   answer: 0
-  explain: A one-line change to a shared helper changes every caller. Old cases like "iPhone" can quietly break.
+  explain: A one-line change to a shared helper changes every caller. Old cases like "UR7e" can quietly break.

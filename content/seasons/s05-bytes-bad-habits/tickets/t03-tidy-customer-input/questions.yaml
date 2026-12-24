@@ -6,13 +6,13 @@ questions:
   - As soon as grabby/bench_input.py is imported
   answer: 1
   explain: A def only has to be valid syntax, and split(",", strip=True) is. Python checks which options split accepts when the call actually runs, so the TypeError waits for the first operator who types a careful list.
-- prompt: Which test would catch the bug in screen_phone?
+- prompt: Which test would catch the bug in screen_serial?
   choices:
-  - assert screen_phone("+1 555 010 2345").startswith("...")
-  - assert len(screen_phone("+1 555 010 2345")) > 3
-  - assert screen_phone("+1 555 010 2345") == "...2345"
+  - assert screen_serial("SN 555 010 2345").startswith("...")
+  - assert len(screen_serial("SN 555 010 2345")) > 3
+  - assert screen_serial("SN 555 010 2345") == "...2345"
   answer: 2
-  explain: Byte's version returns '...+1 555 010 ', which starts with '...' and is longer than 3 characters, so the first two tests pass. Only a test that states the exact answer catches it.
+  explain: Byte's version returns '...SN 555 010 ', which starts with '...' and is longer than 3 characters, so the first two tests pass. Only a test that states the exact answer catches it.
 - prompt: What is "glass,,eggs".split(",")?
   choices:
   - '[''glass'', ''eggs'']'

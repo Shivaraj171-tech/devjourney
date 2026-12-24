@@ -30,7 +30,7 @@ steps:
   title: An extra kilo on Saturday
   builds_on:
   - step: scope
-  body: "```python\ndef label_message_plus(kg, weekday):\n    if weekday == \"Sat\":\n        kg = kg + 1  # nobody asked for this\n    return f\"Label: {kg} kg\"\n```\n\n2 kg on a Saturday shows \"Label: 3 kg\". Extras that tests don't cover still change behaviour: a default like `weekday=\"Mon\"` hides an extra from every test that doesn't pass a weekday.\n"
+  body: "```python\ndef pendant_message_plus(kg, weekday):\n    if weekday == \"Sat\":\n        kg = kg + 1  # nobody asked for this\n    return f\"Payload: {kg} kg\"\n```\n\n2 kg on a Saturday shows \"Payload: 3 kg\". Extras that tests don't cover still change behaviour: a default like `weekday=\"Mon\"` hides an extra from every test that doesn't pass a weekday.\n"
   check:
     prompt: Why can tests pass with the Saturday extra still in?
     choices:
@@ -55,7 +55,7 @@ steps:
     answer: 0
     explain: Small, reviewable changes only.
 challenge:
-  prompt: 'Request: "show the label weight". Byte''s diff adds the message, a Saturday extra-kilo rule, and `weekday="Mon"` as a default. What comes out?'
+  prompt: 'Request: "show the payload". Byte''s diff adds the message, a Saturday extra-kilo rule, and `weekday="Mon"` as a default. What comes out?'
   choices:
   - The Saturday rule and its weekday input
   - 'Nothing: the tests pass'

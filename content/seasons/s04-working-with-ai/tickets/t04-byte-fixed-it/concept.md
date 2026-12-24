@@ -11,9 +11,9 @@ def shout(word):
     return word.capitalize()  # fix for "hi" -> "Hi"
 
 print(shout("hi"))      # Hi
-print(shout("iPhone"))  # Iphone
+print(shout("UR7e"))  # Ur7e
 ```
 
-The fix works for `"hi"`, but `"iPhone"` used to stay as typed and now doesn't: `capitalize()` also lowercases the rest.
+The fix works for `"hi"`, but `"UR7e"` used to stay as typed and now doesn't: `capitalize()` also lowercases the rest.
 
 When you read a fix, ask "what else goes through this line?" A one-line change to a shared helper changes every caller.

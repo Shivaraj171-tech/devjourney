@@ -32,13 +32,13 @@ def careful_list(text):
     return text.lower().split(",", strip=True)
 
 
-def local_phone(phone):
-    """Drop our country code if it's there: '+1 555 010 2345' -> '555 010 2345'."""
-    if phone.startswith("+1 "):
-        return phone[3:]
-    return phone
+def short_serial(serial):
+    """Drop the SN if it's there: 'SN 555 010 2345' -> '555 010 2345'."""
+    if serial.startswith("SN "):
+        return serial[3:]
+    return serial
 
 
-def screen_phone(phone):
-    """The on-call phone on Grabby's screen: only the last 4 digits, '+1 555 010 2345' -> '...2345'."""
-    return "..." + phone[:-4]
+def screen_serial(serial):
+    """The gripper's serial number on Grabby's screen: only the last 4 digits, 'SN 555 010 2345' -> '...2345'."""
+    return "..." + serial[:-4]

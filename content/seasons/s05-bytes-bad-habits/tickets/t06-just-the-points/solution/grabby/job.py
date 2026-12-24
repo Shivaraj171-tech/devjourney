@@ -9,16 +9,16 @@ from grabby.tray import tray_weight
 
 
 class Job:
-    """One customer's packing job.
+    """One packing job for the arm.
 
     job_id is a whole number, like 1001.
-    customer is the customer's name, like "Sam".
+    gripper is the tool on Grabby's wrist for this job, like "Suction".
     boxes is a list of box weights in grams, like [1250, 450].
     """
 
-    def __init__(self, job_id, customer, boxes=None):
+    def __init__(self, job_id, gripper, boxes=None):
         self.job_id = job_id
-        self.customer = customer
+        self.gripper = gripper
         if boxes is None:
             boxes = []
         self.boxes = boxes
@@ -42,6 +42,6 @@ class Job:
     def label(self):
         """Return the job's line on Grabby's screen.
 
-        For example: 'Job 1001 for Sam: 1700 g'.
+        For example: 'Job 1001 with Suction: 1700 g'.
         """
-        return f"Job {self.job_id} for {self.customer}: {self.total_weight()} g"
+        return f"Job {self.job_id} with {self.gripper}: {self.total_weight()} g"

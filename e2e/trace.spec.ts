@@ -103,7 +103,8 @@ test("trace table: the first wrong row is highlighted, 'Watch it run' shows the 
 
   // A classic slip: forgetting that .upper() makes a capital letter, from step 3 on.
   const wrong = rows.map((r) => r.values.map((v) => v ?? ""));
-  wrong[2] = wrong[2].map((v, c) => (c === 1 ? "'a'" : v));
+  const right = wrong[2][1];
+  wrong[2] = wrong[2].map((v, c) => (c === 1 ? v.toLowerCase() : v));
   await fillGrid(page, card, wrong);
   await card.getByTestId("format-trace-0-check").click();
   const feedback = card.getByTestId("format-trace-0-feedback");
@@ -132,7 +133,7 @@ test("trace table: the first wrong row is highlighted, 'Watch it run' shows the 
   await page.screenshot({ path: join(SHOTS, "trace-watch-it-run.png"), fullPage: true });
 
   // Fix the row (strings may be typed without quotes) and check again: watched, so +10.
-  await card.getByTestId("format-trace-0-cell-2-1").fill("A");
+  await card.getByTestId("format-trace-0-cell-2-1").fill(right.replaceAll("'", ""));
   await card.getByTestId("format-trace-0-check").click();
   await expect(card.getByTestId("format-trace-0-success")).toContainText("+10 XP");
   await expect(page.getByTestId("xp-total")).toHaveText(`${xp + 10} XP`);

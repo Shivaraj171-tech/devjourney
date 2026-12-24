@@ -1,1 +1,1 @@
-"""grabby: the code that runs Grabby, the arm that packs Orbit Orders' deliveries."""
+"""grabby: the code that runs Grabby, the robot arm on the packing bench."""

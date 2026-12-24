@@ -15,11 +15,11 @@ steps:
   builds_on:
   - ticket: s04-t03
     fact: AI guesses plausible names
-  body: 'An AI assistant only knows what you tell it plus what it has seen elsewhere. Ask "write a heavy trip report" and it fills every gap with a guess from some other codebase.
+  body: 'An AI assistant only knows what you tell it plus what it has seen elsewhere. Ask "write a heavy lift report" and it fills every gap with a guess from some other codebase.
 
     '
   check:
-    prompt: You ask for "a heavy trip report" and nothing else. Where do the details come from?
+    prompt: You ask for "a heavy lift report" and nothing else. Where do the details come from?
     choices:
     - Guesses from other codebases
     - Your project
@@ -37,7 +37,7 @@ steps:
     prompt: Which prompt gives the AI the most to go on?
     choices:
     - Real names, inputs, exact output, edge cases and a worked example
-    - '"Write a heavy trip report"'
+    - '"Write a heavy lift report"'
     - '"Make it good"'
     answer: 0
     explain: Context makes the guesses disappear.
@@ -45,7 +45,7 @@ steps:
   title: Write down what done looks like
   builds_on:
   - step: context
-  body: "A good spec says exactly what happens at the edges, so the AI and your tests agree:\n\n```python\n# Spec: \"heavy means MORE than 4500 g\"\ntrips = [5000, 4500, 7000]\nheavy = []\nfor t in trips:\n    if t > 4500:\n        heavy.append(t)\nprint(heavy)  # [5000, 7000]\n```\n\nA vague prompt plus a confident answer gives code that runs but solves a different problem. If you can't write down what \"done\" looks like, the AI can't either.\n"
+  body: "A good spec says exactly what happens at the edges, so the AI and your tests agree:\n\n```python\n# Spec: \"heavy means MORE than 4500 g\"\ntrips = [5000, 4500, 7000]\nheavy = []\nfor t in lifts:\n    if t > 4500:\n        heavy.append(t)\nprint(heavy)  # [5000, 7000]\n```\n\nA vague prompt plus a confident answer gives code that runs but solves a different problem. If you can't write down what \"done\" looks like, the AI can't either.\n"
   check:
     prompt: With the spec "heavy means MORE than 4500 g", is 4500 heavy?
     choices:
@@ -55,11 +55,11 @@ steps:
     answer: 0
     explain: The spec settles the edge, so code and tests agree.
 challenge:
-  prompt: Which spec leaves the AI nothing to guess for "heavy trips"?
+  prompt: Which spec leaves the AI nothing to guess for "heavy lifts"?
   choices:
-  - heavy means MORE than 4500 g; input a list of trip weights; output the heavy ones in order, e.g. [5000, 4500, 7000] gives [5000, 7000]
-  - find heavy trips
-  - heavy trips, about 4500 g
+  - heavy means MORE than 4500 g; input a list of payloads; output the heavy ones in order, e.g. [5000, 4500, 7000] gives [5000, 7000]
+  - find heavy lifts
+  - heavy lifts, about 4500 g
   - heavy means 4500 g
   answer: 0
   explain: Real inputs, exact output, the edge (4500 is not heavy) and one worked example.

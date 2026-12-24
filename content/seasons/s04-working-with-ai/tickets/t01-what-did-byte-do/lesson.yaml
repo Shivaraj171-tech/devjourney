@@ -33,7 +33,7 @@ steps:
   title: Run a small example
   builds_on:
   - step: description
-  body: "```python\ndef is_heavy(trip_g):\n    return trip_g > 4500  # claim: \"4500 g or more is heavy\"\n\nprint(is_heavy(5000))  # True\nprint(is_heavy(4500))  # False\n```\n\nThe claim says 4500 is heavy, but `>` means *more than* 4500, so the example at exactly 4500 disproves it.\n"
+  body: "```python\ndef is_heavy(payload_g):\n    return payload_g > 4500  # claim: \"4500 g or more is heavy\"\n\nprint(is_heavy(5000))  # True\nprint(is_heavy(4500))  # False\n```\n\nThe claim says 4500 is heavy, but `>` means *more than* 4500, so the example at exactly 4500 disproves it.\n"
   check:
     prompt: Which example disproves the claim?
     choices:
@@ -58,7 +58,7 @@ steps:
     answer: 0
     explain: A claim is not evidence until you've seen it.
 challenge:
-  prompt: 'Byte says: "Trips over 4500 g are heavy, and I tested it." The code is `trip_g >= 4500`. What do you check first?'
+  prompt: 'Byte says: "Lifts over 4500 g are heavy, and I tested it." The code is `payload_g >= 4500`. What do you check first?'
   choices:
   - 'Run 4500: the claim says not heavy, the code says heavy'
   - Run 5000

@@ -5,18 +5,18 @@ questions:
   - Change the code's shape, not its behaviour
   - Make the code as short as possible, even if some results change slightly
   answer: 1
-  explain: Refactoring changes the shape, not the behaviour. Here the one behaviour change (the driver's foam) was a bug fix that the single trip_weight made obvious.
-- prompt: Why did the driver's text say 2400 g when Grabby's screen said 2700 g?
+  explain: Refactoring changes the shape, not the behaviour. Here the one behaviour change (the controller's foam) was a bug fix that the single payload_weight made obvious.
+- prompt: Why did the controller line say 2400 g when Grabby's screen said 2700 g?
   choices:
-  - The driver's phone uses a different foam table, with 15% missing
-  - Each message had its own copy of the weight maths, and the driver's copy left out the foam
-  - Text messages round weights, so 2700 g got rounded down to 2400 g
+  - The controller uses a different foam table, with 15% missing
+  - Each message had its own copy of the weight maths, and the controller's copy left out the foam
+  - The controller rounds weights, so 2700 g got rounded down to 2400 g
   answer: 1
-  explain: Copy-pasted code drifts apart. With one trip_weight, every message gets the same answer, including any future changes to the maths.
-- prompt: How can a test check that screen_report really calls trip_weight?
+  explain: Copy-pasted code drifts apart. With one payload_weight, every message gets the same answer, including any future changes to the maths.
+- prompt: How can a test check that screen_report really calls payload_weight?
   choices:
   - 'It can''t: a test only sees what the function returns'
-  - Swap trip_weight for a fake and check the screen shows it
-  - Search reports.py for the text "trip_weight(" inside screen_report
+  - Swap payload_weight for a fake and check the screen shows it
+  - Search reports.py for the text "payload_weight(" inside screen_report
   answer: 1
-  explain: 'That''s what the last check does: it replaces trip_weight with a fake that always says 7777 g. Any message that still does its own maths won''t show 7777 g.'
+  explain: 'That''s what the last check does: it replaces payload_weight with a fake that always says 7777 g. Any message that still does its own maths won''t show 7777 g.'

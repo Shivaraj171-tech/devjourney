@@ -48,7 +48,7 @@ export default function BugBounty({ bounties, isSolved, xpFor, recommended = [],
         </span>
       </div>
       <p className="mt-1 max-w-3xl text-sm text-slate-300">
-        Mystery bugs from all over Orbit Orders. No lesson, no label: working out <i>what kind</i> of bug it is is part of the job.
+        Mystery bugs from all over Grabby&apos;s code. No lesson, no label: working out <i>what kind</i> of bug it is is part of the job.
         <span className={foldLocked ? "sr-only" : undefined}> Optional, and they never block your next ticket.</span>
       </p>
       {/* Ready bounties are the notices pinned up: big, and first. Solved and later ones are a plain list. */}

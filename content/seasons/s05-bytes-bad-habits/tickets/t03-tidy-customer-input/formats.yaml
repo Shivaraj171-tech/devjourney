@@ -3,11 +3,11 @@ predict:
 
     print(label.strip().upper())
 
-    phone = "+1 555 010 2345"
+    serial = "SN 555 010 2345"
 
-    print(phone[-4:])
+    print(serial[-4:])
 
-    print(phone[3:6])
+    print(serial[3:6])
 
     '
   question: What does this print?
@@ -28,7 +28,7 @@ predict:
     '
   - 'GLASS
 
-    +1 555 010
+    SN 555 010
 
     555
 
@@ -47,11 +47,11 @@ predict:
     555
 
     '
-  explain: '`.strip()` removes the spaces at both ends, then `.upper()` makes capitals. `[-4:]` is the last four characters. `[3:6]` starts at position 3 (counting from 0, so the "5" after "+1 ") and stops BEFORE position 6: three characters, "555".'
+  explain: '`.strip()` removes the spaces at both ends, then `.upper()` makes capitals. `[-4:]` is the last four characters. `[3:6]` starts at position 3 (counting from 0, so the "5" after "SN ") and stops BEFORE position 6: three characters, "555".'
 trace:
-- code: "def initials(name):\n    result = \"\"\n    for word in name.split():\n        result = result + word[0].upper()\n    return result\n\nshort = initials(\"ana maria lopez\")\n"
+- code: "def initials(name):\n    result = \"\"\n    for word in name.split():\n        result = result + word[0].upper()\n    return result\n\nshort = initials(\"tool centre point\")\n"
   watch:
   - word
   - result
   rows: 7
-  explain: '`result` starts as an empty string and grows by one letter per word: `word[0]` is the first character and `.upper()` returns a NEW capital letter (strings never change in place). So `result` goes '''' → ''A'' → ''AM'' → ''AML''.'
+  explain: '`result` starts as an empty string and grows by one letter per word: `word[0]` is the first character and `.upper()` returns a NEW capital letter (strings never change in place). So `result` goes '''' → ''T'' → ''TC'' → ''TCP''.'

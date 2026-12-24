@@ -2,10 +2,10 @@ questions:
 - prompt: The PR's file imports without any error. When does the missing counterweight.counterweight_for cause a problem?
   choices:
   - 'Never: if the import works, every function in it exists'
-  - When heavy_sticker runs that line
+  - When heavy_notice runs that line
   - When the controller starts and loads grabby/counterweight.py into memory
   answer: 1
-  explain: '`from grabby import counterweight` only checks that the module exists. Python looks up `counterweight.counterweight_for` when that line actually runs, so the AttributeError waits for the first parcel of 4500 g or more.'
+  explain: '`from grabby import counterweight` only checks that the module exists. Python looks up `counterweight.counterweight_for` when that line actually runs, so the AttributeError waits for the first lift of 4500 g or more.'
 - prompt: What's the quickest reliable way to check that a function an AI called really exists?
   choices:
   - Ask the AI to double-check whether the function exists
@@ -13,7 +13,7 @@ questions:
   - Check the name follows the same style as the other functions in counterweight.py
   answer: 1
   explain: The AI will happily confirm its own guess. The module's def lines (or one real run) are the truth.
-- prompt: Why is copying the "is it heavy?" check into stickers.py risky, even when the copy is right?
+- prompt: Why is copying the "is it heavy?" check into notices.py risky, even when the copy is right?
   choices:
   - 'It isn''t: copying a check is fine as long as the copy is correct'
   - If Rosa ever changes the rule, someone must remember to update every single copy

@@ -8,15 +8,15 @@ import { THEME_SCRIPT } from "@/lib/theme";
 import "@fontsource-variable/geologica/shrp.css";
 import "./globals.css";
 
-const TITLE = "DevJourney · Learn to code with an AI teammate";
+const TITLE = "DevJourney · Learn robot arms from zero";
 const DESCRIPTION =
-  "A free browser game: learn Python by working with Byte, an AI teammate that writes code fast but not always right. Read, run, debug and review real code, and catch the AI's mistakes.";
+  "A free browser course on robot arms: learn Python on a robot arm's own code, then the maths that moves a real six-joint arm. Every level is open, and nothing needs installing.";
 // Built from public/og.svg (1200×630). Relative paths resolve against metadataBase, base path included.
-const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: "DevJourney: learn to code with an AI teammate, and catch its mistakes." };
+const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: "DevJourney: learn robot arms from zero. The Python, the maths, the motion." };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Orbit Orders HQ · Learn to code with an AI teammate",
+  title: "DevJourney · Learn robot arms from zero",
   description: DESCRIPTION,
   openGraph: {
     type: "website",

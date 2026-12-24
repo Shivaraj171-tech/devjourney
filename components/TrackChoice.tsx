@@ -1,16 +1,11 @@
 "use client";
 // Pick a learning track (lib/game/tracks.ts): a radio group (one Tab stop, arrow keys move
-// the choice, components/radioGroup.ts), and reinforcement learning shown apart as
-// "Coming soon": not a choice, only a way to start with Python meanwhile.
+// the choice, components/radioGroup.ts).
 // Used by the first-visit dialog and by Settings.
 import { onRadioGroupKeyDown, radioTabIndex } from "./radioGroup";
-import Icon from "./icons/Icon";
 import { TRACK_LABEL, TRACKS, trackBlurb, type Track } from "@/lib/game/tracks";
 
-const NAME: Record<Track, string> = { python: "Python coding", robotics: "Robotics", mix: TRACK_LABEL.mix };
-
-/** What the reinforcement learning track will cover, for its "Coming soon" card. */
-export const RL_BLURB = "Agents that learn from rewards, and rewards that teach them the wrong thing.";
+const NAME: Record<Track, string> = { python: "Python for robot arms", robotics: "Robot arms and their maths", mix: TRACK_LABEL.mix };
 
 type Props = {
   value: Track;
@@ -19,12 +14,10 @@ type Props = {
   labelledBy: string;
   /** Tickets in the Python bridge into robotics on this build (0: none). */
   bridgeTickets: number;
-  /** "Start with Python meanwhile" on the coming-soon card. */
-  onPythonMeanwhile: () => void;
   testId?: string;
 };
 
-export default function TrackChoice({ value, onChange, labelledBy, bridgeTickets, onPythonMeanwhile, testId = "track-choice" }: Props) {
+export default function TrackChoice({ value, onChange, labelledBy, bridgeTickets, testId = "track-choice" }: Props) {
   const checked = TRACKS.indexOf(value);
   return (
     <div data-testid={testId}>
@@ -52,28 +45,6 @@ export default function TrackChoice({ value, onChange, labelledBy, bridgeTickets
           </button>
         ))}
       </div>
-      <RlComingSoon onPythonMeanwhile={onPythonMeanwhile} />
-    </div>
-  );
-}
-
-/** Reinforcement learning: not built yet, so it is never offered as a start. */
-export function RlComingSoon({ onPythonMeanwhile, action = "Start with Python meanwhile" }: { onPythonMeanwhile?: () => void; action?: string }) {
-  return (
-    <div className="mt-2 border-l-2 border-dashed border-slate-600 py-1 pl-3" data-testid="track-rl">
-      <p className="font-semibold text-slate-100">
-        Reinforcement learning{" "}
-        <span className="ml-1 inline-flex items-center gap-1 text-sm font-normal text-slate-300" data-testid="track-rl-status">
-          <Icon name="pending" />
-          Coming soon
-        </span>
-      </p>
-      <p className="text-sm text-slate-300">{RL_BLURB}</p>
-      {onPythonMeanwhile && (
-        <button type="button" data-testid="track-rl-python" onClick={onPythonMeanwhile} className="mt-1 inline-block min-h-8 py-1 text-sm font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4">
-          {action}
-        </button>
-      )}
     </div>
   );
 }
