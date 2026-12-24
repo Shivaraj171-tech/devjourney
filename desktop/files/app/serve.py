@@ -71,6 +71,11 @@ class Server(ThreadingHTTPServer):
     # On Windows this option would let two programs share one port.
     allow_reuse_address = os.name != "nt"
 
+    def handle_error(self, request, client_address):
+        # A browser that leaves a page drops its unfinished downloads. That is no error to show.
+        if not isinstance(sys.exception(), ConnectionError):
+            super().handle_error(request, client_address)
+
 
 def already_open(port: int) -> bool:
     """Is this program already running on that port?"""

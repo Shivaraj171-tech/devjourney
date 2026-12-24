@@ -82,7 +82,9 @@ def test_unreachable_gives_bounded_best_effort(impl):
 def test_joint_limits_are_respected(impl):
     q_max = LIM.copy()
     q_max[2] = 0.0  # forbid the elbow sign of Q_TRUE (q3 = +1.4)
-    q, ok, _ = impl.ik_lm(M, B, T_GOAL, [0, -1.2, -1.0, -1.9, -1.57, 0], -LIM, q_max)
+    # From this seed LM without limits ends at q3 = +1.4. With them it needs about 7 steps, also when
+    # the seed moves a little: some other seeds pass or fail with the last digit of the computer's sums.
+    q, ok, _ = impl.ik_lm(M, B, T_GOAL, [0.6, -1.6, -0.5, 0.0, -1.6, 0.1], -LIM, q_max)
     assert ok, "a solution with q3 <= 0 exists (the other elbow): LM should find it"
     assert impl.within_limits(q, -LIM, q_max) and q[2] <= 1e-9
     np.testing.assert_allclose(fk_body(M, B, q), T_GOAL, atol=1e-8)
