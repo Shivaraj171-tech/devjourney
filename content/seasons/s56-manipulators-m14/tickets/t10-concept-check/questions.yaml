@@ -1,0 +1,64 @@
+questions:
+- prompt: The noise is 3 N. How many readings must you average for 1 N?
+  choices:
+  - '9'
+  - '3'
+  - '6'
+  answer: 0
+  explain: √9 = 3.
+- prompt: τ = 0.05 s, 1000 readings per second. Which share does the low-pass use?
+  choices:
+  - About 0.02
+  - '0.05'
+  - About 0.5
+  answer: 0
+  explain: 0.001 / 0.051.
+- prompt: 'Readings: 4, 5, 250, 4, 6. What does the median say?'
+  choices:
+  - '5'
+  - '53.8'
+  - '250'
+  answer: 0
+  explain: 'Sorted: 4, 4, 5, 6, 250.'
+- prompt: Two sensors with spreads of 1 mm and 2 mm. What is the share of the second?
+  choices:
+  - One fifth
+  - One third
+  - Half
+  answer: 0
+  explain: 1 / (1 + 4).
+- prompt: A Kalman filter's spread goes to 0 while the thing moves. What is missing?
+  choices:
+  - The doubt each step adds
+  - A better camera
+  - More readings
+  answer: 0
+  explain: Without it the filter goes deaf.
+- prompt: The motor needs 30 Nm, and the model expects 29. Is somebody touching the arm?
+  choices:
+  - Probably not, the rest is 1 Nm
+  - Yes, 30 Nm is a lot
+  - Yes, any difference counts
+  answer: 0
+  explain: Compare with the limit you measured.
+- prompt: Which part of the safe gap grows when the arm's brakes get worse?
+  choices:
+  - Both the arm's way and the person's way
+  - Only the arm's way
+  - Neither
+  answer: 0
+  explain: The person has more time to walk.
+- prompt: Stop below 1.0 m, go above 1.2 m. The distance goes 1.3, 1.1, 0.9, 1.1. Does the arm move at the end?
+  choices:
+  - 'No'
+  - 'Yes'
+  - It flickers
+  answer: 0
+  explain: It stopped at 0.9, and 1.1 isn't enough to start.
+- prompt: The mass that counts is four times as large. What about the allowed speed?
+  choices:
+  - Half
+  - A quarter
+  - The same
+  answer: 0
+  explain: Mass sits under a root.

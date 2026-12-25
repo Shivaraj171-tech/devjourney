@@ -1,0 +1,79 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: What is left over when you take the expected torque off the measured one?
+    choices:
+    - What comes from outside, and errors of the model
+    - The weight of the box
+    - Nothing
+    answer: 0
+    explain: That is the residual.
+    review: s56-t06
+steps:
+- id: who
+  title: Who moves how far
+  body: |
+    The scanner sees a person. From then until the arm stands still, **both** move. Add up all the ways:
+
+    ```text
+    person    person_speed · (react + stopping time)
+    arm       arm_speed · react + braking distance
+    extra     errors of the scanner, an outstretched hand
+    ```
+
+    This is the idea of **speed and separation monitoring**: the closer somebody is, the slower the arm may be.
+  figure: room-to-stop
+  check:
+    prompt: When does the person stop in this sum?
+    choices:
+    - Not before the arm stands still
+    - When the arm starts to brake
+    - At once
+    answer: 0
+    explain: Perhaps they haven't even noticed the arm.
+- id: stop
+  title: How long the arm takes
+  builds_on:
+  - step: who
+  body: |
+    With brakes that take off b metres per second in every second, an arm at speed v needs v / b seconds and v² / (2b) metres.
+
+    ```python
+    v, b, react, walk = 1.5, 3.0, 0.1, 1.6
+    print(v / b, v * v / (2 * b), round(walk * (react + v / b), 2))
+    # 0.5 0.375 0.96
+    ```
+
+    In the half second the arm brakes, the person walks 80 cm. That is more than twice the way the arm needs.
+  check:
+    prompt: An arm at 1 m/s brakes with 2 m/s². How far does a person at 1.6 m/s walk while it brakes?
+    choices:
+    - 0.8 m
+    - 1.6 m
+    - 0.25 m
+    answer: 0
+    explain: Half a second at 1.6 m/s.
+- id: real
+  title: What this sum isn't
+  builds_on:
+  - step: stop
+  body: |
+    1.6 m/s for a walking person is a common assumption, and people can be faster. A paper from NIST, the US measurement institute, says that 2 m/s may be the wiser choice.
+
+    The real rules are in a standard, ISO 10218. They ask for a risk assessment, for tested scanners, and for stopping times **measured** on your arm with its load. This lesson shows the idea. It doesn't clear a table for people.
+  check:
+    prompt: Where do you get the arm's stopping time from?
+    choices:
+    - Measured on the arm, with the heaviest load and at full speed
+    - From the formula
+    - From another arm
+    answer: 0
+    explain: Brakes wear, and loads push.
+challenge:
+  prompt: Why does a slower arm need so much less room?
+  choices:
+  - The braking distance shrinks with the square, and the person has less time to walk
+  - The person walks more slowly
+  - The scanner sees better
+  answer: 0
+  explain: At half the speed the arm stops in half the time and a quarter of the distance.

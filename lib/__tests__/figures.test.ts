@@ -16,6 +16,7 @@ import { growTree, poseMap, roll, search } from "../figures/m9.ts";
 import { lateOffset, pixel, seemsAt, servoRun } from "../figures/m10.ts";
 import { child, driven } from "../figures/m11.ts";
 import { fit as rigidFit, hangs, heapCount, inCells, place as laid, settled, turnedOff, vote } from "../figures/m13.ts";
+import { bestShare, blendSpread, calmOrQuick, doubts, gapParts, touchSpeed } from "../figures/m14.ts";
 import { drive, gap, lineError, nearest as mostSimilar, passPost, practised, rosa, strays, wilson } from "../figures/m12.ts";
 import { coneEdges, ENOUGH, epsilon, gripForce, hull, liftHeight, wedge, widestGap } from "../figures/m8.ts";
 
@@ -217,4 +218,17 @@ test("m13: the hill, the cells, the votes, the heaps and the walk give the numbe
   same([found.angle, ...found.at], [0.5, 6, -2]);
   assert.ok(turnedOff(settled(25, 50).pose) < 1.5 && settled(25, 50).gap < 0.11);
   assert.ok(turnedOff(settled(25, 180).pose) > 170 && settled(25, 180).gap > 0.9);
+});
+
+test("m14: calm and late, the best share, the doubt, the gap and the touch give the numbers the lessons quote", () => {
+  const [few, many] = [calmOrQuick(5), calmOrQuick(21)];
+  assert.ok(many.trembles < few.trembles / 1.7 && many.late > few.late + 5);
+  near(bestShare(2, 10), 1 / 26);
+  near(blendSpread(2, 10, 1 / 26), 1.96, 0.005);
+  for (const b of [1, 3, 10]) assert.ok(blendSpread(2, b, bestShare(2, b)) < 2 && blendSpread(2, b, bestShare(2, b)) <= blendSpread(2, b, bestShare(2, b) + 0.01));
+  near(doubts(0.3, 500).after[500], 1.08, 0.005);
+  assert.ok(doubts(0, 30).after[30] < 0.75);
+  near(gapParts(1.5, 0.1).walks, 0.96);
+  for (let v = 0.1; v <= 2.01; v += 0.1) for (let r = 0.05; r <= 0.501; r += 0.05) assert.ok(gapParts(v, r).walks > gapParts(v, r).rolls);
+  same([touchSpeed(280, 75000, 15, 0.6), touchSpeed(140, 75000, 15)], [1.35, 0.13], 0.005);
 });

@@ -45,7 +45,7 @@ test("a finished project counts for XP and the certificate", async ({ page }) =>
   await page.evaluate(
     ([key, code]) => {
       localStorage.setItem("devjourney.project.past-the-posts", JSON.stringify({ code, solved: false, hints: 0 }));
-      localStorage.setItem(key, JSON.stringify({ version: 1, playerName: "Asha", startedAt: "2026-01-01T00:00:00.000Z", activeDays: [], tickets: {}, arms: { exam: { score: 21, total: 26, takenAt: "2026-01-02T00:00:00.000Z" }, projects: { "whole-job": "2026-01-03T00:00:00.000Z" } } }));
+      localStorage.setItem(key, JSON.stringify({ version: 1, playerName: "Asha", startedAt: "2026-01-01T00:00:00.000Z", activeDays: [], tickets: {}, arms: { exam: { score: 22, total: 28, takenAt: "2026-01-02T00:00:00.000Z" }, projects: { "whole-job": "2026-01-03T00:00:00.000Z" } } }));
     },
     [PROGRESS_KEY, solution],
   );
@@ -55,9 +55,9 @@ test("a finished project counts for XP and the certificate", async ({ page }) =>
   await expect(page.getByTestId("xp-total")).toContainText("400");
   await page.goto("/robot-arms/finish/");
   await expect(page.getByTestId("arms-certificate")).toContainText("Asha");
-  await expect(page.getByTestId("arms-certificate")).toContainText("21 of 26");
+  await expect(page.getByTestId("arms-certificate")).toContainText("22 of 28");
   await page.goto("/skills/");
-  await expect(page.getByTestId("skill-tree-arms").locator("section")).toHaveCount(15);
+  await expect(page.getByTestId("skill-tree-arms").locator("section")).toHaveCount(16);
 });
 
 for (const scheme of ["dark", "light"] as const) {
@@ -65,7 +65,7 @@ for (const scheme of ["dark", "light"] as const) {
     await page.setViewportSize({ width: 375, height: 800 });
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
     await page.goto("/build/");
-    await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ version: 1, playerName: "You", startedAt: "2026-01-01T00:00:00.000Z", activeDays: [], tickets: {}, arms: { exam: { score: 21, total: 26, takenAt: "2026-01-02T00:00:00.000Z" }, projects: { "whole-job": "2026-01-03T00:00:00.000Z", "past-the-posts": "2026-01-04T00:00:00.000Z" } } })), PROGRESS_KEY);
+    await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ version: 1, playerName: "You", startedAt: "2026-01-01T00:00:00.000Z", activeDays: [], tickets: {}, arms: { exam: { score: 22, total: 28, takenAt: "2026-01-02T00:00:00.000Z" }, projects: { "whole-job": "2026-01-03T00:00:00.000Z", "past-the-posts": "2026-01-04T00:00:00.000Z" } } })), PROGRESS_KEY);
     for (const path of ["/robot-arms/finish/", "/skills/"]) {
       await page.goto(path);
       if (path.includes("finish")) await answer(page, 3);

@@ -1,0 +1,10 @@
+id: s56-t05
+title: "So sure that it stopped listening"
+type: bug
+level: mid
+track: robotics
+concepts: [weighted-blend, kalman-1d]
+new_concept: kalman-1d
+estimated_minutes: 20
+tests_visible: true
+files_editable: [near/track.py]

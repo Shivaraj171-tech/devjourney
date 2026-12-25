@@ -1,0 +1,10 @@
+id: s56-t09
+title: "How fast may it touch a hand?"
+type: feature
+level: mid
+track: robotics
+concepts: [two-limits, contact-speed]
+new_concept: contact-speed
+estimated_minutes: 20
+tests_visible: true
+files_editable: [near/contact.py]

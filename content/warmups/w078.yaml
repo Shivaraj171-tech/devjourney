@@ -1,0 +1,19 @@
+id: w078
+title: Stop, go, or as before
+concept: two-limits
+after: s56-t08
+code: |
+  on = True
+  for gap in (1.4, 1.2, 0.9, 1.2):
+      if gap < 1.0:
+          on = False
+      elif gap > 1.3:
+          on = True
+      print("go" if on else "stop", end=" ")
+question: The arm stops below 1.0 m and starts above 1.3 m. What does this print?
+choices:
+- 'go stop stop stop '
+- 'go go stop go '
+- 'go go stop stop '
+answer: 2
+explain: At the first 1.2 m the arm was moving and goes on. At the second it stood still and stays.

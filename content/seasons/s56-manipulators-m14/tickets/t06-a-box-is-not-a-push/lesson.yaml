@@ -1,0 +1,79 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: What happens to the doubt when a Kalman filter predicts?
+    choices:
+    - It grows
+    - It shrinks
+    - Nothing
+    answer: 0
+    explain: Every step can be a bit wrong.
+    review: s56-t05
+steps:
+- id: needs
+  title: Compare with what you expect
+  body: |
+    A motor needs torque to hold the arm, to carry the box and to speed up. All of that is normal. A person who gets in the way adds something **on top**.
+
+    Module 6 gave you the arm's own equation. It says what the torque should be. What is left over comes from outside:
+
+    ```text
+    from outside = measured - expected
+    ```
+
+    This rest is called the **residual**.
+  check:
+    prompt: The motor needs 22 Nm, the model expects 21 Nm. What do you conclude?
+    choices:
+    - Nothing special, the rest is 1 Nm
+    - Somebody pushes with 22 Nm
+    - The box is too heavy
+    answer: 0
+    explain: 1 Nm is noise and a slightly wrong model.
+- id: limit
+  title: Where the limit goes
+  builds_on:
+  - step: needs
+  body: |
+    The limit has to be above what noise and small errors of the model cause, and below what a person should ever feel. Measure the first: run the job a hundred times alone and look at the largest rest.
+
+    ```python
+    rest = [0.4, -1.1, 0.9, 2.0, -1.7]
+    limit = 3 * max(abs(r) for r in rest)
+    print(limit, limit / 0.7)
+    # 6.0 8.571428571428571
+    ```
+
+    6 Nm at 0.7 m from the joint is a push of about 9 N.
+  check:
+    prompt: The same 6 Nm limit, but the touch is 0.2 m from the joint. How hard is the push when it is noticed?
+    choices:
+    - 30 N
+    - 1.2 N
+    - 6 N
+    answer: 0
+    explain: 6 / 0.2. Near the joint the arm feels little.
+- id: row
+  title: Three in a row
+  builds_on:
+  - step: limit
+  body: |
+    A single wild reading shouldn't stop the arm. So ask for three moments in a row above the limit. At 500 readings per second that costs 4 ms.
+
+    And the model has to know the load. If it thinks the hand is empty, the box itself looks like somebody leaning on the arm.
+  check:
+    prompt: The arm stops each time just after it has gripped a box. What do you check first?
+    choices:
+    - Whether the model was told about the box
+    - The camera
+    - The speed
+    answer: 0
+    explain: The rest is exactly the weight of the box.
+challenge:
+  prompt: Can this replace a safety-rated stop?
+  choices:
+  - No, this program and its sensors can fail without anybody noticing
+  - Yes, if the limit is low
+  - Yes, above 500 readings per second
+  answer: 0
+  explain: Safety functions run on parts built and tested for it, usually twice. Your code comes on top of that.

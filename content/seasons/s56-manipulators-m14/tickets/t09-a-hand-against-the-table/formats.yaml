@@ -1,0 +1,13 @@
+predict:
+- code: |
+    import math
+    k, force = 40_000, 100
+    for m in (1.0, 4.0):
+        print(force / math.sqrt(k * m), end=' ')
+  question: The same force, and four times the mass. What does this print?
+  answer: '0.5 0.25 '
+  choices:
+  - '0.5 0.25 '
+  - '0.5 0.125 '
+  - '0.25 0.5 '
+  explain: √(40000 · 1) is 200 and √(40000 · 4) is 400. Four times the mass halves the speed.

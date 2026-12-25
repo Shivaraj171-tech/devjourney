@@ -1,0 +1,10 @@
+id: s56-t03
+title: "A push that nobody gave"
+type: bug
+level: mid
+track: robotics
+concepts: [low-pass, median-filter]
+new_concept: median-filter
+estimated_minutes: 20
+tests_visible: true
+files_editable: [near/spikes.py]

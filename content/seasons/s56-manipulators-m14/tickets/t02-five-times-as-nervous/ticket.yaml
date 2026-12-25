@@ -1,0 +1,10 @@
+id: s56-t02
+title: "The same number on a faster arm"
+type: bug
+level: mid
+track: robotics
+concepts: [moving-average, low-pass]
+new_concept: low-pass
+estimated_minutes: 20
+tests_visible: true
+files_editable: [near/lowpass.py]

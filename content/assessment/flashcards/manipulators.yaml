@@ -1,6 +1,6 @@
 id: manipulators
 title: 'Robot manipulators: exam flashcards'
-intro: The facts and formulas behind every exam walkthrough, and behind Modules 8 to 13. Say the answer out loud, then flip. Cards you know come back later; cards you miss come back tomorrow.
+intro: The facts and formulas behind every exam walkthrough, and behind Modules 8 to 14. Say the answer out loud, then flip. Cards you know come back later; cards you miss come back tomorrow.
 cards:
 - id: frames-columns
   ticket: s49-t01
@@ -652,6 +652,42 @@ cards:
   ticket: s55-t08
   front: What does ICP do in each round, and where can it go wrong?
   back: It pairs each seen point with the nearest point of the model, fits the pose to these pairs, and starts again. From a poor first guess it rests in a wrong pose.
+- id: near-average
+  ticket: s56-t01
+  front: You average the last n readings. How much calmer is that, and how late?
+  back: The trembling shrinks to 1/√n, and the result is about (n - 1)/2 readings old. A fixed error stays as it is.
+- id: near-lowpass
+  ticket: s56-t02
+  front: A low-pass filter with time constant τ gets a reading every dt seconds. Which share of the way does it go?
+  back: 'dt / (τ + dt). After a sudden change it has covered about 63 % of the way when τ is over.'
+  checked: true
+- id: near-median
+  ticket: s56-t03
+  front: Why a median and not an average against wild readings?
+  back: The median only asks which reading is in the middle, so the size of a wild one doesn't matter. A median of five survives two of them.
+- id: near-blend
+  ticket: s56-t04
+  front: Two independent sensors tremble by sa and sb. Which share does b get in the calmest blend, and how calm is it?
+  back: 'Share of b = sa² / (sa² + sb²). The blend trembles by sa sb / √(sa² + sb²), less than either.'
+  checked: true
+- id: near-kalman
+  ticket: s56-t05
+  front: What do the two steps of a Kalman filter do to its doubt?
+  back: Predicting adds the doubt of the step, so it grows. Correcting blends in a reading, so it shrinks. Without the first part the filter stops listening.
+- id: near-gap
+  ticket: s56-t07
+  front: The arm moves at v, reacts after T and brakes with b. A person walks at w. How far away must they be, before any extra?
+  back: 'w (T + v/b) + v T + v²/(2b). The person walks on until the arm stands still.'
+  checked: true
+- id: near-hysteresis
+  ticket: s56-t08
+  front: What is hysteresis good for?
+  back: Two limits instead of one. Between them the state stays as it was, so noise can't switch it on and off again and again.
+- id: near-touch
+  ticket: s56-t09
+  front: How fast may an arm be so that a touch stays below the force F? The body part has stiffness k.
+  back: 'v = F / √(k m). If it can give way, m = 1/(1/arm + 1/body). If it is clamped, m is the arm. For learning only, a real cell needs a risk assessment and measurements.'
+  checked: true
 verify: |
   import math, random
 
@@ -1034,3 +1070,37 @@ verify: |
   miss = lambda t: sum((math.cos(t) * a[0] - math.sin(t) * a[1] - b[0]) ** 2 + (math.sin(t) * a[0] + math.cos(t) * a[1] - b[1]) ** 2 for a, b in pairs)
   assert all(miss(turn) <= miss(turn + k / 100) for k in range(-314, 315))
   checked.append("depth-fit")
+
+  # Module 14: next to people
+  value = 0.0
+  for _ in range(100):
+      value += 0.001 / (0.1 + 0.001) * (1 - value)
+  assert abs(value - 0.63) < 0.01
+  checked.append("near-lowpass")
+  sa, sb = 2.0, 5.0
+  shake = lambda w: math.hypot((1 - w) * sa, w * sb)
+  best = min((k / 10000 for k in range(10001)), key=shake)
+  assert abs(best - sa ** 2 / (sa ** 2 + sb ** 2)) < 1e-4 and abs(shake(best) - sa * sb / math.hypot(sa, sb)) < 1e-6
+  checked.append("near-blend")
+  v, wait, b, walk, dt = 1.2, 0.1, 3.0, 1.6, 1e-5
+  t = ways = 0.0
+  speed = v
+  while speed > 0:
+      if t >= wait:
+          speed -= b * dt
+      ways += (speed + walk) * dt
+      t += dt
+  assert abs(ways - (walk * (wait + v / b) + v * wait + v ** 2 / (2 * b))) < 1e-3
+  checked.append("near-gap")
+  k, arm, body, v, dt = 75000.0, 15.0, 0.6, 0.5, 1e-6
+  for other in (body, None):
+      x, va, vb, most = 0.0, v, 0.0, 0.0
+      while va > vb:
+          force = k * x
+          most = max(most, force)
+          va -= force / arm * dt
+          vb += force / other * dt if other else 0.0
+          x += (va - vb) * dt
+      m = 1 / (1 / arm + 1 / other) if other else arm
+      assert abs(most / math.sqrt(k * m) - v) < 0.005
+  checked.append("near-touch")

@@ -1,0 +1,17 @@
+suggestion:
+  file: near/track.py
+  find: |2
+            value = value + step
+  replace: |2
+            value = value + step
+            spread = max(spread, 0.05)
+  correct: false
+  says: The spread shrinks towards zero. I put a floor of 0.05 under it. Fixed.
+  explain: 'A floor of 0.05 mm still gives the camera next to no say: 0.05² against 4². It has to come from how
+    much the belt really slips, 0.3 mm per step.'
+  why:
+    choices:
+    - 'Accept: with a floor under it the spread can never reach zero, so the filter keeps listening to the camera'
+    - 'Reject: the floor has nothing to do with how much each step can be wrong, and is far too low'
+    - 'Reject: the spread has to go to zero, that is the aim'
+    answer: 1

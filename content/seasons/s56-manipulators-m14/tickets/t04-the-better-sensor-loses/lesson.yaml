@@ -1,0 +1,81 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: What is the median of 2, 300, 3?
+    choices:
+    - '3'
+    - '101.7'
+    - '300'
+    answer: 0
+    explain: 'Sorted: 2, 3, 300.'
+    review: s56-t03
+steps:
+- id: trust
+  title: Trust the calmer one more
+  body: |
+    Two sensors measure the same thing. One trembles by 2 mm, the other by 10 mm. Give both the same say, and the bad one spoils the good one.
+
+    Give the bad one no say, and you throw away what it knows. The best is in between, close to the good one.
+  figure: how-much-say
+  check:
+    prompt: The laser says 400 mm, the ultrasound 410 mm. Where will the best value lie?
+    choices:
+    - Just above 400
+    - At 405
+    - Just below 410
+    answer: 0
+    explain: Close to the sensor that trembles less.
+- id: shares
+  title: How much say
+  builds_on:
+  - step: trust
+  body: |
+    Let sa and sb be the spreads. The share that makes the result calmest is
+
+    ```text
+    share of b = sa² / (sa² + sb²)      share of a = 1 - share of b
+    ```
+
+    A sensor that trembles five times as much gets one twenty-sixth of the say.
+
+    ```python
+    import math
+    sa, sb = 2.0, 10.0
+    share = sa**2 / (sa**2 + sb**2)
+    print(round(share, 3), round(math.hypot((1 - share) * sa, share * sb), 2))
+    # 0.038 1.96
+    ```
+
+    The result is never worse than the better sensor.
+  check:
+    prompt: The spreads are 1 mm and 3 mm. What is the worse one's share?
+    choices:
+    - A tenth
+    - A quarter
+    - A third
+    answer: 0
+    explain: 1 / (1 + 9). The spreads are squared.
+- id: trust2
+  title: When the numbers are wrong
+  builds_on:
+  - step: shares
+  body: |
+    This only holds if each sensor's error is chance, independent of the other's. If both lamps dazzle both cameras, they err together, and blending doesn't help.
+
+    Measure the spreads yourself, with a box that doesn't move. And if two sensors differ by far more than their spreads allow, don't blend. One of them is broken.
+  check:
+    prompt: The laser says 400 mm and the ultrasound 700 mm, good to 2 and 10 mm. What do you do?
+    choices:
+    - Report a fault, this can't be chance
+    - Blend as always
+    - Take the average
+    answer: 0
+    explain: 30 spreads apart. One of them is measuring something else.
+challenge:
+  prompt: Two sensors with a spread of 2 mm each. How calm is the best blend?
+  choices:
+  - About 1.4 mm
+  - 1 mm
+  - 2 mm
+  answer: 0
+  explain: 2 / √2. It is the same rule as for an average of two readings.

@@ -1,0 +1,10 @@
+id: s56-t04
+title: "Two sensors, worse than one"
+type: bug
+level: mid
+track: robotics
+concepts: [median-filter, weighted-blend]
+new_concept: weighted-blend
+estimated_minutes: 20
+tests_visible: true
+files_editable: [near/blend.py]

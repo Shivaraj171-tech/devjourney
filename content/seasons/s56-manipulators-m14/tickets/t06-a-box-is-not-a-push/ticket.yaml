@@ -1,0 +1,10 @@
+id: s56-t06
+title: "It thinks the box is a person"
+type: bug
+level: mid
+track: robotics
+concepts: [kalman-1d, touch-detection]
+new_concept: touch-detection
+estimated_minutes: 20
+tests_visible: true
+files_editable: [near/touch.py]

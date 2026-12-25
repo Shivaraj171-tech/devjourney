@@ -1,0 +1,32 @@
+id: share-the-table
+stop: m14
+title: "Share the table"
+goal: "Let an arm finish its work while a person walks up to it and away again."
+minutes: 80
+file: guard.py
+needs: "Module 14."
+story: >
+  The arm has twelve metres of path to do. A person comes and goes as they like. `cell.py` simulates the table: `cell.scan()` gives the
+  distance to the person, with noise, with wild readings, and sometimes with no answer at all. Stop too rarely and the person
+  gets there before the arm stands still. Stop too often and the work never gets done. This is a simulation for learning, and it doesn't clear a real table for people.
+steps:
+  - title: "A distance you can trust"
+    checks: [test_distance_survives_wild_readings, test_blind_means_zero]
+    body: |
+      Write `distance(last)`. `last` holds the newest readings, up to five, and a reading may be `None`. Return the median of the readings that have a value. With an even number of them, take the smaller one of the two in the middle. With fewer than three, return `0.0`. If you can't see, act as if somebody were right there.
+  - title: "How much room a speed needs"
+    checks: [test_room_for_a_speed]
+    body: |
+      Write `room(speed)`, the smallest distance at which the arm may go this fast. Add up the person's way, the arm's way and `cell.EXTRA`, as in the ticket "The person doesn't stop when the arm does". The numbers are `cell.WALK`, `cell.REACT` and `cell.BRAKES`.
+  - title: "The other way round"
+    checks: [test_speed_for_a_distance]
+    body: |
+      Write `allowed(gap)`. It returns the highest speed whose `room` fits into `gap`, between 0 and `cell.TOP`. You can solve the equation or search for the speed. An answer that is right to 1 cm/s is enough.
+  - title: "Work next to a person"
+    checks: [test_alone_at_the_table, test_never_too_fast, test_the_work_gets_done, test_the_scanner_goes_blind]
+    body: |
+      Write `work(table)`. `table` is a `cell.Cell`. Until `table.done()` or until `table.time` passes 60 seconds: scan, keep the last five readings, and call `table.go(speed)` with the speed that is allowed. Each call of `go` lasts `cell.DT` seconds, and the arm brakes and speeds up on its own.
+hints:
+  - "A wild reading may say that the person is far away. That one is the dangerous one. The median of five survives two of them."
+  - "For `allowed`, try a search by halves: begin with 0 and `cell.TOP`, look at the middle, and keep the half that contains the answer. Thirty rounds are plenty. Check first whether even speed 0 needs more room than there is."
+  - "At the very start you have fewer than three readings. `distance` then says 0, and the arm waits for a moment. That is right."

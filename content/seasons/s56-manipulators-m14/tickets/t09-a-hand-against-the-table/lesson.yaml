@@ -1,0 +1,85 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: The arm stands still and the person is between the two limits. What does the arm do?
+    choices:
+    - Nothing changes, it stays at rest
+    - It starts
+    - It starts slowly
+    answer: 0
+    explain: Between the limits the past decides.
+    review: s56-t08
+steps:
+- id: energy
+  title: How hard is a touch?
+  body: |
+    Think of the hand as a spring. The arm pushes it in until the energy of the motion is used up:
+
+    ```text
+    ½ · m · v² = F² / (2 · k)      so      v = F / √(k · m)
+    ```
+
+    F is the largest force you allow, k the stiffness of the body part, and m the mass that counts. Ask for half the force, and you get half the speed.
+  check:
+    prompt: The body part is four times as stiff. What happens to the allowed speed?
+    choices:
+    - It is halved
+    - It is a quarter
+    - It doubles
+    answer: 0
+    explain: k sits under a root.
+- id: mass
+  title: Free, or against the table
+  builds_on:
+  - step: energy
+  body: |
+    A free hand gives way. Then the two masses count like a single small one:
+
+    ```text
+    m = 1 / (1/arm + 1/body)
+    ```
+
+    That is less than the lighter of the two. A hand between arm and table can't give way. Then the whole arm counts, m = arm.
+
+    ```python
+    import math
+    k, arm, hand = 75_000, 15.0, 0.6
+    free = 1 / (1 / arm + 1 / hand)
+    print(round(280 / math.sqrt(k * free), 2), round(140 / math.sqrt(k * arm), 2))
+    # 1.35 0.13
+    ```
+
+    Ten times slower, for the same hand.
+  figure: touch-speed
+  check:
+    prompt: Why is a clamped hand so much worse?
+    choices:
+    - It can't give way, and the whole arm pushes
+    - It is softer
+    - It is heavier
+    answer: 0
+    explain: First look for places where something can get caught, and remove them.
+- id: numbers
+  title: Whose numbers these are
+  builds_on:
+  - step: mass
+  body: |
+    The method and the values for a hand (75 N/mm, 0.6 kg, 140 N clamped, twice that for a short bump) come from ISO/TS 15066, as research papers quote it. We haven't read the standard itself. It also limits the **pressure**, and a sharp edge is dangerous at any force.
+
+    Before people work at a real arm, somebody trained does a risk assessment and measures the forces with an instrument. A formula isn't enough.
+  check:
+    prompt: The computed force is fine, but the gripper has a sharp corner. May it run next to people?
+    choices:
+    - No, pressure counts as well as force
+    - Yes, the force is fine
+    - Yes, if it moves slowly
+    answer: 0
+    explain: The same force on a small spot hurts far more.
+challenge:
+  prompt: A thin foam cover goes on the arm. What does it do to the sum?
+  choices:
+  - It lowers the stiffness, so more speed is allowed
+  - It raises the mass, so less is allowed
+  - Nothing
+  answer: 0
+  explain: Soft skins are used for that. How much they really help has to be measured.

@@ -206,3 +206,19 @@ export const goodSorting = (cut: number, gap: number) => {
   const heaps = sorted(cut, gap);
   return heaps.length === THINGS.length && heaps.every((h, i) => h.length === SEEN.filter((p) => p[1] === THINGS[i].high).length && h.every((p) => p[1] === THINGS[i].high));
 };
+
+// ---------- module 14: stop before somebody arrives ----------
+/** The scanner sees the person at `seen` metres. Speeds in m/s, brakes in m/s². */
+export const VISIT = { seen: 1.5, walk: 1.6, react: 0.1, brakes: 3, keep: 0.2 };
+/** Seconds until the arm stands still. */
+export const restAfter = (speed: number) => VISIT.react + speed / VISIT.brakes;
+/** Arm and person after t seconds: how far each has come towards the other (m). */
+export function meeting(speed: number, t: number): { arm: number; person: number; gap: number } {
+  const braking = Math.max(0, Math.min(t, restAfter(speed)) - VISIT.react);
+  const arm = speed * Math.min(t, VISIT.react) + speed * braking - (VISIT.brakes * braking ** 2) / 2;
+  const person = VISIT.walk * t;
+  return { arm, person, gap: VISIT.seen - arm - person };
+}
+const roomLeft = (speed: number) => meeting(speed, restAfter(speed)).gap;
+/** The arm rests in time, and the next faster setting (0.1 m/s more) would not. */
+export const goodVisit = (speed: number) => roomLeft(speed) >= VISIT.keep && roomLeft(speed + 0.1) < VISIT.keep;

@@ -1,0 +1,10 @@
+id: s56-t01
+title: "Calm in the report, nervous on the arm"
+type: bug
+level: mid
+track: robotics
+concepts: [moving-average]
+new_concept: moving-average
+estimated_minutes: 20
+tests_visible: true
+files_editable: [near/smooth.py]

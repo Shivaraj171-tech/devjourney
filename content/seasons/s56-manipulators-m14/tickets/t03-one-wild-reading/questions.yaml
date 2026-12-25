@@ -1,0 +1,22 @@
+questions:
+- prompt: Why did the average make it worse?
+  choices:
+  - Every window with the spike in it was above the limit
+  - It was too slow
+  - It lost the real pushes
+  answer: 0
+  explain: A fifth of 320 is still 64, for five moments.
+- prompt: What is the median of 3, 9, 4, 400, 5?
+  choices:
+  - '5'
+  - '84'
+  - '4'
+  answer: 0
+  explain: 'Sorted: 3, 4, 5, 9, 400.'
+- prompt: A push lasts only one reading. What does the median of five do with it?
+  choices:
+  - It removes it like a spike
+  - It makes it larger
+  - It lets it through
+  answer: 0
+  explain: For the filter the two look the same. So the readings have to come often enough.

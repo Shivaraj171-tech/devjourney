@@ -1,0 +1,22 @@
+questions:
+- prompt: Why did the filter ignore the camera?
+  choices:
+  - Its own spread had shrunk to almost 0
+  - The camera was too far away
+  - The belt was too fast
+  answer: 0
+  explain: In a blend, whoever trembles less has the say.
+- prompt: What does the prediction do to the doubt?
+  choices:
+  - It grows
+  - It shrinks
+  - It stays
+  answer: 0
+  explain: Moving blindly never makes you surer.
+- prompt: What does step_spread = 0 say?
+  choices:
+  - The belt is exact
+  - The belt stands still
+  - The camera is blind
+  answer: 0
+  explain: Then the filter is right to average everything.

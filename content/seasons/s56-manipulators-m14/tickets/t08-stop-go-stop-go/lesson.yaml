@@ -1,0 +1,76 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: What moves between the scanner's look and the arm's rest?
+    choices:
+    - The person and the arm
+    - Only the arm
+    - Only the person
+    answer: 0
+    explain: Both ways go into the gap.
+    review: s56-t07
+steps:
+- id: line
+  title: One line, crossed again and again
+  body: |
+    A distance of 1.20 m, measured with 2 cm of noise, is sometimes 1.19 and sometimes 1.21. With a single limit at 1.20 the arm changes its mind each time.
+
+    A smoother filter makes it rarer, and later. The cause stays, because the rule asks for a decision where there is none to make.
+  check:
+    prompt: Where does a single limit flicker?
+    choices:
+    - When the value stays close to it
+    - When the value is far above it
+    - Always
+    answer: 0
+    explain: Far away the noise can't cross the line.
+- id: two
+  title: Two limits
+  builds_on:
+  - step: line
+  body: |
+    Stop below 1.20 m. Go on only above 1.35 m. In between, **stay as you are**. A heater with a thermostat works like that. The idea is called **hysteresis**.
+
+    The rule now needs a memory, because at 1.25 m the answer depends on what was before.
+
+    ```python
+    on = False
+    for gap in (1.5, 1.25, 1.1, 1.25, 1.5):
+        on = on if 1.2 <= gap <= 1.35 else gap > 1.35
+        print(int(on), end=" ")
+    # 1 1 0 0 1
+    ```
+
+    Twice 1.25 m, and two different answers.
+  check:
+    prompt: The arm stands still, and the person is at 1.30 m. What does it do?
+    choices:
+    - It stays at rest
+    - It moves
+    - It moves slowly
+    answer: 0
+    explain: Between the limits nothing changes.
+- id: side
+  title: On which side the room goes
+  builds_on:
+  - step: two
+  body: |
+    The lower limit is the safe distance. Don't touch that one. Put the second limit **above** it, so that the arm waits a little longer and never less.
+
+    The room between the two should be several times the noise. 15 cm against 2 cm is plenty.
+  check:
+    prompt: You need more room between the limits. Which one do you move?
+    choices:
+    - The upper one, further out
+    - The lower one, further in
+    - Both by half
+    answer: 0
+    explain: The lower one keeps people safe. The upper one only saves the belt.
+challenge:
+  prompt: What is an even gentler answer than stop and go?
+  choices:
+  - Lower the speed as the person comes closer, and stop only at the end
+  - Close the scanner's eyes for a second
+  - Stop for good
+  answer: 0
+  explain: Then the arm often doesn't need to stop at all. You build that in this module's project.

@@ -25,6 +25,10 @@ import {
   framed,
   goodAsking,
   goodSorting,
+  goodVisit,
+  meeting,
+  restAfter,
+  VISIT,
   goodOverride,
   handPeak,
   labelUp,
@@ -613,7 +617,44 @@ function SortToy() {
   );
 }
 
-const TOYS: Record<ToyId, () => ReactNode> = { turn: TurnToy, hand: HandToy, speed: SpeedToy, reach: ReachToy, time: TimeToy, weight: WeightToy, spring: SpringToy, grip: GripToy, dodge: DodgeToy, look: LookToy, override: OverrideToy, ask: AskToy, sort: SortToy };
+function NearToy() {
+  const [tenths, setTenths] = useState(20);
+  const [share, setShare] = useState(100);
+  const speed = tenths / 10;
+  const t = (restAfter(speed) * share) / 100;
+  const now = meeting(speed, t);
+  const end = meeting(speed, restAfter(speed)).gap;
+  const person = VISIT.seen - now.person;
+  const met = now.gap <= 0;
+  return (
+    <Toy
+      id="near"
+      goal="The scanner sees a person 1.5 m away. They walk on, and the arm brakes. Find the highest speed at which 20 cm are still left when the arm stands still."
+      done={goodVisit(speed)}
+      meaning="The person walks on the whole time, so their part of the way is larger than the arm's. A faster arm brakes for longer, and that gives them more time. Module 14 works this out, and also what to do when a touch can't be ruled out."
+      reading={
+        <>
+          After {num(t, 2)} s the arm has come {num(now.arm * 100, 0)} cm and the person {num(now.person * 100, 0)} cm. When the arm stands still, {end <= 0 ? "they have already met" : `${num(end * 100, 0)} cm are left`}.
+        </>
+      }
+      picture={
+        <Scene box={[-0.3, -0.62, 2.1, 0.74]} label={met ? "The person has reached the arm before it stands still" : `Arm and person with ${num(now.gap * 100, 0)} cm between them`}>
+          <path d={line([[-0.25, 0], [1.75, 0]])} style={{ stroke: FAINT }} strokeWidth={0.01} fill="none" />
+          <path d={line([[0, 0.03], [0, 0.4]])} style={{ stroke: MID }} strokeWidth={0.008} strokeDasharray="0.03 0.02" fill="none" />
+          <path d={line([[-0.25, 0.2], [now.arm, 0.2]])} style={{ stroke: HI }} strokeWidth={0.06} fill="none" />
+          <path d={line([[now.arm, 0.12], [now.arm, 0.28]])} style={{ stroke: HI }} strokeWidth={0.02} fill="none" />
+          <path d={line([[person + 0.05, 0], [person + 0.05, 0.38]])} style={{ stroke: met ? FAIL : SIGNAL }} strokeWidth={0.1} strokeLinecap="round" fill="none" />
+          <circle cx={person + 0.05} cy={-0.52} r={0.06} style={{ fill: met ? FAIL : SIGNAL }} />
+        </Scene>
+      }
+    >
+      <Slider label="Speed of the arm" value={tenths} min={1} max={20} show={`${num(speed, 1)} m/s`} onChange={setTenths} testId="toy-near-speed" />
+      <Slider label="Watch it happen" value={share} min={0} max={100} show={`${num(t, 2)} s`} onChange={setShare} testId="toy-near-t" />
+    </Toy>
+  );
+}
+
+const TOYS: Record<ToyId, () => ReactNode> = { turn: TurnToy, hand: HandToy, speed: SpeedToy, reach: ReachToy, time: TimeToy, weight: WeightToy, spring: SpringToy, grip: GripToy, dodge: DodgeToy, look: LookToy, override: OverrideToy, ask: AskToy, sort: SortToy, near: NearToy };
 
 export default function PlayFirst({ toy }: { toy: ToyId }) {
   const T = TOYS[toy];

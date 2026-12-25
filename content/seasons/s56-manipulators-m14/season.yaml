@@ -1,0 +1,25 @@
+id: s56
+title: "Manipulators · Module 14: Next to people"
+icon: "🦾"
+# A side floor after Module 13 (see README). Like Modules 9 to 13 it has a small codebase of its
+# own, the near/ package, and short lessons (no `lesson: long`). The safety tickets teach the ideas
+# behind ISO 10218 and ISO/TS 15066 from open papers; they say so, and that they clear nothing.
+chain: false
+requires: s55-t10
+short_title: "Manipulators · M14"
+intro: >
+  **Module 14: Next to people.** Every sensor trembles, and some of them lie now and then. First you make
+  readings calm without making them late, and blend two of them into one that is better than both. Then
+  the arm gets company. You work out how far away a person has to be, why an arm can't make up its mind,
+  and how fast it may be when it touches a hand.
+tickets:
+  - t01-calm-in-the-report
+  - t02-five-times-as-nervous
+  - t03-one-wild-reading
+  - t04-the-better-sensor-loses
+  - t05-too-sure-to-listen
+  - t06-a-box-is-not-a-push
+  - t07-still-walking
+  - t08-stop-go-stop-go
+  - t09-a-hand-against-the-table
+  - t10-concept-check

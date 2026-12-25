@@ -2,7 +2,7 @@
 # taken again. After a try the page names the modules to look at, and shows the answers once
 # it is passed. `check` is Python that must run without an error: it recomputes the fact behind
 # the right answer (scripts/tests/test_arms_exam.py). It is never sent to the browser.
-pass: 20
+pass: 21
 items:
 - id: m1-a
   stop: m1
@@ -332,3 +332,36 @@ items:
     turned = lambda x: [(-b+x, a) for a, b in part]
     assert abs(angle(turned(0), True)-90) < 1e-9 and abs(angle(turned(6), True)-90) < 1e-9
     assert abs(angle(turned(6), False)-90) > 20
+- id: m14-a
+  stop: m14
+  prompt: A person walks at 1.6 m/s towards an arm that moves at 1 m/s. The arm reacts after 0.1 s and brakes with 2 m/s². How far
+    does the person get before the arm stands still?
+  choices:
+  - 16 cm
+  - 80 cm
+  - 96 cm
+  answer: 2
+  explain: The arm needs 0.1 s to react and 0.5 s to brake. The person walks on for all 0.6 s.
+  check: |-
+    speed, t, way, dt = 1.0, 0.0, 0.0, 1e-4
+    while speed > 0:
+        if t >= 0.1:
+            speed -= 2.0 * dt
+        way += 1.6 * dt
+        t += dt
+    assert abs(way - 0.96) < 0.001
+- id: m14-b
+  stop: m14
+  prompt: One sensor trembles by 1 mm, another by 2 mm. Both measure the same distance, independently of each other. How much say
+    does the worse one get in the calmest blend?
+  choices:
+  - None
+  - A fifth
+  - A third
+  answer: 1
+  explain: Its share is 1² / (1² + 2²). The blend then trembles by 0.89 mm, less than the better sensor alone.
+  check: |-
+    import math
+    spread = lambda w: math.hypot((1 - w) * 1.0, w * 2.0)
+    best = min((k / 1000 for k in range(1001)), key=spread)
+    assert abs(best - 0.2) < 1e-9 and abs(spread(best) - 0.894) < 0.001

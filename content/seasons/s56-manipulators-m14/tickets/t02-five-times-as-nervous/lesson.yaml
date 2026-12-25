@@ -1,0 +1,86 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: Which readings may a filter on a running arm use?
+    choices:
+    - Those up to now
+    - Those around now
+    - All of the recording
+    answer: 0
+    explain: Later ones don't exist yet.
+    review: s56-t01
+steps:
+- id: share
+  title: A little of the new, most of the old
+  body: |
+    Keep one number and move it part of the way to each new reading:
+
+    ```text
+    value = value + share · (reading - value)
+    ```
+
+    Quick changes hardly get through, slow ones do. Hence the name **low-pass filter**. It needs no list, and old readings fade away by themselves.
+  check:
+    prompt: The value is 10, the reading 20 and the share 0.1. What is the new value?
+    choices:
+    - '11'
+    - '20'
+    - '15'
+    answer: 0
+    explain: A tenth of the way from 10 to 20.
+- id: time
+  title: Seconds, not steps
+  builds_on:
+  - step: share
+  body: |
+    A share of 0.1 **per reading** means something else on every arm. Five times as many readings per second take five times as many steps per second.
+
+    So say how slow the filter should be in seconds, with a **time constant** τ, and work out the share from the time between two readings:
+
+    ```text
+    share = dt / (τ + dt)
+    ```
+
+    After a sudden change the value has covered about 63 % of the way when τ is over.
+
+    ```python
+    for rate in (100, 500):
+        dt, value = 1 / rate, 0.0
+        for _ in range(rate // 10):
+            value += dt / (0.1 + dt) * (1 - value)
+        print(rate, round(value, 2))
+    # 100 0.61
+    # 500 0.63
+    ```
+  check:
+    prompt: τ is 0.1 s and dt is 0.002 s. How large is the share?
+    choices:
+    - About 0.02
+    - '0.1'
+    - About 0.5
+    answer: 0
+    explain: 0.002 / 0.102.
+- id: choose
+  title: How slow may it be
+  builds_on:
+  - step: time
+  body: |
+    A large τ is calm and late, a small one quick and nervous. When a reading comes too late or is lost, use the time that has really passed for dt.
+
+    And write τ next to the number in your settings, with its unit. "0.1" alone doesn't say whether it means seconds or a share.
+  check:
+    prompt: You move a filter to an arm that reads twice as often. What do you change?
+    choices:
+    - Only dt
+    - Only τ
+    - The share, by hand
+    answer: 0
+    explain: τ says what you want, and dt says what the arm does.
+challenge:
+  prompt: Why does the filter begin with the first reading and not with 0?
+  choices:
+  - From 0 it would need several τ to reach the real value
+  - 0 isn't a force
+  - It saves a step
+  answer: 0
+  explain: Carrying 20 N, the arm would believe for a moment that its hand is empty.
