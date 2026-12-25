@@ -1,0 +1,427 @@
+id: mock-4
+title: 'Mock paper 4: Grasping and real cells'
+minutes: 90
+intro: 'The fourth paper goes with Modules 8 to 11. Four questions are about grasping, and one each about obstacles, cameras and running a real robot. Seven questions, 40 marks, new numbers. Use g = 9.81 m/s². No hints during the paper.'
+questions:
+- id: q1
+  title: Does the finger slip?
+  practice: s48-t01
+  problem: A fingertip presses on a box with the force f = (1, 2, 5) N. The surface normal, pointing into the box, is n = (0.6, 0, 0.8).
+  parts:
+  - id: a
+    ask: The normal part of the force, fₙ (N).
+    marks: 1
+    answer:
+      kind: number
+      answer: 4.6
+      tol: 0.005
+      unit: N
+    mistakes:
+    - answer: 5
+      say: That's the z part. The normal isn't the z axis here, so use the dot product f · n.
+  - id: b
+    ask: The size of the sideways part, |f - fₙ n| (N).
+    marks: 2
+    answer:
+      kind: number
+      answer: 2.9732
+      tol: 0.01
+      unit: N
+    mistakes:
+    - answer: 2.2361
+      say: That's the x and y part. Sideways means along the surface, so take fₙ n away from f first.
+  - id: c
+    ask: The smallest friction coefficient with which this contact holds.
+    marks: 1
+    answer:
+      kind: number
+      answer: 0.6464
+      tol: 0.003
+    mistakes:
+    - answer: 1.5471
+      say: Upside down. The sideways part may be at most μ times the normal part.
+  solution: |-
+    ```text
+    (a) fₙ = f · n = 0.6 + 0 + 4 = 4.6 N        positive, so the finger pushes
+    (b) f - fₙ n = (1 - 2.76, 2, 5 - 3.68) = (-1.76, 2, 1.32),   size √8.84 ≈ 2.973 N
+    (c) 2.973 ≤ μ · 4.6   →   μ ≥ 0.646
+    ```
+- id: q2
+  title: Squeeze and carry
+  practice: s48-t02
+  problem: Two level fingers hold a 0.8 kg box from opposite sides. The friction coefficient is 0.4.
+  parts:
+  - id: a
+    ask: The squeeze force per finger that just holds the box still (N).
+    marks: 2
+    answer:
+      kind: number
+      answer: 9.81
+      tol: 0.02
+      unit: N
+    mistakes:
+    - answer: 19.62
+      say: That's for one finger. Two fingers share the weight.
+    - answer: 3.924
+      say: That's half the weight, the sideways load. Divide it by μ to get the squeeze.
+  - id: b
+    ask: The same, while the arm speeds up straight upwards at 2.5 m/s² (N).
+    marks: 2
+    answer:
+      kind: number
+      answer: 12.31
+      tol: 0.02
+      unit: N
+    mistakes:
+    - answer: 7.31
+      say: 'Sign: speeding up upwards makes the box heavier for the fingers, g + a.'
+  - id: c
+    ask: The gripper squeezes with 20 N, and you want to need no more than 16 N of it. The largest upward acceleration (m/s²).
+    marks: 2
+    answer:
+      kind: number
+      answer: 6.19
+      tol: 0.02
+      unit: m/s²
+    mistakes:
+    - answer: 10.19
+      say: That uses all 20 N and leaves nothing in reserve.
+  solution: |-
+    ```text
+    (a) each finger carries m g / 2 by friction:  N = m g / (2 μ) = 7.848 / 0.8 = 9.81 N
+    (b) N = m (g + a) / (2 μ) = 0.8 × 12.31 / 0.8 = 12.31 N
+    (c) a = 2 μ N / m - g = 2 × 0.4 × 16 / 0.8 - 9.81 = 16 - 9.81 = 6.19 m/s²
+    ```
+- id: q3
+  title: Where can two fingers press?
+  practice: s48-t05
+  problem: Two fingers squeeze an object. Two point contacts with friction can hold it only if the line between them lies inside both friction cones.
+  parts:
+  - id: a
+    ask: A wedge has two flat sides with 40° between them. The fingers press on the two sides at the same height, with the wedge upright. The smallest friction coefficient.
+    marks: 2
+    answer:
+      kind: number
+      answer: 0.364
+      tol: 0.003
+    mistakes:
+    - answer: 0.8391
+      say: That's tan 40°. Each side leans by half of the wedge's angle.
+  - id: b
+    ask: With μ = 0.5, the widest wedge these two fingers can hold (°).
+    marks: 2
+    answer:
+      kind: number
+      answer: 53.1301
+      tol: 0.1
+      unit: °
+    mistakes:
+    - answer: 26.5651
+      say: That's the lean allowed at one side. The wedge has two sides.
+  - id: c
+    ask: A block 5 cm wide has upright sides and μ = 0.25. One finger touches 1.5 cm higher than the other. Does the line lie in both cones?
+    marks: 1
+    answer:
+      kind: choice
+      choices:
+      - Yes, the sides are parallel, so any two points work.
+      - No, the line leans 16.7° and the cones allow 14.0°.
+      - Yes, the line leans 14.0° and the cones allow 16.7°.
+      answer: 1
+  solution: |-
+    ```text
+    (a) each side leans 20° from upright, so the line leans 20° from each normal:  μ ≥ tan 20° ≈ 0.364
+    (b) 2 atan 0.5 ≈ 2 × 26.57° = 53.13°
+    (c) lean = atan(1.5 / 5) ≈ 16.7°,   cone = atan 0.25 ≈ 14.0°,   so no
+    ```
+- id: q4
+  title: The heavy side
+  practice: s48-t04
+  problem: 'Two point fingers hold a 1 kg box at x = -4 cm and x = +4 cm and squeeze along x. Its centre of mass is not in the middle, but at x = +1 cm. The friction coefficient is 0.5.'
+  parts:
+  - id: a
+    ask: How much weight each finger carries, left and right (N).
+    marks: 3
+    answer:
+      kind: vector
+      answer: [3.6788, 6.1313]
+      tol: 0.01
+      labels:
+      - left
+      - right
+    mistakes:
+    - answer: [4.905, 4.905]
+      say: That's half each. The moments must balance too, and the centre of mass is nearer to the right finger.
+    - answer: [6.1313, 3.6788]
+      say: 'Swapped: the finger nearer to the centre of mass carries more.'
+  - id: b
+    ask: The squeeze force per finger that holds it (N).
+    marks: 2
+    answer:
+      kind: number
+      answer: 12.2625
+      tol: 0.02
+      unit: N
+    mistakes:
+    - answer: 9.81
+      say: That's enough on average, but the right finger would slip. Use the finger that carries the most.
+  - id: c
+    ask: A grasp has quality ε = 0. What does that mean?
+    marks: 1
+    answer:
+      kind: choice
+      choices:
+      - The fingers press with no force.
+      - The grasp is perfect, with no error left.
+      - There is a direction in which it can't resist even a small push or turn.
+      answer: 2
+  solution: |-
+    ```text
+    (a) forces:   L + R = 9.81
+        moments about the middle:   4 R - 4 L = 1 × 9.81     →   L ≈ 3.68 N,  R ≈ 6.13 N
+    (b) both fingers squeeze equally hard, so the right one decides:  6.13 / 0.5 ≈ 12.26 N
+    (c) ε is the distance from the origin to the nearest face of the hull of wrenches.
+        At 0 the origin is not inside, so some small push has no answer.
+    ```
+
+    These two point fingers have ε = 0 themselves: nothing stops the box from turning about the line between them.
+- id: q5
+  title: Past the post
+  practice: s51-t03
+  problem: A planar arm has links of 0.5 m and 0.4 m, each 5 cm thick on either side of its centre line. An upright post with a radius of 4 cm stands at (0.3, 0.2) m.
+  parts:
+  - id: a
+    ask: With q1 = 0, the gap between the first link and the post (m).
+    marks: 2
+    answer:
+      kind: number
+      answer: 0.11
+      tol: 0.0005
+      unit: m
+    mistakes:
+    - answer: 0.2
+      say: That's from centre line to centre. Take away both thicknesses.
+    - answer: 0.16
+      say: Take away the link's 5 cm too.
+  - id: b
+    ask: Joint 1 turns by 0.3 rad and joint 2 by 0.2 rad. The farthest any point of the arm can move, by the bound that is always safe (m).
+    marks: 2
+    answer:
+      kind: number
+      answer: 0.35
+      tol: 0.0005
+      unit: m
+    mistakes:
+    - answer: 0.23
+      say: Joint 1 swings both links, 0.9 m when the arm is straight.
+    - answer: 0.19
+      say: Joint 2 may turn the other way round. The bound adds the sizes.
+  - id: c
+    ask: In the middle of another move the smallest gap of the whole arm is 0.11 m. From there to either end no point moves more than 0.09 m. What do you know?
+    marks: 2
+    answer:
+      kind: choice
+      choices:
+      - The whole move is free.
+      - Nothing yet, because both ends must be checked first.
+      - The move hits the post.
+      answer: 0
+  solution: |-
+    ```text
+    (a) the point (0.3, 0.2) is 0.2 m from the link's centre line:  0.2 - 0.05 - 0.04 = 0.11 m
+    (b) 0.9 × 0.3 + 0.4 × 0.2 = 0.27 + 0.08 = 0.35 m
+    (c) a gap of 0.11 m can't close if nothing moves more than 0.09 m, so the move is free
+    ```
+- id: q6
+  title: From pixel to base
+  practice: s52-t02
+  problem: A camera looks straight down from 0.8 m above the table. Its focal length is 600 px in both directions, and its middle is at (320, 240) px.
+  parts:
+  - id: a
+    ask: A box is 0.2 m high. The middle of its top appears at (470, 240) px. How far is it from the camera's axis, along the camera's x (m)?
+    marks: 2
+    answer:
+      kind: number
+      answer: 0.15
+      tol: 0.0005
+      unit: m
+    mistakes:
+    - answer: 0.2
+      say: That's the place on the table behind the box. The top is only 0.6 m away from the camera.
+  - id: b
+    ask: The lens moves an ideal image point x = X/Z to x (1 + k r²) with k = -0.2. A point has x = 0.5 and y = 0. Its u in the picture (px).
+    marks: 2
+    answer:
+      kind: number
+      answer: 605
+      tol: 0.1
+      unit: px
+    mistakes:
+    - answer: 620
+      say: That's without the lens.
+    - answer: 285
+      say: Add the middle of the picture, 320 px.
+  - id: c
+    ask: Another camera sits on the hand, 6 cm along the hand's x axis. Seen from above, the hand is at (0.4, 0.1) m and turned by 90°. Where is the camera, in base coordinates (m)?
+    marks: 2
+    answer:
+      kind: vector
+      answer: [0.4, 0.16]
+      tol: 0.0005
+      labels:
+      - x
+      - y
+    mistakes:
+    - answer: [0.46, 0.1]
+      say: That forgets the turn. The hand's x axis points along the base's y axis now.
+  solution: |-
+    ```text
+    (a) Z = 0.8 - 0.2 = 0.6 m,   X = (470 - 320) / 600 × 0.6 = 0.15 m
+    (b) r² = 0.25,   x_d = 0.5 × (1 - 0.05) = 0.475,   u = 600 × 0.475 + 320 = 605 px
+    (c) p = (0.4, 0.1) + R(90°) (0.06, 0) = (0.4, 0.1) + (0, 0.06) = (0.4, 0.16) m
+    ```
+- id: q7
+  title: Before you press start
+  practice: s53-t08
+  problem: 'A trajectory for one joint has two points: 0 rad at 0 s and 1.2 rad at 0.8 s. Both ask for speed 0. The controller joins them with a cubic.'
+  parts:
+  - id: a
+    ask: The highest speed on the way (rad/s).
+    marks: 2
+    answer:
+      kind: number
+      answer: 2.25
+      tol: 0.005
+      unit: rad/s
+    mistakes:
+    - answer: 1.5
+      say: That's the average speed. A cubic from rest to rest peaks at 1.5 times the average.
+    - answer: 0
+      say: Both points say 0, but in between the joint has to move.
+  - id: b
+    ask: The joint's limit is 2 rad/s and the first run may use half of it. When must the second point come (s)?
+    marks: 2
+    answer:
+      kind: number
+      answer: 1.8
+      tol: 0.005
+      unit: s
+    mistakes:
+    - answer: 0.9
+      say: That uses the whole limit. The first run may use half.
+  - id: c
+    ask: 'A state message says: names [elbow, shoulder_lift, shoulder_pan], positions [1.4, -1.0, 0.5]. The angles in the order pan, lift, elbow (rad).'
+    marks: 1
+    answer:
+      kind: vector
+      answer: [0.5, -1, 1.4]
+      tol: 0.001
+      labels:
+      - pan
+      - lift
+      - elbow
+    mistakes:
+    - answer: [1.4, -1, 0.5]
+      say: That's the message's order. Match every angle by its name.
+  - id: d
+    ask: A state is 0.3 s old. A joint may turn at up to 0.8 rad/s. How far from the reported angle can it be now (rad)?
+    marks: 2
+    answer:
+      kind: number
+      answer: 0.24
+      tol: 0.001
+      unit: rad
+  solution: |-
+    ```text
+    (a) q = 1.2 (3 s² - 2 s³) with s = t / 0.8:   peak at s = 0.5,   1.5 × 1.2 / 0.8 = 2.25 rad/s
+    (b) allowed 1 rad/s:   0.8 × 2.25 / 1 = 1.8 s
+    (c) by name: pan 0.5, lift -1.0, elbow 1.4
+    (d) 0.8 × 0.3 = 0.24 rad, about 14°
+    ```
+verify: |
+  import math
+  answers = {}
+  g = 9.81
+
+  # ---- Q1: one contact ----
+  f, n = (1.0, 2.0, 5.0), (0.6, 0.0, 0.8)
+  assert abs(math.hypot(*n) - 1) < 1e-12
+  fn = sum(a * b for a, b in zip(f, n))
+  ft = [a - fn * b for a, b in zip(f, n)]
+  assert abs(sum(a * b for a, b in zip(ft, n))) < 1e-12
+  answers["q1.a"] = fn
+  answers["q1.b"] = math.hypot(*ft)
+  assert abs(math.sqrt(sum(a * a for a in f) - fn ** 2) - answers["q1.b"]) < 1e-12
+  answers["q1.c"] = answers["q1.b"] / fn
+
+  # ---- Q2: two level fingers; find the squeeze by bisection on "does it hold?" ----
+  def holds(N, m, mu, a):
+      return 2 * mu * N >= m * (g + a)
+  def least(ok, lo=0.0, hi=1000.0):
+      for _ in range(100):
+          mid = (lo + hi) / 2
+          lo, hi = (lo, mid) if ok(mid) else (mid, hi)
+      return hi
+  answers["q2.a"] = least(lambda N: holds(N, 0.8, 0.4, 0.0))
+  answers["q2.b"] = least(lambda N: holds(N, 0.8, 0.4, 2.5))
+  answers["q2.c"] = least(lambda a: not holds(16.0, 0.8, 0.4, a))
+  assert 16.0 / 20.0 == 0.8
+
+  # ---- Q3: the squeeze line in both cones ----
+  def lean(p, q, normal):
+      d = (q[0] - p[0], q[1] - p[1])
+      return math.acos((d[0] * normal[0] + d[1] * normal[1]) / math.hypot(*d) / math.hypot(*normal))
+  half = math.radians(20)
+  # an upright wedge, point down: its sides lean 20 degrees from the vertical
+  left = lean((-1, 0), (1, 0), (math.cos(half), math.sin(half)))
+  right = lean((1, 0), (-1, 0), (-math.cos(half), math.sin(half)))
+  assert abs(left - right) < 1e-12
+  answers["q3.a"] = math.tan(left)
+  answers["q3.b"] = 2 * math.degrees(math.atan(0.5))
+  tilt = math.degrees(lean((0, 0), (5, 1.5), (1, 0)))
+  cone = math.degrees(math.atan(0.25))
+  assert round(tilt, 1) == 16.7 and round(cone, 1) == 14.0 and tilt > cone
+  answers["q3.c"] = 1
+
+  # ---- Q4: moments about each finger in turn ----
+  W, xl, xr, xc = 1.0 * g, -0.04, 0.04, 0.01
+  R = W * (xc - xl) / (xr - xl)
+  L = W * (xr - xc) / (xr - xl)
+  assert abs(L + R - W) < 1e-12 and abs(xl * L + xr * R - xc * W) < 1e-12
+  answers["q4.a"] = [L, R]
+  answers["q4.b"] = max(L, R) / 0.5
+  answers["q4.c"] = 2
+
+  # ---- Q5: a thick link, a post and the travel bound ----
+  d = min(math.dist((0.5 * k / 10000, 0.0), (0.3, 0.2)) for k in range(10001))
+  answers["q5.a"] = d - 0.05 - 0.04
+  bound = 0.9 * 0.3 + 0.4 * 0.2
+  worst = 0.0
+  for k in range(-31, 32):
+      q2 = k / 10
+      for s2 in (0.2, -0.2):
+          a = (0.5 + 0.4 * math.cos(q2), 0.4 * math.sin(q2))
+          b = (0.5 * math.cos(0.3) + 0.4 * math.cos(0.3 + q2 + s2), 0.5 * math.sin(0.3) + 0.4 * math.sin(0.3 + q2 + s2))
+          worst = max(worst, math.dist(a, b))
+  assert 0.3 < worst <= bound
+  answers["q5.b"] = bound
+  assert 0.11 > 0.09
+  answers["q5.c"] = 0
+
+  # ---- Q6: pinhole, lens, camera on the hand ----
+  X = 0.15
+  assert abs(600 * X / (0.8 - 0.2) + 320 - 470) < 1e-9
+  answers["q6.a"] = X
+  answers["q6.b"] = 600 * 0.5 * (1 - 0.2 * 0.5 ** 2) + 320
+  c, s = math.cos(math.pi / 2), math.sin(math.pi / 2)
+  answers["q6.c"] = [0.4 + c * 0.06, 0.1 + s * 0.06]
+
+  # ---- Q7: a cubic from rest to rest, by sampling ----
+  def peak(T):
+      q = lambda t: 1.2 * (3 * (t / T) ** 2 - 2 * (t / T) ** 3)
+      return max((q(t + 1e-6) - q(t - 1e-6)) / 2e-6 for t in (T * k / 1000 for k in range(1001)))
+  answers["q7.a"] = round(peak(0.8), 6)
+  answers["q7.b"] = round(least(lambda T: T > 0 and peak(T) <= 1.0, 0.1, 10.0), 5)
+  state = dict(zip(["elbow", "shoulder_lift", "shoulder_pan"], [1.4, -1.0, 0.5]))
+  answers["q7.c"] = [state[k] for k in ("shoulder_pan", "shoulder_lift", "elbow")]
+  answers["q7.d"] = 0.8 * 0.3

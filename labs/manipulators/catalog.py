@@ -64,11 +64,19 @@ LABS = [
     Lab("lab27", "lab27_grasp_quality", 8, "Grasp quality: closure and epsilon metric", 200),
     Lab("lab28", "lab28_pick_and_place", 8, "Capstone: pick and place in MuJoCo", 300,
         needs_mujoco=True),
+    Lab("lab29", "lab29_collision", 9, "Collision checks that miss nothing", 200, needs_mujoco=True),
+    Lab("lab30", "lab30_rrt", 9, "RRT-Connect: the UR5e around two posts", 250, needs_mujoco=True),
+    Lab("lab31", "lab31_calibration", 10, "Calibrate a camera from a flat board", 220),
+    Lab("lab32", "lab32_hand_eye", 10, "Hand-eye calibration and visual servoing", 250,
+        needs_mujoco=True),
+    Lab("lab33", "lab33_urdf", 11, "Read a URDF and check it three ways", 180, needs_mujoco=True),
+    Lab("lab34", "lab34_deploy", 11, "Send a trajectory and know when to stop", 250,
+        needs_mujoco=True),
 ]
 
 MODULE_NAMES = {1: "Rigid-body motion", 2: "Forward kinematics", 3: "Velocity kinematics",
                 4: "Inverse kinematics", 5: "Trajectories", 6: "Dynamics", 7: "Control",
-                8: "Grasping"}
+                8: "Grasping", 9: "Moving around obstacles", 10: "Cameras", 11: "To a real robot"}
 
 HINT_COSTS = [5, 10, 20]   # XP per hint stage
 REVEAL_AFTER_FAILS = 3     # failed checks needed before --reveal works
@@ -91,10 +99,14 @@ BADGES = {
     "soft-touch": "Soft Touch: lab25 passed in MuJoCo, a steady push on the table",
     "firm-grip": "Firm Grip: completed Module 8 (grasping)",
     "pick-and-place": "Pick and Place: lab28 passed with MuJoCo moving a real (simulated) box",
+    "path-finder": "Path Finder: completed Module 9 (moving around obstacles)",
+    "sharp-eye": "Sharp Eye: completed Module 10 (cameras)",
+    "field-ready": "Field Ready: completed Module 11 (to a real robot)",
     "graduate": "Manipulator Graduate: all labs complete",
 }
 
-# Labs 01-11 total 1600 XP, labs 12-20 another 1790, labs 21-28 another 1670 (5060 in all).
+# Labs 01-11 total 1600 XP, labs 12-20 another 1790, labs 21-28 another 1670,
+# labs 29-34 another 1350 (6410 in all).
 RANKS = [(0, "Novice"), (300, "Apprentice"), (700, "Technician"), (1100, "Engineer"),
          (1500, "Researcher"), (2200, "Senior Researcher"), (3000, "Principal Investigator"),
          (3900, "Lab Director"), (4800, "Distinguished Roboticist")]

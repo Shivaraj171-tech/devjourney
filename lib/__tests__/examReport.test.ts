@@ -38,6 +38,14 @@ const paper: MockExam = {
   ],
 };
 
+test("topicRows: a mock question on a ticket without a walkthrough gets its own row, once the paper was sat", () => {
+  const grasp: MockExam = { ...paper, questions: [{ ...paper.questions[1], practice: "s48-t02", practiceTitle: "Lost on the way up" }] };
+  assert.deepEqual(topicRows([], []), []);
+  const [row, ...rest] = topicRows([], [{ exam: grasp, score: scoreMock(grasp, {}) }]);
+  assert.equal(rest.length, 0);
+  assert.deepEqual([row.ticketId, row.title, row.status, row.why], ["s48-t02", "Lost on the way up", "weak", "2 marks dropped in the mock"]);
+});
+
 test("scoreMock: whole marks per part, blank and unreadable score 0, known mistakes are named", () => {
   const r = scoreMock(paper, {
     "q1.a": { typed: ["0", "-1", "1", "0"], picked: null },
