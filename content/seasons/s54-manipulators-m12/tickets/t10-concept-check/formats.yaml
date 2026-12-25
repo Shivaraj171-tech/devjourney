@@ -1,0 +1,12 @@
+predict:
+- code: |
+    hands = [0, 4, 6, 6]
+    box = 6
+    print([(box - a, b - a) for a, b in zip(hands, hands[1:])])
+  question: What was seen, and the next step. What does this print?
+  answer: '[(6, 4), (2, 2), (0, 0)]'
+  choices:
+  - '[(6, 4), (2, 2), (0, 0)]'
+  - '[(2, 4), (0, 2), (0, 0)]'
+  - '[(6, 0), (2, 4), (0, 2)]'
+  explain: Each view goes with the step after it. At the box the step is 0.

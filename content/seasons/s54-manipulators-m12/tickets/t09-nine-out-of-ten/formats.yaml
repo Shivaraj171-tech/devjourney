@@ -1,0 +1,12 @@
+predict:
+- code: |
+    wins = [1, 1, 0, 1, 1, 1, 0, 1, 1, 1]
+    for n in (5, 10):
+        print(sum(wins[:n]) / n, end=' ')
+  question: The same ten runs, scored after five and after ten. What does this print?
+  answer: '0.8 0.8 '
+  choices:
+  - '0.8 0.8 '
+  - '0.8 1.0 '
+  - '0.6 0.8 '
+  explain: Four of five, then eight of ten. The same score, but after ten runs the range around it is narrower.

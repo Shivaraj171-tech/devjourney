@@ -1,0 +1,70 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: What does behaviour cloning make small?
+    choices:
+    - The error on the examples
+    - The number of examples
+    - The steps
+    answer: 0
+    explain: Small on the examples. That alone says little about a new box.
+    review: s54-t03
+steps:
+- id: new
+  title: Test with something new
+  body: |
+    A copy that has memorised everything makes no error on its own examples. That says nothing about tomorrow. So put some examples aside, learn from the rest, and test with the ones the copy hasn't seen.
+  check:
+    prompt: Nearest neighbour is tested on the very examples it learned from. What is its error?
+    choices:
+    - '0'
+    - Half of the real one
+    - Larger than on new ones
+    answer: 0
+    explain: It finds each example itself.
+- id: twins
+  title: Moments have twins
+  builds_on:
+  - step: new
+  body: |
+    A recording holds many moments per second. The one before and the one after look almost the same, with almost the same step.
+
+    Put every fifth **moment** aside, and its neighbours stay in the learning set. The copy finds the twin and gets full marks. It is an exam with the answers in the book.
+  check:
+    prompt: Moment 100 is in the test. Which example gives the answer away?
+    choices:
+    - Moment 99
+    - Moment 5
+    - None
+    answer: 0
+    explain: A tenth of a second earlier, nearly the same view and step.
+- id: whole
+  title: Whole recordings
+  builds_on:
+  - step: twins
+  body: |
+    Put whole **recordings** aside. Then every tested moment comes from a run the copy knows nothing about, as on a new day.
+
+    ```python
+    runs = ["a", "b", "c", "d", "e", "f"]
+    print([r for i, r in enumerate(runs) if i % 5 == 0], [r for i, r in enumerate(runs) if i % 5])
+    # ['a', 'f'] ['b', 'c', 'd', 'e']
+    ```
+
+    The error it reports gets larger. The copy hasn't become worse. The number has become honest.
+  check:
+    prompt: The reported error goes up after the repair. What happened to the copy?
+    choices:
+    - Nothing much, only the test is honest now
+    - It became worse
+    - It learned from the test
+    answer: 0
+    explain: The old number was too good to be true.
+challenge:
+  prompt: All recordings show the same red box. The robot will also meet blue ones. What should the test hold?
+  choices:
+  - Recordings with boxes of a kind that is missing from the learning set
+  - More of the red box
+  - Moments picked at random
+  answer: 0
+  explain: 'Test the way it will be used. Put aside whatever will be new: the box, the table, the person.'

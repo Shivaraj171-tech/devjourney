@@ -1,0 +1,22 @@
+questions:
+- prompt: Why did the hand race near the box?
+  choices:
+  - It copied a moment with the same wobble of the scale, far from the box
+  - It had never been shown a light box
+  - The step was in the wrong unit
+  answer: 0
+  explain: The weight decided almost alone.
+- prompt: Would grams instead of kilograms change the result after the repair?
+  choices:
+  - No, the spread changes with the unit
+  - Yes, by a factor of 1000
+  - Only for heavy boxes
+  answer: 0
+  explain: Both the difference and the spread are multiplied by 1000.
+- prompt: What does nearest neighbour have to keep in memory?
+  choices:
+  - All examples
+  - Two numbers
+  - Nothing
+  answer: 0
+  explain: With a million examples that becomes slow. A rule is smaller, and that is the next ticket.

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { aboutTime, currentStop, ROAD } from "../arms/road.ts";
-import { BOX, distance, framed, goodOverride, handPeak, leastAir, lookAt, grip, gripNeeded, hand, handSpeeds, holdTorque, labelUp, onBox, rad, reach, restful, rot2, smooth, smoothSpeed, stuck, topSpeed, TURN, verdict, wellTimed, wellTuned } from "../arms/toys.ts";
+import { BOX, COPY, copyAt, copyOff, distance, framed, goodAsking, goodOverride, handPeak, leastAir, lookAt, grip, gripNeeded, hand, handSpeeds, holdTorque, labelUp, onBox, questions, rad, reach, restful, rot2, smooth, smoothSpeed, stuck, topSpeed, TURN, verdict, wellTimed, wellTuned } from "../arms/toys.ts";
 
 const near = (a: number, b: number, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} is not ${b}`);
 const steps = (from: number, to: number, by: number) => Array.from({ length: Math.round((to - from) / by) + 1 }, (_, i) => from + i * by);
@@ -79,6 +79,21 @@ test("override: 21 % is slow enough, 100 % is about a metre a second", () => {
   assert.deepEqual(steps(5, 100, 1).filter(goodOverride), [17, 18, 19, 20, 21]);
 });
 
+test("ask: every 8 steps is the rarest that stays within 2.5 cm, and the hand is always in reach", () => {
+  assert.deepEqual(steps(1, 50, 1).filter(goodAsking), [8]);
+  near(copyOff(50), 0.15);
+  assert.equal(questions(8), 6);
+  assert.equal(questions(50), 0);
+  const { from, to } = COPY;
+  for (const every of [1, 8, 50])
+    for (const k of steps(0, 50, 1)) {
+      const p = copyAt(k, every);
+      assert.ok(reach(p, true), `step ${k}, asking every ${every}`);
+      const off = Math.abs((p[0] - from[0]) * (to[1] - from[1]) - (p[1] - from[1]) * (to[0] - from[0])) / distance(from, to);
+      assert.ok(off <= copyOff(every) + 1e-9);
+    }
+});
+
 test("carry on: the furthest stop with work left, never back to one skipped on purpose", () => {
   const s = (...d: number[]) => d.map((done) => ({ done, total: 3 }));
   assert.equal(currentStop(s(0, 0, 0)), 0);
@@ -91,8 +106,8 @@ test("carry on: the furthest stop with work left, never back to one skipped on p
   assert.equal(aboutTime(40), "about 40 minutes");
 });
 
-test("the road has all eleven modules in order, each with its own toy", () => {
+test("the road has all twelve modules in order, each with its own toy", () => {
   const modules = ROAD.filter((s) => s.toy);
-  assert.deepEqual(modules.map((s) => s.floor), ["s41", "s42", "s43", "s44", "s45", "s46", "s47", "s48", "s51", "s52", "s53"]);
-  assert.equal(new Set(modules.map((s) => s.toy)).size, 11);
+  assert.deepEqual(modules.map((s) => s.floor), ["s41", "s42", "s43", "s44", "s45", "s46", "s47", "s48", "s51", "s52", "s53", "s54"]);
+  assert.equal(new Set(modules.map((s) => s.toy)).size, 12);
 });

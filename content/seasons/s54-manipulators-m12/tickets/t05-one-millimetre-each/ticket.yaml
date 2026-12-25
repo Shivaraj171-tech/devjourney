@@ -1,0 +1,10 @@
+id: s54-t05
+title: "One millimetre, fifty times"
+type: bug
+level: mid
+track: robotics
+concepts: [held-out-recordings, compounding-error]
+new_concept: compounding-error
+estimated_minutes: 20
+tests_visible: true
+files_editable: [learn/drive.py]

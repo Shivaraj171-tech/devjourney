@@ -1,0 +1,15 @@
+id: w073
+title: The step that follows
+concept: demonstrations
+after: s54-t01
+code: |
+  places = [0, 3, 5, 5]
+  steps = [b - a for a, b in zip(places, places[1:])]
+  print(list(zip(places, steps)))
+question: Each place with the step taken there. What does this print?
+choices:
+- '[(0, 3), (3, 2), (5, 0)]'
+- '[(3, 3), (5, 2), (5, 0)]'
+- '[(0, 0), (3, 3), (5, 2)]'
+answer: 0
+explain: From 0 the hand goes 3, from 3 it goes 2, and at 5 it rests. The last place has no next step.

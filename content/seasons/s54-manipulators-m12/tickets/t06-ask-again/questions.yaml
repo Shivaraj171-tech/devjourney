@@ -1,0 +1,22 @@
+questions:
+- prompt: What does a round of DAgger add?
+  choices:
+  - Places the copy reached, with the teacher's steps
+  - More recordings of the expert's own way
+  - The copy's own steps
+  answer: 0
+  explain: That is what the first recordings lacked.
+- prompt: Why keep the old examples?
+  choices:
+  - Otherwise it may forget what it could already do
+  - They are needed for the count
+  - They are more exact
+  answer: 0
+  explain: It learns from all of them together.
+- prompt: What is hard about this method with a real arm?
+  choices:
+  - The untrained copy really drives, and a person has to judge its places
+  - It needs a faster computer
+  - It only works with straight lines
+  answer: 0
+  explain: So people practise in a simulator, or keep a hand on the stop button.

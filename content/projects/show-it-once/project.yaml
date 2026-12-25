@@ -1,0 +1,36 @@
+id: show-it-once
+stop: m12
+title: "Show it once"
+goal: "Show an arm how to pack one box, and let it learn to pack ten others."
+minutes: 75
+file: pupil.py
+needs: "Module 12."
+story: >
+  `table.py` holds a table with a box and a bin, and Rosa, who knows how to pack. `table.show(box, bin)` records her
+  packing one box. Each entry is a view and the step she took. A view is `(box x, box y, bin x, bin y, fingers)`: the way from the
+  hand to the box, the way to the bin, and how far the fingers are closed. Your pupil copies her, fails, practises, and gets better.
+steps:
+  - title: "What matters right now?"
+    checks: [test_matters_while_reaching, test_matters_while_carrying]
+    body: |
+      Write `matters(seen)`. It returns the three numbers of a view that decide the step. While the hand reaches for the box, the bin doesn't matter. Once the fingers are closed (`fingers` is 1), only the bin does. Keep `fingers` in both cases. The fewer numbers the pupil has to compare, the fewer examples it needs.
+  - title: "A copy of Rosa"
+    checks: [test_copy_repeats_what_it_saw]
+    body: |
+      Write `copy(examples)`. It returns a **function** that takes a view and gives the step of the most similar example. Compare what `matters`, and divide each number by its spread over the examples.
+  - title: "Let it drive"
+    checks: [test_drive_packs_the_box_it_was_shown]
+    body: |
+      Write `drive(policy, world, moments)`. `world` is a `table.Table`. In every moment, call `world.look()`, ask the policy and carry the step out with `world.do(step)`. Stop when `world.packed()` says the box is in the bin, or after `moments` moments. Return the list of views.
+  - title: "Practise with the teacher"
+    checks: [test_practise_asks_the_teacher, test_new_boxes]
+    body: |
+      Write `practise(examples, teacher, rounds)`. `rounds` is a list of rounds, and a round is a list of tables. In each round, make a copy from all examples so far and let it drive up to 80 moments on every table of the round. Add each view together with the step `teacher(view)` gives. Return all examples, the old ones first.
+  - title: "Say how good it is"
+    checks: [test_report]
+    body: |
+      Write `report(wins, runs)`. It returns the low and the high end of Wilson's 95 % range, as in the ticket "Nine out of ten, and what that proves".
+hints:
+  - "The last number of a view is `fingers`. Test it with `== 1`: while the fingers are still closing, the hand must stay at the box."
+  - "Work out the spreads once, outside the inner function. Then the copy stays quick when it has a thousand examples."
+  - "In `practise`, the places come from the copy and the steps from the teacher. If the number of packed boxes doesn't go up, check who gives the steps."

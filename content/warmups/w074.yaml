@@ -1,0 +1,16 @@
+id: w074
+title: Luck or skill
+concept: success-range
+after: s54-t09
+code: |
+  def ranges_touch(a, b):
+      return a[0] <= b[1] and b[0] <= a[1]
+  old, new = (0.40, 0.89), (0.60, 0.98)
+  print("can't tell" if ranges_touch(old, new) else "new is better")
+question: 7 of 10 against 9 of 10, as ranges. What does this print?
+choices:
+- new is better
+- can't tell
+- old is better
+answer: 1
+explain: 0.60 lies below 0.89, so the ranges overlap. Ten runs each are too few.

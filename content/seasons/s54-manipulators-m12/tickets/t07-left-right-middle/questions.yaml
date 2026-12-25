@@ -1,0 +1,22 @@
+questions:
+- prompt: Why did it work with Rosa's recordings alone?
+  choices:
+  - All similar examples pointed the same way
+  - She is more exact than Sam
+  - There were fewer examples
+  answer: 0
+  explain: One plan, so the average stays in it.
+- prompt: Would twice as many recordings from both have helped the old version?
+  choices:
+  - No, the average stays in the middle
+  - Yes, it would get more exact
+  - Yes, if Sam's were left out later
+  answer: 0
+  explain: More data makes it more certain of the wrong thing.
+- prompt: What does the 45° test do with small trembling?
+  choices:
+  - It keeps those steps, and the average smooths them
+  - It throws them out
+  - It makes them larger
+  answer: 0
+  explain: They point nearly the same way.

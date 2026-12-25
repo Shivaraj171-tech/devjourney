@@ -1,0 +1,81 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: What does a plan of ten steps cost?
+    choices:
+    - The hand is blind until it is done
+    - Ten times the memory
+    - Nothing
+    answer: 0
+    explain: It looks again only after the plan.
+    review: s54-t08
+steps:
+- id: luck
+  title: Nine out of ten
+  body: |
+    Throw a fair coin ten times, and seven heads or more come up in about one try out of six. Ten runs of a robot are ten throws as well. The score you see is the true rate plus luck.
+  figure: how-sure
+  check:
+    prompt: A copy works in 80 % of all cases. Can it score 6 of 10?
+    choices:
+    - Yes, that happens now and then
+    - No, it scores 8
+    - Only if something broke
+    answer: 0
+    explain: In about 9 % of all tries with ten runs.
+- id: range
+  title: A range instead of a number
+  builds_on:
+  - step: luck
+  body: |
+    So report a range the true rate probably lies in. A good formula for few runs is **Wilson's**, with rate p, n runs and z = 1.96:
+
+    ```text
+    grow   = 1 + z²/n
+    middle = (p + z²/(2n)) / grow
+    half   = z · sqrt(p(1-p)/n + z²/(4n²)) / grow
+    ```
+
+    ```python
+    import math
+    p, n, z = 0.9, 10, 1.96
+    grow = 1 + z * z / n
+    middle = (p + z * z / (2 * n)) / grow
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / grow
+    print(round(middle - half, 2), round(middle + half, 2))
+    # 0.6 0.98
+    ```
+
+    Built this way, the range holds the true rate in about 95 of 100 tests.
+  check:
+    prompt: What does 9 of 10 say about the true rate?
+    choices:
+    - Probably between 60 % and 98 %
+    - It is 90 %
+    - At least 90 %
+    answer: 0
+    explain: Ten runs can't say more.
+- id: compare
+  title: Which copy is better?
+  builds_on:
+  - step: range
+  body: |
+    If the two ranges don't touch, one copy is better. If they overlap, say so and do more runs. This rule is strict: a finer test may find a difference a little earlier.
+
+    Four times as many runs make the range about half as wide. And both copies need the same starts, on the same day, or you compare the light in the room.
+  check:
+    prompt: The range is 20 points wide after 50 runs. How many runs make it about 10 points wide?
+    choices:
+    - '200'
+    - '100'
+    - '55'
+    answer: 0
+    explain: Four times as many for half the width.
+challenge:
+  prompt: You try 20 versions, ten runs each, and report the best one's 10 of 10. What is wrong?
+  choices:
+  - With 20 tries, one lucky score is likely
+  - Nothing, 10 of 10 is the best possible
+  - Ten versions would be enough
+  answer: 0
+  explain: Run the winner again, with fresh runs, and report those.

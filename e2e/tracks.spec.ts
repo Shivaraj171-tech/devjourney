@@ -199,7 +199,7 @@ test("mix track: Open now lists each floor's suggested ticket and every ready bo
   // Season 1 done: the bridge moves to the end of the robotics floors.
   const maths = sideFloor("s38-maths-for-robot-arms");
   const modules = ["s42-manipulators-m2", "s43-manipulators-m3", "s44-manipulators-m4", "s45-manipulators-m5", "s46-manipulators-m6", "s47-manipulators-m7", "s48-manipulators-m8"].map((slug) => sideFloor(slug).tickets[0].id);
-  const expected = [season2[0].id, lab.tickets[0].id, maths.tickets[0].id, m1.tickets[0].id, ...modules, exam.tickets[0].id, sideFloor("s51-manipulators-m9").tickets[0].id, sideFloor("s52-manipulators-m10").tickets[0].id, sideFloor("s53-manipulators-m11").tickets[0].id, ...(bridge ? [bridge.tickets[0].id] : []), ...openBounties.map((b) => b.id)];
+  const expected = [season2[0].id, lab.tickets[0].id, maths.tickets[0].id, m1.tickets[0].id, ...modules, exam.tickets[0].id, sideFloor("s51-manipulators-m9").tickets[0].id, sideFloor("s52-manipulators-m10").tickets[0].id, sideFloor("s53-manipulators-m11").tickets[0].id, sideFloor("s54-manipulators-m12").tickets[0].id, ...(bridge ? [bridge.tickets[0].id] : []), ...openBounties.map((b) => b.id)];
   const rows = list.locator('a[data-testid^="open-now-"]');
   await expect(rows).toHaveCount(expected.length);
   expect(await rows.evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")!.replace("open-now-", "")))).toEqual(expected);

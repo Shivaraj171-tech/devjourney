@@ -1,0 +1,84 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: In DAgger, whose steps are written down?
+    choices:
+    - The teacher's
+    - The copy's
+    - Nobody's
+    answer: 0
+    explain: For the places the copy reached.
+    review: s54-t06
+steps:
+- id: mean
+  title: The average of two good ways
+  body: |
+    One goes left, one goes right. The average goes straight on, where the post is.
+
+    ```python
+    left, right = (0.01, 0.01), (0.01, -0.01)
+    print([(a + b) / 2 for a, b in zip(left, right)])
+    # [0.01, 0.0]
+    ```
+
+    Any rule that makes squared errors small gives the average, a line and a large network alike.
+  figure: two-ways
+  check:
+    prompt: Half of the people grip a mug by its handle on the left, half by its rim on the right. What does the
+      average do?
+    choices:
+    - It grips between the two, where there may be nothing to hold
+    - It picks the more common way
+    - It uses both hands
+    answer: 0
+    explain: An average can be a thing nobody showed.
+- id: commit
+  title: Pick one, then stay with it
+  builds_on:
+  - step: mean
+  body: |
+    Averaging is good against trembling. It is bad between two different plans. So sort first and average then:
+
+    1. Take the most similar example. It leads.
+    2. Keep only the steps that point the same way.
+    3. Average those.
+
+    After the first step to the left, the hand is nearer to the left examples. So it stays with them.
+  check:
+    prompt: Why doesn't the hand change its mind halfway?
+    choices:
+    - Once it is on the left, the most similar examples are left ones
+    - It remembers its choice
+    - The right examples are deleted
+    answer: 0
+    explain: The choice shows in where it is. Exactly in the middle, memory would help.
+- id: angle
+  title: Do two steps point the same way?
+  builds_on:
+  - step: commit
+  body: |
+    Use the dot product. It is |a| · |b| · cos(angle), so within 45° means
+
+    ```text
+    a · b ≥ cos(45°) · |a| · |b|
+    ```
+
+    Large systems don't sort by hand. **Diffusion policies** (Chi and others, 2023) learn the whole spread of good steps and draw one of them.
+  check:
+    prompt: a = (1, 0) and b = (0, 1). What does the test say?
+    choices:
+    - 'Not the same way: 0 is below 0.71'
+    - 'The same way: both have length 1'
+    - It can't tell
+    answer: 0
+    explain: They stand at 90°.
+challenge:
+  prompt: 'In how many of these cases is the average fine: two speeds for the same path, two sides of a post, two
+    ends to grip a stick?'
+  choices:
+  - One, the speeds
+  - All three
+  - None
+  answer: 0
+  explain: Between two speeds lies a usable speed. Between two sides lies the post, and between two ends the middle
+    of the stick, which may or may not be fine to grip.
