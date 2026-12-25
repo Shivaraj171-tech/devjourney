@@ -1,0 +1,10 @@
+id: s54-t04
+title: "An exam with the answers in the book"
+type: bug
+level: mid
+track: robotics
+concepts: [behaviour-cloning, held-out-recordings]
+new_concept: held-out-recordings
+estimated_minutes: 20
+tests_visible: true
+files_editable: [learn/split.py]

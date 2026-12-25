@@ -1,0 +1,14 @@
+suggestion:
+  file: learn/ask.py
+  find: '    for _ in range(rounds):'
+  replace: '    for _ in range(rounds * 3):'
+  correct: false
+  says: Practice makes perfect. Give it three times as many rounds.
+  explain: The answers still come from the copy itself. Three times as many rounds give three times as many examples
+    of what it already does.
+  why:
+    choices:
+    - 'Accept: more examples always lower the error'
+    - 'Reject: without the teacher''s answers, more rounds add nothing new'
+    - 'Reject: three times is too many, twice would do'
+    answer: 1

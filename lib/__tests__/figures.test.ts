@@ -15,6 +15,7 @@ import { lidForces, lift, rest, step } from "../figures/m7.ts";
 import { growTree, poseMap, roll, search } from "../figures/m9.ts";
 import { lateOffset, pixel, seemsAt, servoRun } from "../figures/m10.ts";
 import { child, driven } from "../figures/m11.ts";
+import { drive, gap, lineError, nearest as mostSimilar, passPost, practised, rosa, strays, wilson } from "../figures/m12.ts";
 import { coneEdges, ENOUGH, epsilon, gripForce, hull, liftHeight, wedge, widestGap } from "../figures/m8.ts";
 
 const near = (a: number, b: number, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} is not ${b}`);
@@ -185,4 +186,16 @@ test("m11: both orders and the slow move give the numbers the lessons quote", ()
   same(driven(0.25, true).map((p) => p[1]), planned.map((p) => p[1]));
   same(driven(0.25, true).map((p) => p[0] / 4), planned.map((p) => p[0]));
   assert.ok(Math.max(...driven(0.25, false).map((p, i) => Math.abs(p[1] - planned[i][1]))) > 0.25);
+});
+
+test("m12: the line, the drift cure, the post and the ranges give the numbers the lessons quote", () => {
+  assert.ok(lineError(0.2, -0.008) < 0.0015 && lineError(0.17, 0) > 0.002);
+  assert.deepEqual(mostSimilar([{ seen: [0, 200], step: [1, 0] }, { seen: [0.6, 201], step: [3, 0] }, { seen: [0.6, 1200], step: [1, 0] }], [0.05, 201]), [1, 0]);
+  near(drive(rosa, [0, 0]).at(-1)![0], 0.5);
+  near(strays(practised(0)) * 100, 2.7, 0.35);
+  assert.ok(strays(practised(3)) < 0.005 && strays(practised(3)) < strays(practised(0)));
+  assert.ok(gap(passPost(0, false)) < 0 && gap(passPost(0.0025, false, 20)) < 0);
+  for (let y = -1; y <= 1; y += 0.25) assert.ok(gap(passPost(y / 100, true, 20)) > 0.05, `start at ${y} cm`);
+  same(wilson(0.9, 10), [0.596, 0.982], 1e-3);
+  same([wilson(1, 10)[0]], [0.722], 1e-3);
 });

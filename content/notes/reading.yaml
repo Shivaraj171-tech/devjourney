@@ -50,6 +50,24 @@ sources:
     url: https://control.ros.org/rolling/doc/ros2_controllers/joint_trajectory_controller/doc/userdoc.html
     what: What the controller that receives your moves does with them, and when it refuses.
     terms: "Free to read. Terms not checked, so link only."
+  hfcourse:
+    title: Robotics Course
+    by: Hugging Face
+    url: https://huggingface.co/learn/robotics-course
+    what: A free course on robot learning with the LeRobot library. Some units weren't out yet when we looked.
+    terms: "Free to read. Terms not checked, so link only."
+  dagger:
+    title: "A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning"
+    by: Stéphane Ross, Geoffrey Gordon and Drew Bagnell
+    url: https://arxiv.org/abs/1011.0686
+    what: The research paper behind asking the teacher again. The introduction is readable, the proofs are hard.
+    terms: "Free to read. Link only."
+  act:
+    title: "Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware"
+    by: Tony Zhao and others
+    url: https://arxiv.org/abs/2304.13705
+    what: The research paper behind planning many steps at once, with two cheap arms that open a cup and slot in a battery.
+    terms: "Free to read. Link only."
 
 modules:
   m1:
@@ -85,3 +103,7 @@ modules:
   m11:
     - {source: ros, part: "the beginner tutorials"}
     - {source: jtc, part: "the whole page"}
+  m12:
+    - {source: hfcourse, part: "the units on robot learning"}
+    - {source: dagger, part: "the introduction"}
+    - {source: act, part: "the introduction and the part on action chunking"}

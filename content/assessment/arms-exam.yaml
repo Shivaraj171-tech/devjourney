@@ -2,7 +2,7 @@
 # taken again. After a try the page names the modules to look at, and shows the answers once
 # it is passed. `check` is Python that must run without an error: it recomputes the fact behind
 # the right answer (scripts/tests/test_arms_exam.py). It is never sent to the browser.
-pass: 17
+pass: 18
 items:
 - id: m1-a
   stop: m1
@@ -263,3 +263,37 @@ items:
     f = lambda t: 0.4*t*t  # an angle over time, 0.8 rad/s at t = 1
     h = 1e-6
     assert abs((f((4+h)*s) - f((4-h)*s))/(2*h) - 0.2) < 1e-6
+- id: m12-a
+  stop: m12
+  prompt: A copy was tested on every tenth moment of the recordings it learned from the rest of. The error is tiny. What does
+    that tell you about a new box?
+  choices:
+  - The error there will be about as small
+  - Little, because each tested moment has neighbours the copy has learned
+  - The copy has too few examples
+  answer: 1
+  explain: The moments just before and after are nearly the same example. Put whole recordings aside.
+  check: |-
+    import math
+    path = lambda h: [(k/60, h*math.sin(math.pi*k/60)) for k in range(61)]
+    ex = lambda p: [(a, (b[0]-a[0], b[1]-a[1])) for a, b in zip(p, p[1:])]
+    near = lambda known, s: min(known, key=lambda e: math.dist(e[0], s))[1]
+    runs = [ex(path(h)) for h in (0.5, -1, 1, -0.1, 0.2)]
+    flat = [e for r in runs for e in r]
+    learn = [e for i, e in enumerate(flat) if i % 10]
+    err = lambda test: sum(math.dist(near(learn, s), t) for s, t in test)/len(test)
+    assert err(flat[::10]) < 0.5*err(ex(path(-0.4)))
+- id: m12-b
+  stop: m12
+  prompt: Half of the recordings pass a post on the left, the others on the right. A rule is fitted that makes the squared
+    error as small as possible. Where does the hand go?
+  choices:
+  - Straight at the post
+  - To the side that was shown last
+  - Left or right, each in half of the runs
+  answer: 0
+  explain: The smallest squared error belongs to the average, and the average of left and right is the middle.
+  check: |-
+    steps = [1.0]*5 + [-1.0]*5
+    cost = lambda s: sum((s-t)**2 for t in steps)
+    assert min((k/10 for k in range(-20, 21)), key=cost) == 0

@@ -1,0 +1,22 @@
+questions:
+- prompt: A copy is 1 mm off per step on recorded views. What do you know about a run of 200 steps?
+  choices:
+  - 'Little: it can end many centimetres off'
+  - It ends 1 mm off
+  - It ends exactly 20 cm off
+  answer: 0
+  explain: It depends on whether the errors cancel, add up, or get corrected.
+- prompt: What would stop the drift?
+  choices:
+  - Examples that show how to get back
+  - Smaller pictures
+  - A longer run
+  answer: 0
+  explain: A person corrects without thinking. The copy has to be shown.
+- prompt: Which of these measures the right thing?
+  choices:
+  - The box picked up in 18 of 20 runs of its own
+  - 99 % of recorded steps matched
+  - A small error while learning
+  answer: 0
+  explain: Only the first lets the copy live with its own mistakes.

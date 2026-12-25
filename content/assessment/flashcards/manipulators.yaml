@@ -1,6 +1,6 @@
 id: manipulators
 title: 'Robot manipulators: exam flashcards'
-intro: The facts and formulas behind every exam walkthrough, and behind Modules 8 to 11. Say the answer out loud, then flip. Cards you know come back later; cards you miss come back tomorrow.
+intro: The facts and formulas behind every exam walkthrough, and behind Modules 8 to 12. Say the answer out loud, then flip. Cards you know come back later; cards you miss come back tomorrow.
 cards:
 - id: frames-columns
   ticket: s49-t01
@@ -582,6 +582,40 @@ cards:
   front: You run a planned move at the share s of its speed. What changes?
   back: Times are divided by s, velocities multiplied by s and accelerations by s². The positions stay.
   checked: true
+- id: learn-example
+  ticket: s54-t01
+  front: A hand was recorded at places 0 to n. What are the examples to learn from?
+  back: 'For each k from 0 to n - 1: what was seen at place k, and the step from k to k + 1. The step comes after the view.'
+- id: learn-clone
+  ticket: s54-t03
+  front: What is behaviour cloning?
+  back: Fitting a rule that turns what is seen into a step, so that its error on a person's recorded steps is as small as possible.
+- id: learn-line
+  ticket: s54-t03
+  front: Fit y = a x + b with the smallest squared error. What are a and b?
+  back: a = sum((x - mx)(y - my)) / sum((x - mx)²) and b = my - a mx, with the averages mx and my.
+  checked: true
+- id: learn-split
+  ticket: s54-t04
+  front: How do you split recordings into learning and test examples?
+  back: By whole recordings. Neighbouring moments are nearly the same, so single moments give the answers away.
+- id: learn-drift
+  ticket: s54-t05
+  front: Why can a copy with tiny errors per step still miss the goal?
+  back: It makes its own next view. Errors that lean one way add up, and beside the shown way it has no examples. In the worst case the cost grows with the square of the run's length.
+- id: learn-average
+  ticket: s54-t07
+  front: Two people do a task in two different ways. Why not average them?
+  back: The average can be a way that nobody showed and that doesn't work. Pick one way and average only steps that agree with it.
+- id: learn-chunk
+  ticket: s54-t08
+  front: What does predicting the next k steps at once gain, and what does it cost?
+  back: It gets past pauses, and there are fewer decisions in which errors can add up. In return the hand acts on an old view for up to k steps.
+- id: learn-wilson
+  ticket: s54-t09
+  front: 9 of 10 runs worked. What is the 95 % range for the true rate?
+  back: 'About 60 % to 98 % (Wilson). Four times as many runs make the range about half as wide.'
+  checked: true
 verify: |
   import math, random
 
@@ -925,3 +959,21 @@ verify: |
   assert abs((slowly(4 + h) - slowly(4 - h)) / (2 * h) - s * 0.9) < 1e-6
   assert abs((slowly(4 + h) - 2 * slowly(4) + slowly(4 - h)) / h ** 2 - s ** 2 * 1.8) < 1e-5
   checked.append("real-slow")
+
+  # Module 12: learning from people
+  xs, ys = [0, 1, 2, 3], [0, 2, 1, 3]
+  mx, my = sum(xs) / 4, sum(ys) / 4
+  a = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx) ** 2 for x in xs)
+  b = my - a * mx
+  cost = lambda a, b: sum((a * x + b - y) ** 2 for x, y in zip(xs, ys))
+  assert all(cost(a, b) <= cost(a + da, b + db) for da in (-0.01, 0, 0.01) for db in (-0.01, 0, 0.01))
+  checked.append("learn-line")
+  def wilson(p, n, z=1.96):
+      grow = 1 + z * z / n
+      half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / grow
+      return (p + z * z / (2 * n)) / grow - half, (p + z * z / (2 * n)) / grow + half
+  low, high = wilson(0.9, 10)
+  assert abs(low - 0.60) < 0.01 and abs(high - 0.98) < 0.01
+  wide = lambda n: wilson(0.9, n)[1] - wilson(0.9, n)[0]
+  assert abs(wide(400) / wide(100) - 0.5) < 0.05
+  checked.append("learn-wilson")

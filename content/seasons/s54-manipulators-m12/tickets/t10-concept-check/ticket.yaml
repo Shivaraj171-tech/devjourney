@@ -1,0 +1,10 @@
+id: s54-t10
+title: "Module 12 concept check"
+type: read
+level: mid
+track: robotics
+concepts: [demonstrations, nearest-copy, behaviour-cloning, held-out-recordings, compounding-error, ask-the-teacher, two-ways, action-chunks, success-range, learning-module]
+new_concept: learning-module
+estimated_minutes: 15
+tests_visible: true
+files_editable: []

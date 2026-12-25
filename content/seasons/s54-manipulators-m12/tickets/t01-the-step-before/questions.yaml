@@ -1,0 +1,22 @@
+questions:
+- prompt: A recording has 200 places. How many examples does it give?
+  choices:
+  - '199'
+  - '200'
+  - '201'
+  answer: 0
+  explain: Every place but the last has a next step.
+- prompt: Why did the copy push the box?
+  choices:
+  - At the box it had learned the step that led there
+  - It had too few examples
+  - The box was too light
+  answer: 0
+  explain: That step was a full 2 cm.
+- prompt: Which recording would have hidden the mistake?
+  choices:
+  - One that ends while the hand still moves evenly
+  - One with a rest at the end
+  - One with a sharp turn
+  answer: 0
+  explain: With equal steps, before and after are the same.

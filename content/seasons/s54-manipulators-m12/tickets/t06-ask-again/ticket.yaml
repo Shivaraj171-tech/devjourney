@@ -1,0 +1,10 @@
+id: s54-t06
+title: "Practice without a teacher"
+type: bug
+level: mid
+track: robotics
+concepts: [compounding-error, ask-the-teacher]
+new_concept: ask-the-teacher
+estimated_minutes: 20
+tests_visible: true
+files_editable: [learn/ask.py]

@@ -10,7 +10,7 @@
 
 1. **Python for robot arms**: from your first line of code to classes, tests and exceptions, on the code that runs Grabby, a small robot arm.
 2. **The maths**: sin and cos, vectors, matrices and slopes, one short lesson each.
-3. **Robot arms**: eleven modules, from rotation matrices to planning, control, grasping, cameras and a real robot's messages.
+3. **Robot arms**: modules that go from rotation matrices to control, grasping, cameras, planning, a real robot's messages and learning from people.
 4. **Practice**: exam problems checked step by step, mock papers, projects from an empty file, and robot labs with a physics simulator.
 
 You play a new developer at **Orbit Orders**, a small fictional robotics team, and learn by closing short tickets. Your teammate **Byte** is an AI that is not always right, so you also practise checking code you didn't write. It doesn't teach git, the command line, APIs or SQL.

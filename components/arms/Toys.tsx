@@ -8,6 +8,9 @@ import type { ToyId } from "@/lib/arms/road";
 import {
   air,
   ARM,
+  COPY,
+  copyAt,
+  copyOff,
   dodgePose,
   BOX,
   CRUSH,
@@ -20,6 +23,7 @@ import {
   holdTorque,
   jac,
   framed,
+  goodAsking,
   goodOverride,
   handPeak,
   labelUp,
@@ -28,6 +32,7 @@ import {
   lookAt,
   onBox,
   POST,
+  questions,
   rad,
   reach,
   restful,
@@ -539,7 +544,40 @@ function OverrideToy() {
   );
 }
 
-const TOYS: Record<ToyId, () => ReactNode> = { turn: TurnToy, hand: HandToy, speed: SpeedToy, reach: ReachToy, time: TimeToy, weight: WeightToy, spring: SpringToy, grip: GripToy, dodge: DodgeToy, look: LookToy, override: OverrideToy };
+function AskToy() {
+  const [every, setEvery] = useState(50);
+  const [k, setK] = useState(30);
+  const at = copyAt(k, every);
+  const pose = reach(at, true);
+  const way = Array.from({ length: k + 1 }, (_, i) => copyAt(i, every));
+  const off = copyOff(every);
+  return (
+    <Toy
+      id="ask"
+      goal="The arm copies a move that Rosa showed it. Each step leans 3 mm to the same side. Rosa can put the hand right again, but she has little time. Ask her as rarely as possible, and never let the hand get more than 2.5 cm off."
+      done={goodAsking(every)}
+      meaning="No single step looked wrong, and still the hand would have missed the box. Small errors add up when a copy drives by itself. Module 12 shows how an arm learns from a person, and how it learns to get back on its way without one."
+      reading={
+        <>
+          The hand gets up to {num(off * 100, 1)} cm off. Rosa is asked {questions(every) === 1 ? "once" : `${questions(every)} times`}.
+        </>
+      }
+      picture={
+        <Scene box={[-0.2, -1.0, 1.15, 1.2]} label={`The hand on its way to the box, at most ${num(off * 100, 1)} cm off the line`}>
+          <path d={line([COPY.from, COPY.to])} style={{ stroke: MID }} strokeWidth={0.01} strokeDasharray="0.03 0.02" fill="none" />
+          <rect x={COPY.to[0] - 0.04} y={-COPY.to[1] - 0.04} width={0.08} height={0.08} fill="none" style={{ stroke: HI }} strokeWidth={0.012} />
+          {pose && <ArmLines q1={pose[0]} q2={pose[1]} />}
+          <path d={line(way)} style={{ stroke: off > COPY.allowed ? FAIL : SIGNAL }} strokeWidth={0.014} fill="none" />
+        </Scene>
+      }
+    >
+      <Slider label="Ask Rosa after every" value={every} min={1} max={50} show={`${every} ${every === 1 ? "step" : "steps"}`} onChange={setEvery} testId="toy-ask-every" />
+      <Slider label="Where on the way" value={k} min={0} max={50} show={`step ${k}`} onChange={setK} testId="toy-ask-t" />
+    </Toy>
+  );
+}
+
+const TOYS: Record<ToyId, () => ReactNode> = { turn: TurnToy, hand: HandToy, speed: SpeedToy, reach: ReachToy, time: TimeToy, weight: WeightToy, spring: SpringToy, grip: GripToy, dodge: DodgeToy, look: LookToy, override: OverrideToy, ask: AskToy };
 
 export default function PlayFirst({ toy }: { toy: ToyId }) {
   const T = TOYS[toy];
