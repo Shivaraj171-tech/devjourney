@@ -1,18 +1,18 @@
 problem: |-
-  A planar RR arm moves in a vertical plane. Link 1 is a uniform rod (3 kg, 0.5 m), link 2 a uniform rod (1.5 kg, 0.4 m). It is held at rest, fully stretched out horizontally (θ1 = θ2 = 0). Its dynamic model (g = 9.81 m/s²) is
+  The kitchen's power goes out while Grabby's arm is stretched out flat, not moving (θ1 = θ2 = 0). From that moment the motors give nothing, τ = 0, and the arm falls until its brakes bite.
+
+  The arm swings in a vertical plane. Link 1 is an even rod of 3 kg and 0.5 m, and link 2 an even rod of 1.5 kg and 0.4 m. With g = 9.81 m/s², its model is:
 
   ```text
   M11 = 0.705 + 0.3 cos θ2      M12 = M21 = 0.08 + 0.15 cos θ2      M22 = 0.08     (kg·m²)
   G1 = 1.5 g cos θ1 + 0.3 g cos(θ1 + θ2)          G2 = 0.3 g cos(θ1 + θ2)          (N·m)
   ```
 
-  Motor power is suddenly lost (τ = 0). The fail-safe brakes engage only after a short delay.
+  **(a)** What are the joint accelerations θ̈1 and θ̈2 in the first instant of the fall?
 
-  **(a)** Using forward dynamics, find θ̈1 and θ̈2 immediately after the power loss.
+  **(b)** What acceleration does that give the tip, straight down? Use it to estimate the drop when the brakes need 20 ms, and how fast they must be for the tip to fall less than 5 mm.
 
-  **(b)** Find the initial vertical acceleration of the tip. Estimate how far the tip drops if the brakes engage after 20 ms. What is the longest brake delay that keeps the drop below 5 mm?
-
-  **(c)** Simulate two time steps of Δt = 10 ms using (i) explicit Euler and (ii) semi-implicit Euler. Which scheme do physics engines such as PyBullet and MuJoCo use, and why?
+  **(c)** Follow the fall by hand for two steps of 10 ms, once with explicit Euler and once with semi-implicit Euler. Which of the two would you build a simulator on, and why?
 figures:
 - kind: arm
   name: held
