@@ -1,21 +1,23 @@
 problem: |-
-  A planar 2R arm (**l1 = l2 = 1 m**) starts at **qs = (π/2, -π/2)** and must reach **qf = (0, 0)**. A point obstacle sits at **b = (1.6, 1.0) m** with radius of influence **ρ0 = 1 m**. Use parabolic-well attractive potentials and repulsive potentials acting on the DH frame origins o1 (elbow) and o2 (tip), with ζ1 = ζ2 = η1 = η2 = 1.
+  Grabby's two-link arm, seen from above, has links of **1 m** each. It has to swing from **qs = (π/2, -π/2)** to **qf = (0, 0)**, and a thin post stands at **b = (1.6, 1.0) m**.
+
+  The planner treats the move as a pull and a push on two points of the arm: the elbow o1 and the tip o2. Each point is pulled towards its own goal like a spring. The post pushes a point away once it is nearer than **ρ0 = 1 m**. All the gains (ζ and η) are 1.
 
   ```text
-  F_att,i = -ζi (oi(q) - oi(qf))
-  F_rep,i = ηi (1/ρ - 1/ρ0) (1/ρ²) ∇ρ,   ∇ρ = (oi - b) / ‖oi - b‖,   only when ρ ≤ ρ0
-  τ = Σ J_oiᵀ (F_att,i + F_rep,i)
+  pull:    F_att,i = -ζi (oi(q) - oi(qf))
+  push:    F_rep,i = ηi (1/ρ - 1/ρ0) (1/ρ²) ∇ρ     ρ = ‖oi - b‖,  ∇ρ = (oi - b)/ρ,  zero when ρ > ρ0
+  torque:  τ = Σ J_oiᵀ (F_att,i + F_rep,i)
   ```
 
-  **(a)** Find o1, o2 at qs and qf, and the attractive forces at qs.
+  **(a)** Where are the elbow and the tip at the start and at the goal, and how hard is each one pulled at the start?
 
-  **(b)** Find the repulsive forces at qs.
+  **(b)** Which of the two feels the post at the start, and with what force?
 
-  **(c)** Write the origin Jacobians and evaluate J_o2 at qs.
+  **(c)** Write the Jacobian of each point, and put in the numbers for the tip at the start.
 
-  **(d)** Compute the joint torque τ.
+  **(d)** Turn the forces into the two joint torques τ.
 
-  **(e)** Take one gradient step q1 = qs + α τ/‖τ‖ with α = 0.1 rad. Is treating only the origins enough for this obstacle?
+  **(e)** Move the joints 0.1 rad in the direction of τ: q1 = qs + 0.1 τ/‖τ‖. Then look at the whole arm: can a link hit the post while both points stay clear of it?
 figures:
 - kind: arm
   name: start_pose
@@ -303,7 +305,7 @@ steps:
 - id: origins_only
   title: Is two points enough?
   body: Only o1 and o2 feel the obstacle. Think about the forearm on the way from vertical to flat.
-  ask: Is treating only the frame origins adequate here?
+  ask: The planner watches only o1 and o2. Is that enough to keep the arm off this post?
   answer:
     kind: choice
     choices:
