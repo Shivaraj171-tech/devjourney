@@ -33,7 +33,7 @@ These steps are tried on Linux. On Windows, the simplest way is [WSL](https://le
 
 ## Find something to do
 
-Issues marked [good first issue](https://github.com/Shivaraj171-tech/devjourney/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) are small and say where to start. Write a comment on one before you begin, so two people don't do the same work. For a larger change, open an issue first and say what you have in mind.
+The [starter tasks](docs/starter-tasks.md) are small and say where to start. Some need no code. For a larger change, open an issue first and say what you have in mind.
 
 ## Change a lesson
 

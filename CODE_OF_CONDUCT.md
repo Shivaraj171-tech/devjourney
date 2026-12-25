@@ -21,6 +21,6 @@ In this repository's issues, pull requests and reviews, and anywhere someone spe
 
 ## If something goes wrong
 
-Tell the maintainer in private with [this form](https://github.com/Shivaraj171-tech/devjourney/security/advisories/new). GitHub made it for security reports, but only the maintainer reads it, so it works for this too. You can also [report content to GitHub](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam).
+Tell the maintainer in private with [this form](https://github.com/Shivaraj171-tech/devjourney/security/advisories/new). GitHub made it for security reports, but only the maintainer reads it, so it works for this too. If that page doesn't open for you, open a normal issue that says only that you want to report something in private, with no details, and the maintainer will arrange a private way. You can also [report content to GitHub](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam).
 
 The maintainer reads every report, keeps the reporter's name private, and can edit or remove a comment, give a warning, or block someone from the project.

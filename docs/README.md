@@ -2,6 +2,7 @@
 
 **Read these to contribute**
 
+- [Starter tasks](starter-tasks.md): small jobs for a first contribution.
 - [How it works](how-it-works.md): the parts of the code, and every check.
 - [What's in it](whats-in-it.md): every floor, ticket, format and page, and how to add a module.
 - [Project brief, section 4](PROJECT_BRIEF.md): the format of a lesson's files.

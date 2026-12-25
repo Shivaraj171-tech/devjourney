@@ -40,7 +40,7 @@ Then open <http://localhost:3000>. `npm run build` makes a static site in `out/`
 You don't have to write code. Telling us where a lesson lost you is one of the most useful things you can do.
 
 - **Found a mistake?** Use the "Report a mistake" link at the end of the lesson, or [open an issue](https://github.com/Shivaraj171-tech/devjourney/issues/new/choose).
-- **Want a first task?** Look for [good first issues](https://github.com/Shivaraj171-tech/devjourney/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+- **Want a first task?** Pick one from the [starter tasks](docs/starter-tasks.md). Some need no code.
 - **Ready to change something?** [CONTRIBUTING.md](CONTRIBUTING.md) has the setup, the checks and the writing rules.
 
 | Folder | What is in it |
