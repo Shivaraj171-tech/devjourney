@@ -1,5 +1,5 @@
 problem: |-
-  This walkthrough is an **overview** of learning-based robot control, the area moving fastest right now. It is not on the lecture slides in detail, so treat it as orientation, and check current papers for the state of the art: names and results here may have changed since this was written.
+  This walkthrough is an **overview** of learning-based robot control, the area moving fastest right now. Many courses only touch on it, so treat it as orientation, and check current papers for the state of the art: names and results here may have changed since this was written.
 
   **(a)** What is behaviour cloning, and **(b)** why does it drift? **(c)** How does DAgger fix that? **(d)** In Q-learning with α = 0.5 and γ = 0.9, Q(s, a) = 0; the robot takes a, gets r = -1, and lands in s′ where max Q(s′, ·) = -2. What is the new Q(s, a)? **(e)** How do policies trained in simulation survive the real world? **(f)** What is a vision-language-action model? **(g)** Where do learned policies sit relative to the controllers in this course?
 steps:

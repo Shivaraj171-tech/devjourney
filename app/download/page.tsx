@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { withBase } from "@/lib/basePath";
 import { REPO, zipUrl } from "@/lib/repo";
 
 export const metadata: Metadata = {
@@ -85,6 +86,10 @@ export default function DownloadPage() {
         ROS 2 isn&apos;t in the zip, because it is a large install of its own. Do you want to change the course itself? Then{" "}
         <a href={`${REPO}/blob/main/CONTRIBUTING.md`} className={link}>
           start from the code on GitHub
+        </a>
+        . DevJourney is open source, and so is{" "}
+        <a href={withBase("/third-party-licences.txt")} data-testid="third-party" className={link}>
+          the work by others it is built on
         </a>
         .
       </p>

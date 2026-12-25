@@ -2,11 +2,20 @@
   "name": "devjourney",
   "version": "0.1.0",
   "private": true,
+  "description": "Learn robot arms from zero in the browser: the Python, the maths, the motion.",
   "license": "MIT",
+  "homepage": "https://shivaraj171-tech.github.io/devjourney/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Shivaraj171-tech/devjourney.git"
+  },
+  "engines": {
+    "node": ">=22.6"
+  },
   "scripts": {
-    "predev": "node scripts/copy-assets.mjs && node scripts/fetch-pyodide-packages.mjs",
+    "predev": "node scripts/copy-assets.mjs && node scripts/third-party-licences.mjs && node scripts/fetch-pyodide-packages.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/copy-assets.mjs && node scripts/fetch-pyodide-packages.mjs",
+    "prebuild": "node scripts/copy-assets.mjs && node scripts/third-party-licences.mjs && node scripts/fetch-pyodide-packages.mjs",
     "build": "next build",
     "start": "python3 -m http.server 3000 -d out",
     "lint": "eslint",
