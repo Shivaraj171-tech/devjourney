@@ -1,10 +1,12 @@
-# Robot manipulator labs: laptop edition (Modules 1–8)
+# Robot manipulator labs: laptop edition (Modules 1–11)
 
-Twenty-eight hands-on labs that take you from rotation matrices, through a UR5e that
+Thirty-four hands-on labs that take you from rotation matrices, through a UR5e that
 draws a straight line in a physics simulator, inverse kinematics, trajectories and a
 rigid-body simulator of your own that matches MuJoCo to round-off, to torque controllers
-you tune and measure, and finally a UR5e that picks up a box and puts it down somewhere
-else, held by friction alone. Each lab follows
+you tune and measure, and a UR5e that picks up a box and puts it down somewhere else, held
+by friction alone. The last six take it towards a real cell: planning around obstacles, calibrating
+a camera and finding it on the hand, reading a URDF, and running a trajectory that knows when to stop.
+Each lab follows
 the same rhythm: **intuition → key maths derived step by step → you implement it → tests check it**
 (and from Module 2 on, a real simulator checks it too).
 
@@ -22,7 +24,7 @@ folder that contains `labs/` and `coach/`:
 python3 -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r labs/manipulators/requirements.txt
-python labs/manipulators/tools/verify_all.py   # sanity check: should end "28/28 labs verified."
+python labs/manipulators/tools/verify_all.py   # sanity check: should end "34/34 labs verified."
 python -m labs.manipulators                    # the lab menu
 ```
 
@@ -31,8 +33,8 @@ mujoco 4.0.1 and matplotlib 3.11.2. `.venv/` is already in `.gitignore`.
 
 - **MuJoCo is optional but recommended.** Without it, simulator tests are *skipped*
   (never silently passed). Lab 08 can't be completed, and the MuJoCo parts of labs
-  04, 09, 11, 15, 17–26 and 28 don't run. Everything else works with numpy alone
-  (`verify_all` then reports "27/28 labs verified, 1 skipped").
+  04, 09, 11, 15, 17–26, 28–30 and 32–34 don't run. Everything else works with numpy alone
+  (`verify_all` then reports "33/34 labs verified, 1 skipped").
 - **matplotlib is optional.** It's only used by `visual`.
 - Everything runs **headless**. No window is opened, and no GPU or OpenGL is needed.
   To look at a model, `python -m mujoco.viewer --mjcf=file.xml` opens the
@@ -41,7 +43,7 @@ mujoco 4.0.1 and matplotlib 3.11.2. `.venv/` is already in `.gitignore`.
 ## The labs
 
 Times are rough estimates for a first pass (reading, deriving, coding, debugging);
-the tests themselves run in 0.2–5 s per lab.
+the tests themselves run in 0.2–7 s per lab.
 
 | # | Lab | Module | XP | Time | Uses MuJoCo |
 |---|---|---|---|---|---|
@@ -73,6 +75,12 @@ the tests themselves run in 0.2–5 s per lab.
 | 26 | Grasp basics: friction cones, grasp matrix, two-finger threshold | 8 Grasping | 180 | 2 h | a pinched box held or dropped |
 | 27 | Grasp quality: force closure, σ_min, the ε-metric | 8 | 200 | 2.5 h | |
 | 28 | Capstone: pick and place with the UR5e | 8 | 300 | 3–4 h | UR5e + two-finger gripper + box |
+| 29 | Collision checks that miss nothing | 9 Moving around obstacles | 200 | 2 h | cross-check with `mj_geomDistance` |
+| 30 | RRT-Connect: the UR5e around two posts | 9 | 250 | 2.5 h | the servoed arm drives the plan |
+| 31 | Calibrate a camera from a flat board | 10 Cameras | 220 | 2.5 h | |
+| 32 | Hand-eye calibration and visual servoing | 10 | 250 | 2.5 h | servoing with a wrong hand-eye pose |
+| 33 | Read a URDF and check it three ways | 11 To a real robot | 180 | 1.5 h | cross-check with MuJoCo's URDF reader |
+| 34 | Send a trajectory and know when to stop | 11 | 250 | 2.5 h | a pretend driver, a wall, a lost cable |
 
 Module map: **1** rigid-body motion (01–05) → **2** forward kinematics (06–08) →
 **3** velocity kinematics (09–11) → **4** inverse kinematics (12–15) →
@@ -80,10 +88,14 @@ Module map: **1** rigid-body motion (01–05) → **2** forward kinematics (06�
 labs 07 and 09: screws, adjoints, Jacobians) → **7** control (21–25, which drive the
 dynamics of Module 6 with torques: PD, gravity compensation, computed torque, task-space and
 impedance control) → **8** grasping (26–28: contacts and friction, grasp quality, then a
-pick-and-place capstone that uses IK, trajectories, control and grasping together).
+pick-and-place capstone that uses IK, trajectories, control and grasping together) →
+**9** moving around obstacles (29–30) → **10** cameras (31–32) → **11** to a real robot (33–34).
 Modules 4 and 6 can be done in either order once Module 3 is done. Module 7 needs 6;
-labs 26–27 need only Module 1 and lab 09, and lab 28 needs everything.
-Module 7 takes about 11.5 h and Module 8 about 8 h; all eight modules come to roughly 55 h.
+labs 26–27 need only Module 1 and lab 09, and lab 28 needs everything before it.
+Labs 29–34 need no control or grasping: lab 29 needs lab 06, lab 30 needs labs 29 and 16, lab 31 needs
+Module 1 and lab 13, lab 32 needs Module 1 and lab 11, lab 33 needs labs 06 and 07, and lab 34 needs lab 16.
+Module 7 takes about 11.5 h, Module 8 about 8 h, and Modules 9 to 11 about 13.5 h; all of it comes to
+roughly 70 h.
 
 The arm is Universal Robots' **UR5e** (e-Series). Its DH table, joint limits, masses,
 centres of mass and full inertia tensors come from Universal Robots' own ROS 2 description
@@ -105,8 +117,8 @@ Each `labXX_*/` folder contains:
   tolerances and fail with a message that says what's wrong
 - `hints.json`: three staged hints
 - `solution.py`: the reference solution. The menu never shows it (see `--reveal`).
-- `visual.py` in labs 02, 04, 06, 10–13, 16, 17, 20–28: saves a PNG made with *your* code
-  (25, 26 and 28 need MuJoCo for theirs)
+- `visual.py` in labs 02, 04, 06, 10–13, 16, 17, 20–28, 30–32 and 34: saves a PNG made with *your* code
+  (25, 26, 28 and 34 need MuJoCo for theirs)
 
 From lab 02 on, starters import earlier building blocks from `labs/manipulators/toolbox`,
 so a bug in lab 03 can't break lab 07. **The toolbox re-exports the reference
@@ -127,7 +139,7 @@ python -m labs.manipulators status | reset
 
 Lab names are flexible: `lab03`, `3` and `lab03_axis_angle` all work.
 
-- **XP.** The first passing `check` awards the lab's XP (100–300; 5060 in all).
+- **XP.** The first passing `check` awards the lab's XP (100–300; 6410 in all).
 - **Hints** cost 5, 10 and then 20 XP for stages 1, 2 and 3. Re-reading a hint you
   already bought is free. Hints are free once you've passed the lab.
 - **Reveal** unlocks after 3 failed checks. If you reveal before passing, the lab
@@ -137,10 +149,10 @@ Lab names are flexible: `lab03`, `3` and `lab03_axis_angle` all work.
   Lab Director (3900) → Distinguished Roboticist (4800).
 - **Badges**: First Light, One Shot (pass on the first check), Purist (3 labs with no
   hints); one per module: Frame Wrangler, Chain Forger, Jacobian Whisperer, Pose
-  Hunter, Smooth Operator, Equations of Motion, Steady Hand (control) and Firm Grip
-  (grasping); with MuJoCo actually running: Sim Validated (lab 08), Straight Shooter
+  Hunter, Smooth Operator, Equations of Motion, Steady Hand (control), Firm Grip
+  (grasping), Path Finder (obstacles), Sharp Eye (cameras) and Field Ready (real robot); with MuJoCo actually running: Sim Validated (lab 08), Straight Shooter
   (lab 11), Torque Matched (lab 19), Digital Twin (lab 20), Soft Touch (lab 25) and
-  Pick and Place (lab 28); and Manipulator Graduate (all 28 labs).
+  Pick and Place (lab 28); and Manipulator Graduate (all 34 labs).
 - Progress is stored in `~/.devjourney-labs/manipulators-progress.json` (override with
   `DEVJOURNEY_LABS_HOME`). Delete the file, or run `reset`, to start over.
 
@@ -151,7 +163,7 @@ You can also run the tests without the CLI:
 ## How this pairs with the browser track
 
 The web app's Manipulators track teaches the same ideas in the browser (Pyodide, no
-install). All eight modules are there, and each lab README names its "browser twin". A good loop:
+install). All eleven modules are there, and each lab README names its "browser twin". A good loop:
 
 1. Do the browser lesson for the intuition and quick exercises.
 2. Do the laptop lab for the full derivation, numpy and the simulator check.
@@ -196,7 +208,9 @@ and table), `pinch_mjcf` (two force-driven fingers and a box) and `ur5e_gripper_
 lab 28 scene) are the contact rigs. `toolbox/sim.py`'s `MujocoDynamics` evaluates M(q)
 and g(q) with MuJoCo for the UR5e controllers (equal to the lab 19 RNEA to 10⁻¹⁴, and
 several hundred times faster than the numpy RNEA for the UR5e mass matrix: we measured
-4 µs against 2 ms).
+4 µs against 2 ms). Modules 9–11 add `toolbox/scene.py` (the UR5e as capsules, two posts, a bar and a
+table, also as MJCF) and `toolbox/urdf.py` (the UR5e's URDF with a stand and gripper of our own, and
+`PretendDriver`, a MuJoCo arm behind a driver-like interface).
 
 ### Optional: the real-looking UR5e (MuJoCo Menagerie)
 
@@ -223,4 +237,4 @@ position servos (no gravity compensation) lags up to 0.19 rad mid-move and ends 
 low: compare that with lab 28's computed torque.
 
 Without MuJoCo, run `verify_all.py` in a venv with only numpy and pytest. It must
-report every lab except 08 as verified (27/28), with only the `needs mujoco` tests skipped.
+report every lab except 08 as verified (33/34), with only the `needs mujoco` tests skipped.

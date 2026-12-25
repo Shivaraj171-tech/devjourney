@@ -22,7 +22,7 @@ export default function DownloadPage() {
     <div className="mx-auto max-w-3xl px-4 py-6 sm:py-10">
       <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">Run it on your own PC</h1>
       <p className="mt-3 max-w-prose text-lg text-slate-200">
-        One zip holds the whole course and the 28 simulator labs, with Python, numpy, MuJoCo and matplotlib already inside. There is nothing to install, and it works without the internet.
+        One zip holds the whole course and the 34 simulator labs, with Python, numpy, MuJoCo and matplotlib already inside. There is nothing to install, and it works without the internet.
       </p>
 
       <ul className="mt-6 grid gap-3 sm:grid-cols-3" data-testid="zips">

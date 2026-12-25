@@ -1,0 +1,5 @@
+[
+  "closest_on_segments: turn everything into float arrays, then d1 = q1 - p1, d2 = q2 - p2, r = p1 - p2 and the five dot products a, b, c, e, f. Handle the point cases first (a or e below 1e-14). Then s from step 1, t from s, and the two clamps on t. capsule_distance: norm(c1 - c2) - r1 - r2. arm_capsules: p = [T[:3, 3] for T in fk_dh_frames(dh, q)] has 7 points; link i is (p[i], p[i + 1], radii[i]).",
+  "clearance: collect all gaps in a list and return min(gaps). Table: min(a[2], b[2]) - r - table_z for caps[1:]. reach_bounds: a, d = abs(dh[:, 0]), abs(dh[:, 2]); entry i is a[i] + sum(hypot(a[j], d[j]) for j > i). motion_bound: abs(dq) @ reach. edge_free_sampled: n = max(1, ceil(max(abs(q2 - q1)) / step)); all(gap(q1 + (q2 - q1) * k / n) > 0 for k in range(n + 1)).",
+  "edge_free_certified: mid = (q1 + q2) / 2; g = gap(mid); half = motion_bound((q2 - q1) / 2, reach). if g <= 0: return False. if g > half: return True. if half < min_move: return False. return edge_free_certified(q1, mid, gap, reach, min_move) and edge_free_certified(mid, q2, gap, reach, min_move)."
+]

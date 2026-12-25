@@ -1,0 +1,5 @@
+[
+  "relative_motions: for i < j: A = transform_inverse(H[i]) @ H[j], B = C[i] @ transform_inverse(C[j]). hand_eye_rotation: M = sum(np.outer(log_so3(R_A), log_so3(R_B))); project_to_so3(M). hand_eye: C = vstack of R_A - I, d = concatenate of R_X @ t_B - t_A, t = lstsq(C, d)[0]. board_spread: p = the origins of H @ X @ C; the largest norm(p - p.mean(axis=0)).",
+  "image_points: P = points @ T[:3, :3].T + T[:3, 3]; column_stack([P[:, :2] / P[:, 2:], P[:, 2]]). interaction_matrix, per point: [-1/Z, 0, x/Z, x y, -(1 + x^2), y] and [0, -1/Z, y/Z, 1 + y^2, -x y, -x]. servo_velocity: e = (xyZ[:, :2] - wanted_xy).ravel(); -gain * pinv(L) @ e.",
+  "hand_velocity: T = T_base_hand @ X; R = T[:3, :3]; v, w = R @ V[:3], R @ V[3:]; concatenate([v - np.cross(w, T[:3, 3] - T_base_hand[:3, 3]), w]). servo: round(duration / dt) times: T = sim.ee_pose(); seen = camera(T); store norm(seen[:, :2] - wanted_xy); V = hand_velocity(servo_velocity(seen, wanted_xy, gain), T, X); sim.step(np.linalg.lstsq(sim.jacobian(), V, rcond=None)[0], dt). Return the stored norms as an array."
+]
