@@ -72,10 +72,18 @@ jobs:
         run: unzip -q zips/devjourney-${{ matrix.system }}.zip -d "my course"
       - name: Try it
         run: node desktop/check.mjs "my course/DevJourney" ${{ matrix.system }}
+      - run: echo passed > ${{ matrix.system }}.passed
+      - uses: actions/upload-artifact@v7
+        with:
+          name: passed-${{ matrix.system }}
+          path: ${{ matrix.system }}.passed
+          retention-days: 3
 
+  # Publishes only the zips that passed. One system that failed, or that GitHub had no machine for,
+  # keeps its earlier zip and doesn't hold back the others.
   publish:
-    needs: try
-    if: github.ref == 'refs/heads/main'
+    needs: [build, try]
+    if: always() && needs.build.result == 'success' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -87,7 +95,16 @@ jobs:
         with:
           name: zips
           path: zips
-      - name: Put the zips on the release "pc"
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: passed-*
+          path: passed
+          merge-multiple: true
+      - name: Put the zips that passed on the release "pc"
         run: |
+          shopt -s nullglob
+          files=()
+          for mark in passed/*.passed; do files+=("zips/devjourney-$(basename "$mark" .passed).zip"); done
+          if [ ${#files[@]} -eq 0 ]; then echo "No zip passed, so nothing is published."; exit 1; fi
           gh release view pc > /dev/null 2>&1 || gh release create pc --target "$GITHUB_SHA" --title "DevJourney for your own PC" --notes "The whole course and the robot labs in one zip, with Python and every package inside. Pick the file for your system. These files are replaced after every change to the course."
-          gh release upload pc zips/*.zip --clobber
+          gh release upload pc "${files[@]}" --clobber
