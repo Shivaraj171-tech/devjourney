@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import os
 import sys
 
 from labs.manipulators import progress
@@ -14,6 +15,8 @@ from labs.manipulators.catalog import (
 from labs.manipulators.runner import run_lab_tests
 
 USE_COLOR = sys.stdout.isatty()
+if USE_COLOR and os.name == "nt":
+    os.system("")  # turns on colours in the Windows command window
 
 
 def c(text, code):
@@ -71,7 +74,7 @@ def cmd_show(args) -> int:
     lab = find_lab(args.lab)
     if args.reveal:
         return reveal(lab, args.yes)
-    print((lab.path / "README.md").read_text())
+    print((lab.path / "README.md").read_text(encoding="utf-8"))
     print(c(f"Your code: {lab.path / 'starter.py'}", "36"))
     return 0
 
@@ -91,7 +94,7 @@ def reveal(lab: Lab, yes: bool = False) -> int:
         st["revealed"] = True
         progress.log(data, "reveal", lab=lab.key)
         progress.save(data)
-    print((lab.path / "solution.py").read_text())
+    print((lab.path / "solution.py").read_text(encoding="utf-8"))
     return 0
 
 
@@ -104,7 +107,7 @@ def confirm(question: str) -> bool:
 
 def load_hints(lab: Lab) -> list[str]:
     path = lab.path / "hints.json"
-    return json.loads(path.read_text()) if path.exists() else []
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
 
 
 def cmd_hint(args) -> int:

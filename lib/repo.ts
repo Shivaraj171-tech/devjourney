@@ -5,3 +5,8 @@ export const REPO = "https://github.com/Shivaraj171-tech/devjourney";
 export function mistakeUrl(page: string): string {
   return `${REPO}/issues/new?${new URLSearchParams({ template: "mistake.yml", title: `Mistake on ${page}`, page })}`;
 }
+
+/** The zip for one system (windows, mac or linux), published by .github/workflows/desktop.yml. */
+export function zipUrl(system: string): string {
+  return `${REPO}/releases/download/pc/devjourney-${system}.zip`;
+}

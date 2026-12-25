@@ -1,0 +1,110 @@
+# The zips for "run it on your own PC" (desktop/): built once, then each one is tried on its own
+# system. A pull request only builds and tries them. On main they are also published, always under
+# the same release, so the links on /download/ never change.
+name: Download for your own PC
+
+on:
+  pull_request:
+    paths: [desktop/**, labs/**, .github/workflows/desktop.yml, package-lock.json]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      PYODIDE_PACKAGES_REQUIRED: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: pipx install uv
+      - run: python3 desktop/build.py windows mac linux
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zips
+          path: dist/*.zip
+          compression-level: 0
+          retention-days: 3
+
+  try:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: windows, runner: windows-latest }
+          - { system: mac, runner: macos-latest }
+          - { system: linux, runner: ubuntu-latest }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v8
+        with:
+          name: zips
+          path: zips
+      # Into a folder with a space in its name, as many people have.
+      - name: Unpack (Windows)
+        if: matrix.system == 'windows'
+        run: Expand-Archive zips/devjourney-windows.zip -DestinationPath "my course"
+      - name: Unpack (Mac and Linux)
+        if: matrix.system != 'windows'
+        run: unzip -q zips/devjourney-${{ matrix.system }}.zip -d "my course"
+      - name: Try it
+        run: node desktop/check.mjs "my course/DevJourney" ${{ matrix.system }}
+      - run: echo passed > ${{ matrix.system }}.passed
+      - uses: actions/upload-artifact@v7
+        with:
+          name: passed-${{ matrix.system }}
+          path: ${{ matrix.system }}.passed
+          retention-days: 3
+
+  # Publishes only the zips that passed. One system that failed, or that GitHub had no machine for,
+  # keeps its earlier zip and doesn't hold back the others.
+  publish:
+    needs: [build, try]
+    if: always() && needs.build.result == 'success' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: zips
+          path: zips
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: passed-*
+          path: passed
+          merge-multiple: true
+      - name: Put the zips that passed on the release "pc"
+        run: |
+          shopt -s nullglob
+          files=()
+          for mark in passed/*.passed; do files+=("zips/devjourney-$(basename "$mark" .passed).zip"); done
+          if [ ${#files[@]} -eq 0 ]; then echo "No zip passed, so nothing is published."; exit 1; fi
+          gh release view pc > /dev/null 2>&1 || gh release create pc --target "$GITHUB_SHA" --title "DevJourney for your own PC" --notes "The whole course and the robot labs in one zip, with Python and every package inside. Pick the file for your system. These files are replaced after every change to the course."
+          gh release upload pc "${files[@]}" --clobber
