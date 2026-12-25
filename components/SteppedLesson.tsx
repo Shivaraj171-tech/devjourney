@@ -6,12 +6,14 @@
 //      teaches it (its lesson opens at /ticket/<id>/#lesson). A lesson with no warm-up (the
 //      course's first) starts at step 1.
 //   2. Steps: each says which earlier step or ticket it builds on, then ends with one check.
-//      The next step appears once the check is answered right, so nothing is built on a step
-//      that didn't land. A wrong answer points back at what the step builds on.
+//      The next step unfolds once the check is answered right, so by default nothing is built
+//      on a step that didn't land. Nothing is locked: every later step is listed by its title
+//      with an Open button. A wrong answer points back at what the step builds on.
 //   3. "Why do you think so?": an optional note before answering, shown back next to the
 //      explanation. Notes and progress stay in this browser (localStorage); the lesson works
 //      without it.
-//   4. Challenge (optional): once every step is checked, one harder check that combines them.
+//   4. Challenge (optional): one harder check that combines the steps, folded until they are
+//      checked or it is opened.
 // No XP: the lesson is free, like concept.md. "Read it as one page" still shows concept.md.
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -26,6 +28,8 @@ const LessonFigure = dynamic(() => import("./figures/LessonFigure"), { ssr: fals
 
 type Saved = { warmup: Record<number, number>; warmupDone: boolean; done: string[]; notes: Record<string, string>; challenge: boolean };
 const EMPTY: Saved = { warmup: {}, warmupDone: false, done: [], notes: {}, challenge: false };
+/** The challenge's id in the list of parts opened early (step ids are slugs). */
+const CHALLENGE = "challenge:";
 const keyFor = (ticketId: string) => `devjourney.lesson.${ticketId}`;
 
 function readSaved(ticketId: string): Saved {
@@ -64,7 +68,8 @@ export default function SteppedLesson({ ticketId, lesson, onePage }: { ticketId:
       return next;
     });
 
-  // Steps shown: every checked one, plus the first unchecked one.
+  // Unfolded: every checked step, the first unchecked one, and any the learner opened early.
+  const [opened, setOpened] = useState<string[]>([]);
   const firstOpen = lesson.steps.findIndex((s) => !saved.done.includes(s.id));
   const shown = firstOpen === -1 ? lesson.steps.length : firstOpen + 1;
   const finished = firstOpen === -1;
@@ -85,6 +90,12 @@ export default function SteppedLesson({ ticketId, lesson, onePage }: { ticketId:
       </div>
     );
   }
+
+  const openEarly = (id: string, titleId: string) => {
+    setOpened((o) => [...o, id]);
+    // The Open button goes away: move focus to the title of what it opened.
+    requestAnimationFrame(() => document.getElementById(titleId)?.focus());
+  };
 
   const hasWarmup = lesson.warmup.questions.length > 0;
   const started = !hasWarmup || saved.warmupDone || saved.done.length > 0;
@@ -144,8 +155,16 @@ export default function SteppedLesson({ ticketId, lesson, onePage }: { ticketId:
         </section>
       )}
 
-      {started &&
-        lesson.steps.slice(0, shown).map((step, i) => (
+      {lesson.steps.map((step, i) =>
+        !(started && i < shown) && !saved.done.includes(step.id) && !opened.includes(step.id) ? (
+          <Folded
+            key={step.id}
+            id={`lesson-step-${step.id}`}
+            testId={`lesson-later-${i}`}
+            title={`${i + 1}. ${step.title}`}
+            onOpen={() => openEarly(step.id, `lesson-step-${step.id}-title`)}
+          />
+        ) : (
           <section key={step.id} id={`lesson-step-${step.id}`} data-testid={`lesson-step-${i}`} aria-labelledby={`lesson-step-${step.id}-title`} className="scroll-mt-16 space-y-2">
             <h3 id={`lesson-step-${step.id}-title`} tabIndex={-1} className="text-sm font-semibold text-white focus:outline-none">
               {i + 1}. {step.title}
@@ -186,11 +205,15 @@ export default function SteppedLesson({ ticketId, lesson, onePage }: { ticketId:
               />
             </div>
           </section>
-        ))}
+        ),
+      )}
 
-      {started && finished && lesson.challenge && (
+      {lesson.challenge && !finished && !opened.includes(CHALLENGE) && (
+        <Folded id="lesson-challenge" testId="lesson-later-challenge" title="One harder one (optional)" onOpen={() => openEarly(CHALLENGE, "lesson-challenge-title")} />
+      )}
+      {lesson.challenge && (finished || opened.includes(CHALLENGE)) && (
         <section aria-labelledby="lesson-challenge-title" data-testid="lesson-challenge" className="rounded-xl border border-byte/40 bg-slate-900/60 p-3">
-          <h3 id="lesson-challenge-title" className="text-sm font-semibold text-white">
+          <h3 id="lesson-challenge-title" tabIndex={-1} className="text-sm font-semibold text-white focus:outline-none">
             One harder one
           </h3>
           <p className="mt-1 mb-2 text-xs text-slate-300">Optional. It puts the steps above together, so take your time.</p>
@@ -207,12 +230,24 @@ export default function SteppedLesson({ ticketId, lesson, onePage }: { ticketId:
         </section>
       )}
 
-      {started && finished && (
+      {finished && (
         <p data-testid="lesson-finished" className="text-sm text-emerald-300">
           <Icon name="check" className="mr-1" />
           Every step checked. Next, the code.
         </p>
       )}
+    </div>
+  );
+}
+
+/** A part of the lesson that isn't unfolded yet: its title and a button that opens it. */
+function Folded({ id, testId, title, onOpen }: { id: string; testId: string; title: string; onOpen: () => void }) {
+  return (
+    <div id={id} data-testid={testId} className="flex scroll-mt-16 items-center justify-between gap-3 border-t border-slate-800 pt-3">
+      <h3 className="min-w-0 text-sm font-semibold text-slate-200">{title}</h3>
+      <button type="button" onClick={onOpen} aria-label={`Open: ${title}`} className="min-h-8 shrink-0 text-sm font-semibold text-ink underline underline-offset-4">
+        Open
+      </button>
     </div>
   );
 }

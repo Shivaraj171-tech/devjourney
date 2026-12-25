@@ -195,14 +195,12 @@ function Workspace({ project, next }: { project: Project; next: ProjectLink | nu
             Show hint {saved.hints + 1} of {project.hints.length}
           </button>
         )}
-        {(saved.solved || allHints) && (
-          <details className="mt-3" data-testid="project-solution">
+        <details className="mt-3" data-testid="project-solution">
             <summary className="cursor-pointer py-1 text-slate-200">{saved.solved ? "Compare with one way to do it" : "Show one way to do it"}</summary>
             <pre tabIndex={0} aria-label="One way to do it" className="mt-2 max-h-[32rem] overflow-auto rounded-lg border border-rule bg-slate-950/70 p-3 font-mono text-sm text-slate-200">
               {project.solution}
             </pre>
-          </details>
-        )}
+        </details>
       </section>
 
       {saved.solved && (

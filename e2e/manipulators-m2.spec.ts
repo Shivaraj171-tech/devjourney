@@ -278,7 +278,8 @@ test("s42-t06's step-by-step lesson: warm-up with links back, one check per step
   await expect(w0.getByRole("link", { name: "Four numbers per joint" })).toHaveAttribute("href", /\/ticket\/s42-t04\/?#lesson/);
   await w0.locator("button[data-correct=true]").click();
   await expect(w0).toHaveAttribute("data-solved", "true");
-  // No steps until the lesson starts; then one at a time.
+  // Folded until the lesson starts, then one unfolds at a time; any other opens on request.
+  await expect(page.getByTestId("lesson-later-0")).toBeVisible();
   await expect(page.getByTestId("lesson-step-0")).toHaveCount(0);
   await page.getByTestId("lesson-start").click();
   await expect(page.getByTestId("lesson-step-0")).toBeVisible();
@@ -293,8 +294,11 @@ test("s42-t06's step-by-step lesson: warm-up with links back, one check per step
   await expect(page.getByTestId("step-check-0-your-note")).toContainText("frame 3");
   await expect(page.getByTestId("lesson-step-1")).toBeVisible();
   await expect(page.locator(":focus")).toHaveText(/^2\. /);
-  const steps = await page.locator("[data-testid^=lesson-step-]").count();
-  expect(steps).toBe(2);
+  expect(await page.locator("[data-testid^=lesson-step-]").count()).toBe(2);
+  await page.getByTestId("lesson-later-6").getByRole("button").click();
+  await expect(page.getByTestId("lesson-step-6")).toBeVisible();
+  await expect(page.locator(":focus")).toHaveText(/^7\. /);
+  await expect(page.getByTestId("lesson-step-5")).toHaveCount(0);
   // Answer the rest; reload: progress is kept on this device.
   for (let i = 1; i < 7; i++) await page.getByTestId(`step-check-${i}`).locator("button[data-correct=true]").click();
   await expect(page.getByTestId("lesson-finished")).toBeVisible();

@@ -1,9 +1,10 @@
 "use client";
 // An exam walkthrough (walkthrough.yaml): a paper-style problem, solved one checked step at a
 // time. Each step says what to work out on paper, then asks for the result (a choice, a number,
-// a vector or a matrix). The next step opens only when this one is right, so nothing is built
-// on a step that didn't land. A first wrong answer shows the step's hint, a known wrong answer
-// gets its own note ("that's the transpose"), and after two tries "Show me" reveals the answer
+// a vector or a matrix). The next step unfolds when this one is right, so by default nothing
+// is built on a step that didn't land, but nothing is locked: later steps are listed by title
+// with an Open button. A first wrong answer shows the step's hint, a known wrong answer
+// gets its own note ("that's the transpose"), and "Show me" reveals the answer at any time
 // (the step then doesn't count as right first time). At the end: the full worked answer laid
 // out for an examiner, and the Python that checks every number.
 // Pictures (walkthrough.yaml `figures`, drawn by the Lab viewer): the problem's set-up is shown
@@ -49,6 +50,9 @@ export default function Walkthrough({ ticketId, walk, solved, onComplete }: Prop
   const doneCount = walk.steps.filter((s) => saved.done.includes(s.id)).length;
   const current = walk.steps.find((s) => !saved.done.includes(s.id));
   const finished = loaded && !current;
+
+  // Later steps the learner opened early. They can be done in any order.
+  const [opened, setOpened] = useState<string[]>([]);
 
   const completedRef = useRef(false);
   function finishStep(step: WalkStep, firstTry: boolean, shown: boolean) {
@@ -103,7 +107,24 @@ export default function Walkthrough({ ticketId, walk, solved, onComplete }: Prop
             if (isDone)
               // Keyed on `latest`, so a step folds its picture away once the next one is done.
               return <DoneStep key={`${step.id}-${step.id === lastDone}`} n={i + 1} step={step} shown={saved.shown.includes(step.id)} firstTry={saved.firstTry.includes(step.id)} latest={step.id === lastDone} />;
-            if (step !== current || !loaded) return null;
+            if (!loaded) return null;
+            if (step !== current && !opened.includes(step.id))
+              return (
+                <li key={step.id} className="flex items-center justify-between gap-3 rounded-lg border border-rule px-4 py-2" data-testid={`walk-step-${step.id}`} data-state="later">
+                  <p className="min-w-0 font-semibold text-slate-200">
+                    Step {i + 1}: {step.title}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setOpened((o) => [...o, step.id])}
+                    aria-label={`Open step ${i + 1}: ${step.title}`}
+                    data-testid={`walk-open-${step.id}`}
+                    className="min-h-8 shrink-0 text-sm font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4"
+                  >
+                    Open
+                  </button>
+                </li>
+              );
             return (
               <ActiveStep
                 key={step.id}
@@ -246,7 +267,7 @@ function ActiveStep({ n, total, step, onDone, onSlip }: { n: number; total: numb
         <button type="button" onClick={check} className="btn-signal rounded-lg px-4 py-2" data-testid="walk-check">
           Check
         </button>
-        {tries >= 2 && !revealed && (
+        {!revealed && (
           <button type="button" onClick={() => setRevealed(true)} className="rounded-lg border border-slate-600 px-3 py-2 text-sm text-ink hover:border-slate-400" data-testid="walk-show">
             Show me the answer
           </button>
