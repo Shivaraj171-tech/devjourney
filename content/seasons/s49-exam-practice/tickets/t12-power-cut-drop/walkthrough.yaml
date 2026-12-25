@@ -1,5 +1,5 @@
 problem: |-
-  Someone trips over Grabby's power cable while the arm is stretched out flat, not moving (θ1 = θ2 = 0). From that moment the motors give nothing, τ = 0, and the arm falls until its brakes bite.
+  The kitchen's power goes out while Grabby's arm is stretched out flat, not moving (θ1 = θ2 = 0). From that moment the motors give nothing, τ = 0, and the arm falls until its brakes bite.
 
   The arm swings in a vertical plane. Link 1 is an even rod of 3 kg and 0.5 m, and link 2 an even rod of 1.5 kg and 0.4 m. With g = 9.81 m/s², its model is:
 
