@@ -14,6 +14,8 @@ trajectories, Lagrangian/Newton-Euler dynamics. Loaded lazily by name, like Modu
 Modules 7-8 (labs 21-28): PD, gravity compensation, computed torque, task-space and impedance
 control, contacts and grasp quality. `toolbox.models` adds torque motors and contact scenes
 (table, pinch rig, UR5e + gripper); `toolbox.sim.MujocoDynamics` evaluates M(q) and g(q) fast.
+Modules 9-11 (labs 29-34): `toolbox.scene` is the UR5e between obstacles, `toolbox.urdf` has the
+arm's URDF and a pretend robot driver.
 """
 
 from labs.manipulators.lab01_rotations.solution import (  # noqa: F401
@@ -105,6 +107,10 @@ def __getattr__(name):
         "grasp_yaw": "lab28_pick_and_place", "plan_waypoints": "lab28_pick_and_place",
         "segment_reference": "lab28_pick_and_place",
         "run_pick_and_place": "lab28_pick_and_place",
+        # Module 9: obstacles
+        "capsule_distance": "lab29_collision", "arm_capsules": "lab29_collision",
+        "clearance": "lab29_collision", "reach_bounds": "lab29_collision",
+        "edge_free_sampled": "lab29_collision", "edge_free_certified": "lab29_collision",
     }
     if name in lazy:
         import importlib

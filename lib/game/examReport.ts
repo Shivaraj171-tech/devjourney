@@ -3,7 +3,7 @@
 // functions, unit-tested in lib/__tests__/examReport.test.ts.
 import type { MockExam } from "../content/types.ts";
 import { checkStep } from "./walkthrough.ts";
-import type { WalkSaved } from "./walkthroughSaved.ts";
+import { EMPTY_WALK, type WalkSaved } from "./walkthroughSaved.ts";
 
 /** What was entered for one part: one string per box, or the picked choice. */
 export type PartEntry = { typed: string[]; picked: number | null };
@@ -116,19 +116,26 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 /**
  * One row per walkthrough topic. The status combines the walkthroughs (share of finished steps
  * right first time) and the mock papers (share of marks kept on the questions that practise
- * this topic, over every paper passed in), taking the weaker of the two.
+ * this topic, over every paper passed in), taking the weaker of the two. Mock questions can also
+ * practise a module ticket without a walkthrough: each of those gets a row once its paper was sat.
  */
 export function topicRows(topics: TopicInput[], papers: PaperResult[] = []): TopicRow[] {
   const mockFor = new Map<string, { lost: number; total: number }>();
+  const known = new Set(topics.map((t) => t.ticketId));
+  const extra: TopicInput[] = [];
   for (const { exam, score: last } of papers) {
     for (const q of exam.questions) {
       const r = last.byQuestion[q.id];
       if (!r) continue;
+      if (!known.has(q.practice)) {
+        known.add(q.practice);
+        extra.push({ ticketId: q.practice, title: q.practiceTitle, topic: q.title, stepCount: 0, solved: false, saved: EMPTY_WALK });
+      }
       const m = mockFor.get(q.practice) ?? { lost: 0, total: 0 };
       mockFor.set(q.practice, { lost: m.lost + (r.total - r.score), total: m.total + r.total });
     }
   }
-  return topics.map((t) => {
+  return [...topics, ...extra].map((t) => {
     const done = t.saved.done.length;
     const firstTry = t.saved.firstTry.length;
     const shown = t.saved.shown.length;

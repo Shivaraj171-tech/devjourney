@@ -39,4 +39,4 @@ None of them raised an error. Each one was a wrong guess about what a number mea
 
 **Next, on your own computer**
 
-The robot arms road has a page for that. It leads to 28 labs with a physics simulator, and to the makers' own guides for ROS 2.
+The robot arms road has a page for that. It leads to 34 labs with a physics simulator, and to the makers' own guides for ROS 2.
