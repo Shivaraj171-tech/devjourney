@@ -19,7 +19,7 @@ npm run dev
 
 Then open http://localhost:3000. That is enough to change the site or read a lesson as a learner sees it.
 
-The content checks also need Python 3.10 or newer and one package:
+The content checks also need Python 3.12 or newer and one package (older versions add up decimals slightly differently, and one lesson then fails its check):
 
 ```bash
 python3 -m venv .venv
