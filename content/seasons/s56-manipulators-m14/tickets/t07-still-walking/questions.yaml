@@ -1,0 +1,23 @@
+questions:
+- prompt: What was forgotten?
+  choices:
+  - The person walks on while the arm brakes
+  - The arm's braking distance
+  - The scanner's error
+  answer: 0
+  explain: At 1.5 m/s that is 80 cm.
+- prompt: The reaction time doubles from 0.1 to 0.2 s, with the arm at 1 m/s and the person at 1.6 m/s. How much
+    more room do you need?
+  choices:
+  - 26 cm
+  - 10 cm
+  - 16 cm
+  answer: 0
+  explain: 'Both move during the extra 0.1 s: 2.6 m/s · 0.1 s.'
+- prompt: What makes the gap smaller without better brakes?
+  choices:
+  - A slower arm
+  - A larger extra
+  - A slower scanner
+  answer: 0
+  explain: Speed is the only thing the program can change.

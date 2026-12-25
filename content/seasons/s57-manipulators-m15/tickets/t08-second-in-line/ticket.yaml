@@ -1,0 +1,10 @@
+id: s57-t08
+title: "Two bosses"
+type: bug
+level: mid
+track: robotics
+concepts: [joint-weights, task-order]
+new_concept: task-order
+estimated_minutes: 20
+tests_visible: true
+files_editable: [spare/both.py]

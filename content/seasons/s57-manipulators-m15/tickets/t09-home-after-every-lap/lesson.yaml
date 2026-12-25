@@ -1,0 +1,79 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: What do you take off before the spare joint serves the second task?
+    choices:
+    - What the first task already does to it
+    - The hand's speed
+    - The gain
+    answer: 0
+    explain: Otherwise the second number is off by that much.
+    review: s57-t08
+steps:
+- id: wander
+  title: The hand is back, the elbows aren't
+  body: |
+    The least motion looks at one moment at a time. Whether the arm ends a lap in the pose it began in is nobody's business. In general it doesn't.
+
+    Alessandro De Luca's lecture slides on such arms report a seven-joint arm that drove the same loop. In its third round a link touched the person next to it. The hand was on its path all the time.
+  figure: laps-and-pose
+  check:
+    prompt: The hand is exactly on its circle. What do you know about the elbows?
+    choices:
+    - Nothing, they may have wandered
+    - They are where they were
+    - They are at rest
+    answer: 0
+    explain: A joint to spare means many poses for one place of the hand.
+- id: home
+  title: Give it a home
+  builds_on:
+  - step: wander
+  body: |
+    Choose a pose you like, and wish for it all the time:
+
+    ```text
+    wish = pull · (home - q)
+    ```
+
+    `with_wish` keeps the hand out of it. After a lap or two the arm runs through the same poses each time.
+
+    ```python
+    q, home = 57.0, 60.0
+    for _ in range(5):
+        q += 2.0 * (home - q) * 0.1
+    print(round(q, 2))
+    # 59.02
+    ```
+  check:
+    prompt: Does the arm stand exactly at home during the lap?
+    choices:
+    - No, the hand's job takes it away, but each lap looks the same
+    - Yes, all the time
+    - Only joint 3
+    answer: 0
+    explain: The wish and the job settle on a compromise that repeats.
+- id: other
+  title: Or plan the whole lap
+  builds_on:
+  - step: home
+  body: |
+    A better way is to choose the poses for the whole path in advance, so that the last one is the first one. Planners do that, and it takes longer to compute.
+
+    For a path that repeats all night, it pays. For a single move, a home is enough.
+  check:
+    prompt: When is it worth planning all poses in advance?
+    choices:
+    - When the same path runs again and again
+    - When the hand rests
+    - Never
+    answer: 0
+    explain: You compute once and drive a thousand times.
+challenge:
+  prompt: People work beside the arm. Why isn't it enough to keep the hand on its path?
+  choices:
+  - An elbow can hit somebody while the hand is right
+  - The hand is too fast
+  - People don't mind elbows
+  answer: 0
+  explain: Plan, show and limit the whole arm. The pose is part of what people learn to expect.

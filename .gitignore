@@ -31,5 +31,6 @@ npm-debug.log*
 public/monaco/
 public/runner/
 public/sw.js
+public/third-party-licences.txt
 .claude/
 dist/

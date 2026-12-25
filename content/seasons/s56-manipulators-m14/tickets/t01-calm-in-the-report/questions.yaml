@@ -1,0 +1,22 @@
+questions:
+- prompt: Why did the live line tremble more?
+  choices:
+  - Only about half of the window existed yet
+  - The arm was warmer
+  - The report used other readings
+  answer: 0
+  explain: At the newest moment the later half is missing, so five readings are averaged.
+- prompt: A sensor always shows 3 N too much. What does an average of 100 readings show?
+  choices:
+  - Still 3 N too much
+  - 0.3 N too much
+  - The right value
+  answer: 0
+  explain: Averages remove chance and keep fixed errors. For those you set the empty sensor to zero.
+- prompt: What do you pay for a longer window?
+  choices:
+  - A longer delay
+  - More noise
+  - A fixed error
+  answer: 0
+  explain: Calm costs time.

@@ -1,0 +1,18 @@
+id: w076
+title: A chain of points
+concept: point-heaps
+after: s55-t06
+code: |
+  heap, left = [0], [2, 4, 9, 11]
+  for p in heap:
+      near = [q for q in left if abs(p - q) <= 2]
+      heap += near
+      left = [q for q in left if q not in near]
+  print(heap, left)
+question: Points in cm, joined by steps of at most 2 cm. What does this print?
+choices:
+- '[0, 2, 4] [9, 11]'
+- '[0, 2] [4, 9, 11]'
+- '[0, 2, 4, 9, 11] []'
+answer: 0
+explain: 0 brings in 2, and 2 brings in 4. From 4 to 9 it is too far.

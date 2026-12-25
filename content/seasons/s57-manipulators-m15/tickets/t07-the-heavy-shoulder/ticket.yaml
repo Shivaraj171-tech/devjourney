@@ -1,0 +1,10 @@
+id: s57-t07
+title: "Spare the shoulder"
+type: bug
+level: mid
+track: robotics
+concepts: [elbow-wish, joint-weights]
+new_concept: joint-weights
+estimated_minutes: 20
+tests_visible: true
+files_editable: [spare/weights.py]

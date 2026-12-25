@@ -1,5 +1,7 @@
 # DevJourney — Project Brief
 
+> This is the first plan, kept as a record. The course now teaches robot arms, so sections 1 to 3 no longer describe it: see [what's in it](whats-in-it.md). Section 4, the format of a lesson's files, is up to date and is the one contributors need.
+
 Working name; rename freely. A learn-to-code platform where the learner "joins a fictional startup as a junior developer" and progresses through one evolving codebase by solving tickets: bugs, features, incidents and code reviews. It is built to be engaging rather than a list of disconnected puzzles.
 
 **What it covers today:** about 10 hours (8–10) of reading, tracing, debugging and checking AI-written Python in one small codebase, mostly by fixing or finishing 1–3 lines of existing code, plus optional robotics floors. It does not yet teach writing programs from a blank page, files, modules, git, the command line, HTTP/APIs or SQL, so it does not make anyone job-ready.

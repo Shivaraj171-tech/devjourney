@@ -1,0 +1,67 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+steps:
+- id: many
+  title: More ways than one
+  body: |
+    Hold your fingertip on a spot on the table. You can still move your elbow. Your arm has more joints than the fingertip needs. Such an arm is **redundant**.
+
+    Here three joints serve two numbers, x and y. In space, an arm with seven joints serves six. For a wanted hand speed there isn't one set of joint speeds, but a whole line of them.
+  check:
+    prompt: An arm with seven joints holds its gripper at a full pose, six numbers. How many joints are to spare?
+    choices:
+    - One
+    - Seven
+    - None
+    answer: 0
+    explain: 7 - 6.
+- id: least
+  title: The one with the least motion
+  builds_on:
+  - step: many
+  body: |
+    Out of all of them take the one whose squared speeds add up to the least. It is
+
+    ```text
+    speeds = Jᵀ · (J · Jᵀ)⁻¹ · v
+    ```
+
+    The part in front of v is the **pseudo-inverse** of J. J·Jᵀ is a 2 by 2 matrix here, so you can invert it by hand.
+
+    ```python
+    J = [[0.0, -0.4, -0.3], [0.5, 0.0, 0.0]]
+    xx = sum(a * a for a in J[0])
+    print(round(xx, 2), [round(a * 0.1 / xx, 2) for a in J[0]])
+    # 0.25 [0.0, -0.16, -0.12]
+    ```
+
+    The joint with the longer lever arm does more.
+  check:
+    prompt: Why not simply hold one joint still?
+    choices:
+    - The other two then have to do everything, and sometimes they can't
+    - It is forbidden
+    - It needs more computing
+    answer: 0
+    explain: When those two pull in the same direction, their speeds grow without limit.
+- id: where
+  title: Where it still fails
+  builds_on:
+  - step: least
+  body: |
+    If the whole arm is stretched out, all three joints push the hand in the same direction. Then J·Jᵀ can't be inverted either. The spare joint makes such poses rarer. It doesn't abolish them. Damped least squares from Module 4 helps here too.
+  check:
+    prompt: When does the least-motion formula fail?
+    choices:
+    - When all joints move the hand in one line
+    - When one elbow is straight
+    - Never
+    answer: 0
+    explain: One straight elbow is fine as long as the third joint points elsewhere.
+challenge:
+  prompt: Small squares mean a small effort?
+  choices:
+  - Not quite, a slow heavy joint may need more than a fast light one
+  - Yes, always
+  - No, large squares do
+  answer: 0
+  explain: The formula knows nothing about weights. You change that later in this module.

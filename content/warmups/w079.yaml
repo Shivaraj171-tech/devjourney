@@ -1,0 +1,16 @@
+id: w079
+title: Does the hand notice?
+concept: self-motion
+after: s57-t02
+code: |
+  rows = [(1, 0, 2), (0, 1, 1)]
+  for speeds in ((1, 1, 1), (-2, -1, 1)):
+      hand = [sum(a * b for a, b in zip(row, speeds)) for row in rows]
+      print(hand, end=" ")
+question: Two sets of joint speeds, and what each does to the hand. What does this print?
+choices:
+- '[3, 2] [0, 0] '
+- '[1, 1] [0, 0] '
+- '[3, 2] [-2, -1] '
+answer: 0
+explain: 1 + 0 + 2 and 0 + 1 + 1. The second set gives two zeros, so the hand stays where it is.

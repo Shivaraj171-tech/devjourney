@@ -1,0 +1,74 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: Joint 3 goes from 20 to 150 degrees and stands at 40. Which way does the wish turn it?
+    choices:
+    - Up, towards 85
+    - Down, towards 0
+    - Not at all
+    answer: 0
+    explain: The middle is 85.
+    review: s57-t05
+steps:
+- id: whose
+  title: Whose speed do you want?
+  body: |
+    The post is in the way of the **elbow**. So the wish begins as a speed of the elbow, pointing away from the post, the closer the harder.
+
+    Then it has to become joint speeds. For that you need the Jacobian of the elbow: how each joint moves **that** point. Joint 3 sits in the second elbow itself, so its column is zero.
+  check:
+    prompt: Which joints can move the second elbow?
+    choices:
+    - Joints 1 and 2
+    - All three
+    - Only joint 3
+    answer: 0
+    explain: Joint 3 only turns what comes after it.
+- id: turn
+  title: From an arrow to joint speeds
+  builds_on:
+  - step: whose
+  body: |
+    A quick and simple way: turn each joint according to how much it moves the point along the wanted arrow. That is Jᵀ times the arrow, as with forces in Module 3.
+
+    ```python
+    J = [[-0.2, 0.1, 0.0], [0.5, 0.3, 0.0]]
+    arrow = (0.0, 1.0)
+    print([x * arrow[0] + y * arrow[1] for x, y in zip(*J)])
+    # [0.5, 0.3, 0.0]
+    ```
+
+    It gives the right direction. The size is set by the factor `push`.
+  figure: elbow-and-post
+  check:
+    prompt: A joint moves the elbow at right angles to the arrow. What speed does it get?
+    choices:
+    - '0'
+    - The largest
+    - '1'
+    answer: 0
+    explain: It can't help.
+- id: deaf
+  title: Why nobody was listening
+  builds_on:
+  - step: turn
+  body: |
+    Build the wish from the **hand's** Jacobian, and it consists of nothing but things the hand notices. `with_wish` takes off all of that, and nothing is left. Not a hundredth.
+
+    That is a useful test for any wish: without a job, does it move the point it is about?
+  check:
+    prompt: A wish is Jᵀ times an arrow, with the hand's J. How much of it is left after the projection?
+    choices:
+    - Nothing
+    - Half
+    - All
+    answer: 0
+    explain: It lies in the rows of J, and the self-motion is at right angles to those.
+challenge:
+  prompt: The middle of the last link hits the post, and not the elbow. What do you do?
+  choices:
+  - Take the Jacobian of the point that is closest to the post
+  - Push the elbow harder
+  - Push the hand
+  answer: 0
+  explain: Find the closest point on the arm at each step. It wanders along the links.

@@ -1,0 +1,10 @@
+id: s57-t04
+title: "A little further off every lap"
+type: bug
+level: mid
+track: robotics
+concepts: [null-space-wish, hand-correction]
+new_concept: hand-correction
+estimated_minutes: 20
+tests_visible: true
+files_editable: [spare/follow.py]

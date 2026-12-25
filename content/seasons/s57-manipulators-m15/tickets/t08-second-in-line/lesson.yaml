@@ -1,0 +1,80 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: A joint's cost goes from 1 to 4. What happens to its share of the motion?
+    choices:
+    - It gets smaller
+    - It gets larger
+    - It stays
+    answer: 0
+    explain: Dear means little.
+    review: s57-t07
+steps:
+- id: order
+  title: First one, then the other
+  body: |
+    A wish says "somewhat in that direction". A second **task** says exactly how much: the last link shall turn at 0 rad/s.
+
+    Put them in order. The first task gets what it needs. The second gets whatever the spare joint can still do, and nothing that disturbs the first. This is called **task priority**.
+  check:
+    prompt: The two tasks contradict each other. What happens?
+    choices:
+    - The first one is done, the second as far as possible
+    - Both are done halfway
+    - The arm stops
+    answer: 0
+    explain: Halfway would be bad for both.
+- id: already
+  title: What the first task did already
+  builds_on:
+  - step: order
+  body: |
+    Moving the hand turns all three joints, and that turns the last link too. So before you use the spare joint, ask what the second number is **already** doing:
+
+    ```text
+    share = (wanted - already) / gain
+    ```
+
+    `gain` is what the spare motion changes per unit.
+
+    ```python
+    wanted, already, gain = 0.0, 0.3, 1.5
+    share = (wanted - already) / gain
+    print(share, already + share * gain)
+    # -0.2 0.0
+    ```
+
+    Without `already`, a wanted 0 gives a share of 0. Then nobody holds the cup.
+  check:
+    prompt: The second number should change by 0.5 and already changes by 0.2. The gain is 0.6. What is the share?
+    choices:
+    - '0.5'
+    - '0.83'
+    - '0.3'
+    answer: 0
+    explain: 0.3 / 0.6.
+- id: cant
+  title: When the spare joint can't
+  builds_on:
+  - step: already
+  body: |
+    If `gain` is close to zero, the spare motion doesn't change the second number. Dividing by it gives huge speeds. So leave the second task alone at that moment.
+
+    Better than a hard limit is damping, as in Module 4: the second task then fades out and doesn't jump.
+  check:
+    prompt: The gain gets smaller and smaller on the way. What do you see without a limit?
+    choices:
+    - The joints get faster and faster
+    - The hand stops
+    - Nothing
+    answer: 0
+    explain: The share is something divided by nearly nothing.
+challenge:
+  prompt: An arm has seven joints and a full pose as its first task. How many numbers can a second task fix?
+  choices:
+  - One
+  - Six
+  - Seven
+  answer: 0
+  explain: One joint to spare, so one number. Often it is the angle of the elbow around the line from shoulder to
+    wrist.

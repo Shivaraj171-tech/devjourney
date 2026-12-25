@@ -1,0 +1,10 @@
+id: s55-t02
+title: "The table is a hill"
+type: bug
+level: mid
+track: robotics
+concepts: [point-cloud, depth-not-distance]
+new_concept: depth-not-distance
+estimated_minutes: 20
+tests_visible: true
+files_editable: [cloud/scanner.py]

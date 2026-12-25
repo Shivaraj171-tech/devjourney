@@ -1,0 +1,10 @@
+id: s56-t10
+title: "Module 14 concept check"
+type: read
+level: mid
+track: robotics
+concepts: [moving-average, low-pass, median-filter, weighted-blend, kalman-1d, touch-detection, separation-gap, two-limits, contact-speed, near-module]
+new_concept: near-module
+estimated_minutes: 15
+tests_visible: true
+files_editable: []

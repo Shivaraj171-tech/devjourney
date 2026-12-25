@@ -1,0 +1,22 @@
+questions:
+- prompt: Why did a larger push not help?
+  choices:
+  - The projection took off all of it, whatever its size
+  - The motors were at their limit
+  - The post was too large
+  answer: 0
+  explain: A hundred times nothing.
+- prompt: What is the third column of the elbow's Jacobian?
+  choices:
+  - Zeros
+  - The same as for the hand
+  - Ones
+  answer: 0
+  explain: Joint 3 sits in that elbow.
+- prompt: The gap is larger than `near`. What is the wish?
+  choices:
+  - Zero
+  - Small
+  - Negative
+  answer: 0
+  explain: Then other wishes can have the spare joint.

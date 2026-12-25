@@ -1,0 +1,12 @@
+predict:
+- code: |
+    import math
+    xs = [-1.2, -0.4, 0.4, 1.2]
+    print([math.floor(x) for x in xs], [int(x) for x in xs])
+  question: The number of the cell, rounded down and cut off. What does this print?
+  answer: '[-2, -1, 0, 1] [-1, 0, 0, 1]'
+  choices:
+  - '[-2, -1, 0, 1] [-1, 0, 0, 1]'
+  - '[-1, 0, 0, 1] [-1, 0, 0, 1]'
+  - '[-2, -1, 0, 1] [-2, -1, 0, 1]'
+  explain: floor always goes down, int goes towards zero. That is why the middle cell got two of the four.

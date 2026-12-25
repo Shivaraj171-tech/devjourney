@@ -176,3 +176,71 @@ export const copyOff = (every: number) => COPY.lean * Math.min(every, COPY.steps
 export const questions = (every: number) => Math.ceil(COPY.steps / every) - 1;
 /** Close enough all the way, without asking more often than needed. */
 export const goodAsking = (every: number) => copyOff(every) <= COPY.allowed && copyOff(every + 1) > COPY.allowed;
+
+// ---------- module 13: sort a cloud into things ----------
+/** The boxes on the table, from the side: where each starts and ends, and how high it is (m). */
+export const THINGS = [{ from: 0.1, to: 0.24, high: 0.04 }, { from: 0.3, to: 0.44, high: 0.1 }, { from: 0.7, to: 0.9, high: 0.18 }];
+/** What the camera sees from the side, a point every 2 cm. The table trembles by up to 1.2 cm. */
+export const SEEN: Pt[] = Array.from({ length: 51 }, (_, i) => {
+  const x = i * 0.02;
+  const box = THINGS.find((b) => x > b.from - 0.001 && x < b.to + 0.001);
+  return [x, box ? box.high : 0.012 * Math.abs(Math.sin(5 * i))];
+});
+/** The points above the cut, in heaps joined by steps of at most `gap`. */
+export function sorted(cut: number, gap: number): Pt[][] {
+  let left = SEEN.filter((p) => p[1] > cut + 1e-9);
+  const out: Pt[][] = [];
+  while (left.length) {
+    const heap = [left[0]];
+    left = left.slice(1);
+    for (const p of heap) {
+      heap.push(...left.filter((q) => distance(p, q) <= gap + 1e-9));
+      left = left.filter((q) => distance(p, q) > gap + 1e-9);
+    }
+    out.push(heap);
+  }
+  return out;
+}
+/** One heap for each box, and nothing of the table. */
+export const goodSorting = (cut: number, gap: number) => {
+  const heaps = sorted(cut, gap);
+  return heaps.length === THINGS.length && heaps.every((h, i) => h.length === SEEN.filter((p) => p[1] === THINGS[i].high).length && h.every((p) => p[1] === THINGS[i].high));
+};
+
+// ---------- module 14: stop before somebody arrives ----------
+/** The scanner sees the person at `seen` metres. Speeds in m/s, brakes in m/s². */
+export const VISIT = { seen: 1.5, walk: 1.6, react: 0.1, brakes: 3, keep: 0.2 };
+/** Seconds until the arm stands still. */
+export const restAfter = (speed: number) => VISIT.react + speed / VISIT.brakes;
+/** Arm and person after t seconds: how far each has come towards the other (m). */
+export function meeting(speed: number, t: number): { arm: number; person: number; gap: number } {
+  const braking = Math.max(0, Math.min(t, restAfter(speed)) - VISIT.react);
+  const arm = speed * Math.min(t, VISIT.react) + speed * braking - (VISIT.brakes * braking ** 2) / 2;
+  const person = VISIT.walk * t;
+  return { arm, person, gap: VISIT.seen - arm - person };
+}
+const roomLeft = (speed: number) => meeting(speed, restAfter(speed)).gap;
+/** The arm rests in time, and the next faster setting (0.1 m/s more) would not. */
+export const goodVisit = (speed: number) => roomLeft(speed) >= VISIT.keep && roomLeft(speed + 0.1) < VISIT.keep;
+
+// ---------- module 15: a joint to spare ----------
+/** The hand holds a cup in place. The last link points in some direction, and the rest of the arm follows. */
+export const SPARE = { cup: [0.65, 0.55] as Pt, last: 0.3, posts: [[0.65, 0.3], [0.15, 0.5]] as Pt[], clear: 0.06 };
+const toSegment = (p: Pt, a: Pt, b: Pt) => {
+  const d: Pt = [b[0] - a[0], b[1] - a[1]];
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2)));
+  return distance(p, [a[0] + t * d[0], a[1] + t * d[1]]);
+};
+/** Base, both elbows and the hand when the last link points `turn` degrees, or null if the arm can't stand like that. */
+export function spareArm(turn: number): Pt[] | null {
+  const { cup, last } = SPARE;
+  const second: Pt = [cup[0] - last * Math.cos(rad(turn)), cup[1] - last * Math.sin(rad(turn))];
+  const q = reach(second, true);
+  return q && [[0, 0], hand(q[0], q[1]).elbow, second, cup];
+}
+/** The smallest distance between the arm and the middle of a post (m). */
+export const sparest = (arm: Pt[]) => Math.min(...SPARE.posts.flatMap((p) => arm.slice(1).map((b, i) => toSegment(p, arm[i], b))));
+export const goodElbow = (turn: number) => {
+  const arm = spareArm(turn);
+  return arm !== null && sparest(arm) >= SPARE.clear;
+};

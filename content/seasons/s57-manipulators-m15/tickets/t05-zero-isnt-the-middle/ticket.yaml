@@ -1,0 +1,10 @@
+id: s57-t05
+title: "Straight into the stop"
+type: bug
+level: mid
+track: robotics
+concepts: [hand-correction, middle-of-range]
+new_concept: middle-of-range
+estimated_minutes: 20
+tests_visible: true
+files_editable: [spare/middle.py]

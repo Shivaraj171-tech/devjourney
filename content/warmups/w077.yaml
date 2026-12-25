@@ -1,0 +1,15 @@
+id: w077
+title: The one in the middle
+concept: median-filter
+after: s56-t03
+code: |
+  readings = [3, 250, 4, 3, 5]
+  middle = sorted(readings)[2]
+  print(middle, sum(readings) / 5)
+question: One reading is wild. What does this print?
+choices:
+- 4 53.0
+- 250 53.0
+- 3 53.0
+answer: 0
+explain: In order they are 3, 3, 4, 5, 250, and the middle one is 4. The average is pulled up to 53 by a single reading.

@@ -1,19 +1,19 @@
 problem: |-
-  Grabby's wrist joint hands a box to a conveyor, so it must **arrive moving**. It goes from **q0 = 0** to **qf = 4 rad** in **tf = 3 s**, and must reach qf with speed **q̇(3) = 1 rad/s**. The trajectory is a parabolic blend, a cruise at speed V, then a final parabola, with blend time **tb = 1 s**:
+  Grabby puts boxes on a belt that never stops, so the wrist has to **arrive moving**. The wrist joint starts at rest at **0 rad**. After **3 s** it must be at **4 rad** and still turning at **1 rad/s**.
 
-  ```text
-          ⎧ q0 + V/(2tb) t²              0 ≤ t ≤ tb
-  q(t) =  ⎨ q(tb) + V (t - tb)            tb ≤ t ≤ tf - tb
-          ⎩ b0 + b1 t + b2 t²             tf - tb ≤ t ≤ tf
-  ```
+  The planner builds the move from three pieces:
 
-  Position and speed must be continuous at both joins.
+  - **Speed up:** a parabola from rest to the cruise speed V, over the blend time **tb = 1 s**.
+  - **Cruise:** a straight line at speed V, until tb before the end.
+  - **Match the belt:** a last parabola, q(t) = b0 + b1 t + b2 t², for the final tb seconds.
 
-  **(a)** Write the speed of each segment and the continuity conditions.
+  There may be no jump in angle or in speed where two pieces meet.
 
-  **(b)** Find the relation between V and tb from the end conditions, and the value of V.
+  **(a)** Write the speed in each piece, and what "no jump" asks for at the two joins.
 
-  **(c)** Find b0, b1, b2.
+  **(b)** Use the end of the move to link V and tb, then find V.
+
+  **(c)** Find b0, b1 and b2.
 steps:
 - id: speeds
   title: Speed of each piece

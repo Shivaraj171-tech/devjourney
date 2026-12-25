@@ -24,6 +24,12 @@ import {
   jac,
   framed,
   goodAsking,
+  goodElbow,
+  goodSorting,
+  goodVisit,
+  meeting,
+  restAfter,
+  VISIT,
   goodOverride,
   handPeak,
   labelUp,
@@ -33,6 +39,11 @@ import {
   onBox,
   POST,
   questions,
+  SEEN,
+  sorted,
+  SPARE,
+  spareArm,
+  sparest,
   rad,
   reach,
   restful,
@@ -577,7 +588,108 @@ function AskToy() {
   );
 }
 
-const TOYS: Record<ToyId, () => ReactNode> = { turn: TurnToy, hand: HandToy, speed: SpeedToy, reach: ReachToy, time: TimeToy, weight: WeightToy, spring: SpringToy, grip: GripToy, dodge: DodgeToy, look: LookToy, override: OverrideToy, ask: AskToy };
+const HEAP_COLOURS = [SIGNAL, HI, C2];
+
+function SortToy() {
+  const [cut, setCut] = useState(0);
+  const [gap, setGap] = useState(20);
+  const heaps = sorted(cut / 100, gap / 100);
+  return (
+    <Toy
+      id="sort"
+      goal="The camera looks at three boxes from the side and gives only points. Get exactly three heaps, one for each box, and nothing of the table."
+      done={goodSorting(cut / 100, gap / 100)}
+      meaning="The arm doesn't see boxes. It sees places. First you decide what is table, then how close two points must be to belong together. Module 13 does this with thousands of points, and finds the table by itself even when it is slanted."
+      reading={
+        <>
+          {heaps.length === 0 ? "No points are left." : heaps.length === 1 ? "1 heap." : `${heaps.length} heaps.`} {heaps.flat().length} of {SEEN.length} points are above the cut.
+        </>
+      }
+      picture={
+        <Scene box={[-0.06, -0.24, 1.12, 0.34]} label={`Points of a table with three boxes, sorted into ${heaps.length} heaps`}>
+          <path d={line([[-0.03, cut / 100], [1.03, cut / 100]])} style={{ stroke: FAIL }} strokeWidth={0.004} strokeDasharray="0.02 0.015" fill="none" />
+          {SEEN.map((p) => {
+            const heap = heaps.findIndex((h) => h.includes(p));
+            return <circle key={p[0]} cx={p[0]} cy={-p[1]} r={0.007} style={{ fill: heap < 0 ? MID : HEAP_COLOURS[heap % HEAP_COLOURS.length] }} />;
+          })}
+        </Scene>
+      }
+    >
+      <Slider label="Cut the table off at" value={cut} min={0} max={20} show={`${cut} cm`} onChange={setCut} testId="toy-sort-cut" />
+      <Slider label="Points belong together up to" value={gap} min={1} max={20} show={`${gap} cm apart`} onChange={setGap} testId="toy-sort-gap" />
+    </Toy>
+  );
+}
+
+function NearToy() {
+  const [tenths, setTenths] = useState(20);
+  const [share, setShare] = useState(100);
+  const speed = tenths / 10;
+  const t = (restAfter(speed) * share) / 100;
+  const now = meeting(speed, t);
+  const end = meeting(speed, restAfter(speed)).gap;
+  const person = VISIT.seen - now.person;
+  const met = now.gap <= 0;
+  return (
+    <Toy
+      id="near"
+      goal="The scanner sees a person 1.5 m away. They walk on, and the arm brakes. Find the highest speed at which 20 cm are still left when the arm stands still."
+      done={goodVisit(speed)}
+      meaning="The person walks on the whole time, so their part of the way is larger than the arm's. A faster arm brakes for longer, and that gives them more time. Module 14 works this out, and also what to do when a touch can't be ruled out."
+      reading={
+        <>
+          After {num(t, 2)} s the arm has come {num(now.arm * 100, 0)} cm and the person {num(now.person * 100, 0)} cm. When the arm stands still, {end <= 0 ? "they have already met" : `${num(end * 100, 0)} cm are left`}.
+        </>
+      }
+      picture={
+        <Scene box={[-0.3, -0.62, 2.1, 0.74]} label={met ? "The person has reached the arm before it stands still" : `Arm and person with ${num(now.gap * 100, 0)} cm between them`}>
+          <path d={line([[-0.25, 0], [1.75, 0]])} style={{ stroke: FAINT }} strokeWidth={0.01} fill="none" />
+          <path d={line([[0, 0.03], [0, 0.4]])} style={{ stroke: MID }} strokeWidth={0.008} strokeDasharray="0.03 0.02" fill="none" />
+          <path d={line([[-0.25, 0.2], [now.arm, 0.2]])} style={{ stroke: HI }} strokeWidth={0.06} fill="none" />
+          <path d={line([[now.arm, 0.12], [now.arm, 0.28]])} style={{ stroke: HI }} strokeWidth={0.02} fill="none" />
+          <path d={line([[person + 0.05, 0], [person + 0.05, 0.38]])} style={{ stroke: met ? FAIL : SIGNAL }} strokeWidth={0.1} strokeLinecap="round" fill="none" />
+          <circle cx={person + 0.05} cy={-0.52} r={0.06} style={{ fill: met ? FAIL : SIGNAL }} />
+        </Scene>
+      }
+    >
+      <Slider label="Speed of the arm" value={tenths} min={1} max={20} show={`${num(speed, 1)} m/s`} onChange={setTenths} testId="toy-near-speed" />
+      <Slider label="Watch it happen" value={share} min={0} max={100} show={`${num(t, 2)} s`} onChange={setShare} testId="toy-near-t" />
+    </Toy>
+  );
+}
+
+function SpareToy() {
+  const [turn, setTurn] = useState(0);
+  const arm = spareArm(turn) ?? [];
+  const room = sparest(arm);
+  return (
+    <Toy
+      id="spare"
+      goal="The hand holds a cup of paint and must not move. One joint is to spare, so the elbows can. Find a pose in which the whole arm keeps 6 cm from the middle of both posts."
+      done={goodElbow(turn)}
+      meaning="The cup never moved. An arm with more joints than the job needs has a whole range of poses for the same place of the hand. Module 15 uses that to keep away from posts, from stops, and from people's ribs."
+      reading={<>The arm is {num(room * 100, 0)} cm from the middle of the nearest post. The cup has moved by 0 cm.</>}
+      picture={
+        <Scene box={[-0.35, -0.95, 1.35, 1.05]} label={`An arm with three links, ${num(room * 100, 0)} cm from the nearest post`}>
+          {SPARE.posts.map(([x, y]) => (
+            <circle key={`${x}`} cx={x} cy={-y} r={0.035} style={{ fill: room < SPARE.clear ? FAIL : MID }} />
+          ))}
+          {arm.slice(1).map((p, i) => (
+            <path key={i} d={line([arm[i], p])} style={{ stroke: [C1, C2, CQ][i] }} strokeWidth={0.035} strokeLinecap="round" />
+          ))}
+          {arm.slice(0, 3).map((p, i) => (
+            <circle key={i} cx={p[0]} cy={-p[1]} r={0.026} style={{ fill: HI }} />
+          ))}
+          <circle cx={SPARE.cup[0]} cy={-SPARE.cup[1]} r={0.045} fill="none" style={{ stroke: HI }} strokeWidth={0.016} />
+        </Scene>
+      }
+    >
+      <Slider label="Direction of the last link" value={turn} min={-40} max={125} show={`${turn}°`} onChange={setTurn} testId="toy-spare-turn" />
+    </Toy>
+  );
+}
+
+const TOYS: Record<ToyId, () => ReactNode> = { turn: TurnToy, hand: HandToy, speed: SpeedToy, reach: ReachToy, time: TimeToy, weight: WeightToy, spring: SpringToy, grip: GripToy, dodge: DodgeToy, look: LookToy, override: OverrideToy, ask: AskToy, sort: SortToy, near: NearToy, spare: SpareToy };
 
 export default function PlayFirst({ toy }: { toy: ToyId }) {
   const T = TOYS[toy];

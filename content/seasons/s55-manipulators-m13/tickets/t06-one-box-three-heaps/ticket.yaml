@@ -1,0 +1,10 @@
+id: s55-t06
+title: "One long box, three parts"
+type: bug
+level: mid
+track: robotics
+concepts: [stray-points, point-heaps]
+new_concept: point-heaps
+estimated_minutes: 20
+tests_visible: true
+files_editable: [cloud/heaps.py]

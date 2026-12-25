@@ -1,0 +1,78 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: What do you take off a wish before you add it?
+    choices:
+    - What the hand would notice of it
+    - Half
+    - The job
+    answer: 0
+    explain: Then the hand does its job undisturbed.
+    review: s57-t03
+steps:
+- id: forget
+  title: Speeds forget where you are
+  body: |
+    The program works out joint speeds, holds them for 20 ms, and looks again. In those 20 ms the arm turns on a little curve while the plan bends elsewhere. The difference is tiny, and it stays.
+
+    After a thousand steps a thousand tiny differences have come together. Nobody corrects them, because only speeds are compared and never places.
+  check:
+    prompt: All speeds are right at every step, and still the hand ends up off the path. Why?
+    choices:
+    - Small errors of each step add up
+    - The motors are weak
+    - The path is too long
+    answer: 0
+    explain: Between two looks the direction of the motion changes.
+- id: pull
+  title: Pull it back
+  builds_on:
+  - step: forget
+  body: |
+    Ask for the planned speed **plus** something that points back to the plan:
+
+    ```text
+    speed = planned speed + pull · (planned place - hand)
+    ```
+
+    With a pull of 5 per second, an error of 1 cm gives 5 cm/s towards the plan. What is off shrinks to about a third within 0.2 s.
+
+    ```python
+    off, dt = 10.0, 0.02
+    for _ in range(10):
+        off -= 5.0 * off * dt
+    print(round(off, 2))
+    # 3.49
+    ```
+  check:
+    prompt: The hand is exactly on the plan. What does the pull add?
+    choices:
+    - Nothing
+    - 5 cm/s
+    - The planned speed
+    answer: 0
+    explain: The difference is zero.
+- id: large
+  title: How strong is too strong
+  builds_on:
+  - step: pull
+  body: |
+    Each step takes off the share pull · dt. At a share of 1 the error is gone in one step. Above 2 it grows, and the hand jumps from side to side.
+
+    A real arm doesn't follow at once, so stay far below 1. This is the pull towards the path from Module 7, now with a joint to spare.
+  check:
+    prompt: dt is 0.02 s. From which pull on does the error grow?
+    choices:
+    - Above 100 per second
+    - Above 5 per second
+    - Never
+    answer: 0
+    explain: 2 / 0.02.
+challenge:
+  prompt: Why keep the planned speed at all, if the pull brings the hand back anyway?
+  choices:
+  - With the pull alone the hand is always behind
+  - The pull is too fast
+  - It saves computing
+  answer: 0
+  explain: It then needs an error to get any speed. The planned speed carries it, and the pull only repairs.

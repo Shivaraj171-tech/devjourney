@@ -1,6 +1,6 @@
 # Contributing to DevJourney
 
-Thank you for helping people learn. Fixes to a confusing sentence are as welcome as code.
+Thank you for helping people learn. Fixes to a confusing sentence are as welcome as code. Please read the short [code of conduct](CODE_OF_CONDUCT.md) first.
 
 ## Report a problem
 
@@ -8,15 +8,32 @@ Every lesson and every notes page ends with a "Report a mistake" link that opens
 
 ## Set up
 
-You need Node 20 or newer and Python 3.
+You need [Node](https://nodejs.org) 22.6 or newer. Fork the repository on GitHub, then:
 
 ```bash
-npm install
-pip install -r requirements-dev.txt
+git clone https://github.com/<your name>/devjourney.git
+cd devjourney
+npm ci
 npm run dev
 ```
 
-Then open http://localhost:3000. How the parts fit together is in the [README](README.md).
+Then open http://localhost:3000. That is enough to change the site or read a lesson as a learner sees it.
+
+The content checks also need Python 3.12 or newer and one package (older versions add up decimals slightly differently, and one lesson then fails its check):
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+```
+
+These steps are tried on Linux. On Windows, the simplest way is [WSL](https://learn.microsoft.com/windows/wsl/install), because some commands here call `python3`.
+
+[How it works](docs/how-it-works.md) explains the parts of the code, and [what's in it](docs/whats-in-it.md) lists every floor and page.
+
+## Find something to do
+
+The [starter tasks](docs/starter-tasks.md) are small and say where to start. Some need no code. For a larger change, open an issue first and say what you have in mind.
 
 ## Change a lesson
 
@@ -44,6 +61,8 @@ npm run lint
 npm run build
 E2E_SKIP_BUILD=1 npm run e2e
 ```
+
+Before the first browser test, install its browser once with `npx playwright install chromium`.
 
 The last command plays every ticket in a real browser and takes a long time. You can run only the files you touched, for example `npm run e2e -- e2e/smooth.spec.ts`. The same checks run on every pull request.
 

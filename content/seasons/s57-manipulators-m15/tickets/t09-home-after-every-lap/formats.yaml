@@ -1,0 +1,14 @@
+predict:
+- code: |
+    home, q = 10.0, 0.0
+    for lap in range(3):
+        q += 4.0          # the lap turns the joint
+        q += 0.5 * (home - q)
+        print(q, end=' ')
+  question: Each lap turns a joint by 4 degrees, then the wish takes it halfway home. What does this print?
+  answer: '7.0 10.5 12.25 '
+  choices:
+  - '7.0 10.5 12.25 '
+  - '4.0 8.0 12.0 '
+  - '7.0 11.0 15.0 '
+  explain: 'It goes towards 14 and stays there: 4 degrees beyond home, but the same after every lap.'

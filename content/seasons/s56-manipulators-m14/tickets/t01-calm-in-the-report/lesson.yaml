@@ -1,0 +1,66 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+steps:
+- id: noise
+  title: The average of the last few
+  body: |
+    A sensor adds a bit of chance to every reading. That is **noise**. Chance goes up as often as down, so in an average of n readings most of it cancels. The trembling shrinks to 1/√n.
+
+    A fixed error doesn't cancel. A scale that shows 3 N too much still does so after a thousand readings.
+  figure: calm-or-quick
+  check:
+    prompt: The trembling is 2 N. How much is left in an average of 16 readings?
+    choices:
+    - 0.5 N
+    - 0.125 N
+    - 2 N
+    answer: 0
+    explain: √16 = 4, and 2 / 4 = 0.5.
+- id: now
+  title: Only what is known by now
+  builds_on:
+  - step: noise
+  body: |
+    In a finished recording you can average four readings before a moment and four after it. That looks nice, and the line isn't even late.
+
+    On the arm the four later ones don't exist yet. A filter for a running arm may only use the past:
+
+    ```python
+    readings = [1, 1, 1, 9, 9, 9]
+    k, n = 2, 3
+    print(sum(readings[k-1:k+2]) / 3, sum(readings[k-n+1:k+1]) / 3)
+    # 3.6666666666666665 1.0
+    ```
+
+    The first one knows at moment 2 what will happen at moment 3.
+  check:
+    prompt: How do you test whether a filter looks ahead?
+    choices:
+    - Change later readings and see whether earlier results change
+    - Use more noise
+    - Compare the averages of both lines
+    answer: 0
+    explain: Whatever happens later must not change what was reported earlier.
+- id: late
+  title: Calm costs time
+  builds_on:
+  - step: now
+  body: |
+    The average of the last n readings is about (n - 1) / 2 readings old. With nine readings at 100 per second that is 40 ms. Twice as many readings make it calmer and later.
+
+    A force that rises quickly has gone further than the average says. So take the shortest window that is calm enough.
+  check:
+    prompt: 21 readings at 500 per second. How late is the average?
+    choices:
+    - 20 ms
+    - 42 ms
+    - 2 ms
+    answer: 0
+    explain: 10 readings of 2 ms each.
+challenge:
+  prompt: You compare two filters on a recording and the one that looks ahead wins. What do you do for the arm?
+  choices:
+  - Leave it out, the arm can't run it
+  - Take it, it was better
+  - Take it with a shorter window
+  answer: 0
+  explain: Or let it run with a delay of half a window, and then it's late as well.

@@ -2,7 +2,7 @@
 // and place, in one order. Copy only; the page adds the tickets and the times from content/.
 // Pure, unit-tested in lib/__tests__/arms.test.ts.
 
-export type ToyId = "turn" | "hand" | "speed" | "reach" | "time" | "weight" | "spring" | "grip" | "dodge" | "look" | "override" | "ask";
+export type ToyId = "turn" | "hand" | "speed" | "reach" | "time" | "weight" | "spring" | "grip" | "dodge" | "look" | "override" | "ask" | "sort" | "near" | "spare";
 
 export type StopCopy = {
   id: string;
@@ -142,6 +142,30 @@ export const ROAD: StopCopy[] = [
     subject: "Module 12: Learning from people",
     can: "turn a recording into a copy that drives, find out why it goes wrong, and say honestly how good it is.",
     toy: "ask",
+  },
+  {
+    id: "m13",
+    floor: "s55",
+    title: "See how far, not just what",
+    subject: "Module 13: Seeing in depth",
+    can: "turn a depth picture into points, find the table in them, sort the rest into things, and find a part whichever way it lies.",
+    toy: "sort",
+  },
+  {
+    id: "m14",
+    floor: "s56",
+    title: "Work next to a person",
+    subject: "Module 14: Next to people",
+    can: "make a trembling sensor calm, blend two of them, notice a touch, and work out how fast an arm may be when somebody is near.",
+    toy: "near",
+  },
+  {
+    id: "m15",
+    floor: "s57",
+    title: "Move the elbow, not the hand",
+    subject: "Module 15: A joint to spare",
+    can: "use a spare joint: keep an arm away from its stops and from a post, serve two tasks in order, and bring it home after every lap.",
+    toy: "spare",
   },
   {
     id: "exam",

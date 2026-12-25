@@ -1,0 +1,22 @@
+questions:
+- prompt: An arm that counts 15 kg meets a free hand of 0.6 kg. Which mass counts?
+  choices:
+  - About 0.58 kg
+  - 15.6 kg
+  - 15 kg
+  answer: 0
+  explain: A little less than the lighter one.
+- prompt: What is the best way to avoid clamping?
+  choices:
+  - Leave enough room between the arm and everything fixed
+  - Drive faster past it
+  - Use a heavier arm
+  answer: 0
+  explain: Then the formula for the free hand is the one that counts.
+- prompt: What do these sums allow you to do?
+  choices:
+  - Compare ideas on paper
+  - Clear a table for people
+  - Skip the measurement
+  answer: 0
+  explain: They are the start of the work and not its end.

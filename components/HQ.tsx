@@ -121,6 +121,9 @@ const SIDE_PREVIEW: Record<string, string> = {
   s52: "Module 10: cameras, from one pixel to an arm that follows a box by looking at it.",
   s53: "Module 11: to a real robot, from the file that describes an arm to a slow and checked first run.",
   s54: "Module 12: learning from people, from one recording to a copy you can trust.",
+  s55: "Module 13: seeing in depth, from a picture of distances to a part in any position.",
+  s56: "Module 14: next to people, from calm sensors to an arm that stops in time.",
+  s57: "Module 15: a joint to spare, for elbows that move while the hand stays.",
   s39: "The Python the robot floors use, in six short tickets. Open from day one.",
   s49: "Twenty-two exam-style manipulator problems done by hand, one checked step at a time. Open from day one.",
 };
@@ -580,7 +583,7 @@ function NewcomerSideFloors({ sideFloors, bounties }: { sideFloors: SideFloorSum
       id: "manipulators",
       icon: sideFloorIcon(modules[0].id),
       name: modules.length > 1 ? `Manipulators, modules 1 to ${modules.length}` : modules[0].label,
-      inside: "A real robot arm (the UR7e) in a 3D viewer: rotations, forward and inverse kinematics, Jacobians, trajectories, dynamics, control, grasping, planning, cameras, how to talk to a real one, and how to teach one by showing. Deep lessons with the maths step by step.",
+      inside: "A real robot arm (the UR7e) in a 3D viewer: rotations, forward and inverse kinematics, Jacobians, trajectories, dynamics, control, grasping, planning, cameras, how to talk to a real one, how to teach one by showing, how to see in depth, how to work next to people, and what a spare joint is good for. Deep lessons with the maths step by step.",
       opens: modules.length > 1 ? "Open now. Module 1 first is the suggested order." : "Open now.",
       size: `${n} tickets`,
       links: modules.flatMap((m, i) => (first(m) ? [{ href: first(m)!, label: `Module ${i + 1}` }] : [])),

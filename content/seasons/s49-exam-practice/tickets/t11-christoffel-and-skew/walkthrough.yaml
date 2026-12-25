@@ -1,19 +1,23 @@
 problem: |-
-  A planar RR arm has the inertia matrix
+  The model of Grabby's two-link arm has this inertia matrix, where p1, p2 and p3 are fixed positive numbers that come from the masses and lengths:
 
   ```text
   M11 = p1 + 2 p3 cos q2      M12 = M21 = p2 + p3 cos q2      M22 = p2
   ```
 
-  with p1, p2, p3 > 0 constants. Christoffel symbols: c_ijk = ½ (∂m_kj/∂q_i + ∂m_ki/∂q_j - ∂m_ij/∂q_k), and the (k, j) entry of C is Σ_i c_ijk q̇_i.
+  The controller also needs C, the matrix for the forces that appear only when the joints move. It is built from the slopes of M:
 
-  **(a)** Find C(q, q̇) such that the velocity terms are C(q, q̇) q̇.
+  ```text
+  c_ijk = ½ (∂m_kj/∂q_i + ∂m_ki/∂q_j - ∂m_ij/∂q_k)        entry (k, j) of C = Σ_i c_ijk q̇_i
+  ```
 
-  **(b)** Show that N = Ṁ - 2C is skew-symmetric.
+  **(a)** Work out the four entries of C(q, q̇).
 
-  **(c)** For p3 = 0.2 kg·m², q2 = 60°, q̇ = (1, 2) rad/s, evaluate C, Ṁ and N.
+  **(b)** Prove that N = Ṁ - 2C changes sign when you transpose it: Nᵀ = -N.
 
-  **(d)** Why does this property matter for a robot that people guide by hand?
+  **(c)** Check it with numbers: p3 = 0.2 kg·m², q2 = 60°, q̇ = (1, 2) rad/s. Find C, Ṁ and N.
+
+  **(d)** Rosa wants to push the arm around by hand while its motors only cancel gravity. What does (b) promise about the arm's energy then?
 steps:
 - id: which
   title: Which derivatives survive?

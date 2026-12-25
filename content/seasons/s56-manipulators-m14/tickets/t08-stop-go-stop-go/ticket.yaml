@@ -1,0 +1,10 @@
+id: s56-t08
+title: "Stop, go, stop, go"
+type: bug
+level: mid
+track: robotics
+concepts: [separation-gap, two-limits]
+new_concept: two-limits
+estimated_minutes: 20
+tests_visible: true
+files_editable: [near/pace.py]

@@ -1,0 +1,22 @@
+questions:
+- prompt: What does RANSAC maximise?
+  choices:
+  - The number of points close to the plane
+  - The average distance
+  - The number of tries
+  answer: 0
+  explain: Votes, not distances.
+- prompt: What happens if `close` is set to 10 cm?
+  choices:
+  - Tilted planes get as many votes as the right one
+  - Nothing
+  - No plane is found
+  answer: 0
+  explain: Choose it a little larger than the camera's noise.
+- prompt: Why three points per try?
+  choices:
+  - Three points fix a plane, and more would rarely all be table
+  - The room has three dimensions
+  - It could be any number
+  answer: 0
+  explain: Each extra point lowers the chance that all of them are table.

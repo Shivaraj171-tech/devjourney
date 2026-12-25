@@ -1,6 +1,6 @@
 id: manipulators
 title: 'Robot manipulators: exam flashcards'
-intro: The facts and formulas behind every exam walkthrough, and behind Modules 8 to 12. Say the answer out loud, then flip. Cards you know come back later; cards you miss come back tomorrow.
+intro: The facts and formulas behind every exam walkthrough, and behind Modules 8 to 15. Say the answer out loud, then flip. Cards you know come back later; cards you miss come back tomorrow.
 cards:
 - id: frames-columns
   ticket: s49-t01
@@ -616,6 +616,113 @@ cards:
   front: 9 of 10 runs worked. What is the 95 % range for the true rate?
   back: 'About 60 % to 98 % (Wilson). Four times as many runs make the range about half as wide.'
   checked: true
+- id: depth-place
+  ticket: s55-t01
+  front: A depth camera gives z for pixel (u, v). Where is that point in the camera's frame?
+  back: 'x = (u - cx) z / f, y = (v - cy) z / f, z. Leave the pixel out if z is 0, which often means that there was no answer.'
+  checked: true
+- id: depth-beam
+  ticket: s55-t02
+  front: A laser scanner gives the distance d along the beam through pixel (u, v). What is the depth?
+  back: 'z = d / √(((u - cx)/f)² + ((v - cy)/f)² + 1). In the middle of the picture d and z are equal.'
+  checked: true
+- id: depth-cell
+  ticket: s55-t03
+  front: Which cell of a grid is a coordinate in, and what goes wrong with int()?
+  back: floor(coordinate / size). int() rounds towards zero, so the cell at zero is twice as wide.
+- id: depth-ransac
+  ticket: s55-t04
+  front: How does RANSAC find the table in a cloud?
+  back: It lays planes through three random points each, counts the points close to each plane, and keeps the plane with the most.
+- id: depth-tries
+  ticket: s55-t04
+  front: A share w of the points is table. What is the chance that n tries with three points each all fail?
+  back: '(1 - w³)ⁿ. With w = 0.5, about 35 tries bring it below 1 %.'
+  checked: true
+- id: depth-heaps
+  ticket: s55-t06
+  front: When do two points belong to the same heap?
+  back: When a chain of points joins them in which every step is at most the gap.
+- id: depth-fit
+  ticket: s55-t07
+  front: Pairs of points (a, b) are given in the plane. Which turn lays the a's over the b's best?
+  back: 'Take the middle off both sets. Then angle = atan2(Σ(ax by - ay bx), Σ(ax bx + ay by)).'
+  checked: true
+- id: depth-icp
+  ticket: s55-t08
+  front: What does ICP do in each round, and where can it go wrong?
+  back: It pairs each seen point with the nearest point of the model, fits the pose to these pairs, and starts again. From a poor first guess it rests in a wrong pose.
+- id: near-average
+  ticket: s56-t01
+  front: You average the last n readings. How much calmer is that, and how late?
+  back: The trembling shrinks to 1/√n, and the result is about (n - 1)/2 readings old. A fixed error stays as it is.
+- id: near-lowpass
+  ticket: s56-t02
+  front: A low-pass filter with time constant τ gets a reading every dt seconds. Which share of the way does it go?
+  back: 'dt / (τ + dt). After a sudden change it has covered about 63 % of the way when τ is over.'
+  checked: true
+- id: near-median
+  ticket: s56-t03
+  front: Why a median and not an average against wild readings?
+  back: The median only asks which reading is in the middle, so the size of a wild one doesn't matter. A median of five survives two of them.
+- id: near-blend
+  ticket: s56-t04
+  front: Two independent sensors tremble by sa and sb. Which share does b get in the calmest blend, and how calm is it?
+  back: 'Share of b = sa² / (sa² + sb²). The blend trembles by sa sb / √(sa² + sb²), less than either.'
+  checked: true
+- id: near-kalman
+  ticket: s56-t05
+  front: What do the two steps of a Kalman filter do to its doubt?
+  back: Predicting adds the doubt of the step, so it grows. Correcting blends in a reading, so it shrinks. Without the first part the filter stops listening.
+- id: near-gap
+  ticket: s56-t07
+  front: The arm moves at v, reacts after T and brakes with b. A person walks at w. How far away must they be, before any extra?
+  back: 'w (T + v/b) + v T + v²/(2b). The person walks on until the arm stands still.'
+  checked: true
+- id: near-hysteresis
+  ticket: s56-t08
+  front: What is hysteresis good for?
+  back: Two limits instead of one. Between them the state stays as it was, so noise can't switch it on and off again and again.
+- id: near-touch
+  ticket: s56-t09
+  front: How fast may an arm be so that a touch stays below the force F? The body part has stiffness k.
+  back: 'v = F / √(k m). If it can give way, m = 1/(1/arm + 1/body). If it is clamped, m is the arm. For learning only, a real cell needs a risk assessment and measurements.'
+  checked: true
+- id: spare-count
+  ticket: s57-t01
+  front: When is an arm redundant for a job, and how many joints are to spare?
+  back: When it has more joints than the job has numbers. Seven joints and a full pose leave 7 - 6 = 1. Six joints and a tool that may spin about its own axis leave 6 - 5 = 1.
+- id: spare-cross
+  ticket: s57-t02
+  front: J has 2 rows and 3 columns. Which joint speeds don't move the hand?
+  back: Multiples of the cross product of the two rows. Check it by multiplying it with both rows, each must give 0.
+  checked: true
+- id: spare-wish
+  ticket: s57-t03
+  front: How do you add a wish without disturbing the hand?
+  back: 'speeds = J⁺v + z - J⁺(J z), the same as J⁺v + (I - J⁺J) z.'
+  checked: true
+- id: spare-drift
+  ticket: s57-t04
+  front: Only the planned speed is given to the hand. Why does it leave the path, and what helps?
+  back: The small errors of each step add up. Ask for planned speed + pull · (planned place - hand).
+- id: spare-elbow
+  ticket: s57-t06
+  front: An elbow has to get away from a post. Which Jacobian turns the arrow into joint speeds?
+  back: The elbow's own. A wish made from the hand's Jacobian is taken off completely by the projection.
+- id: spare-cost
+  ticket: s57-t07
+  front: Joints have costs C (a diagonal matrix). Which joint speeds move the hand at the lowest cost?
+  back: 'C⁻¹ Jᵀ (J C⁻¹ Jᵀ)⁻¹ v. Dear joints turn less.'
+  checked: true
+- id: spare-order
+  ticket: s57-t08
+  front: Two tasks in order, with one joint to spare. How much self-motion does the second task get?
+  back: '(wanted - what the first task already does) / what the self-motion does per unit. If that last number is close to 0, leave the second task alone.'
+- id: spare-laps
+  ticket: s57-t09
+  front: Does an arm with a spare joint come back to the same pose after a closed loop of the hand?
+  back: Not in general with the least-motion formula. A wish towards a home pose makes the poses repeat.
 verify: |
   import math, random
 
@@ -977,3 +1084,82 @@ verify: |
   wide = lambda n: wilson(0.9, n)[1] - wilson(0.9, n)[0]
   assert abs(wide(400) / wide(100) - 0.5) < 0.05
   checked.append("learn-wilson")
+
+  # Module 13: seeing in depth
+  f, c = 60.0, (32.0, 24.0)
+  spot = (0.3, -0.2, 0.9)
+  u, v = c[0] + f * spot[0] / spot[2], c[1] + f * spot[1] / spot[2]
+  assert close(((u - c[0]) * 0.9 / f, (v - c[1]) * 0.9 / f, 0.9), spot)
+  checked.append("depth-place")
+  beam = math.hypot(*spot)
+  assert abs(beam / math.sqrt(((u - c[0]) / f) ** 2 + ((v - c[1]) / f) ** 2 + 1) - 0.9) < 1e-9
+  checked.append("depth-beam")
+  assert (1 - 0.5 ** 3) ** 35 < 0.01 < (1 - 0.5 ** 3) ** 34
+  checked.append("depth-tries")
+  model = [(0, 0), (1, 0), (0, 0.5), (0.7, 0.2)]
+  seen = [(math.cos(0.4) * x - math.sin(0.4) * y + 5 + random.gauss(0, 0.05), math.sin(0.4) * x + math.cos(0.4) * y - 3 + random.gauss(0, 0.05)) for x, y in model]
+  mid = lambda ps: [sum(k) / len(ps) for k in zip(*ps)]
+  (mx, my), (sx, sy) = mid(model), mid(seen)
+  pairs = [((a - mx, b - my), (p - sx, q - sy)) for (a, b), (p, q) in zip(model, seen)]
+  turn = math.atan2(sum(a[0] * b[1] - a[1] * b[0] for a, b in pairs), sum(a[0] * b[0] + a[1] * b[1] for a, b in pairs))
+  miss = lambda t: sum((math.cos(t) * a[0] - math.sin(t) * a[1] - b[0]) ** 2 + (math.sin(t) * a[0] + math.cos(t) * a[1] - b[1]) ** 2 for a, b in pairs)
+  assert all(miss(turn) <= miss(turn + k / 100) for k in range(-314, 315))
+  checked.append("depth-fit")
+
+  # Module 14: next to people
+  value = 0.0
+  for _ in range(100):
+      value += 0.001 / (0.1 + 0.001) * (1 - value)
+  assert abs(value - 0.63) < 0.01
+  checked.append("near-lowpass")
+  sa, sb = 2.0, 5.0
+  shake = lambda w: math.hypot((1 - w) * sa, w * sb)
+  best = min((k / 10000 for k in range(10001)), key=shake)
+  assert abs(best - sa ** 2 / (sa ** 2 + sb ** 2)) < 1e-4 and abs(shake(best) - sa * sb / math.hypot(sa, sb)) < 1e-6
+  checked.append("near-blend")
+  v, wait, b, walk, dt = 1.2, 0.1, 3.0, 1.6, 1e-5
+  t = ways = 0.0
+  speed = v
+  while speed > 0:
+      if t >= wait:
+          speed -= b * dt
+      ways += (speed + walk) * dt
+      t += dt
+  assert abs(ways - (walk * (wait + v / b) + v * wait + v ** 2 / (2 * b))) < 1e-3
+  checked.append("near-gap")
+  k, arm, body, v, dt = 75000.0, 15.0, 0.6, 0.5, 1e-6
+  for other in (body, None):
+      x, va, vb, most = 0.0, v, 0.0, 0.0
+      while va > vb:
+          force = k * x
+          most = max(most, force)
+          va -= force / arm * dt
+          vb += force / other * dt if other else 0.0
+          x += (va - vb) * dt
+      m = 1 / (1 / arm + 1 / other) if other else arm
+      assert abs(most / math.sqrt(k * m) - v) < 0.005
+  checked.append("near-touch")
+
+  # Module 15: a joint to spare
+  J = [[random.uniform(-1, 1) for _ in range(3)] for _ in range(2)]
+  (a, b, c), (d, e, f) = J
+  s = (b * f - c * e, c * d - a * f, a * e - b * d)
+  assert all(abs(sum(x * y for x, y in zip(row, s))) < 1e-12 for row in J)
+  checked.append("spare-cross")
+  def cheapest(v, cost=(1, 1, 1)):
+      W = [[x / k for x, k in zip(row, cost)] for row in J]
+      A = [[sum(x * y for x, y in zip(p, q)) for q in W] for p in J]
+      D = A[0][0] * A[1][1] - A[0][1] * A[1][0]
+      m, n = (A[1][1] * v[0] - A[0][1] * v[1]) / D, (A[0][0] * v[1] - A[1][0] * v[0]) / D
+      return [m * x + n * y for x, y in zip(*W)]
+  push = lambda q: [sum(x * y for x, y in zip(row, q)) for row in J]
+  z = [0.3, -0.8, 0.5]
+  got = [x + y - h for x, y, h in zip(cheapest((0.2, 0.1)), z, cheapest(push(z)))]
+  assert close(push(got), [0.2, 0.1])
+  checked.append("spare-wish")
+  cost = (5, 1, 2)
+  best = cheapest((0.2, 0.1), cost)
+  price = lambda q: sum(k * x * x for k, x in zip(cost, q))
+  assert close(push(best), [0.2, 0.1])
+  assert all(price(best) < price([x + t * y for x, y in zip(best, s)]) for t in (-0.1, -0.01, 0.01, 0.1))
+  checked.append("spare-cost")

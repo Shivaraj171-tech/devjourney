@@ -1,0 +1,22 @@
+questions:
+- prompt: Why does the arm come back in another pose?
+  choices:
+  - Least motion only looks at the moment
+  - The motors slip
+  - The circle isn't closed
+  answer: 0
+  explain: Nothing in the formula remembers the start.
+- prompt: What does the home cost the hand?
+  choices:
+  - Nothing, the projection takes care of that
+  - Some accuracy
+  - Half of its speed
+  answer: 0
+  explain: The wish only uses the spare joint.
+- prompt: What else could you wish for in the same way?
+  choices:
+  - Room to the stops, or distance to a post
+  - A shorter path for the hand
+  - A lighter arm
+  answer: 0
+  explain: One spare joint can only follow one of them well at a time. Add them with weights.

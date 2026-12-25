@@ -15,6 +15,9 @@ import { lidForces, lift, rest, step } from "../figures/m7.ts";
 import { growTree, poseMap, roll, search } from "../figures/m9.ts";
 import { lateOffset, pixel, seemsAt, servoRun } from "../figures/m10.ts";
 import { child, driven } from "../figures/m11.ts";
+import { fit as rigidFit, hangs, heapCount, inCells, place as laid, settled, turnedOff, vote } from "../figures/m13.ts";
+import { bestShare, blendSpread, calmOrQuick, doubts, gapParts, touchSpeed } from "../figures/m14.ts";
+import { clearWish, drift, elbowGap, laps, least, lineWithWish, places, rows, samePlace, shares, times } from "../figures/m15.ts";
 import { drive, gap, lineError, nearest as mostSimilar, passPost, practised, rosa, strays, wilson } from "../figures/m12.ts";
 import { coneEdges, ENOUGH, epsilon, gripForce, hull, liftHeight, wedge, widestGap } from "../figures/m8.ts";
 
@@ -198,4 +201,49 @@ test("m12: the line, the drift cure, the post and the ranges give the numbers th
   for (let y = -1; y <= 1; y += 0.25) assert.ok(gap(passPost(y / 100, true, 20)) > 0.05, `start at ${y} cm`);
   same(wilson(0.9, 10), [0.596, 0.982], 1e-3);
   same([wilson(1, 10)[0]], [0.722], 1e-3);
+});
+
+test("m13: the hill, the cells, the votes, the heaps and the walk give the numbers the lessons quote", () => {
+  near(hangs(Math.hypot(32 / 60, 24 / 60), 1), 0.202, 1e-3);
+  assert.deepEqual([...inCells(1, Math.floor).values()], Array(10).fill(10));
+  assert.equal(inCells(1, Math.trunc).get(0), 20);
+  const all = Array.from({ length: 23 }, (_, b) => Array.from({ length: 41 }, (_, r) => ({ b: b - 14, r, ...vote(b - 14, r) }))).flat();
+  const least = all.reduce((x, y) => (y.squares < x.squares ? y : x));
+  const most = all.reduce((x, y) => (y.close > x.close ? y : x));
+  assert.ok(least.r > 20 && least.close < 5, "the smallest squares belong to a tilted line");
+  assert.deepEqual([most.b, most.r, most.close], [0, 0, 17]);
+  assert.deepEqual([0.5, 1, 2.5, 3, 5].map(heapCount), [110, 4, 4, 3, 1]);
+  const pose = { angle: 0.5, at: [6, -2] as [number, number] };
+  const part: [number, number][] = [[0, 0], [2, 0], [0, 1]];
+  const found = rigidFit(part, part.map((p) => laid(pose, p)));
+  same([found.angle, ...found.at], [0.5, 6, -2]);
+  assert.ok(turnedOff(settled(25, 50).pose) < 1.5 && settled(25, 50).gap < 0.11);
+  assert.ok(turnedOff(settled(25, 180).pose) > 170 && settled(25, 180).gap > 0.9);
+});
+
+test("m14: calm and late, the best share, the doubt, the gap and the touch give the numbers the lessons quote", () => {
+  const [few, many] = [calmOrQuick(5), calmOrQuick(21)];
+  assert.ok(many.trembles < few.trembles / 1.7 && many.late > few.late + 5);
+  near(bestShare(2, 10), 1 / 26);
+  near(blendSpread(2, 10, 1 / 26), 1.96, 0.005);
+  for (const b of [1, 3, 10]) assert.ok(blendSpread(2, b, bestShare(2, b)) < 2 && blendSpread(2, b, bestShare(2, b)) <= blendSpread(2, b, bestShare(2, b) + 0.01));
+  near(doubts(0.3, 500).after[500], 1.08, 0.005);
+  assert.ok(doubts(0, 30).after[30] < 0.75);
+  near(gapParts(1.5, 0.1).walks, 0.96);
+  for (let v = 0.1; v <= 2.01; v += 0.1) for (let r = 0.05; r <= 0.501; r += 0.05) assert.ok(gapParts(v, r).walks > gapParts(v, r).rolls);
+  same([touchSpeed(280, 75000, 15, 0.6), touchSpeed(140, 75000, 15)], [1.35, 0.13], 0.005);
+});
+
+test("m15: the hand stays, the wish does no harm, the elbow gives way and the pose comes home", () => {
+  const hand = places([1.5, -1.8, 1.0])[3];
+  for (let t = -40; t <= 120; t += 5) same(places(samePlace(t)!)[3], hand);
+  const J = rows([0.6, 0.9, 0.8]);
+  same(times(J, least(J, [0.1, -0.05], [10, 1, 0.2])), [0.1, -0.05]);
+  assert.ok(Math.abs(lineWithWish(0.4, false).way.at(-1)![1] - hand[1]) > 0.2);
+  assert.ok(Math.abs(lineWithWish(0.4, true).way.at(-1)![1] - hand[1]) < 0.001);
+  near(elbowGap(laps(1, () => [0, 0, 0])), 0.045, 0.003);
+  assert.ok(elbowGap(laps(1, (q) => clearWish(q, 20))) > 0.1);
+  same(shares(1), [0.153, 0.049, -0.247], 0.001);
+  assert.ok(Math.abs(shares(10)[0]) < 0.03);
+  assert.ok(Math.abs(drift(20, false)) > 15 && Math.abs(drift(20, true)) < 1.5);
 });

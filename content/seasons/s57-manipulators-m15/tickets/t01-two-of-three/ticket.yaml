@@ -1,0 +1,10 @@
+id: s57-t01
+title: "Two joints race, the third one sleeps"
+type: bug
+level: mid
+track: robotics
+concepts: [least-motion]
+new_concept: least-motion
+estimated_minutes: 20
+tests_visible: true
+files_editable: [spare/least.py]

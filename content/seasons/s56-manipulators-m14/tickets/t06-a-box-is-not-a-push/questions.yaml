@@ -1,0 +1,22 @@
+questions:
+- prompt: Why did a limit of 40 Nm not help?
+  choices:
+  - It also hides what a person does
+  - The box needs more than 40 Nm
+  - The motor can't give 40 Nm
+  answer: 0
+  explain: The box needs about 30, so 10 more Nm go unnoticed.
+- prompt: A push helps the motor instead of working against it. What is the rest?
+  choices:
+  - Negative, so take the absolute value
+  - Zero
+  - Always positive
+  answer: 0
+  explain: Both directions count.
+- prompt: What is the rest if the model is told 3 kg and the box weighs 2?
+  choices:
+  - It shows a push that isn't there
+  - Zero
+  - It doesn't depend on the load
+  answer: 0
+  explain: 1 kg too much in the model.

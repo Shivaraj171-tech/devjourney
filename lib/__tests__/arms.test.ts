@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { aboutTime, currentStop, ROAD } from "../arms/road.ts";
-import { BOX, COPY, copyAt, copyOff, distance, framed, goodAsking, goodOverride, handPeak, leastAir, lookAt, grip, gripNeeded, hand, handSpeeds, holdTorque, labelUp, onBox, questions, rad, reach, restful, rot2, smooth, smoothSpeed, stuck, topSpeed, TURN, verdict, wellTimed, wellTuned } from "../arms/toys.ts";
+import { BOX, COPY, copyAt, copyOff, distance, framed, goodAsking, goodElbow, goodOverride, goodSorting, goodVisit, handPeak, leastAir, lookAt, grip, gripNeeded, hand, handSpeeds, holdTorque, labelUp, meeting, onBox, questions, rad, reach, restAfter, restful, rot2, smooth, smoothSpeed, sorted, SPARE, spareArm, sparest, stuck, topSpeed, TURN, verdict, wellTimed, wellTuned } from "../arms/toys.ts";
 
 const near = (a: number, b: number, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} is not ${b}`);
 const steps = (from: number, to: number, by: number) => Array.from({ length: Math.round((to - from) / by) + 1 }, (_, i) => from + i * by);
@@ -106,8 +106,39 @@ test("carry on: the furthest stop with work left, never back to one skipped on p
   assert.equal(aboutTime(40), "about 40 minutes");
 });
 
-test("the road has all twelve modules in order, each with its own toy", () => {
+test("sort: three boxes come out only with a sensible cut and gap", () => {
+  const good = steps(0, 20, 1).flatMap((cut) => steps(1, 20, 1).filter((gap) => goodSorting(cut / 100, gap / 100)).map((gap) => [cut, gap]));
+  assert.deepEqual([...new Set(good.map(([cut]) => cut))], [2, 3]);
+  assert.deepEqual([...new Set(good.map(([, gap]) => gap))], [2, 3, 4, 5, 6, 7, 8]);
+  assert.equal(sorted(0, 0.2).length, 1);
+  assert.equal(sorted(0.2, 0.05).length, 0);
+});
+
+test("near: 1.3 m/s is the fastest that leaves 20 cm, and the arm only ever comes closer", () => {
+  assert.deepEqual(steps(1, 20, 1).filter((v) => goodVisit(v / 10)), [13]);
+  near(meeting(1.5, restAfter(1.5)).arm, 0.15 + 0.375);
+  near(meeting(1.5, restAfter(1.5)).person, 0.96);
+  assert.ok(meeting(2, restAfter(2)).gap < 0);
+  for (const t of steps(0, 0.6, 0.05)) assert.ok(meeting(1.5, t + 0.05).arm >= meeting(1.5, t).arm);
+});
+
+test("spare: the cup never moves, and only a small range of poses is clear of both posts", () => {
+  const good = steps(-40, 125, 1).filter(goodElbow);
+  assert.ok(good.length >= 3 && good.length <= 15, `${good.length} poses`);
+  assert.equal(good.at(-1)! - good[0], good.length - 1, "one range without gaps");
+  assert.ok(!goodElbow(0) && good.includes(72));
+  for (const turn of steps(-40, 125, 5)) {
+    const arm = spareArm(turn)!;
+    assert.deepEqual(arm[3], SPARE.cup);
+    near(distance(arm[0], arm[1]), 0.5);
+    near(distance(arm[1], arm[2]), 0.4);
+    near(distance(arm[2], arm[3]), SPARE.last);
+    assert.ok(sparest(arm) >= 0);
+  }
+});
+
+test("the road has all fifteen modules in order, each with its own toy", () => {
   const modules = ROAD.filter((s) => s.toy);
-  assert.deepEqual(modules.map((s) => s.floor), ["s41", "s42", "s43", "s44", "s45", "s46", "s47", "s48", "s51", "s52", "s53", "s54"]);
-  assert.equal(new Set(modules.map((s) => s.toy)).size, 12);
+  assert.deepEqual(modules.map((s) => s.floor), ["s41", "s42", "s43", "s44", "s45", "s46", "s47", "s48", "s51", "s52", "s53", "s54", "s55", "s56", "s57"]);
+  assert.equal(new Set(modules.map((s) => s.toy)).size, 15);
 });

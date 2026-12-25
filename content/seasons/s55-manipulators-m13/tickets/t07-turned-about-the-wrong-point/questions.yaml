@@ -1,0 +1,22 @@
+questions:
+- prompt: What decided the angle in the old version, far from the corner?
+  choices:
+  - The direction to the bracket's place
+  - The bracket's length
+  - The noise
+  answer: 0
+  explain: The shift was much longer than the bracket.
+- prompt: The two sums are along = 0 and across = 5. What is the angle?
+  choices:
+  - 90 degrees
+  - 0 degrees
+  - 5 degrees
+  answer: 0
+  explain: All of it points across.
+- prompt: How many pairs do you need at least in the plane?
+  choices:
+  - '2'
+  - '1'
+  - '10'
+  answer: 0
+  explain: One pair fixes a place and says nothing about the turn. With more, the noise averages out.

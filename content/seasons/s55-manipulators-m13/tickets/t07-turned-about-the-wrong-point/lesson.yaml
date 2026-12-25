@@ -1,0 +1,82 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: When do two points belong to one heap?
+    choices:
+    - When a chain of small steps joins them
+    - When both are near the first point
+    - When they are equally high
+    answer: 0
+    explain: Every step in the chain is at most the gap.
+    review: s55-t06
+steps:
+- id: lay
+  title: Lay the drawing over the part
+  body: |
+    You know the shape of the part as a list of points, the **drawing**. You also know which seen point belongs to which point of the drawing. Wanted is the turn and the shift that lay one over the other as closely as possible.
+
+    The part is stiff, so nothing may be stretched. This is a **rigid fit**.
+  check:
+    prompt: What may a rigid fit change?
+    choices:
+    - The turn and the shift
+    - The size
+    - The shape
+    answer: 0
+    explain: A steel bracket doesn't grow on the way to the camera.
+- id: middle
+  title: Turn about the middle
+  builds_on:
+  - step: lay
+  body: |
+    First move both sets so that their middles lie at zero. Only the turn is left. For each pair (a, b), look at how much b points along a and how much across it:
+
+    ```text
+    along  = sum of (ax · bx + ay · by)
+    across = sum of (ax · by - ay · bx)
+    angle  = atan2(across, along)
+    ```
+
+    Long arrows get more say than short ones. Skip the first move, and all b are long arrows towards the place on the table. Then you measure where the part lies, not how it is turned.
+
+    ```python
+    import math
+    a, b = [(-1, 0), (1, 0)], [(5, -1), (5, 1)]
+    s = sum(p[0] * q[1] - p[1] * q[0] for p, q in zip(a, b))
+    c = sum(p[0] * q[0] + p[1] * q[1] for p, q in zip(a, b))
+    print(math.degrees(math.atan2(s, c)))
+    # 90.0
+    ```
+  check:
+    prompt: The angle changes when you push the part along the table without turning it. What is missing?
+    choices:
+    - Taking off the middles
+    - A longer drawing
+    - More pairs
+    answer: 0
+    explain: A shift must not change a turn.
+- id: shift
+  title: The shift comes last
+  builds_on:
+  - step: middle
+  body: |
+    Turn the middle of the drawing by the angle. The shift is what is missing from there to the middle of the seen points.
+
+    In 3D the idea is the same. The best turn then comes from a matrix of such sums, by way of its singular values. It is known as the **Kabsch** method.
+  check:
+    prompt: Why can't you work out the shift first?
+    choices:
+    - Turning the drawing moves its middle
+    - It is too small
+    - The angle is always zero
+    answer: 0
+    explain: Unless the drawing's middle is at its zero point.
+challenge:
+  prompt: The part is a round disc without a mark. What does the angle tell you?
+  choices:
+  - Nothing, every turn fits equally well
+  - The right turn
+  - Always zero
+  answer: 0
+  explain: A symmetric part has several right answers, and a disc has endless ones. The gripper doesn't mind, but
+    your test might.

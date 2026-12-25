@@ -1,0 +1,74 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: What changes from one round of ICP to the next?
+    choices:
+    - The partners, and with them the pose
+    - The drawing's shape
+    - The seen points
+    answer: 0
+    explain: New pose, new nearest points.
+    review: s55-t08
+steps:
+- id: many
+  title: Several guesses
+  body: |
+    ICP settles in the nearest valley. If you don't know the turn, start it in several places, for example every 45 degrees. Lay the middles over each other for the shift.
+
+    Most starts end in a wrong valley. That's fine. One good one is enough.
+  check:
+    prompt: The right valley is 60 degrees wide. How many starts do you need all around?
+    choices:
+    - At least 6
+    - '2'
+    - '1'
+    answer: 0
+    explain: 360 / 60. Take a few more, because the valley's width is only an estimate.
+- id: best
+  title: Keep the one that fits best
+  builds_on:
+  - step: many
+  body: |
+    Each start gives a pose and a gap that is left over. Take the pose with the smallest gap.
+
+    ```python
+    import math
+    gaps = {0: 6.1, 90: 0.0, 180: 5.8, 270: 4.9}
+    best = min(gaps, key=gaps.get)
+    print(best, gaps[best])
+    # 90 0.0
+    ```
+
+    Don't take the first one that comes to rest. They all come to rest.
+  check:
+    prompt: Which pose wins?
+    choices:
+    - The one with the smallest gap left
+    - The one that rested first
+    - The average of all
+    answer: 0
+    explain: The average of two poses fits neither.
+- id: 'no'
+  title: Say no
+  builds_on:
+  - step: best
+  body: |
+    There is always a smallest gap, even for a hinge. So compare it with a **limit**. It has to be above what noise and the spacing of the points cause, and below what a wrong part gives. Measure both.
+
+    The gap only knows the points that were seen. If a third of the part shows, a different part may fit just as well. Ask also how many points there are.
+  check:
+    prompt: The best gap is 4 mm. For real brackets it was never above 1 mm. What do you report?
+    choices:
+    - No bracket found
+    - The pose with 4 mm
+    - The pose from the last start
+    answer: 0
+    explain: A best answer can still be a bad one.
+challenge:
+  prompt: The part is a square plate. Four starts end with a gap of 0. Which one is right?
+  choices:
+  - All four, the plate looks the same each time
+  - The first
+  - None
+  answer: 0
+  explain: Say in the drawing which turns count as equal, and let the gripper choose the handiest one.

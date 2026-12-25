@@ -1,0 +1,22 @@
+questions:
+- prompt: Why did the arm stutter?
+  choices:
+  - Noise carried the reading across the only limit again and again
+  - Sam moved
+  - The scanner was broken
+  answer: 0
+  explain: 2 cm of noise around a line at 1.20 m.
+- prompt: What does hysteresis need that a single limit doesn't?
+  choices:
+  - The state from before
+  - A second sensor
+  - The time
+  answer: 0
+  explain: Between the limits the past decides.
+- prompt: Why is `go` larger than `stop` and not smaller?
+  choices:
+  - So that the extra room is on the safe side
+  - Because it sorts better
+  - It doesn't matter
+  answer: 0
+  explain: Otherwise the arm would move while somebody is too close.

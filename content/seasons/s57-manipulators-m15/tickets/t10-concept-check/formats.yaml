@@ -1,0 +1,12 @@
+predict:
+- code: |
+    row_x, row_y = (1, 0, 2), (0, 1, 1)
+    s = (-2, -1, 1)
+    print([sum(a * b for a, b in zip(row, s)) for row in (row_x, row_y)])
+  question: J times a set of joint speeds. What does this print?
+  answer: '[0, 0]'
+  choices:
+  - '[0, 0]'
+  - '[4, 2]'
+  - '[-2, -1]'
+  explain: -2 + 0 + 2 and 0 - 1 + 1. The hand doesn't notice these speeds, so they are a self-motion.

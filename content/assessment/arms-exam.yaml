@@ -2,7 +2,7 @@
 # taken again. After a try the page names the modules to look at, and shows the answers once
 # it is passed. `check` is Python that must run without an error: it recomputes the fact behind
 # the right answer (scripts/tests/test_arms_exam.py). It is never sent to the browser.
-pass: 18
+pass: 23
 items:
 - id: m1-a
   stop: m1
@@ -297,3 +297,112 @@ items:
     steps = [1.0]*5 + [-1.0]*5
     cost = lambda s: sum((s-t)**2 for t in steps)
     assert min((k/10 for k in range(-20, 21)), key=cost) == 0
+- id: m13-a
+  stop: m13
+  prompt: Half of the points in a cloud are table, the rest are boxes. You lay planes through three random points each. How many
+    tries does it take until you have three table points with a chance of more than 99 %?
+  choices:
+  - '3'
+  - '7'
+  - '35'
+  answer: 2
+  explain: One try is good with a chance of 0.5³ = 1/8. After 35 tries all of them have failed with a chance of 0.875³⁵, a little under 1 %.
+  check: |-
+    miss = lambda n: (1 - 0.5**3)**n
+    assert miss(35) < 0.01 < miss(34)
+    assert miss(7) > 0.3
+- id: m13-b
+  stop: m13
+  prompt: You fit the turn of a part from pairs of points, and it comes out different when the part is pushed along the table
+    without turning it. What did the program leave out?
+  choices:
+  - Taking the middle off both sets of points
+  - Dividing by the number of pairs
+  - Looking for new partners
+  answer: 0
+  explain: Without that, the long way to the part's place decides the angle.
+  check: |-
+    import math
+    part = [(0, 0), (1, 0), (0, 0.5)]
+    def angle(seen, take_off):
+        mid = lambda ps: [sum(c)/len(ps) for c in zip(*ps)] if take_off else [0, 0]
+        (mx, my), (sx, sy) = mid(part), mid(seen)
+        pairs = [((a-mx, b-my), (c-sx, d-sy)) for (a, b), (c, d) in zip(part, seen)]
+        return math.degrees(math.atan2(sum(p[0]*q[1]-p[1]*q[0] for p, q in pairs), sum(p[0]*q[0]+p[1]*q[1] for p, q in pairs)))
+    turned = lambda x: [(-b+x, a) for a, b in part]
+    assert abs(angle(turned(0), True)-90) < 1e-9 and abs(angle(turned(6), True)-90) < 1e-9
+    assert abs(angle(turned(6), False)-90) > 20
+- id: m14-a
+  stop: m14
+  prompt: A person walks at 1.6 m/s towards an arm that moves at 1 m/s. The arm reacts after 0.1 s and brakes with 2 m/s². How far
+    does the person get before the arm stands still?
+  choices:
+  - 16 cm
+  - 80 cm
+  - 96 cm
+  answer: 2
+  explain: The arm needs 0.1 s to react and 0.5 s to brake. The person walks on for all 0.6 s.
+  check: |-
+    speed, t, way, dt = 1.0, 0.0, 0.0, 1e-4
+    while speed > 0:
+        if t >= 0.1:
+            speed -= 2.0 * dt
+        way += 1.6 * dt
+        t += dt
+    assert abs(way - 0.96) < 0.001
+- id: m14-b
+  stop: m14
+  prompt: One sensor trembles by 1 mm, another by 2 mm. Both measure the same distance, independently of each other. How much say
+    does the worse one get in the calmest blend?
+  choices:
+  - None
+  - A fifth
+  - A third
+  answer: 1
+  explain: Its share is 1² / (1² + 2²). The blend then trembles by 0.89 mm, less than the better sensor alone.
+  check: |-
+    import math
+    spread = lambda w: math.hypot((1 - w) * 1.0, w * 2.0)
+    best = min((k / 1000 for k in range(1001)), key=spread)
+    assert abs(best - 0.2) < 1e-9 and abs(spread(best) - 0.894) < 0.001
+- id: m15-a
+  stop: m15
+  prompt: A row of the hand's Jacobian is (1, 2, 2), the other one is (0, 1, -1). Which joint speeds leave the hand where it is?
+  choices:
+  - (1, 1, 1)
+  - (-4, 1, 1)
+  - (2, -1, 0)
+  answer: 1
+  explain: -4 + 2 + 2 = 0 and 0 + 1 - 1 = 0. The other two fail in the first or in the second row.
+  check: |-
+    J = [(1, 2, 2), (0, 1, -1)]
+    still = lambda s: all(sum(a * b for a, b in zip(row, s)) == 0 for row in J)
+    assert still((-4, 1, 1)) and not still((1, 1, 1)) and not still((2, -1, 0))
+- id: m15-b
+  stop: m15
+  prompt: An arm with a joint to spare draws the same circle a hundred times with the least-motion formula, and the pen is always
+    on the line. Where are the elbows at the end?
+  choices:
+  - Where they were at the start, because the hand is
+  - In general somewhere else, because nothing brings them back
+  - Stretched out
+  answer: 1
+  explain: The formula only looks at the moment. A wish towards a known pose keeps the arm in the same poses.
+  check: |-
+    import math
+    L = (0.5, 0.4, 0.3)
+    def places(q):
+        a = x = y = 0.0; out = [(0.0, 0.0)]
+        for l, t in zip(L, q):
+            a += t; x += l*math.cos(a); y += l*math.sin(a); out.append((x, y))
+        return out
+    start = q = (1.5, -1.8, 1.0)
+    cx, cy = places(q)[3]; cx -= 0.12
+    for k in range(4000):
+        t = 2*math.pi*k/400; p = places(q); h = p[3]
+        v = (-0.12*math.sin(t)*2*math.pi + 20*(cx+0.12*math.cos(t)-h[0]), 0.12*math.cos(t)*2*math.pi + 20*(cy+0.12*math.sin(t)-h[1]))
+        X = [-(h[1]-b[1]) for b in p[:3]]; Y = [h[0]-b[0] for b in p[:3]]
+        a, b, c = sum(i*i for i in X), sum(i*j for i, j in zip(X, Y)), sum(j*j for j in Y)
+        d = a*c-b*b; s, r = (c*v[0]-b*v[1])/d, (a*v[1]-b*v[0])/d
+        q = tuple(g+(s*i+r*j)/400 for g, i, j in zip(q, X, Y))
+    assert math.dist(places(q)[3], places(start)[3]) < 0.005 and abs(q[2]-start[2]) > 0.1

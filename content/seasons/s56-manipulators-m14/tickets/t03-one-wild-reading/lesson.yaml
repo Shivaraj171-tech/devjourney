@@ -1,0 +1,73 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: A filter with a share of 0.1 per reading moves to an arm with 500 instead of 100 readings per second.
+      What changes?
+    choices:
+    - It reacts about five times as fast
+    - Nothing
+    - It reacts five times slower
+    answer: 0
+    explain: Five times as many steps per second.
+    review: s56-t02
+steps:
+- id: wild
+  title: A reading that isn't noise
+  body: |
+    Noise is small and goes both ways. A loose cable, a reflection or a lost message gives something else: one reading that is wildly wrong. It is called an **outlier**, or a spike.
+
+    An average lets everybody have a say, in proportion to size. A reading of 320 among four of 2 gives 66.
+  check:
+    prompt: 'Five readings: 2, 2, 2, 2 and 102. What is the average?'
+    choices:
+    - '22'
+    - '2'
+    - '102'
+    answer: 0
+    explain: 110 / 5. Not one of the readings said anything like it.
+- id: middle
+  title: The one in the middle
+  builds_on:
+  - step: wild
+  body: |
+    Sort the readings and take the one in the middle. That is the **median**. How wild the largest one is doesn't matter, it only counts as "the largest".
+
+    ```python
+    window = [2.0, 2.1, 320.0, 1.9, 2.0]
+    print(round(sum(window) / 5, 1), sorted(window)[2])
+    # 65.6 2.0
+    ```
+
+    With five readings the median survives two wild ones, with three it survives one.
+  check:
+    prompt: How many wild readings out of seven does the median survive?
+    choices:
+    - '3'
+    - '6'
+    - '1'
+    answer: 0
+    explain: The fourth in line is still a good one.
+- id: delay
+  title: What it costs
+  builds_on:
+  - step: middle
+  body: |
+    A real push has to win the majority first. With five readings that takes three, so the push shows two readings late. At 100 readings per second that is 20 ms.
+
+    After that the median jumps in one go. An average would climb in steps, through forces that never existed. Many arms use both, first the median against spikes, then a low-pass against the trembling.
+  check:
+    prompt: Which order is better?
+    choices:
+    - First the median, then the low-pass
+    - First the low-pass, then the median
+    - It makes no difference
+    answer: 0
+    explain: A low-pass smears the spike over many readings, and then the median can't tell it apart any more.
+challenge:
+  prompt: Why not throw away every reading above 200 N?
+  choices:
+  - A real crash could look like that, and a spike of 150 N would still get in
+  - 200 isn't a round number
+  - Throwing away is slow
+  answer: 0
+  explain: Ask whether the neighbours agree, and not only how large it is.

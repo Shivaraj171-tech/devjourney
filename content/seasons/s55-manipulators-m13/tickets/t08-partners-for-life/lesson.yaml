@@ -1,0 +1,77 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: What do you take off both sets of points before you work out the turn?
+    choices:
+    - Their middles
+    - Their first points
+    - The noise
+    answer: 0
+    explain: Then only the turn is left.
+    review: s55-t07
+steps:
+- id: pairs
+  title: Nobody tells you the pairs
+  body: |
+    `fit` needs pairs. If you knew the pose, the pairs would be easy: the nearest ones. If you knew the pairs, the pose would be easy. You know neither.
+
+    So begin with a rough guess of the pose, and take turns.
+  check:
+    prompt: How do you get the first pairs?
+    choices:
+    - Nearest points, for a rough guess of the pose
+    - By their order in the list
+    - At random
+    answer: 0
+    explain: Most of them will be wrong. That's all right for a start.
+- id: turns
+  title: Guess, pair, fit, and again
+  builds_on:
+  - step: pairs
+  body: |
+    1. Lay the drawing out in the current pose.
+    2. Each seen point takes the nearest point of the drawing as its partner.
+    3. Fit to these pairs. The drawing moves a little closer.
+    4. **Look for new partners**, because now others are nearest.
+
+    This is **ICP**, iterative closest point (Besl and McKay, 1992). No round makes the average squared gap larger, so it always comes to rest.
+  figure: settle-rounds
+  check:
+    prompt: What happens if the partners stay the same for all rounds?
+    choices:
+    - After the first round nothing moves any more
+    - It only gets slower
+    - It gets more exact
+    answer: 0
+    explain: The best fit for these pairs was found in round one.
+- id: rest
+  title: At rest isn't the same as right
+  builds_on:
+  - step: turns
+  body: |
+    ICP walks downhill to the nearest resting place. From a poor guess that can be a wrong one, with the drawing turned the wrong way round. More rounds don't help then.
+
+    ```python
+    def walk(x, valleys):
+        return min(valleys, key=lambda v: abs(v - x))
+    print(walk(10, [0, 180]), walk(120, [0, 180]))
+    # 0 180
+    ```
+
+    So look at the gap that is left over. Even a good fit keeps a small one, about half the spacing of the drawing's points.
+  check:
+    prompt: ICP has come to rest. What do you check?
+    choices:
+    - The gap that is left over
+    - The number of rounds
+    - Whether the angle is positive
+    answer: 0
+    explain: A large gap at rest means a wrong valley, or a wrong part.
+challenge:
+  prompt: Why does each seen point look for a partner, and not each point of the drawing?
+  choices:
+  - Parts of the drawing may be hidden and have no partner
+  - It is quicker
+  - The drawing has no order
+  answer: 0
+  explain: The camera only sees one side. Hidden points would pull the drawing to places where nothing can be seen.

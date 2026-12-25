@@ -1,0 +1,10 @@
+id: s55-t08
+title: "Partners for life"
+type: bug
+level: mid
+track: robotics
+concepts: [rigid-fit, closest-point-fit]
+new_concept: closest-point-fit
+estimated_minutes: 20
+tests_visible: true
+files_editable: [cloud/settle.py]

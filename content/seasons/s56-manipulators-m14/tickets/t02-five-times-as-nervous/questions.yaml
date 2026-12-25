@@ -1,0 +1,22 @@
+questions:
+- prompt: Why was Arm 2 five times as quick?
+  choices:
+  - It took five times as many steps of the same size per second
+  - Its sensor was better
+  - τ was smaller
+  answer: 0
+  explain: The share was fixed per reading.
+- prompt: What does the filter have to remember?
+  choices:
+  - One number
+  - The last nine readings
+  - All readings
+  answer: 0
+  explain: That is its charm on small computers.
+- prompt: What is reached one τ after a sudden change?
+  choices:
+  - About 63 % of it
+  - All of it
+  - Half of it
+  answer: 0
+  explain: After three τ it is about 95 %.

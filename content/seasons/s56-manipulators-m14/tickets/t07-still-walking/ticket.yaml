@@ -1,0 +1,10 @@
+id: s56-t07
+title: "The person doesn't stop when the arm does"
+type: bug
+level: mid
+track: robotics
+concepts: [touch-detection, separation-gap]
+new_concept: separation-gap
+estimated_minutes: 20
+tests_visible: true
+files_editable: [near/gap.py]

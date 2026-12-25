@@ -1,0 +1,10 @@
+id: s57-t03
+title: "A wish that pushed the hand"
+type: bug
+level: mid
+track: robotics
+concepts: [self-motion, null-space-wish]
+new_concept: null-space-wish
+estimated_minutes: 20
+tests_visible: true
+files_editable: [spare/wish.py]

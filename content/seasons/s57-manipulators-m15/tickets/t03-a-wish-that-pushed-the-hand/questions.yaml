@@ -1,0 +1,22 @@
+questions:
+- prompt: What is (I - J⁺J) good for?
+  choices:
+  - It leaves of a wish only what the hand doesn't notice
+  - It makes the wish larger
+  - It inverts J
+  answer: 0
+  explain: The projection onto the null space.
+- prompt: Job and wish want opposite things of the hand. Who wins?
+  choices:
+  - The job
+  - The wish
+  - They meet halfway
+  answer: 0
+  explain: The wish's effect on the hand is taken off completely.
+- prompt: How large can the part of a wish be that is granted?
+  choices:
+  - At most as large as the wish
+  - Any size
+  - Always half
+  answer: 0
+  explain: A projection never makes a vector longer.

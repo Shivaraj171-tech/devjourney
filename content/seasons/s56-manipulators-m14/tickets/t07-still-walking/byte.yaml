@@ -1,0 +1,16 @@
+suggestion:
+  file: near/gap.py
+  find: |2
+        person = person_speed * react
+  replace: |2
+        person = person_speed * (react + arm_speed / brakes)
+  correct: true
+  says: The person only walks during the reaction. Braking takes arm_speed / brakes more. Added. Done.
+  explain: Right. The person goes on walking until the arm stands still, and that takes the reaction time plus the
+    time to brake.
+  why:
+    choices:
+    - 'Accept: more distance is always safer, so any larger number is fine here'
+    - 'Accept: the person keeps walking until the arm stands still, so the braking time counts too'
+    - 'Reject: the braking distance is already in the arm''s part of the sum'
+    answer: 1

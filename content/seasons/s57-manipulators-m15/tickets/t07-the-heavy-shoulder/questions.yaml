@@ -1,0 +1,22 @@
+questions:
+- prompt: Why did the hand still move correctly?
+  choices:
+  - Any positive weights give the right hand speed
+  - The weights were ignored
+  - By luck
+  answer: 0
+  explain: The weights only choose among the solutions.
+- prompt: All costs are 7. What changes?
+  choices:
+  - Nothing, compared with all costs 1
+  - Everything turns 7 times slower
+  - The hand gets faster
+  answer: 0
+  explain: Only the ratios count.
+- prompt: What does a cost of 1,000,000 do to a joint?
+  choices:
+  - It hardly moves, as long as the others can do the job
+  - It makes it race
+  - It breaks the formula
+  answer: 0
+  explain: Then you are back at holding one joint still, with all its trouble.

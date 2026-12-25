@@ -68,6 +68,42 @@ sources:
     url: https://arxiv.org/abs/2304.13705
     what: The research paper behind planning many steps at once, with two cheap arms that open a cup and slot in a battery.
     terms: "Free to read. Link only."
+  open3d:
+    title: "Open3D tutorial: Point cloud"
+    by: The Open3D authors
+    url: https://www.open3d.org/docs/latest/tutorial/geometry/pointcloud.html
+    what: The same steps as in this module on real clouds, with code to run. Needs Python on your own computer.
+    terms: "Free to read. Link only."
+  pcl:
+    title: Point Cloud Library tutorials
+    by: The PCL authors
+    url: https://pcl.readthedocs.io/projects/tutorials/en/latest/
+    what: A long list of worked examples in C++, from thinning a cloud to laying one over another.
+    terms: "Free to read. Link only."
+  realsense:
+    title: "Intel RealSense Stereoscopic Depth Cameras"
+    by: Leonid Keselman and others
+    url: https://arxiv.org/abs/1705.05548
+    what: How a stereo depth camera works, why some pixels stay empty, and how its error grows with distance.
+    terms: "Free to read. Link only."
+  ssm:
+    title: "Implementing Speed and Separation Monitoring in Collaborative Robot Workcells"
+    by: Jeremy Marvel and Rick Norcross (NIST)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5117641
+    what: Where the sum for the safe distance comes from, what it leaves out, and what happened when it was tried.
+    terms: "Free to read. Link only."
+  skins:
+    title: "Effect of Active and Passive Protective Soft Skins on Collision Forces in Human-robot Collaboration"
+    by: Petr Svarny and others
+    url: https://arxiv.org/abs/2203.09872
+    what: Computed speeds next to forces measured on real arms, with and without a soft cover.
+    terms: "Free to read. Link only."
+  redundancy:
+    title: "Robotics 2: Robots with kinematic redundancy, part 1"
+    by: Alessandro De Luca, Sapienza University of Rome
+    url: https://www.diag.uniroma1.it/~deluca/rob2_en/02_KinematicRedundancy_1.pdf
+    what: Lecture slides with the formulas of this module for any number of joints, and films of real seven-joint arms described in stills.
+    terms: "Free to read. Terms not checked, so link only."
 
 modules:
   m1:
@@ -107,3 +143,12 @@ modules:
     - {source: hfcourse, part: "the units on robot learning"}
     - {source: dagger, part: "the introduction"}
     - {source: act, part: "the introduction and the part on action chunking"}
+  m13:
+    - {source: open3d, part: "voxel downsampling, clustering and plane segmentation"}
+    - {source: pcl, part: "the parts on filtering, segmentation and registration"}
+    - {source: realsense, part: "the introduction and the part on stereo depth"}
+  m14:
+    - {source: ssm, part: "the part on the separation distance"}
+    - {source: skins, part: "the formulas and the measurements"}
+  m15:
+    - {source: redundancy, part: "the parts on the pseudo-inverse, weights and the null space"}

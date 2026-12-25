@@ -1,0 +1,22 @@
+questions:
+- prompt: Why was the cup level while the hand rested?
+  choices:
+  - Then the first task turns nothing
+  - The cup was empty
+  - The gain was zero
+  answer: 0
+  explain: With v = 0, what is already there is 0 as well.
+- prompt: What must never change when you add a second task?
+  choices:
+  - The hand's speed
+  - The joint speeds
+  - The elbow
+  answer: 0
+  explain: That is what the order means.
+- prompt: What does a gain of 0 say?
+  choices:
+  - The spare motion doesn't touch the second number
+  - The second task is done
+  - The arm is stretched out
+  answer: 0
+  explain: Then it can't be done together with the first.

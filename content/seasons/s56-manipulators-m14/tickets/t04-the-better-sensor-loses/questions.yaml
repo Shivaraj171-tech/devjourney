@@ -1,0 +1,22 @@
+questions:
+- prompt: Why was the middle worse than the laser?
+  choices:
+  - Half of the ultrasound's 10 mm went into it
+  - The laser was broken
+  - Two sensors disturb each other
+  answer: 0
+  explain: Half of 10 is 5, whatever the laser does.
+- prompt: The second sensor gets worse and worse. What happens to a good blend?
+  choices:
+  - It comes closer to the first sensor alone
+  - It gets worse without limit
+  - It stops working
+  answer: 0
+  explain: The share of the second one goes to 0.
+- prompt: What does the blend need besides both readings?
+  choices:
+  - How much each one trembles
+  - The time of day
+  - The true value
+  answer: 0
+  explain: Measure it with a box at rest.

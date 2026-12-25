@@ -1,17 +1,19 @@
 problem: |-
-  A body's orientation is given by ZYZ Euler angles:
+  Grabby's wrist turns about z, then about the new y, then about the newest z, by the angles φ, θ and ψ:
 
   ```text
   R = Rz(φ) Ry(θ) Rz(ψ)
   ```
 
-  **(a)** Derive the relation ω = B(φ, θ) [φ̇, θ̇, ψ̇]ᵀ between the Euler-angle rates and the angular velocity ω, written in the reference frame.
+  The three motors report how fast φ, θ and ψ change. The safety check needs the real spin of the gripper, ω, along the axes of the base.
 
-  **(b)** At an instant φ = 30°, θ = 45°, ψ = 60°, with φ̇ = 0.1, θ̇ = 0.2, ψ̇ = 0.3 rad/s, find ω and its magnitude.
+  **(a)** Build the matrix B(φ, θ) that turns the motor rates into the spin: ω = B(φ, θ) [φ̇, θ̇, ψ̇]ᵀ.
 
-  **(c)** Explain why the Euler-angle rates are not the components of ω, and say where B can't be inverted.
+  **(b)** The motors read φ = 30°, θ = 45°, ψ = 60° and turn at 0.1, 0.2 and 0.3 rad/s, in that order. Work out ω and the total spin speed ‖ω‖.
 
-  *Careful: some papers write the same sequence as Rz,ψ Ry,θ Rz,φ, with ψ first. The method is identical; just keep each rate with the matrix it belongs to.*
+  **(c)** A teammate feeds the three motor rates straight into the safety check, as if they were ω. What is wrong with that, and at which poses does B have no inverse?
+
+  *Careful: some books give the first turn the name ψ and the last one φ. The method is identical; just keep each rate with the matrix it belongs to.*
 figures:
 - kind: frames3d
   name: zyz_build
