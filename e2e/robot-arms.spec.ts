@@ -36,12 +36,13 @@ const GOALS: { stop: string; toy: string; set: [string, string][]; says: RegExp 
   { stop: "m12", toy: "ask", set: [["every", "8"]], says: /2\.4 cm off/ },
   { stop: "m13", toy: "sort", set: [["cut", "3"], ["gap", "5"]], says: /3 heaps/ },
   { stop: "m14", toy: "near", set: [["speed", "13"]], says: /24 cm are left/ },
+  { stop: "m15", toy: "spare", set: [["turn", "72"]], says: /The cup has moved by 0 cm/ },
 ];
 
-test("a newcomer sees one start button, eighteen stops, and every toy can be solved", async ({ page }) => {
+test("a newcomer sees one start button, nineteen stops, and every toy can be solved", async ({ page }) => {
   const errors = trackPageErrors(page);
   await page.goto("/robot-arms/");
-  await expect(page.getByTestId("road").locator(":scope > li")).toHaveCount(18);
+  await expect(page.getByTestId("road").locator(":scope > li")).toHaveCount(19);
   await expect(page.getByTestId("road-next")).toContainText("Start:");
   await expect(page.getByTestId("stop-level1")).toHaveAttribute("data-state", "current");
   for (const g of GOALS) {
@@ -66,7 +67,7 @@ test("Carry on follows progress, skips what you skipped, and opens the toy of th
   await expect(page).toHaveURL(/\/ticket\/s42-t01\/?$/);
   // The home card knows too, and a link to one stop opens that stop's toy.
   await page.goto("/");
-  await expect(page.getByTestId("start-arms")).toContainText("Stop 5 of 18");
+  await expect(page.getByTestId("start-arms")).toContainText("Stop 5 of 19");
   await page.goto("/robot-arms/#m6");
   await expect(page.getByTestId("toy-weight")).toBeVisible();
 });

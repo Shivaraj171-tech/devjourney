@@ -1,0 +1,14 @@
+suggestion:
+  file: spare/middle.py
+  find: '    return [-pull * angle for angle in q]'
+  replace: '    return [pull * (high - angle) for angle, (low, high) in zip(q, stops)]'
+  correct: false
+  says: Zero ignores the stops. Pull towards the upper end instead, away from 20. Done.
+  explain: It gets joint 3 away from 20 degrees and drives all joints towards their upper stops. The place furthest
+    from both stops is the middle.
+  why:
+    choices:
+    - 'Accept: joint 3 now moves away from the stop at 20 degrees, which is the one that made the noise'
+    - 'Reject: it only trades the lower stop for the upper one, the middle is far from both'
+    - 'Reject: the wish must not depend on the stops, only on the angle'
+    answer: 1

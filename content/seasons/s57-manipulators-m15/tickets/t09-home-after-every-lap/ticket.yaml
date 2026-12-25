@@ -1,0 +1,10 @@
+id: s57-t09
+title: "The same circle, another pose"
+type: feature
+level: mid
+track: robotics
+concepts: [task-order, same-pose-again]
+new_concept: same-pose-again
+estimated_minutes: 20
+tests_visible: true
+files_editable: [spare/lap.py]

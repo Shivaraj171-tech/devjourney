@@ -1,0 +1,16 @@
+id: w080
+title: Dear joints turn less
+concept: joint-weights
+after: s57-t07
+code: |
+  levers, costs = (1.0, 1.0), (3.0, 1.0)
+  cheap = [lever / cost for lever, cost in zip(levers, costs)]
+  total = sum(a * b for a, b in zip(levers, cheap))
+  print([round(c / total, 2) for c in cheap])
+question: Two joints share a hand speed of 1. The first one costs three times as much. What does this print?
+choices:
+- '[0.75, 0.25]'
+- '[0.5, 0.5]'
+- '[0.25, 0.75]'
+answer: 2
+explain: The speeds go with one over the cost, so 1/3 to 1. Together they make the wanted speed of 1.

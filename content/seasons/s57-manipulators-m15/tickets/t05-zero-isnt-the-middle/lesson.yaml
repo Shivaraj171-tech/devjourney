@@ -1,0 +1,79 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: What keeps the hand on its path after a hundred laps?
+    choices:
+    - A pull towards the planned place
+    - Smaller motors
+    - The wish
+    answer: 0
+    explain: Speeds alone forget the place.
+    review: s57-t04
+steps:
+- id: room
+  title: Room on both sides
+  body: |
+    Every joint has a **stop** at each end. An arm that works close to one can't get out of the way any more. With a joint to spare you can keep some room, while the hand goes on working.
+
+    The wish: turn each joint towards the **middle of its range**.
+
+    ```text
+    middle = (low + high) / 2        wish = pull · (middle - angle)
+    ```
+  check:
+    prompt: A joint goes from 20 to 150 degrees. Where is its middle?
+    choices:
+    - 85 degrees
+    - 0 degrees
+    - 65 degrees
+    answer: 0
+    explain: 170 / 2. 65 is half the range.
+- id: zero
+  title: Zero is only a mark
+  builds_on:
+  - step: room
+  body: |
+    Zero is where somebody put the mark when the arm was built. It may lie in the middle of the range, near a stop, or outside.
+
+    ```python
+    for low, high in ((-170, 170), (20, 150), (-355, 5)):
+        print((low + high) / 2, low <= 0 <= high)
+    # 0.0 True
+    # 85.0 False
+    # -175.0 True
+    ```
+
+    A test with symmetric ranges can't tell "towards zero" from "towards the middle".
+  check:
+    prompt: Which joint finds the mistake?
+    choices:
+    - One from 20 to 150 degrees
+    - One from -170 to 170 degrees
+    - One from -90 to 90 degrees
+    answer: 0
+    explain: Only there do zero and the middle differ.
+- id: strength
+  title: A wish isn't a wall
+  builds_on:
+  - step: zero
+  body: |
+    The wish keeps joints away from their stops as long as the job leaves room for it. If the job itself leads into a stop, the wish loses, because the job goes first.
+
+    So the hard limits still need their own check, which stops the arm.
+  check:
+    prompt: The hand's path can only be done with joint 3 at 15 degrees, beyond its stop. What does the wish do?
+    choices:
+    - It can't prevent it, the job goes first
+    - It changes the path
+    - It moves the stop
+    answer: 0
+    explain: A program has to notice that and refuse the path.
+challenge:
+  prompt: One joint has a range of 340 degrees, another of 40. Both are 10 degrees off their middle. Which one needs
+    more care?
+  choices:
+  - The one with 40, half of its room to that side is gone
+  - The one with 340
+  - Both the same
+  answer: 0
+  explain: Dividing by the range squared weighs that in. Many textbooks write the wish that way.

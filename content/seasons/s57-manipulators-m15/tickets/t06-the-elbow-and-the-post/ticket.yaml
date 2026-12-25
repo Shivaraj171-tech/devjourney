@@ -1,0 +1,10 @@
+id: s57-t06
+title: "The elbow doesn't get out of the way"
+type: bug
+level: mid
+track: robotics
+concepts: [middle-of-range, elbow-wish]
+new_concept: elbow-wish
+estimated_minutes: 20
+tests_visible: true
+files_editable: [spare/clear.py]

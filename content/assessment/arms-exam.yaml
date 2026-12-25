@@ -2,7 +2,7 @@
 # taken again. After a try the page names the modules to look at, and shows the answers once
 # it is passed. `check` is Python that must run without an error: it recomputes the fact behind
 # the right answer (scripts/tests/test_arms_exam.py). It is never sent to the browser.
-pass: 21
+pass: 23
 items:
 - id: m1-a
   stop: m1
@@ -365,3 +365,44 @@ items:
     spread = lambda w: math.hypot((1 - w) * 1.0, w * 2.0)
     best = min((k / 1000 for k in range(1001)), key=spread)
     assert abs(best - 0.2) < 1e-9 and abs(spread(best) - 0.894) < 0.001
+- id: m15-a
+  stop: m15
+  prompt: A row of the hand's Jacobian is (1, 2, 2), the other one is (0, 1, -1). Which joint speeds leave the hand where it is?
+  choices:
+  - (1, 1, 1)
+  - (-4, 1, 1)
+  - (2, -1, 0)
+  answer: 1
+  explain: -4 + 2 + 2 = 0 and 0 + 1 - 1 = 0. The other two fail in the first or in the second row.
+  check: |-
+    J = [(1, 2, 2), (0, 1, -1)]
+    still = lambda s: all(sum(a * b for a, b in zip(row, s)) == 0 for row in J)
+    assert still((-4, 1, 1)) and not still((1, 1, 1)) and not still((2, -1, 0))
+- id: m15-b
+  stop: m15
+  prompt: An arm with a joint to spare draws the same circle a hundred times with the least-motion formula, and the pen is always
+    on the line. Where are the elbows at the end?
+  choices:
+  - Where they were at the start, because the hand is
+  - In general somewhere else, because nothing brings them back
+  - Stretched out
+  answer: 1
+  explain: The formula only looks at the moment. A wish towards a known pose keeps the arm in the same poses.
+  check: |-
+    import math
+    L = (0.5, 0.4, 0.3)
+    def places(q):
+        a = x = y = 0.0; out = [(0.0, 0.0)]
+        for l, t in zip(L, q):
+            a += t; x += l*math.cos(a); y += l*math.sin(a); out.append((x, y))
+        return out
+    start = q = (1.5, -1.8, 1.0)
+    cx, cy = places(q)[3]; cx -= 0.12
+    for k in range(4000):
+        t = 2*math.pi*k/400; p = places(q); h = p[3]
+        v = (-0.12*math.sin(t)*2*math.pi + 20*(cx+0.12*math.cos(t)-h[0]), 0.12*math.cos(t)*2*math.pi + 20*(cy+0.12*math.sin(t)-h[1]))
+        X = [-(h[1]-b[1]) for b in p[:3]]; Y = [h[0]-b[0] for b in p[:3]]
+        a, b, c = sum(i*i for i in X), sum(i*j for i, j in zip(X, Y)), sum(j*j for j in Y)
+        d = a*c-b*b; s, r = (c*v[0]-b*v[1])/d, (a*v[1]-b*v[0])/d
+        q = tuple(g+(s*i+r*j)/400 for g, i, j in zip(q, X, Y))
+    assert math.dist(places(q)[3], places(start)[3]) < 0.005 and abs(q[2]-start[2]) > 0.1

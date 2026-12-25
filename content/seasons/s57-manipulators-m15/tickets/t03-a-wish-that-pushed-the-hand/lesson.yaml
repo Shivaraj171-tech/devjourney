@@ -1,0 +1,79 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: Joint speeds s belong to the self-motion. What is J times s?
+    choices:
+    - '0'
+    - '1'
+    - v
+    answer: 0
+    explain: The hand doesn't notice them.
+    review: s57-t02
+steps:
+- id: first
+  title: Do the job, then the wish
+  body: |
+    The hand's speed is the **job**. Everything else is a **wish**: stay away from a joint's stop, keep the elbow clear, come back to a comfortable pose. A wish is written as three joint speeds.
+
+    Added just like that, a wish moves the hand. So take out of it whatever the hand would notice.
+  check:
+    prompt: Which part of a wish may you add?
+    choices:
+    - The part the hand doesn't notice
+    - All of it
+    - The first joint's part
+    answer: 0
+    explain: That part is a self-motion.
+- id: harm
+  title: Take off the harm
+  builds_on:
+  - step: first
+  body: |
+    What would the wish do to the hand? J times wish. Which joint speeds would do the same with the least motion? `least(J, J · wish)`. Take those off:
+
+    ```text
+    speeds = least(J, v) + wish - least(J, J · wish)
+    ```
+
+    In books it reads q̇ = J⁺v + (I - J⁺J)·z. It is the same thing.
+
+    ```python
+    J_wish, back = 0.3, 0.3   # the hand's speed from the wish, and from what we take off
+    v = 0.1
+    print(round(v + J_wish - back, 2))
+    # 0.1
+    ```
+  figure: job-and-wish
+  check:
+    prompt: The wish is a pure self-motion. What is taken off?
+    choices:
+    - Nothing
+    - Half of it
+    - All of it
+    answer: 0
+    explain: J times wish is 0, so there is no harm.
+- id: none
+  title: What becomes of a wish
+  builds_on:
+  - step: harm
+  body: |
+    With one joint to spare only a single direction is left over. A wish at right angles to it is lost completely. That isn't a fault. The arm can't do both, and the job comes first.
+
+    So look at whether a wish does anything before you wonder about its size.
+  check:
+    prompt: You double the wish, and the elbow still doesn't move. What is likely?
+    choices:
+    - The wish has no part the hand wouldn't notice
+    - It has to be ten times as large
+    - The motor is broken
+    answer: 0
+    explain: Twice nothing is nothing.
+challenge:
+  prompt: Can a large wish break anything, even though the hand stays on its line?
+  choices:
+  - Yes, the joints may turn faster than they can
+  - No, the hand is fine
+  - Only without a job
+  answer: 0
+  explain: Check the speed limits for job and wish together. If they are too much, make the wish smaller, not the
+    job.

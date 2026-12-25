@@ -1,0 +1,22 @@
+questions:
+- prompt: What does redundant mean here?
+  choices:
+  - More joints than the job needs
+  - A broken joint
+  - Two arms
+  answer: 0
+  explain: The spare one can be used for something else.
+- prompt: Which joint speeds does the pseudo-inverse choose?
+  choices:
+  - Those with the smallest sum of squares
+  - Those with one joint at rest
+  - The fastest ones
+  answer: 0
+  explain: Among all that move the hand as asked.
+- prompt: The first elbow is straight. What happens now?
+  choices:
+  - Joint 3 takes over a part
+  - The speeds become infinite
+  - The hand stops
+  answer: 0
+  explain: It pushes in a direction the other two can't.

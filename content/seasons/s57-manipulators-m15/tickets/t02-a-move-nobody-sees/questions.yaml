@@ -1,0 +1,22 @@
+questions:
+- prompt: What is in the null space of J?
+  choices:
+  - Joint speeds that don't move the hand
+  - Poses the hand can't reach
+  - Joints that are broken
+  answer: 0
+  explain: J turns them into zero.
+- prompt: Why did working it out twice not help?
+  choices:
+  - The same mistake was made twice
+  - The numbers were too large
+  - Paper isn't exact
+  answer: 0
+  explain: Check a result by another road than the one you came by.
+- prompt: How many quiet directions has an arm with 7 joints for a full pose, away from special poses?
+  choices:
+  - '1'
+  - '7'
+  - '6'
+  answer: 0
+  explain: 7 - 6.

@@ -1,0 +1,25 @@
+id: s57
+title: "Manipulators · Module 15: A joint to spare"
+icon: "🦾"
+# A side floor after Module 14 (see README). Like Modules 9 to 14 it has a small codebase of its
+# own, the spare/ package, and short lessons (no `lesson: long`). Three joints in a plane stand in
+# for seven in space: the formulas are the same, and every number can be checked by hand.
+chain: false
+requires: s56-t10
+short_title: "Manipulators · M15"
+intro: >
+  **Module 15: A joint to spare.** Keep your fingertip on the table and move your elbow. An arm with one
+  joint more than the job needs can do that too. You find the moves the hand doesn't notice, and use them:
+  away from the stops, around a post, with a cup of paint that stays level. Then you make sure that the arm
+  still stands the same way after a whole night of laps.
+tickets:
+  - t01-two-of-three
+  - t02-a-move-nobody-sees
+  - t03-a-wish-that-pushed-the-hand
+  - t04-a-little-off-every-lap
+  - t05-zero-isnt-the-middle
+  - t06-the-elbow-and-the-post
+  - t07-the-heavy-shoulder
+  - t08-second-in-line
+  - t09-home-after-every-lap
+  - t10-concept-check

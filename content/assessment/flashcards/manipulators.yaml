@@ -1,6 +1,6 @@
 id: manipulators
 title: 'Robot manipulators: exam flashcards'
-intro: The facts and formulas behind every exam walkthrough, and behind Modules 8 to 14. Say the answer out loud, then flip. Cards you know come back later; cards you miss come back tomorrow.
+intro: The facts and formulas behind every exam walkthrough, and behind Modules 8 to 15. Say the answer out loud, then flip. Cards you know come back later; cards you miss come back tomorrow.
 cards:
 - id: frames-columns
   ticket: s49-t01
@@ -688,6 +688,41 @@ cards:
   front: How fast may an arm be so that a touch stays below the force F? The body part has stiffness k.
   back: 'v = F / √(k m). If it can give way, m = 1/(1/arm + 1/body). If it is clamped, m is the arm. For learning only, a real cell needs a risk assessment and measurements.'
   checked: true
+- id: spare-count
+  ticket: s57-t01
+  front: When is an arm redundant for a job, and how many joints are to spare?
+  back: When it has more joints than the job has numbers. Seven joints and a full pose leave 7 - 6 = 1. Six joints and a tool that may spin about its own axis leave 6 - 5 = 1.
+- id: spare-cross
+  ticket: s57-t02
+  front: J has 2 rows and 3 columns. Which joint speeds don't move the hand?
+  back: Multiples of the cross product of the two rows. Check it by multiplying it with both rows, each must give 0.
+  checked: true
+- id: spare-wish
+  ticket: s57-t03
+  front: How do you add a wish without disturbing the hand?
+  back: 'speeds = J⁺v + z - J⁺(J z), the same as J⁺v + (I - J⁺J) z.'
+  checked: true
+- id: spare-drift
+  ticket: s57-t04
+  front: Only the planned speed is given to the hand. Why does it leave the path, and what helps?
+  back: The small errors of each step add up. Ask for planned speed + pull · (planned place - hand).
+- id: spare-elbow
+  ticket: s57-t06
+  front: An elbow has to get away from a post. Which Jacobian turns the arrow into joint speeds?
+  back: The elbow's own. A wish made from the hand's Jacobian is taken off completely by the projection.
+- id: spare-cost
+  ticket: s57-t07
+  front: Joints have costs C (a diagonal matrix). Which joint speeds move the hand at the lowest cost?
+  back: 'C⁻¹ Jᵀ (J C⁻¹ Jᵀ)⁻¹ v. Dear joints turn less.'
+  checked: true
+- id: spare-order
+  ticket: s57-t08
+  front: Two tasks in order, with one joint to spare. How much self-motion does the second task get?
+  back: '(wanted - what the first task already does) / what the self-motion does per unit. If that last number is close to 0, leave the second task alone.'
+- id: spare-laps
+  ticket: s57-t09
+  front: Does an arm with a spare joint come back to the same pose after a closed loop of the hand?
+  back: Not in general with the least-motion formula. A wish towards a home pose makes the poses repeat.
 verify: |
   import math, random
 
@@ -1104,3 +1139,27 @@ verify: |
       m = 1 / (1 / arm + 1 / other) if other else arm
       assert abs(most / math.sqrt(k * m) - v) < 0.005
   checked.append("near-touch")
+
+  # Module 15: a joint to spare
+  J = [[random.uniform(-1, 1) for _ in range(3)] for _ in range(2)]
+  (a, b, c), (d, e, f) = J
+  s = (b * f - c * e, c * d - a * f, a * e - b * d)
+  assert all(abs(sum(x * y for x, y in zip(row, s))) < 1e-12 for row in J)
+  checked.append("spare-cross")
+  def cheapest(v, cost=(1, 1, 1)):
+      W = [[x / k for x, k in zip(row, cost)] for row in J]
+      A = [[sum(x * y for x, y in zip(p, q)) for q in W] for p in J]
+      D = A[0][0] * A[1][1] - A[0][1] * A[1][0]
+      m, n = (A[1][1] * v[0] - A[0][1] * v[1]) / D, (A[0][0] * v[1] - A[1][0] * v[0]) / D
+      return [m * x + n * y for x, y in zip(*W)]
+  push = lambda q: [sum(x * y for x, y in zip(row, q)) for row in J]
+  z = [0.3, -0.8, 0.5]
+  got = [x + y - h for x, y, h in zip(cheapest((0.2, 0.1)), z, cheapest(push(z)))]
+  assert close(push(got), [0.2, 0.1])
+  checked.append("spare-wish")
+  cost = (5, 1, 2)
+  best = cheapest((0.2, 0.1), cost)
+  price = lambda q: sum(k * x * x for k, x in zip(cost, q))
+  assert close(push(best), [0.2, 0.1])
+  assert all(price(best) < price([x + t * y for x, y in zip(best, s)]) for t in (-0.1, -0.01, 0.01, 0.1))
+  checked.append("spare-cost")

@@ -1,0 +1,22 @@
+questions:
+- prompt: Why did it work for joints 1 and 2?
+  choices:
+  - Their middle happens to be zero
+  - They are stronger
+  - They have no stops
+  answer: 0
+  explain: Ranges from -170 to 170.
+- prompt: What does the wish do to the hand?
+  choices:
+  - Nothing, `with_wish` takes the harm off
+  - It slows it down
+  - It moves it to the middle
+  answer: 0
+  explain: That is what the job and the wish were separated for.
+- prompt: What does `used` say for a joint at its stop?
+  choices:
+  - '1'
+  - '0'
+  - '0.5'
+  answer: 0
+  explain: All of the room to that side is gone.

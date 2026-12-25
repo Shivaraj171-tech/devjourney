@@ -17,6 +17,7 @@ import { lateOffset, pixel, seemsAt, servoRun } from "../figures/m10.ts";
 import { child, driven } from "../figures/m11.ts";
 import { fit as rigidFit, hangs, heapCount, inCells, place as laid, settled, turnedOff, vote } from "../figures/m13.ts";
 import { bestShare, blendSpread, calmOrQuick, doubts, gapParts, touchSpeed } from "../figures/m14.ts";
+import { clearWish, drift, elbowGap, laps, least, lineWithWish, places, rows, samePlace, shares, times } from "../figures/m15.ts";
 import { drive, gap, lineError, nearest as mostSimilar, passPost, practised, rosa, strays, wilson } from "../figures/m12.ts";
 import { coneEdges, ENOUGH, epsilon, gripForce, hull, liftHeight, wedge, widestGap } from "../figures/m8.ts";
 
@@ -231,4 +232,18 @@ test("m14: calm and late, the best share, the doubt, the gap and the touch give 
   near(gapParts(1.5, 0.1).walks, 0.96);
   for (let v = 0.1; v <= 2.01; v += 0.1) for (let r = 0.05; r <= 0.501; r += 0.05) assert.ok(gapParts(v, r).walks > gapParts(v, r).rolls);
   same([touchSpeed(280, 75000, 15, 0.6), touchSpeed(140, 75000, 15)], [1.35, 0.13], 0.005);
+});
+
+test("m15: the hand stays, the wish does no harm, the elbow gives way and the pose comes home", () => {
+  const hand = places([1.5, -1.8, 1.0])[3];
+  for (let t = -40; t <= 120; t += 5) same(places(samePlace(t)!)[3], hand);
+  const J = rows([0.6, 0.9, 0.8]);
+  same(times(J, least(J, [0.1, -0.05], [10, 1, 0.2])), [0.1, -0.05]);
+  assert.ok(Math.abs(lineWithWish(0.4, false).way.at(-1)![1] - hand[1]) > 0.2);
+  assert.ok(Math.abs(lineWithWish(0.4, true).way.at(-1)![1] - hand[1]) < 0.001);
+  near(elbowGap(laps(1, () => [0, 0, 0])), 0.045, 0.003);
+  assert.ok(elbowGap(laps(1, (q) => clearWish(q, 20))) > 0.1);
+  same(shares(1), [0.153, 0.049, -0.247], 0.001);
+  assert.ok(Math.abs(shares(10)[0]) < 0.03);
+  assert.ok(Math.abs(drift(20, false)) > 15 && Math.abs(drift(20, true)) < 1.5);
 });

@@ -1,0 +1,82 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: A wish made from the hand's own Jacobian goes through `with_wish`. What is left?
+    choices:
+    - Nothing
+    - All of it
+    - Half
+    answer: 0
+    explain: The hand would notice all of it.
+    review: s57-t06
+steps:
+- id: cost
+  title: Not all joints cost the same
+  body: |
+    "Least motion" counts a turn of the shoulder like a turn of the wrist. For the motors that isn't true: the shoulder moves the whole arm.
+
+    So give each joint a **cost** c and make the sum of c · speed² as small as possible, while the hand still gets its speed.
+  figure: dear-joint
+  check:
+    prompt: You raise the cost of a joint. What should happen?
+    choices:
+    - It turns less, and others do more
+    - It turns more
+    - The hand gets slower
+    answer: 0
+    explain: The hand's speed is the job and stays.
+- id: formula
+  title: Divide by the cost
+  builds_on:
+  - step: cost
+  body: |
+    The solution has the cost in it upside down:
+
+    ```text
+    speeds = C⁻¹ · Jᵀ · (J · C⁻¹ · Jᵀ)⁻¹ · v
+    ```
+
+    Multiply instead of dividing, and expensive joints get most of the work. Dear means little.
+
+    ```python
+    levers, v = (0.5, 0.5), 1.0
+    for costs in ((1, 1), (4, 1)):
+        w = [a / c for a, c in zip(levers, costs)]
+        print([round(x * v / sum(a * b for a, b in zip(levers, w)), 2) for x in w])
+    # [1.0, 1.0]
+    # [0.4, 1.6]
+    ```
+
+    With a cost of 4 the first joint does a quarter of what the second does.
+  check:
+    prompt: Two joints have equal levers and costs of 1 and 9. How do they share the motion?
+    choices:
+    - The dear one does a ninth of the other one's
+    - The dear one does nine times as much
+    - Equally
+    answer: 0
+    explain: Speed goes with one over the cost.
+- id: test
+  title: Hit the target, miss the point
+  builds_on:
+  - step: formula
+  body: |
+    With the costs the wrong way round, the hand still moves exactly as asked. A test that only looks at the hand passes.
+
+    So test the point of the whole thing as well: does the dear joint turn less? Is there any other solution that costs less?
+  check:
+    prompt: Which test catches costs that are upside down?
+    choices:
+    - Raise one cost and see whether that joint turns less
+    - Check the hand's speed
+    - Give all joints the same cost
+    answer: 0
+    explain: The other two pass either way.
+challenge:
+  prompt: How do you use the costs to spare a joint that is close to its stop?
+  choices:
+  - Let its cost grow as it comes closer to the stop
+  - Set its cost to 0
+  - Turn it off
+  answer: 0
+  explain: It then slows down before the stop. That is a known method, next to the wish towards the middle.

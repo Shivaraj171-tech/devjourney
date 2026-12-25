@@ -1,0 +1,80 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: Three joints move a hand in the plane. How many are to spare?
+    choices:
+    - One
+    - Two
+    - None
+    answer: 0
+    explain: 3 - 2.
+    review: s57-t01
+steps:
+- id: walk
+  title: The hand rests, the elbows walk
+  body: |
+    Joint speeds that give the hand a speed of zero are called **self-motion**. They fill the **null space** of J: all speeds that J turns into nothing.
+
+    With one joint to spare it is a single direction. You may go along it forwards or backwards, quickly or slowly.
+  figure: quiet-walk
+  check:
+    prompt: What does J times a self-motion give?
+    choices:
+    - Zero
+    - The hand's speed
+    - One
+    answer: 0
+    explain: That is the definition.
+- id: cross
+  title: At right angles to both rows
+  builds_on:
+  - step: walk
+  body: |
+    J times s is zero when s is at right angles to the x row **and** to the y row. For two vectors with three numbers each, the cross product gives such a direction:
+
+    ```text
+    (a, b, c) × (d, e, f) = (b·f - c·e,  c·d - a·f,  a·e - b·d)
+    ```
+
+    Mind the middle one. It begins with c, not with a.
+
+    ```python
+    a, b, c, d, e, f = 1, 2, 3, 4, 5, 6
+    s = (b*f - c*e, c*d - a*f, a*e - b*d)
+    print(s, a*s[0] + b*s[1] + c*s[2], d*s[0] + e*s[1] + f*s[2])
+    # (-3, 6, -3) 0 0
+    ```
+
+    Two zeros are the proof. Run this check whenever you write a cross product.
+  check:
+    prompt: How do you test a cross product quickly?
+    choices:
+    - Multiply it with both rows, both must give 0
+    - Work it out twice
+    - Look at its size
+    answer: 0
+    explain: Working it out twice repeats the same mistake.
+- id: again
+  title: The direction changes
+  builds_on:
+  - step: cross
+  body: |
+    As soon as the elbows have moved, J is another one, and so is the quiet direction. So take small steps and work it out again at each one.
+
+    Seven joints in space need the same idea with other tools, because a cross product only exists for this size. Libraries take the singular value decomposition.
+  check:
+    prompt: You use the same direction for a large turn of all joints. What happens?
+    choices:
+    - The hand drifts away
+    - Nothing
+    - The elbows stop
+    answer: 0
+    explain: It was only right at the start.
+challenge:
+  prompt: At a stretched arm `quiet` returns zeros. What is special there?
+  choices:
+  - Two independent quiet directions exist, so the cross product can't choose one
+  - The arm is broken
+  - No joint can move
+  answer: 0
+  explain: Both rows point the same way, or one is zero. For a moment, two joints are to spare.

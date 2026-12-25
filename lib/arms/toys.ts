@@ -222,3 +222,25 @@ export function meeting(speed: number, t: number): { arm: number; person: number
 const roomLeft = (speed: number) => meeting(speed, restAfter(speed)).gap;
 /** The arm rests in time, and the next faster setting (0.1 m/s more) would not. */
 export const goodVisit = (speed: number) => roomLeft(speed) >= VISIT.keep && roomLeft(speed + 0.1) < VISIT.keep;
+
+// ---------- module 15: a joint to spare ----------
+/** The hand holds a cup in place. The last link points in some direction, and the rest of the arm follows. */
+export const SPARE = { cup: [0.65, 0.55] as Pt, last: 0.3, posts: [[0.65, 0.3], [0.15, 0.5]] as Pt[], clear: 0.06 };
+const toSegment = (p: Pt, a: Pt, b: Pt) => {
+  const d: Pt = [b[0] - a[0], b[1] - a[1]];
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2)));
+  return distance(p, [a[0] + t * d[0], a[1] + t * d[1]]);
+};
+/** Base, both elbows and the hand when the last link points `turn` degrees, or null if the arm can't stand like that. */
+export function spareArm(turn: number): Pt[] | null {
+  const { cup, last } = SPARE;
+  const second: Pt = [cup[0] - last * Math.cos(rad(turn)), cup[1] - last * Math.sin(rad(turn))];
+  const q = reach(second, true);
+  return q && [[0, 0], hand(q[0], q[1]).elbow, second, cup];
+}
+/** The smallest distance between the arm and the middle of a post (m). */
+export const sparest = (arm: Pt[]) => Math.min(...SPARE.posts.flatMap((p) => arm.slice(1).map((b, i) => toSegment(p, arm[i], b))));
+export const goodElbow = (turn: number) => {
+  const arm = spareArm(turn);
+  return arm !== null && sparest(arm) >= SPARE.clear;
+};

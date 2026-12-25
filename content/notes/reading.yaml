@@ -98,6 +98,12 @@ sources:
     url: https://arxiv.org/abs/2203.09872
     what: Computed speeds next to forces measured on real arms, with and without a soft cover.
     terms: "Free to read. Link only."
+  redundancy:
+    title: "Robotics 2: Robots with kinematic redundancy, part 1"
+    by: Alessandro De Luca, Sapienza University of Rome
+    url: https://www.diag.uniroma1.it/~deluca/rob2_en/02_KinematicRedundancy_1.pdf
+    what: Lecture slides with the formulas of this module for any number of joints, and films of real seven-joint arms described in stills.
+    terms: "Free to read. Terms not checked, so link only."
 
 modules:
   m1:
@@ -144,3 +150,5 @@ modules:
   m14:
     - {source: ssm, part: "the part on the separation distance"}
     - {source: skins, part: "the formulas and the measurements"}
+  m15:
+    - {source: redundancy, part: "the parts on the pseudo-inverse, weights and the null space"}

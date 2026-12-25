@@ -24,6 +24,7 @@ import {
   jac,
   framed,
   goodAsking,
+  goodElbow,
   goodSorting,
   goodVisit,
   meeting,
@@ -40,6 +41,9 @@ import {
   questions,
   SEEN,
   sorted,
+  SPARE,
+  spareArm,
+  sparest,
   rad,
   reach,
   restful,
@@ -654,7 +658,38 @@ function NearToy() {
   );
 }
 
-const TOYS: Record<ToyId, () => ReactNode> = { turn: TurnToy, hand: HandToy, speed: SpeedToy, reach: ReachToy, time: TimeToy, weight: WeightToy, spring: SpringToy, grip: GripToy, dodge: DodgeToy, look: LookToy, override: OverrideToy, ask: AskToy, sort: SortToy, near: NearToy };
+function SpareToy() {
+  const [turn, setTurn] = useState(0);
+  const arm = spareArm(turn) ?? [];
+  const room = sparest(arm);
+  return (
+    <Toy
+      id="spare"
+      goal="The hand holds a cup of paint and must not move. One joint is to spare, so the elbows can. Find a pose in which the whole arm keeps 6 cm from the middle of both posts."
+      done={goodElbow(turn)}
+      meaning="The cup never moved. An arm with more joints than the job needs has a whole range of poses for the same place of the hand. Module 15 uses that to keep away from posts, from stops, and from people's ribs."
+      reading={<>The arm is {num(room * 100, 0)} cm from the middle of the nearest post. The cup has moved by 0 cm.</>}
+      picture={
+        <Scene box={[-0.35, -0.95, 1.35, 1.05]} label={`An arm with three links, ${num(room * 100, 0)} cm from the nearest post`}>
+          {SPARE.posts.map(([x, y]) => (
+            <circle key={`${x}`} cx={x} cy={-y} r={0.035} style={{ fill: room < SPARE.clear ? FAIL : MID }} />
+          ))}
+          {arm.slice(1).map((p, i) => (
+            <path key={i} d={line([arm[i], p])} style={{ stroke: [C1, C2, CQ][i] }} strokeWidth={0.035} strokeLinecap="round" />
+          ))}
+          {arm.slice(0, 3).map((p, i) => (
+            <circle key={i} cx={p[0]} cy={-p[1]} r={0.026} style={{ fill: HI }} />
+          ))}
+          <circle cx={SPARE.cup[0]} cy={-SPARE.cup[1]} r={0.045} fill="none" style={{ stroke: HI }} strokeWidth={0.016} />
+        </Scene>
+      }
+    >
+      <Slider label="Direction of the last link" value={turn} min={-40} max={125} show={`${turn}°`} onChange={setTurn} testId="toy-spare-turn" />
+    </Toy>
+  );
+}
+
+const TOYS: Record<ToyId, () => ReactNode> = { turn: TurnToy, hand: HandToy, speed: SpeedToy, reach: ReachToy, time: TimeToy, weight: WeightToy, spring: SpringToy, grip: GripToy, dodge: DodgeToy, look: LookToy, override: OverrideToy, ask: AskToy, sort: SortToy, near: NearToy, spare: SpareToy };
 
 export default function PlayFirst({ toy }: { toy: ToyId }) {
   const T = TOYS[toy];

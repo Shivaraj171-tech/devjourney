@@ -1,0 +1,32 @@
+id: night-shift
+stop: m15
+title: "The night shift"
+goal: "Let an arm with two spare joints draw the same loop all night, past a post, without anybody watching."
+minutes: 85
+file: shift.py
+needs: "Module 15."
+story: >
+  This arm has **four** joints, and the hand still only needs x and y. So two are to spare. `bench.py` has the arm, the loop the
+  hand has to follow, and a post in the way. In the evening somebody left the arm in an odd pose (`bench.START`). In the
+  morning it should be drawing the same loop, in the same poses, and nothing should have touched the post.
+steps:
+  - title: "Four joints, least motion"
+    checks: [test_least_moves_the_hand, test_least_is_the_least]
+    body: |
+      Write `least(J, v)`. `J` has two rows of four numbers. Return the four joint speeds that give the hand the speed `v = (vx, vy)` with the smallest sum of squares. The 2 by 2 matrix in the middle is the same size as with three joints.
+  - title: "Two wishes at once"
+    checks: [test_wish_goes_home, test_wish_avoids_the_post]
+    body: |
+      Write `wish(q)`. It returns four joint speeds, the sum of two wishes. The first pulls home: `bench.PULL_HOME` times (`bench.HOME` minus `q`). The second pushes places 2 and 3 of the arm (`bench.joints(q)[2]` and `[3]`) away from `bench.POST`. For a place that is closer than `bench.NEAR`, take an arrow away from the post with the length `bench.PUSH` times (NEAR minus the gap), and turn it into joint speeds with `bench.jacobian(q, place)`.
+  - title: "No joint too fast"
+    checks: [test_speeds_do_the_job, test_the_wish_gives_way]
+    body: |
+      Write `speeds(q, v)`. It returns joint speeds that give the hand the speed `v` and follow the wish without the hand noticing. If a joint would turn faster than `bench.FAST`, make the **wish** smaller, the same factor for all joints, until it fits. The job isn't touched.
+  - title: "All night"
+    checks: [test_the_pen_all_night, test_the_post_stands, test_every_lap_the_same]
+    body: |
+      Write `night(laps)`. Begin at `bench.START`, and take steps of `bench.DT` seconds. `bench.plan(t)` gives the place and the speed of the loop at time t. Pull the hand towards the planned place with `bench.PULL` per second. One lap takes `bench.LAP` seconds. Return the list of all poses, the first one included.
+hints:
+  - "The code for three joints works for four, if you go through the rows with `zip` and don't write out a, b and c."
+  - "First work out job and wish separately. Take off the wish what the hand would notice. Only then look for the factor."
+  - "For the factor: a joint with job speed j and wish speed w stays below FAST if the factor is at most (FAST - |j|) / |w|. Take the smallest over all joints, and never more than 1 or less than 0."

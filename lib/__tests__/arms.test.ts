@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { aboutTime, currentStop, ROAD } from "../arms/road.ts";
-import { BOX, COPY, copyAt, copyOff, distance, framed, goodAsking, goodOverride, goodSorting, goodVisit, handPeak, leastAir, lookAt, grip, gripNeeded, hand, handSpeeds, holdTorque, labelUp, meeting, onBox, questions, rad, reach, restAfter, restful, rot2, smooth, smoothSpeed, sorted, stuck, topSpeed, TURN, verdict, wellTimed, wellTuned } from "../arms/toys.ts";
+import { BOX, COPY, copyAt, copyOff, distance, framed, goodAsking, goodElbow, goodOverride, goodSorting, goodVisit, handPeak, leastAir, lookAt, grip, gripNeeded, hand, handSpeeds, holdTorque, labelUp, meeting, onBox, questions, rad, reach, restAfter, restful, rot2, smooth, smoothSpeed, sorted, SPARE, spareArm, sparest, stuck, topSpeed, TURN, verdict, wellTimed, wellTuned } from "../arms/toys.ts";
 
 const near = (a: number, b: number, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} is not ${b}`);
 const steps = (from: number, to: number, by: number) => Array.from({ length: Math.round((to - from) / by) + 1 }, (_, i) => from + i * by);
@@ -122,8 +122,23 @@ test("near: 1.3 m/s is the fastest that leaves 20 cm, and the arm only ever come
   for (const t of steps(0, 0.6, 0.05)) assert.ok(meeting(1.5, t + 0.05).arm >= meeting(1.5, t).arm);
 });
 
-test("the road has all fourteen modules in order, each with its own toy", () => {
+test("spare: the cup never moves, and only a small range of poses is clear of both posts", () => {
+  const good = steps(-40, 125, 1).filter(goodElbow);
+  assert.ok(good.length >= 3 && good.length <= 15, `${good.length} poses`);
+  assert.equal(good.at(-1)! - good[0], good.length - 1, "one range without gaps");
+  assert.ok(!goodElbow(0) && good.includes(72));
+  for (const turn of steps(-40, 125, 5)) {
+    const arm = spareArm(turn)!;
+    assert.deepEqual(arm[3], SPARE.cup);
+    near(distance(arm[0], arm[1]), 0.5);
+    near(distance(arm[1], arm[2]), 0.4);
+    near(distance(arm[2], arm[3]), SPARE.last);
+    assert.ok(sparest(arm) >= 0);
+  }
+});
+
+test("the road has all fifteen modules in order, each with its own toy", () => {
   const modules = ROAD.filter((s) => s.toy);
-  assert.deepEqual(modules.map((s) => s.floor), ["s41", "s42", "s43", "s44", "s45", "s46", "s47", "s48", "s51", "s52", "s53", "s54", "s55", "s56"]);
-  assert.equal(new Set(modules.map((s) => s.toy)).size, 14);
+  assert.deepEqual(modules.map((s) => s.floor), ["s41", "s42", "s43", "s44", "s45", "s46", "s47", "s48", "s51", "s52", "s53", "s54", "s55", "s56", "s57"]);
+  assert.equal(new Set(modules.map((s) => s.toy)).size, 15);
 });

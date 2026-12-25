@@ -1,0 +1,65 @@
+questions:
+- prompt: Which joint speeds does Jᵀ(JJᵀ)⁻¹v choose?
+  choices:
+  - Those with the smallest sum of squares
+  - Those that spare joint 1
+  - Those with one joint at rest
+  answer: 0
+  explain: Among all that move the hand as asked.
+- prompt: s = (2, -1, 0) and a row of J is (1, 2, 5). Does the hand notice s in this direction?
+  choices:
+  - 'No'
+  - Yes, by 5
+  - Yes, by 7
+  answer: 0
+  explain: 2 - 2 + 0 = 0.
+- prompt: A wish is added without the projection. Who suffers?
+  choices:
+  - The hand
+  - The elbow
+  - Nobody
+  answer: 0
+  explain: It gets J times wish on top.
+- prompt: The hand drifts outwards from lap to lap. What is missing?
+  choices:
+  - A pull towards the planned place
+  - A wish
+  - A cost
+  answer: 0
+  explain: Speeds alone forget.
+- prompt: A joint goes from -20 to 100 degrees. Where does the wish pull it?
+  choices:
+  - To 40 degrees
+  - To 0 degrees
+  - To 60 degrees
+  answer: 0
+  explain: 80 / 2.
+- prompt: The first elbow is close to a post. Which Jacobian do you need?
+  choices:
+  - That of the first elbow
+  - That of the hand
+  - None
+  answer: 0
+  explain: Only joint 1 can move that point.
+- prompt: Costs of 1, 1 and 100. Which joint turns least, with similar levers?
+  choices:
+  - The third
+  - The first
+  - All the same
+  answer: 0
+  explain: Dear means little.
+- prompt: The first task already turns the cup by 0.2 rad/s, wanted is 0. What must the spare motion add?
+  choices:
+  - -0.2 rad/s
+  - '0'
+  - 0.2 rad/s
+  answer: 0
+  explain: Wanted minus already.
+- prompt: A tool spins about its own axis, and its angle doesn't matter. How many joints has a six-joint arm to
+    spare?
+  choices:
+  - One
+  - None
+  - Six
+  answer: 0
+  explain: Only five numbers count then.

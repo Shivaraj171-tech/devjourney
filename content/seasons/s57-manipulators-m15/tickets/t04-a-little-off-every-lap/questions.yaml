@@ -1,0 +1,22 @@
+questions:
+- prompt: What makes the circle grow?
+  choices:
+  - The errors of single steps, which nobody corrects
+  - The arm's weight
+  - A wrong radius
+  answer: 0
+  explain: In a circle they all lean outwards.
+- prompt: The hand is 2 cm above the plan, and the pull is 5. What is added?
+  choices:
+  - 10 cm/s downwards
+  - 10 cm/s upwards
+  - 2 cm/s downwards
+  answer: 0
+  explain: 5 · 2 cm, towards the plan.
+- prompt: Smaller steps instead of a pull. Is that enough?
+  choices:
+  - No, the drift gets slower and doesn't stop
+  - Yes, always
+  - It makes it worse
+  answer: 0
+  explain: And a push from outside would never heal.

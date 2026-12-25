@@ -1,0 +1,10 @@
+id: s57-t02
+title: "It should move without moving"
+type: bug
+level: mid
+track: robotics
+concepts: [least-motion, self-motion]
+new_concept: self-motion
+estimated_minutes: 20
+tests_visible: true
+files_editable: [spare/quiet.py]

@@ -1,0 +1,10 @@
+id: s57-t10
+title: "Module 15 concept check"
+type: read
+level: mid
+track: robotics
+concepts: [least-motion, self-motion, null-space-wish, hand-correction, middle-of-range, elbow-wish, joint-weights, task-order, same-pose-again, spare-module]
+new_concept: spare-module
+estimated_minutes: 15
+tests_visible: true
+files_editable: []
