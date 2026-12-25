@@ -1,0 +1,75 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: Which cell has -0.5 cm with cells of 1 cm?
+    choices:
+    - '-1'
+    - '0'
+    - '1'
+    answer: 0
+    explain: Rounded down, not towards zero.
+    review: s55-t03
+steps:
+- id: which
+  title: Which points are the table?
+  body: |
+    You want the plane of the table, but you don't know which points belong to it. The usual fit makes the squared distances of **all** points small. A point 20 cm above the table then counts 1600 times as much as one that is 5 mm off. So the box pulls the plane up.
+
+    The box isn't bad data. It just isn't table.
+  figure: most-points
+  check:
+    prompt: Why does the box pull so hard?
+    choices:
+    - Its large distances are squared
+    - It has more points than the table
+    - It is closer to the camera
+    answer: 0
+    explain: 20 cm against 5 mm is a factor of 40, and squared it is 1600.
+- id: vote
+  title: Let the points vote
+  builds_on:
+  - step: which
+  body: |
+    1. Take three points at random and lay a plane through them.
+    2. Count the points that lie close to it, here within 5 mm. That is its number of votes.
+    3. Repeat, and keep the plane with the most votes.
+
+    A point far away has no vote, whether it is 1 cm or 1 m off. This is **RANSAC**, short for random sample consensus (Fischler and Bolles, 1981).
+  check:
+    prompt: The box is made twice as high. What changes in the count?
+    choices:
+    - Nothing, its top had no vote before
+    - The plane tilts more
+    - The table loses votes
+    answer: 0
+    explain: Far is far.
+- id: tries
+  title: How many tries
+  builds_on:
+  - step: vote
+  body: |
+    A try is good if all three points are table. If the share of table points is w, that happens with a chance of w³.
+
+    ```python
+    w, tries = 0.6, 80
+    print(round(w ** 3, 3), round((1 - w ** 3) ** tries, 9))
+    # 0.216 4e-09
+    ```
+
+    So 80 tries all fail about 4 times in a billion. With w = 0.2 it is more than half of the time.
+  check:
+    prompt: Half of the points are table. How many tries are good on average?
+    choices:
+    - One in 8
+    - One in 2
+    - One in 3
+    answer: 0
+    explain: 0.5 · 0.5 · 0.5.
+challenge:
+  prompt: A large box covers most of the picture. What does the vote find?
+  choices:
+  - The top of the box
+  - The table all the same
+  - Nothing
+  answer: 0
+  explain: It finds the largest plane. Ask as well whether the plane is where a table can be.

@@ -1,0 +1,36 @@
+id: which-box-first
+stop: m13
+title: "Which box first?"
+goal: "Turn one depth picture into a picking list, the highest box first."
+minutes: 75
+file: picker.py
+needs: "Module 13."
+story: >
+  A depth camera hangs straight above the table. Boxes of different heights stand there, turned any way. The arm should take the
+  highest one first, so that it doesn't knock it over on the way to the others. `bench.py` has the camera's numbers and
+  `bench.picture(boxes)`. The pictures are honest: some pixels have no answer, and some hang in the air at the edge of a box.
+steps:
+  - title: "From pixels to places"
+    checks: [test_places_skip_missing_pixels, test_places_are_in_metres]
+    body: |
+      Write `places(picture)`. It returns one `(x, y, z)` for each pixel that has an answer. `picture[v][u]` is the depth, straight out of the lens, and 0 means that there is no answer. The camera's numbers are `bench.F`, `bench.CX` and `bench.CY`.
+  - title: "How far is the table?"
+    checks: [test_table_depth, test_table_depth_when_it_is_nearly_covered]
+    body: |
+      Write `table_depth(points)`. The camera looks straight down, so all points of the table have nearly the same z. Return that z in metres. More than half of the table can be covered by boxes, so the middle value isn't good enough. Look for the depth that most points agree on, within 5 mm.
+  - title: "One heap for each box"
+    checks: [test_one_heap_per_box, test_ghosts_are_no_box]
+    body: |
+      Write `boxes(points, table)`. Take the points that are more than `bench.LOW` above the table, and join points at most `bench.GAP` apart into heaps. Leave out heaps with fewer than `bench.FEW` points. The order doesn't matter.
+  - title: "Where to grip"
+    checks: [test_grip_of_a_flat_top, test_grip_ignores_the_sides]
+    body: |
+      Write `grip(heap, table)`. It returns `(x, y, height, angle)`. Points on the sides and in the air would pull the middle over, so use only the top: the points within 8 mm of the depth that most points of the heap agree on. x and y are the middle of the top, `height` is how high it is above the table, and `angle` is the direction of its long side in radians, from x towards y. Half a turn more or less counts as the same angle.
+  - title: "The picking list"
+    checks: [test_the_list_starts_with_the_highest, test_an_empty_table]
+    body: |
+      Write `picking_list(picture)`. It returns the grips of all boxes, the highest first. An empty table gives an empty list.
+hints:
+  - "For the depth that most points agree on, try the depth of every tenth point as a guess and count how many points lie within 5 mm of it. Then average those points."
+  - "The long side comes from three sums over the top, with the middle taken off: sxx, syy and sxy. The angle is `atan2(2 * sxy, sxx - syy) / 2`."
+  - "If a height comes out slightly too large or too small, print how many points you count as top. The sides of a box give points too when the camera sees it from the side."

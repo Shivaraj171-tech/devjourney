@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { aboutTime, currentStop, ROAD } from "../arms/road.ts";
-import { BOX, COPY, copyAt, copyOff, distance, framed, goodAsking, goodOverride, handPeak, leastAir, lookAt, grip, gripNeeded, hand, handSpeeds, holdTorque, labelUp, onBox, questions, rad, reach, restful, rot2, smooth, smoothSpeed, stuck, topSpeed, TURN, verdict, wellTimed, wellTuned } from "../arms/toys.ts";
+import { BOX, COPY, copyAt, copyOff, distance, framed, goodAsking, goodOverride, goodSorting, handPeak, leastAir, lookAt, grip, gripNeeded, hand, handSpeeds, holdTorque, labelUp, onBox, questions, rad, reach, restful, rot2, smooth, smoothSpeed, sorted, stuck, topSpeed, TURN, verdict, wellTimed, wellTuned } from "../arms/toys.ts";
 
 const near = (a: number, b: number, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} is not ${b}`);
 const steps = (from: number, to: number, by: number) => Array.from({ length: Math.round((to - from) / by) + 1 }, (_, i) => from + i * by);
@@ -106,8 +106,16 @@ test("carry on: the furthest stop with work left, never back to one skipped on p
   assert.equal(aboutTime(40), "about 40 minutes");
 });
 
-test("the road has all twelve modules in order, each with its own toy", () => {
+test("sort: three boxes come out only with a sensible cut and gap", () => {
+  const good = steps(0, 20, 1).flatMap((cut) => steps(1, 20, 1).filter((gap) => goodSorting(cut / 100, gap / 100)).map((gap) => [cut, gap]));
+  assert.deepEqual([...new Set(good.map(([cut]) => cut))], [2, 3]);
+  assert.deepEqual([...new Set(good.map(([, gap]) => gap))], [2, 3, 4, 5, 6, 7, 8]);
+  assert.equal(sorted(0, 0.2).length, 1);
+  assert.equal(sorted(0.2, 0.05).length, 0);
+});
+
+test("the road has all thirteen modules in order, each with its own toy", () => {
   const modules = ROAD.filter((s) => s.toy);
-  assert.deepEqual(modules.map((s) => s.floor), ["s41", "s42", "s43", "s44", "s45", "s46", "s47", "s48", "s51", "s52", "s53", "s54"]);
-  assert.equal(new Set(modules.map((s) => s.toy)).size, 12);
+  assert.deepEqual(modules.map((s) => s.floor), ["s41", "s42", "s43", "s44", "s45", "s46", "s47", "s48", "s51", "s52", "s53", "s54", "s55"]);
+  assert.equal(new Set(modules.map((s) => s.toy)).size, 13);
 });

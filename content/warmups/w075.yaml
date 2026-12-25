@@ -1,0 +1,16 @@
+id: w075
+title: Down, or towards zero
+concept: voxel-thinning
+after: s55-t03
+code: |
+  import math
+  size = 2
+  for x in (-3, -1, 1, 3):
+      print(math.floor(x / size), end=" ")
+question: Cells of 2 cm, and places in cm. Which cells does this print?
+choices:
+- '-1 0 0 1 '
+- '-2 -1 0 1 '
+- '-2 0 0 2 '
+answer: 1
+explain: -1.5 goes down to -2 and -0.5 to -1. With int() the two middle places would share cell 0.

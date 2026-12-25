@@ -1,0 +1,10 @@
+id: s55-t04
+title: "A box that tilts the table"
+type: bug
+level: mid
+track: robotics
+concepts: [voxel-thinning, ransac-plane]
+new_concept: ransac-plane
+estimated_minutes: 20
+tests_visible: true
+files_editable: [cloud/plane.py]

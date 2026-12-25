@@ -1,0 +1,19 @@
+suggestion:
+  file: cloud/settle.py
+  find: |2-
+        pairs = partners(drawing, seen, pose)
+        for _ in range(rounds):
+            pose = fit(pairs, seen)
+  replace: |2-
+        for _ in range(rounds):
+            pairs = partners(drawing, seen, pose)
+            pose = fit(pairs, seen)
+  correct: true
+  says: The partners are picked once, before the loop. Moved the line inside. Done.
+  explain: Right. After each fit other points are nearest, so the pairs have to be found again in every round.
+  why:
+    choices:
+    - 'Accept: after each step other points of the drawing are nearest'
+    - 'Accept: a loop always needs at least two lines to change anything'
+    - 'Reject: the pairs must stay fixed, or the result can''t come to rest'
+    answer: 0

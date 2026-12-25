@@ -176,3 +176,33 @@ export const copyOff = (every: number) => COPY.lean * Math.min(every, COPY.steps
 export const questions = (every: number) => Math.ceil(COPY.steps / every) - 1;
 /** Close enough all the way, without asking more often than needed. */
 export const goodAsking = (every: number) => copyOff(every) <= COPY.allowed && copyOff(every + 1) > COPY.allowed;
+
+// ---------- module 13: sort a cloud into things ----------
+/** The boxes on the table, from the side: where each starts and ends, and how high it is (m). */
+export const THINGS = [{ from: 0.1, to: 0.24, high: 0.04 }, { from: 0.3, to: 0.44, high: 0.1 }, { from: 0.7, to: 0.9, high: 0.18 }];
+/** What the camera sees from the side, a point every 2 cm. The table trembles by up to 1.2 cm. */
+export const SEEN: Pt[] = Array.from({ length: 51 }, (_, i) => {
+  const x = i * 0.02;
+  const box = THINGS.find((b) => x > b.from - 0.001 && x < b.to + 0.001);
+  return [x, box ? box.high : 0.012 * Math.abs(Math.sin(5 * i))];
+});
+/** The points above the cut, in heaps joined by steps of at most `gap`. */
+export function sorted(cut: number, gap: number): Pt[][] {
+  let left = SEEN.filter((p) => p[1] > cut + 1e-9);
+  const out: Pt[][] = [];
+  while (left.length) {
+    const heap = [left[0]];
+    left = left.slice(1);
+    for (const p of heap) {
+      heap.push(...left.filter((q) => distance(p, q) <= gap + 1e-9));
+      left = left.filter((q) => distance(p, q) > gap + 1e-9);
+    }
+    out.push(heap);
+  }
+  return out;
+}
+/** One heap for each box, and nothing of the table. */
+export const goodSorting = (cut: number, gap: number) => {
+  const heaps = sorted(cut, gap);
+  return heaps.length === THINGS.length && heaps.every((h, i) => h.length === SEEN.filter((p) => p[1] === THINGS[i].high).length && h.every((p) => p[1] === THINGS[i].high));
+};

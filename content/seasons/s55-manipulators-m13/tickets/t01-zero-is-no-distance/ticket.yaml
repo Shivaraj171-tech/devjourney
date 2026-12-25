@@ -1,0 +1,10 @@
+id: s55-t01
+title: "Something at zero centimetres"
+type: bug
+level: mid
+track: robotics
+concepts: [point-cloud]
+new_concept: point-cloud
+estimated_minutes: 20
+tests_visible: true
+files_editable: [cloud/points.py]

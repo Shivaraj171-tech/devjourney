@@ -1,0 +1,65 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+steps:
+- id: picture
+  title: A picture made of distances
+  body: |
+    A **depth camera** gives a number of metres for each pixel. In Module 10 you had to know the height of a thing before a pixel became a place. Now the camera brings that number along:
+
+    ```text
+    x = (u - cx) · z / f        y = (v - cy) · z / f
+    ```
+
+    Do that for every pixel and you get a **point cloud**: a list of places on the surfaces the camera sees.
+  check:
+    prompt: What does a depth camera add to an ordinary picture?
+    choices:
+    - How far away each pixel's thing is
+    - The weight of each thing
+    - The back of each thing
+    answer: 0
+    explain: The back stays hidden. A cloud only holds the side that faces the camera.
+- id: zero
+  title: 'Zero means: I don''t know'
+  builds_on:
+  - step: picture
+  body: |
+    Many depth cameras work like two eyes. They look for the same spot in two pictures. On a polished lid or a glass there is no spot that looks alike in both, so there is no answer. Many cameras then write **0**.
+
+    ```python
+    row = [1.0, 0.0, 0.85]
+    print(min(row), min(z for z in row if z > 0))
+    # 0.0 0.85
+    ```
+
+    Used as a number, 0 puts a point right into the lens.
+  check:
+    prompt: Half of the pixels are 0. What do you know about the things there?
+    choices:
+    - Nothing, except that the camera got no answer
+    - They touch the lens
+    - They are infinitely far away
+    answer: 0
+    explain: A missing answer is neither near nor far.
+- id: hole
+  title: A hole is news too
+  builds_on:
+  - step: zero
+  body: |
+    Leave the empty pixels out of the cloud, but count them. A table that is suddenly full of holes may mean glass, sunlight or a dirty lens. An arm that sees nothing must not conclude that nothing is there.
+  check:
+    prompt: The cloud is empty. May the arm move?
+    choices:
+    - No, the camera may be blind
+    - Yes, nothing is in the way
+    - Only downwards
+    answer: 0
+    explain: No points and no obstacles are different things.
+challenge:
+  prompt: Another camera marks missing answers with NaN. Does the test `z > 0` still leave them out?
+  choices:
+  - Yes, every comparison with NaN is false
+  - No, NaN counts as larger than 0
+  - It stops with an error
+  answer: 0
+  explain: '`z <= 0` would be false as well, so `if z <= 0: continue` lets NaN through. The direction of the test
+    matters.'

@@ -1,0 +1,10 @@
+id: s55-t03
+title: "One cell counts double"
+type: bug
+level: mid
+track: robotics
+concepts: [depth-not-distance, voxel-thinning]
+new_concept: voxel-thinning
+estimated_minutes: 20
+tests_visible: true
+files_editable: [cloud/thin.py]

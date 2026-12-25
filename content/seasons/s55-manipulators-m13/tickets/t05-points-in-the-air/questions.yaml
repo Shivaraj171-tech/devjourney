@@ -1,0 +1,22 @@
+questions:
+- prompt: Where do flying pixels come from?
+  choices:
+  - One pixel sees the box and the table behind it
+  - Dust in the air
+  - A loose cable
+  answer: 0
+  explain: The camera mixes two distances.
+- prompt: Why did the screw disappear?
+  choices:
+  - It was far from the middle of the cloud
+  - It had too few points
+  - It was too low
+  answer: 0
+  explain: It had good company, and nobody asked.
+- prompt: What is wrong with counting the point itself?
+  choices:
+  - Everything looks one neighbour better than it is
+  - It takes twice as long
+  - Nothing
+  answer: 0
+  explain: With need = 1, not a single point would be thrown away.

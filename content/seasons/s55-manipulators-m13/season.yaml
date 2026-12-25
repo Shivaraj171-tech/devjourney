@@ -1,0 +1,24 @@
+id: s55
+title: "Manipulators · Module 13: Seeing in depth"
+icon: "🦾"
+# A side floor after Module 12 (see README). Like Modules 9 to 12 it has a small codebase of its
+# own, the cloud/ package, and short lessons (no `lesson: long`). Plain Python on small clouds.
+chain: false
+requires: s54-t10
+short_title: "Manipulators · M13"
+intro: >
+  **Module 13: Seeing in depth.** A depth camera gives a distance for every pixel. That is thousands of
+  places, and none of them says what it belongs to. You turn the picture into points, find the table in
+  them, sort the rest into things, and lay a drawing over a part to learn how it lies. At the end the arm
+  finds a bracket whichever way it fell, and says no to a hinge.
+tickets:
+  - t01-zero-is-no-distance
+  - t02-the-table-is-a-bowl
+  - t03-the-double-cell
+  - t04-the-tilted-table
+  - t05-points-in-the-air
+  - t06-one-box-three-heaps
+  - t07-turned-about-the-wrong-point
+  - t08-partners-for-life
+  - t09-the-best-of-eight
+  - t10-concept-check

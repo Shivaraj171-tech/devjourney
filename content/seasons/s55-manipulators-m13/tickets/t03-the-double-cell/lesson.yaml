@@ -1,0 +1,77 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: A scanner reads 1.2 m in the corner and 1.0 m in the middle of a flat table. Why?
+    choices:
+    - It measures along the beam
+    - The table is bent
+    - Its corners are broken
+    answer: 0
+    explain: The slanted beam is longer.
+    review: s55-t02
+steps:
+- id: grid
+  title: Fewer points, same shape
+  body: |
+    Near the lens points lie close together, and far away they lie wide apart. Taking every tenth point keeps that unevenness.
+
+    Put a grid of cubes over the scene instead and keep one point per cube. This is **voxel downsampling**. A voxel is a pixel in space. Afterwards the points are about equally dense everywhere.
+  figure: cell-size
+  check:
+    prompt: What do you lose with cells of 1 cm?
+    choices:
+    - Everything finer than about 1 cm
+    - The far points
+    - The height
+    answer: 0
+    explain: Choose the cell from the smallest thing you need to see.
+- id: floor
+  title: Rounding towards zero
+  builds_on:
+  - step: grid
+  body: |
+    The number of a cell is the coordinate divided by the size, rounded down. In Python, `int()` doesn't round down. It cuts off the digits, so it rounds **towards zero**:
+
+    ```python
+    import math
+    for x in (-1.5, -0.5, 0.5, 1.5):
+        print(int(x), math.floor(x))
+    # -1 -2
+    # 0 -1
+    # 0 0
+    # 1 1
+    ```
+
+    With `int`, -0.5 and 0.5 land in the same cell. The cell at zero is twice as wide.
+  check:
+    prompt: With `int()`, in how many axes can the middle cell be too wide?
+    choices:
+    - In all three
+    - Only in x
+    - Only in z
+    answer: 0
+    explain: Around the origin it holds up to eight times the space.
+- id: hide
+  title: Why nobody notices
+  builds_on:
+  - step: floor
+  body: |
+    Test with positive numbers and both ways agree. The trouble sits where a coordinate changes its sign. In a camera's frame that is the middle of the picture.
+
+    NumPy's `astype(int)` cuts off in the same way. `np.floor` rounds down.
+  check:
+    prompt: Which test finds the mistake?
+    choices:
+    - Points on both sides of zero
+    - Points far to the right
+    - More points
+    answer: 0
+    explain: Below zero, cutting off and rounding down go different ways.
+challenge:
+  prompt: You keep the middle of the points in a cell and not the middle of the cell. What is that good for?
+  choices:
+  - The kept point stays on the surface
+  - It is quicker
+  - It saves memory
+  answer: 0
+  explain: The middle of the cube may hang up to half a cell beside the surface.

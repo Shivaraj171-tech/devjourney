@@ -24,6 +24,7 @@ import {
   jac,
   framed,
   goodAsking,
+  goodSorting,
   goodOverride,
   handPeak,
   labelUp,
@@ -33,6 +34,8 @@ import {
   onBox,
   POST,
   questions,
+  SEEN,
+  sorted,
   rad,
   reach,
   restful,
@@ -577,7 +580,40 @@ function AskToy() {
   );
 }
 
-const TOYS: Record<ToyId, () => ReactNode> = { turn: TurnToy, hand: HandToy, speed: SpeedToy, reach: ReachToy, time: TimeToy, weight: WeightToy, spring: SpringToy, grip: GripToy, dodge: DodgeToy, look: LookToy, override: OverrideToy, ask: AskToy };
+const HEAP_COLOURS = [SIGNAL, HI, C2];
+
+function SortToy() {
+  const [cut, setCut] = useState(0);
+  const [gap, setGap] = useState(20);
+  const heaps = sorted(cut / 100, gap / 100);
+  return (
+    <Toy
+      id="sort"
+      goal="The camera looks at three boxes from the side and gives only points. Get exactly three heaps, one for each box, and nothing of the table."
+      done={goodSorting(cut / 100, gap / 100)}
+      meaning="The arm doesn't see boxes. It sees places. First you decide what is table, then how close two points must be to belong together. Module 13 does this with thousands of points, and finds the table by itself even when it is slanted."
+      reading={
+        <>
+          {heaps.length === 0 ? "No points are left." : heaps.length === 1 ? "1 heap." : `${heaps.length} heaps.`} {heaps.flat().length} of {SEEN.length} points are above the cut.
+        </>
+      }
+      picture={
+        <Scene box={[-0.06, -0.24, 1.12, 0.34]} label={`Points of a table with three boxes, sorted into ${heaps.length} heaps`}>
+          <path d={line([[-0.03, cut / 100], [1.03, cut / 100]])} style={{ stroke: FAIL }} strokeWidth={0.004} strokeDasharray="0.02 0.015" fill="none" />
+          {SEEN.map((p) => {
+            const heap = heaps.findIndex((h) => h.includes(p));
+            return <circle key={p[0]} cx={p[0]} cy={-p[1]} r={0.007} style={{ fill: heap < 0 ? MID : HEAP_COLOURS[heap % HEAP_COLOURS.length] }} />;
+          })}
+        </Scene>
+      }
+    >
+      <Slider label="Cut the table off at" value={cut} min={0} max={20} show={`${cut} cm`} onChange={setCut} testId="toy-sort-cut" />
+      <Slider label="Points belong together up to" value={gap} min={1} max={20} show={`${gap} cm apart`} onChange={setGap} testId="toy-sort-gap" />
+    </Toy>
+  );
+}
+
+const TOYS: Record<ToyId, () => ReactNode> = { turn: TurnToy, hand: HandToy, speed: SpeedToy, reach: ReachToy, time: TimeToy, weight: WeightToy, spring: SpringToy, grip: GripToy, dodge: DodgeToy, look: LookToy, override: OverrideToy, ask: AskToy, sort: SortToy };
 
 export default function PlayFirst({ toy }: { toy: ToyId }) {
   const T = TOYS[toy];

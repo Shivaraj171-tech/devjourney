@@ -1,0 +1,22 @@
+questions:
+- prompt: Why did the long box fall apart?
+  choices:
+  - Only the neighbours of the first point joined
+  - It has holes
+  - The gap was larger than the box
+  answer: 0
+  explain: The far end is no neighbour of the start.
+- prompt: What does a gap of 4 cm do to parts that lie 3 cm apart?
+  choices:
+  - It joins them into one heap
+  - It splits them
+  - Nothing
+  answer: 0
+  explain: A step of 3 cm is allowed then.
+- prompt: What do you do with a heap of two points?
+  choices:
+  - Treat it as noise, or look again
+  - Pick it up first
+  - Join it to the largest heap
+  answer: 0
+  explain: Two points say little about a thing.

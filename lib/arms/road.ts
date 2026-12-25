@@ -2,7 +2,7 @@
 // and place, in one order. Copy only; the page adds the tickets and the times from content/.
 // Pure, unit-tested in lib/__tests__/arms.test.ts.
 
-export type ToyId = "turn" | "hand" | "speed" | "reach" | "time" | "weight" | "spring" | "grip" | "dodge" | "look" | "override" | "ask";
+export type ToyId = "turn" | "hand" | "speed" | "reach" | "time" | "weight" | "spring" | "grip" | "dodge" | "look" | "override" | "ask" | "sort";
 
 export type StopCopy = {
   id: string;
@@ -142,6 +142,14 @@ export const ROAD: StopCopy[] = [
     subject: "Module 12: Learning from people",
     can: "turn a recording into a copy that drives, find out why it goes wrong, and say honestly how good it is.",
     toy: "ask",
+  },
+  {
+    id: "m13",
+    floor: "s55",
+    title: "See how far, not just what",
+    subject: "Module 13: Seeing in depth",
+    can: "turn a depth picture into points, find the table in them, sort the rest into things, and find a part whichever way it lies.",
+    toy: "sort",
   },
   {
     id: "exam",

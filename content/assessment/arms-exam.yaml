@@ -2,7 +2,7 @@
 # taken again. After a try the page names the modules to look at, and shows the answers once
 # it is passed. `check` is Python that must run without an error: it recomputes the fact behind
 # the right answer (scripts/tests/test_arms_exam.py). It is never sent to the browser.
-pass: 18
+pass: 20
 items:
 - id: m1-a
   stop: m1
@@ -297,3 +297,38 @@ items:
     steps = [1.0]*5 + [-1.0]*5
     cost = lambda s: sum((s-t)**2 for t in steps)
     assert min((k/10 for k in range(-20, 21)), key=cost) == 0
+- id: m13-a
+  stop: m13
+  prompt: Half of the points in a cloud are table, the rest are boxes. You lay planes through three random points each. How many
+    tries does it take until you have three table points with a chance of more than 99 %?
+  choices:
+  - '3'
+  - '7'
+  - '35'
+  answer: 2
+  explain: One try is good with a chance of 0.5³ = 1/8. After 35 tries all of them have failed with a chance of 0.875³⁵, a little under 1 %.
+  check: |-
+    miss = lambda n: (1 - 0.5**3)**n
+    assert miss(35) < 0.01 < miss(34)
+    assert miss(7) > 0.3
+- id: m13-b
+  stop: m13
+  prompt: You fit the turn of a part from pairs of points, and it comes out different when the part is pushed along the table
+    without turning it. What did the program leave out?
+  choices:
+  - Taking the middle off both sets of points
+  - Dividing by the number of pairs
+  - Looking for new partners
+  answer: 0
+  explain: Without that, the long way to the part's place decides the angle.
+  check: |-
+    import math
+    part = [(0, 0), (1, 0), (0, 0.5)]
+    def angle(seen, take_off):
+        mid = lambda ps: [sum(c)/len(ps) for c in zip(*ps)] if take_off else [0, 0]
+        (mx, my), (sx, sy) = mid(part), mid(seen)
+        pairs = [((a-mx, b-my), (c-sx, d-sy)) for (a, b), (c, d) in zip(part, seen)]
+        return math.degrees(math.atan2(sum(p[0]*q[1]-p[1]*q[0] for p, q in pairs), sum(p[0]*q[0]+p[1]*q[1] for p, q in pairs)))
+    turned = lambda x: [(-b+x, a) for a, b in part]
+    assert abs(angle(turned(0), True)-90) < 1e-9 and abs(angle(turned(6), True)-90) < 1e-9
+    assert abs(angle(turned(6), False)-90) > 20

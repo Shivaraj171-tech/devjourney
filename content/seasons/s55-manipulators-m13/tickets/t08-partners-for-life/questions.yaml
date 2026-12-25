@@ -1,0 +1,22 @@
+questions:
+- prompt: What are the two steps ICP takes in turns?
+  choices:
+  - Find the nearest partners, fit the pose
+  - Turn left, turn right
+  - Thin out, vote
+  answer: 0
+  explain: Each step makes the other one better.
+- prompt: Why did rounds 2 to 20 change nothing?
+  choices:
+  - The pairs were the same each time
+  - The pose was right already
+  - There were too few points
+  answer: 0
+  explain: Same pairs, same fit.
+- prompt: What does ICP need besides the two sets of points?
+  choices:
+  - A rough guess to start from
+  - The names of the corners
+  - The colour of the part
+  answer: 0
+  explain: From too far away it settles in a wrong place.

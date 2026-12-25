@@ -1,0 +1,10 @@
+id: s55-t07
+title: "Right at home, wrong at work"
+type: bug
+level: mid
+track: robotics
+concepts: [point-heaps, rigid-fit]
+new_concept: rigid-fit
+estimated_minutes: 20
+tests_visible: true
+files_editable: [cloud/fit.py]

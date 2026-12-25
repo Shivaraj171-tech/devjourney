@@ -1,0 +1,22 @@
+questions:
+- prompt: Why did the corners seem to hang?
+  choices:
+  - The beam to a corner is longer than the depth
+  - The scanner is less exact there
+  - The table is warm
+  answer: 0
+  explain: A slanted line to the same plane is longer.
+- prompt: Depth 2 m, seen straight ahead. What is the distance?
+  choices:
+  - 2 m
+  - 2.4 m
+  - 1.7 m
+  answer: 0
+  explain: Straight ahead they are equal.
+- prompt: What is the quickest check of a new depth sensor?
+  choices:
+  - Look at a flat surface from the side of the cloud
+  - Weigh it
+  - Measure one pixel in the middle
+  answer: 0
+  explain: In the middle, depth and distance can't be told apart.

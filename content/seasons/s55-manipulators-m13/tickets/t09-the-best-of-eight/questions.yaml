@@ -1,0 +1,22 @@
+questions:
+- prompt: Why did the drawing end up the wrong way round?
+  choices:
+  - ICP settled in the valley next to its only guess
+  - There were too few rounds
+  - The bracket was bent
+  answer: 0
+  explain: More rounds stay in the same valley.
+- prompt: What does the limit protect against?
+  choices:
+  - Taking another part for the right one
+  - Too many starts
+  - Slow computers
+  answer: 0
+  explain: The best of eight bad poses is still bad.
+- prompt: Eight starts take eight times as long. What can you do?
+  choices:
+  - Settle on a thinned cloud first and refine only the best
+  - Use only one start
+  - Leave out the check
+  answer: 0
+  explain: Coarse first, fine later. Real systems do the same.

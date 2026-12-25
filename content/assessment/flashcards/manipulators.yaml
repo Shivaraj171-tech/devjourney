@@ -1,6 +1,6 @@
 id: manipulators
 title: 'Robot manipulators: exam flashcards'
-intro: The facts and formulas behind every exam walkthrough, and behind Modules 8 to 12. Say the answer out loud, then flip. Cards you know come back later; cards you miss come back tomorrow.
+intro: The facts and formulas behind every exam walkthrough, and behind Modules 8 to 13. Say the answer out loud, then flip. Cards you know come back later; cards you miss come back tomorrow.
 cards:
 - id: frames-columns
   ticket: s49-t01
@@ -616,6 +616,42 @@ cards:
   front: 9 of 10 runs worked. What is the 95 % range for the true rate?
   back: 'About 60 % to 98 % (Wilson). Four times as many runs make the range about half as wide.'
   checked: true
+- id: depth-place
+  ticket: s55-t01
+  front: A depth camera gives z for pixel (u, v). Where is that point in the camera's frame?
+  back: 'x = (u - cx) z / f, y = (v - cy) z / f, z. Leave the pixel out if z is 0, which often means that there was no answer.'
+  checked: true
+- id: depth-beam
+  ticket: s55-t02
+  front: A laser scanner gives the distance d along the beam through pixel (u, v). What is the depth?
+  back: 'z = d / √(((u - cx)/f)² + ((v - cy)/f)² + 1). In the middle of the picture d and z are equal.'
+  checked: true
+- id: depth-cell
+  ticket: s55-t03
+  front: Which cell of a grid is a coordinate in, and what goes wrong with int()?
+  back: floor(coordinate / size). int() rounds towards zero, so the cell at zero is twice as wide.
+- id: depth-ransac
+  ticket: s55-t04
+  front: How does RANSAC find the table in a cloud?
+  back: It lays planes through three random points each, counts the points close to each plane, and keeps the plane with the most.
+- id: depth-tries
+  ticket: s55-t04
+  front: A share w of the points is table. What is the chance that n tries with three points each all fail?
+  back: '(1 - w³)ⁿ. With w = 0.5, about 35 tries bring it below 1 %.'
+  checked: true
+- id: depth-heaps
+  ticket: s55-t06
+  front: When do two points belong to the same heap?
+  back: When a chain of points joins them in which every step is at most the gap.
+- id: depth-fit
+  ticket: s55-t07
+  front: Pairs of points (a, b) are given in the plane. Which turn lays the a's over the b's best?
+  back: 'Take the middle off both sets. Then angle = atan2(Σ(ax by - ay bx), Σ(ax bx + ay by)).'
+  checked: true
+- id: depth-icp
+  ticket: s55-t08
+  front: What does ICP do in each round, and where can it go wrong?
+  back: It pairs each seen point with the nearest point of the model, fits the pose to these pairs, and starts again. From a poor first guess it rests in a wrong pose.
 verify: |
   import math, random
 
@@ -977,3 +1013,24 @@ verify: |
   wide = lambda n: wilson(0.9, n)[1] - wilson(0.9, n)[0]
   assert abs(wide(400) / wide(100) - 0.5) < 0.05
   checked.append("learn-wilson")
+
+  # Module 13: seeing in depth
+  f, c = 60.0, (32.0, 24.0)
+  spot = (0.3, -0.2, 0.9)
+  u, v = c[0] + f * spot[0] / spot[2], c[1] + f * spot[1] / spot[2]
+  assert close(((u - c[0]) * 0.9 / f, (v - c[1]) * 0.9 / f, 0.9), spot)
+  checked.append("depth-place")
+  beam = math.hypot(*spot)
+  assert abs(beam / math.sqrt(((u - c[0]) / f) ** 2 + ((v - c[1]) / f) ** 2 + 1) - 0.9) < 1e-9
+  checked.append("depth-beam")
+  assert (1 - 0.5 ** 3) ** 35 < 0.01 < (1 - 0.5 ** 3) ** 34
+  checked.append("depth-tries")
+  model = [(0, 0), (1, 0), (0, 0.5), (0.7, 0.2)]
+  seen = [(math.cos(0.4) * x - math.sin(0.4) * y + 5 + random.gauss(0, 0.05), math.sin(0.4) * x + math.cos(0.4) * y - 3 + random.gauss(0, 0.05)) for x, y in model]
+  mid = lambda ps: [sum(k) / len(ps) for k in zip(*ps)]
+  (mx, my), (sx, sy) = mid(model), mid(seen)
+  pairs = [((a - mx, b - my), (p - sx, q - sy)) for (a, b), (p, q) in zip(model, seen)]
+  turn = math.atan2(sum(a[0] * b[1] - a[1] * b[0] for a, b in pairs), sum(a[0] * b[0] + a[1] * b[1] for a, b in pairs))
+  miss = lambda t: sum((math.cos(t) * a[0] - math.sin(t) * a[1] - b[0]) ** 2 + (math.sin(t) * a[0] + math.cos(t) * a[1] - b[1]) ** 2 for a, b in pairs)
+  assert all(miss(turn) <= miss(turn + k / 100) for k in range(-314, 315))
+  checked.append("depth-fit")

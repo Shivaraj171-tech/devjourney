@@ -1,0 +1,75 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: What does the vote for a plane count?
+    choices:
+    - The points close to it
+    - The squared distances
+    - The tries
+    answer: 0
+    explain: Far points have no vote.
+    review: s55-t04
+steps:
+- id: mixed
+  title: Half box, half table
+  body: |
+    A pixel covers a small patch, not a point. On the rim of a box, half of the patch is box and half is table. Some cameras then answer with something in between, a place in the empty air. These are called **flying pixels**.
+
+    Usually they sit along edges, just where the fingers want to go.
+  check:
+    prompt: The top of the box is 85 cm away and the table 100 cm. Which reading is a flying pixel?
+    choices:
+    - 93 cm
+    - 85 cm
+    - 100 cm
+    answer: 0
+    explain: There is nothing at 93 cm.
+- id: lonely
+  title: Lonely, not far away
+  builds_on:
+  - step: mixed
+  body: |
+    A real surface gives many points side by side. A flying pixel has few neighbours. So count for each point how many **others** are within reach, and keep it only if there are enough.
+
+    How far a point is from the middle of the cloud says nothing. A screw at the edge of the table is far out and real.
+
+    ```python
+    xs = [0, 1, 2, 3, 7, 20, 21, 22]
+    print([x for x in xs if sum(abs(x - y) <= 2 for y in xs) - 1 >= 2])
+    # [0, 1, 2, 3, 20, 21, 22]
+    ```
+
+    The 7 goes. The group around 21 stays. The minus one takes away the point itself.
+  check:
+    prompt: What decides whether a point stays?
+    choices:
+    - How many others are near it
+    - How far it is from the middle
+    - How high it is
+    answer: 0
+    explain: Company, not position.
+- id: choose
+  title: How near is near
+  builds_on:
+  - step: lonely
+  body: |
+    The reach has to fit the spacing of the points. At twice the distance the points lie twice as far apart, and a fixed reach finds fewer neighbours. That's one more reason to thin the cloud with a grid first.
+
+    Each point here is compared with every other one. For large clouds, libraries sort the points into a tree and only look nearby.
+  check:
+    prompt: The camera hangs twice as high, the reach stays. What may happen?
+    choices:
+    - Real points are thrown away as lonely
+    - More flying pixels stay
+    - Nothing
+    answer: 0
+    explain: Fewer points per centimetre means fewer neighbours.
+challenge:
+  prompt: A thin wire crosses the table. What does the filter do with it?
+  choices:
+  - It may throw it away, because a wire gives few points
+  - It keeps it, since the wire is real
+  - It makes it thicker
+  answer: 0
+  explain: A filter only knows how crowded it is. So don't use the cleaned cloud alone to decide where the arm may
+    drive.

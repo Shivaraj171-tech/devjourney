@@ -1,0 +1,13 @@
+predict:
+- code: |
+    gaps = [6.1, 0.4, 5.8, 0.9]
+    limit = 0.5
+    best = min(range(4), key=lambda k: gaps[k])
+    print(best, gaps[best] <= limit, sum(g <= limit for g in gaps))
+  question: Four starts and the gaps they ended with, in mm. What does this print?
+  answer: 1 True 1
+  choices:
+  - 1 True 1
+  - 1 True 2
+  - 0.4 True 1
+  explain: Start number 1 has the smallest gap, it is below the limit, and it is the only one. 0.9 is above 0.5.

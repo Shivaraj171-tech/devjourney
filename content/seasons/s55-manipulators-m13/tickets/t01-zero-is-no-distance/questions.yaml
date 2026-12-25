@@ -1,0 +1,22 @@
+questions:
+- prompt: Why did the arm stop?
+  choices:
+  - Pixels without an answer became points at the lens
+  - The lid was too close
+  - The camera was moving
+  answer: 0
+  explain: 0 · anything is 0, so all of them sat at (0, 0, 0).
+- prompt: u - cx is 30 pixels, f is 60 and z is 0.8 m. What is x?
+  choices:
+  - 0.4 m
+  - 0.5 m
+  - 24 m
+  answer: 0
+  explain: 30 · 0.8 / 60.
+- prompt: What can't a single depth picture show?
+  choices:
+  - The far side of a box
+  - The height of a box
+  - Where the table is
+  answer: 0
+  explain: It sees what faces the lens.

@@ -1,0 +1,64 @@
+questions:
+- prompt: A pixel says 0 m. What is there?
+  choices:
+  - Unknown
+  - Something at the lens
+  - The table
+  answer: 0
+  explain: The camera got no answer.
+- prompt: A flat wall looks like a bowl in the cloud. What do you check?
+  choices:
+  - Whether the numbers are distances along the beam
+  - Whether the wall is dirty
+  - The number of points
+  answer: 0
+  explain: The corners read more than the middle.
+- prompt: Which cell does x = -3 mm belong to, with cells of 1 cm?
+  choices:
+  - '-1'
+  - '0'
+  - '-3'
+  answer: 0
+  explain: floor(-0.3) is -1.
+- prompt: 60 % of the points are table. What is the chance that three random points are all table?
+  choices:
+  - About 22 %
+  - 60 %
+  - About 5 %
+  answer: 0
+  explain: 0.6³ = 0.216.
+- prompt: A box 30 cm high stands on the table. How does it change the plane with the most votes?
+  choices:
+  - Not at all
+  - It lifts it by 30 cm
+  - It tilts it
+  answer: 0
+  explain: Points far away have no vote.
+- prompt: A real part lies far out at the edge. May the stray filter remove it?
+  choices:
+  - Not if its points have enough neighbours
+  - Yes, far points are strays
+  - Only if it is small
+  answer: 0
+  explain: The filter asks for company.
+- prompt: Points at 0, 1, 2, 5 and 6 cm, gap 1.5 cm. How many heaps?
+  choices:
+  - '2'
+  - '1'
+  - '5'
+  answer: 0
+  explain: From 2 to 5 the step is too long.
+- prompt: You push a part along the table. What must the fit report?
+  choices:
+  - The same angle and a new shift
+  - A new angle
+  - The same shift
+  answer: 0
+  explain: Take off the middles first.
+- prompt: ICP rests with a gap of 6 mm. What now?
+  choices:
+  - Start again from other angles
+  - Do more rounds
+  - Accept it
+  answer: 0
+  explain: It sits in a wrong valley, or it is another part.

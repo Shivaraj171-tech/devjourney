@@ -1,0 +1,78 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: A pixel holds 0. What do you do with it?
+    choices:
+    - Leave it out of the cloud
+    - Put a point at the lens
+    - Use the distance of the table
+    answer: 0
+    explain: 0 says that there was no answer.
+    review: s55-t01
+steps:
+- id: two
+  title: Two ways to say how far
+  body: |
+    **Depth** is measured straight out of the lens, along z. **Distance** is measured along the line of sight. In the middle of the picture they are the same. Towards the edge the line of sight is slanted, so the distance is longer.
+
+    Both arrive as a picture full of metres, and nothing in the numbers says which one it is.
+  figure: bowl-table
+  check:
+    prompt: The camera looks straight at a flat wall. Which number is the same for all pixels?
+    choices:
+    - The depth
+    - The distance
+    - Both
+    answer: 0
+    explain: The wall is one z. The beams to its corners are longer.
+- id: beam
+  title: How long the beam is
+  builds_on:
+  - step: two
+  body: |
+    For 1 m of depth the beam goes (u - cx) / f to the side, (v - cy) / f down and 1 out. Pythagoras gives its length, and dividing by that length gives depth:
+
+    ```text
+    depth = distance / √( ((u-cx)/f)² + ((v-cy)/f)² + 1 )
+    ```
+
+    ```python
+    import math
+    corner = math.hypot(32 / 60, 24 / 60, 1.0)
+    print(round(corner, 3), round(1.202 / corner, 3))
+    # 1.202 1.0
+    ```
+
+    A table 1 m away reads 1.20 m in the corner of this picture.
+  check:
+    prompt: (u - cx) / f is 0.75 and v is in the middle row. The scanner reads 1.25 m. What is the depth?
+    choices:
+    - 1.00 m
+    - 1.25 m
+    - 0.75 m
+    answer: 0
+    explain: √(0.75² + 1) = 1.25, and 1.25 / 1.25 = 1.
+- id: wall
+  title: Look at a flat wall first
+  builds_on:
+  - step: beam
+  body: |
+    Point a new sensor at a flat wall or an empty table and look at the cloud from the side. A bowl means distance was taken for depth. If you correct numbers that were depth already, the bowl opens the other way.
+
+    Depth cameras usually give depth, laser scanners usually give distance. The data sheet says which.
+  check:
+    prompt: After your correction the corners of the table stand higher than the middle. What happened?
+    choices:
+    - The numbers were depth already
+    - The table is bent
+    - f is too small
+    answer: 0
+    explain: The correction was made once too often.
+challenge:
+  prompt: Which box suffers most from the mix-up?
+  choices:
+  - One near the edge of the picture
+  - One in the middle
+  - All the same
+  answer: 0
+  explain: In the middle both numbers agree. That's why a test in the middle finds nothing.

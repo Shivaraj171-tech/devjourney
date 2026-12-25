@@ -68,6 +68,24 @@ sources:
     url: https://arxiv.org/abs/2304.13705
     what: The research paper behind planning many steps at once, with two cheap arms that open a cup and slot in a battery.
     terms: "Free to read. Link only."
+  open3d:
+    title: "Open3D tutorial: Point cloud"
+    by: The Open3D authors
+    url: https://www.open3d.org/docs/latest/tutorial/geometry/pointcloud.html
+    what: The same steps as in this module on real clouds, with code to run. Needs Python on your own computer.
+    terms: "Free to read. Link only."
+  pcl:
+    title: Point Cloud Library tutorials
+    by: The PCL authors
+    url: https://pcl.readthedocs.io/projects/tutorials/en/latest/
+    what: A long list of worked examples in C++, from thinning a cloud to laying one over another.
+    terms: "Free to read. Link only."
+  realsense:
+    title: "Intel RealSense Stereoscopic Depth Cameras"
+    by: Leonid Keselman and others
+    url: https://arxiv.org/abs/1705.05548
+    what: How a stereo depth camera works, why some pixels stay empty, and how its error grows with distance.
+    terms: "Free to read. Link only."
 
 modules:
   m1:
@@ -107,3 +125,7 @@ modules:
     - {source: hfcourse, part: "the units on robot learning"}
     - {source: dagger, part: "the introduction"}
     - {source: act, part: "the introduction and the part on action chunking"}
+  m13:
+    - {source: open3d, part: "voxel downsampling, clustering and plane segmentation"}
+    - {source: pcl, part: "the parts on filtering, segmentation and registration"}
+    - {source: realsense, part: "the introduction and the part on stereo depth"}

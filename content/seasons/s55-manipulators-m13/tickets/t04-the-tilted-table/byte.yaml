@@ -1,0 +1,14 @@
+suggestion:
+  file: cloud/plane.py
+  find: def find_table(points, tries=80,
+  replace: def find_table(points, tries=800,
+  correct: false
+  says: Too few tries. Ten times as many planes and the right one is among them. One line.
+  explain: The right plane is among the 80 already. The score prefers the tilted one, so with more tries it finds
+    an even better tilted one.
+  why:
+    choices:
+    - 'Accept: with 800 tries the table is certain to be hit'
+    - 'Reject: the flat plane was tried before and lost, because of how it is scored'
+    - 'Reject: with 800 random planes, the chance of picking a wrong one becomes ten times as large'
+    answer: 1

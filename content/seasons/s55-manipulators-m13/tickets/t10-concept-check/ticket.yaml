@@ -1,0 +1,10 @@
+id: s55-t10
+title: "Module 13 concept check"
+type: read
+level: mid
+track: robotics
+concepts: [point-cloud, depth-not-distance, voxel-thinning, ransac-plane, stray-points, point-heaps, rigid-fit, closest-point-fit, many-starts, depth-module]
+new_concept: depth-module
+estimated_minutes: 15
+tests_visible: true
+files_editable: []

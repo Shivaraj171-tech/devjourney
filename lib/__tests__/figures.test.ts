@@ -15,6 +15,7 @@ import { lidForces, lift, rest, step } from "../figures/m7.ts";
 import { growTree, poseMap, roll, search } from "../figures/m9.ts";
 import { lateOffset, pixel, seemsAt, servoRun } from "../figures/m10.ts";
 import { child, driven } from "../figures/m11.ts";
+import { fit as rigidFit, hangs, heapCount, inCells, place as laid, settled, turnedOff, vote } from "../figures/m13.ts";
 import { drive, gap, lineError, nearest as mostSimilar, passPost, practised, rosa, strays, wilson } from "../figures/m12.ts";
 import { coneEdges, ENOUGH, epsilon, gripForce, hull, liftHeight, wedge, widestGap } from "../figures/m8.ts";
 
@@ -198,4 +199,22 @@ test("m12: the line, the drift cure, the post and the ranges give the numbers th
   for (let y = -1; y <= 1; y += 0.25) assert.ok(gap(passPost(y / 100, true, 20)) > 0.05, `start at ${y} cm`);
   same(wilson(0.9, 10), [0.596, 0.982], 1e-3);
   same([wilson(1, 10)[0]], [0.722], 1e-3);
+});
+
+test("m13: the bowl, the cells, the votes, the heaps and the walk give the numbers the lessons quote", () => {
+  near(hangs(Math.hypot(32 / 60, 24 / 60), 1), 0.202, 1e-3);
+  assert.deepEqual([...inCells(1, Math.floor).values()], Array(10).fill(10));
+  assert.equal(inCells(1, Math.trunc).get(0), 20);
+  const all = Array.from({ length: 23 }, (_, b) => Array.from({ length: 41 }, (_, r) => ({ b: b - 14, r, ...vote(b - 14, r) }))).flat();
+  const least = all.reduce((x, y) => (y.squares < x.squares ? y : x));
+  const most = all.reduce((x, y) => (y.close > x.close ? y : x));
+  assert.ok(least.r > 20 && least.close < 5, "the smallest squares belong to a tilted line");
+  assert.deepEqual([most.b, most.r, most.close], [0, 0, 17]);
+  assert.deepEqual([0.5, 1, 2.5, 3, 5].map(heapCount), [110, 4, 4, 3, 1]);
+  const pose = { angle: 0.5, at: [6, -2] as [number, number] };
+  const part: [number, number][] = [[0, 0], [2, 0], [0, 1]];
+  const found = rigidFit(part, part.map((p) => laid(pose, p)));
+  same([found.angle, ...found.at], [0.5, 6, -2]);
+  assert.ok(turnedOff(settled(25, 50).pose) < 1.5 && settled(25, 50).gap < 0.11);
+  assert.ok(turnedOff(settled(25, 180).pose) > 170 && settled(25, 180).gap > 0.9);
 });

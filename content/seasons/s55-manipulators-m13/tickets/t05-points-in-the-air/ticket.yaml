@@ -1,0 +1,10 @@
+id: s55-t05
+title: "Points that hang in the air"
+type: bug
+level: mid
+track: robotics
+concepts: [ransac-plane, stray-points]
+new_concept: stray-points
+estimated_minutes: 20
+tests_visible: true
+files_editable: [cloud/strays.py]
