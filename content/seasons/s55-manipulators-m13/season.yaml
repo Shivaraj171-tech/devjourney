@@ -13,7 +13,7 @@ intro: >
   finds a bracket whichever way it fell, and says no to a hinge.
 tickets:
   - t01-zero-is-no-distance
-  - t02-the-table-is-a-bowl
+  - t02-the-table-is-a-hill
   - t03-the-double-cell
   - t04-the-tilted-table
   - t05-points-in-the-air

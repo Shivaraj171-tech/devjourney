@@ -6,7 +6,7 @@ questions:
   - The table
   answer: 0
   explain: The camera got no answer.
-- prompt: A flat wall looks like a bowl in the cloud. What do you check?
+- prompt: In the cloud, a flat wall bulges towards the camera in the middle. What do you check?
   choices:
   - Whether the numbers are distances along the beam
   - Whether the wall is dirty

@@ -201,7 +201,7 @@ test("m12: the line, the drift cure, the post and the ranges give the numbers th
   same([wilson(1, 10)[0]], [0.722], 1e-3);
 });
 
-test("m13: the bowl, the cells, the votes, the heaps and the walk give the numbers the lessons quote", () => {
+test("m13: the hill, the cells, the votes, the heaps and the walk give the numbers the lessons quote", () => {
   near(hangs(Math.hypot(32 / 60, 24 / 60), 1), 0.202, 1e-3);
   assert.deepEqual([...inCells(1, Math.floor).values()], Array(10).fill(10));
   assert.equal(inCells(1, Math.trunc).get(0), 20);

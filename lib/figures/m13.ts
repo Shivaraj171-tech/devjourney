@@ -10,11 +10,11 @@ export const hangs = (beside: number, height: number) => Math.hypot(beside, heig
 /** Where that point is drawn: the pixel's direction, at the beam's length as depth. */
 const wrongPlace = (x: number, h: number): Pt => [(x / h) * Math.hypot(x, h), h - Math.hypot(x, h)];
 
-const bowlTable: Figure = {
-  id: "bowl-table",
+const hillTable: Figure = {
+  id: "hill-table",
   title: "A flat table, read along the beam",
   task: "Move the beam from the middle to the edge.",
-  notice: "The table is flat, but the beam to its edge is longer than the depth. Taken for depth, each reading lands too low, and the table becomes a bowl.",
+  notice: "The table is flat, but the beam to its edge is longer than the depth. Taken for depth, each reading lands too low, and the table becomes a hill.",
   knobs: [
     { id: "x", label: "Beam lands beside the middle", min: 0, max: 60, step: 5, start: 40, unit: " cm", digits: 0 },
     { id: "h", label: "Camera height", min: 60, max: 120, step: 10, start: 100, unit: " cm", digits: 0 },
@@ -192,4 +192,4 @@ const settleRounds: Figure = {
   },
 };
 
-export const M13: Figure[] = [bowlTable, cellSize, mostPoints, gapAndHeaps, settleRounds];
+export const M13: Figure[] = [hillTable, cellSize, mostPoints, gapAndHeaps, settleRounds];

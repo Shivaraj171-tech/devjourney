@@ -16,7 +16,7 @@ steps:
     **Depth** is measured straight out of the lens, along z. **Distance** is measured along the line of sight. In the middle of the picture they are the same. Towards the edge the line of sight is slanted, so the distance is longer.
 
     Both arrive as a picture full of metres, and nothing in the numbers says which one it is.
-  figure: bowl-table
+  figure: hill-table
   check:
     prompt: The camera looks straight at a flat wall. Which number is the same for all pixels?
     choices:
@@ -57,7 +57,7 @@ steps:
   builds_on:
   - step: beam
   body: |
-    Point a new sensor at a flat wall or an empty table and look at the cloud from the side. A bowl means distance was taken for depth. If you correct numbers that were depth already, the bowl opens the other way.
+    Point a new sensor at a flat wall or an empty table and look at the cloud from the side. A hill with its top in the middle means that distance was taken for depth. If you correct numbers that were depth already, you get a bowl.
 
     Depth cameras usually give depth, laser scanners usually give distance. The data sheet says which.
   check:

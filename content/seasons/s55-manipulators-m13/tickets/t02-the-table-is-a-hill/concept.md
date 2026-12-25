@@ -23,6 +23,6 @@ A table 1 m away reads 1.20 m in the corner of this picture.
 
 **Look at a flat wall first**
 
-Point a new sensor at a flat wall or an empty table and look at the cloud from the side. A bowl means distance was taken for depth. If you correct numbers that were depth already, the bowl opens the other way.
+Point a new sensor at a flat wall or an empty table and look at the cloud from the side. A hill with its top in the middle means that distance was taken for depth. If you correct numbers that were depth already, you get a bowl.
 
 Depth cameras usually give depth, laser scanners usually give distance. The data sheet says which.
