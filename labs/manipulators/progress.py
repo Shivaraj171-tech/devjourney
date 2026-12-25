@@ -101,7 +101,8 @@ def award_badges(data: dict) -> list[str]:
         earned.add("purist")
     for module, badge in ((1, "frame-wrangler"), (2, "chain-forger"), (3, "jacobian-whisperer"),
                           (4, "pose-hunter"), (5, "smooth-operator"), (6, "equations-of-motion"),
-                          (7, "steady-hand"), (8, "firm-grip")):
+                          (7, "steady-hand"), (8, "firm-grip"), (9, "path-finder"), (10, "sharp-eye"),
+                          (11, "field-ready")):
         if all(lab.key in passed for lab in LABS if lab.module == module):
             earned.add(badge)
     for key, badge in (("lab08", "sim-validated"), ("lab11", "straight-shooter"),

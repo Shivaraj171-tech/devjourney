@@ -23,7 +23,10 @@ The person working here is learning. In this folder:
   ordered like [Jv; Jw]; MuJoCo's `xfrc_applied` is [force; torque] at the body COM (the
   opposite order to our (m, f) wrenches); `mj_contactForce` gives the force on geom2 in the
   contact frame (rows of `contact.frame`, normal first, pointing geom1 -> geom2); grasp
-  wrenches divide moments by a length scale.
+  wrenches divide moments by a length scale. Modules 9-11 add: a capsule is (a, b, r); a gap is
+  negative when shapes overlap; a tree is {"q", "parent"}; image points are (X/Z, Y/Z) with the camera
+  looking along +z; X = T_hand_cam; camera velocities and the interaction matrix are [v; omega];
+  URDF rpy is Rz(y) Ry(p) Rx(r); joints are matched by name; a trajectory is {"names", "t", "q", "qd"}.
 - Other notations the learner may bring from textbooks or course notes: twists and
   velocities written [v; omega] (linear first, like our [Jv; Jw] but opposite to our
   (omega, v) twists); wrenches written [f; n] (force first, opposite to our (m, f));
