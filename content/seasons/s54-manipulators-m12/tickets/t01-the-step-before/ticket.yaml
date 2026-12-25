@@ -1,0 +1,10 @@
+id: s54-t01
+title: "The copy that doesn't stop at the box"
+type: bug
+level: mid
+track: robotics
+concepts: [demonstrations]
+new_concept: demonstrations
+estimated_minutes: 20
+tests_visible: true
+files_editable: [learn/pairs.py]

@@ -1,0 +1,74 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: Why do whole recordings go into the test?
+    choices:
+    - Neighbouring moments give each other away
+    - It's faster
+    - The files are smaller
+    answer: 0
+    explain: Moment 99 answers for moment 100.
+    review: s54-t04
+steps:
+- id: own
+  title: The copy makes its own next view
+  body: |
+    A test on recorded views asks: here is where Rosa was, what would you do? The copy answers, and for the next question it is put back to where Rosa was.
+
+    Nobody puts the hand back in real life. Each step decides what the camera sees next.
+  check:
+    prompt: What puts the copy back on track in a test on recorded views?
+    choices:
+    - The next recorded view, which comes from Rosa's place
+    - The copy itself
+    - The box
+    answer: 0
+    explain: Without that help it goes on from its own place.
+- id: adds
+  title: Small errors add up
+  builds_on:
+  - step: own
+  body: |
+    ```python
+    off = 0.0
+    for step in range(50):
+        off += 0.001
+    print(round(off * 100, 1), "cm")
+    # 5.0 cm
+    ```
+
+    One millimetre per step is 5 cm after 50 steps. Errors in random directions partly cancel. Errors that always lean to one side don't.
+  figure: drift-grows
+  check:
+    prompt: Every step is 2 mm off to the same side. How far off is the hand after 30 steps?
+    choices:
+    - 6 cm
+    - 2 mm
+    - 60 cm
+    answer: 0
+    explain: 30 · 2 mm.
+- id: strange
+  title: And then the views become strange
+  builds_on:
+  - step: adds
+  body: |
+    It gets worse. Beside Rosa's way the camera sees things that are in no example. There the copy guesses, its steps get worse, and it moves further away.
+
+    In the worst case the total cost grows with the **square** of the number of steps: twice as long, four times as bad. Ross, Gordon and Bagnell proved this in 2011. So a copy is judged by letting it drive.
+  check:
+    prompt: Why does the copy do badly beside the shown way?
+    choices:
+    - No example shows what to do there
+    - The camera is slower there
+    - Its memory is full
+    answer: 0
+    explain: Rosa was never there, so she never showed the way back.
+challenge:
+  prompt: How would you test a copy without risking the real arm?
+  choices:
+  - Let it drive in a simulator, from many starts
+  - Compare single steps with the recording
+  - Watch the recording again
+  answer: 0
+  explain: It drives itself there, and a crash costs nothing. The simulator isn't the real table, so the first real
+    run stays slow.

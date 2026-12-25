@@ -1,0 +1,73 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: What is wrong with the average of left and right?
+    choices:
+    - It is a way nobody showed
+    - It is too slow
+    - It needs more memory
+    answer: 0
+    explain: It leads into the post.
+    review: s54-t07
+steps:
+- id: pause
+  title: A pause looks like nothing
+  body: |
+    While Rosa waits, nothing changes in the picture. Five moments in a row show the same view. Four of them go with "stay", the last with "lift".
+
+    A copy that decides one step at a time sees that view and finds "stay". Next moment, same view, same answer. For ever.
+  check:
+    prompt: What would the copy have to know to get out of the pause?
+    choices:
+    - How long it has been waiting
+    - Where the box is
+    - How heavy the box is
+    answer: 0
+    explain: The view doesn't contain the time.
+- id: chunk
+  title: Ten steps at a time
+  builds_on:
+  - step: pause
+  body: |
+    Let the copy answer with the next ten steps. At the box that plan reads: stay five times, then lift. The time is inside the plan. This is called **action chunking**.
+
+    But the plan has to be carried out. Take the first step and ask again, and you are back to one step at a time.
+
+    ```python
+    plan = ["stay", "stay", "lift"]
+    print([plan[0] for _ in range(4)], plan)
+    # ['stay', 'stay', 'stay', 'stay'] ['stay', 'stay', 'lift']
+    ```
+  check:
+    prompt: The wait lasts 5 moments. Which plan is long enough to lead out of it, seen from its first moment?
+    choices:
+    - One of 6 steps
+    - One of 5 steps
+    - One of 3 steps
+    answer: 0
+    explain: Five times stay and one step up.
+- id: price
+  title: What a plan costs
+  builds_on:
+  - step: chunk
+  body: |
+    There is a second gain. 100 steps in plans of ten are only ten decisions, so small errors have fewer chances to add up.
+
+    The price: during a plan the hand is blind. If someone moves the box, it finds out after the plan. In a study by Zhao and others (2023), success rose from about 1 % with single steps to about 44 % with plans of 100, and fell a little with even longer ones.
+  check:
+    prompt: One step takes 0.1 s and a plan has 10 steps. How old can the view be that the hand acts on?
+    choices:
+    - Up to 1 s
+    - 0.1 s
+    - It is never old
+    answer: 0
+    explain: It looks again only when the plan is done.
+challenge:
+  prompt: How can you keep the plans and still react quickly?
+  choices:
+  - Plan at every moment and blend what the overlapping plans say about now
+  - Make the plans longer
+  - Look only at the first step of each plan
+  answer: 0
+  explain: The same study does that and calls it temporal ensembling. The step for now comes from several plans,
+    made at different moments.

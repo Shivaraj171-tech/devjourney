@@ -1,0 +1,22 @@
+questions:
+- prompt: Why does the one-step copy never leave the pause?
+  choices:
+  - The same view always gives the same answer
+  - The fingers don't close
+  - The recording ends there
+  answer: 0
+  explain: Nothing in the view says how long it has waited.
+- prompt: Plans of 10 steps, 0.1 s each. Someone moves the box right after a look. When does the hand notice?
+  choices:
+  - After about 1 s
+  - At once
+  - Never
+  answer: 0
+  explain: At the next look.
+- prompt: What else could tell the copy that the wait is over?
+  choices:
+  - A sensor that says the fingers are closed
+  - A brighter lamp
+  - A longer recording
+  answer: 0
+  explain: Then the view does change. Better sight is often the simpler cure.

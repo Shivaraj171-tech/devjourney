@@ -1,0 +1,77 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: Why does a copy get lost beside the shown way?
+    choices:
+    - No example is from there
+    - Its steps get too long
+    - The camera is off
+    answer: 0
+    explain: The person was never there.
+    review: s54-t05
+steps:
+- id: back
+  title: Show the way back
+  body: |
+    Rosa moves well, so her recordings hold only good places. A beginner needs to see how to get out of a bad one.
+
+    You can't guess in advance which bad places the copy will reach. So let it drive and look.
+  figure: ask-the-teacher
+  check:
+    prompt: Which places are missing in the recordings of an expert?
+    choices:
+    - The ones only a beginner gets into
+    - The start
+    - The box
+    answer: 0
+    explain: The better the teacher, the fewer mistakes there are to learn from.
+- id: round
+  title: One round of practice
+  builds_on:
+  - step: back
+  body: |
+    1. The copy drives.
+    2. For every place it reached, the teacher says what **they** would do there.
+    3. These examples join the old ones, and the copy learns from all of them.
+    4. Again.
+
+    This is called **DAgger**, short for dataset aggregation (Ross, Gordon and Bagnell, 2011). The places come from the copy and the answers from the teacher.
+  check:
+    prompt: Who decides which places are visited, and who decides the right step?
+    choices:
+    - The copy, and the teacher
+    - The teacher, and the copy
+    - The copy both times
+    answer: 0
+    explain: Both by the teacher would be a recording. Both by the copy teaches nothing.
+- id: self
+  title: Learning from yourself
+  builds_on:
+  - step: round
+  body: |
+    Write down the copy's own step as the right answer, and it only learns to do what it does already. The number of examples grows. Nothing else does.
+
+    ```python
+    rule = lambda seen: 0.0
+    examples = [(seen, rule(seen)) for seen in (1, 2, 3)]
+    print(all(step == rule(seen) for seen, step in examples))
+    # True
+    ```
+
+    The error on such examples is always 0.
+  check:
+    prompt: The error on the new examples is exactly 0 from the first round on. What do you suspect?
+    choices:
+    - The answers come from the copy itself
+    - The copy is perfect
+    - Too few rounds
+    answer: 0
+    explain: A real teacher would disagree at least once.
+challenge:
+  prompt: Rosa can't answer fifty questions per run. What is a good way to save her time?
+  choices:
+  - Ask only where the copy is unsure or far from all examples
+  - Ask only at the start
+  - Let the copy answer the easy half itself
+  answer: 0
+  explain: People often take over by hand just when it goes wrong, and those moments are recorded.

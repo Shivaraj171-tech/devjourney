@@ -1,0 +1,22 @@
+questions:
+- prompt: 10 of 10 runs worked. What may you promise?
+  choices:
+  - That it probably works in more than about 72 % of cases
+  - That it always works
+  - Nothing at all
+  answer: 0
+  explain: The low end of the range for 10 of 10.
+- prompt: 7 of 10 against 9 of 10. What is the honest answer?
+  choices:
+  - Can't tell yet, do more runs
+  - The second is better
+  - They are equal
+  answer: 0
+  explain: The ranges overlap widely.
+- prompt: What besides the score belongs in a report?
+  choices:
+  - The number of runs, the starts, and how it failed
+  - The best run
+  - The number of examples only
+  answer: 0
+  explain: Nine of ten and ninety of a hundred are different news. And failures tell you what to repair.

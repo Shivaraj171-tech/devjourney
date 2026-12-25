@@ -1,0 +1,64 @@
+questions:
+- prompt: The places are 0, 4, 6, 6 cm. Which step goes with the place at 4 cm?
+  choices:
+  - 2 cm
+  - 4 cm
+  - 0 cm
+  answer: 0
+  explain: From 4 to 6, the step that follows.
+- prompt: One number runs from 0 to 0.5, another from 0 to 500. What do you do before you compare views?
+  choices:
+  - Divide each by its spread
+  - Add them
+  - Leave out the smaller one
+  answer: 0
+  explain: Then both run from 0 to 1.
+- prompt: step = 0.25 · seen - 0.01. Where does the hand rest?
+  choices:
+  - At 4 cm
+  - At 1 cm
+  - At 0
+  answer: 0
+  explain: 0.01 / 0.25 = 0.04 m.
+- prompt: The test error is far smaller than the error on a new day. What do you check first?
+  choices:
+  - Whether moments of one recording are on both sides
+  - Whether the arm is warm
+  - Whether the steps are in metres
+  answer: 0
+  explain: Neighbouring moments give each other away.
+- prompt: Each step is 0.5 mm off to the left. Where is the hand after 80 steps without correction?
+  choices:
+  - 4 cm to the left
+  - 0.5 mm to the left
+  - On the way
+  answer: 0
+  explain: 80 · 0.5 mm.
+- prompt: What does DAgger write down?
+  choices:
+  - The copy's places with the teacher's steps
+  - The teacher's places with the copy's steps
+  - The copy's places with the copy's steps
+  answer: 0
+  explain: Places from the pupil, answers from the teacher.
+- prompt: Two people pass a post on different sides. What does a rule with the smallest squared error do?
+  choices:
+  - It heads for the post
+  - It follows the first person
+  - It stops
+  answer: 0
+  explain: It gives the average.
+- prompt: Plans of 20 steps at 0.05 s. How long can the hand be blind?
+  choices:
+  - 1 s
+  - 0.05 s
+  - 20 s
+  answer: 0
+  explain: 20 · 0.05.
+- prompt: 8 of 10 against 9 of 10. Which copy is better?
+  choices:
+  - Can't tell from ten runs
+  - The second
+  - The first
+  answer: 0
+  explain: The ranges overlap almost completely.

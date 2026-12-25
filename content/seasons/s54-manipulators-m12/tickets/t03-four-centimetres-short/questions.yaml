@@ -1,0 +1,22 @@
+questions:
+- prompt: Why did the hand hit the box?
+  choices:
+  - The line was forced through zero, so it only rests at the middle of the box
+  - The slope was too steep
+  - Too few examples
+  answer: 0
+  explain: Zero distance was the only place with a zero step.
+- prompt: Every example has the same view. What can you learn about the slope?
+  choices:
+  - Nothing
+  - It is 0 for certain
+  - It is 1
+  answer: 0
+  explain: There is no spread to divide by. We return 0 as a harmless choice.
+- prompt: Errors are squared. Which example pulls hardest on the line?
+  choices:
+  - The one that is furthest off
+  - The first one
+  - All pull the same
+  answer: 0
+  explain: Twice as far off counts four times.

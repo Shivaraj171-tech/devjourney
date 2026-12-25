@@ -1,0 +1,82 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: Why did we divide each number by its spread?
+    choices:
+    - So that no unit decides alone
+    - To save memory
+    - To make the steps smaller
+    answer: 0
+    explain: Metres and grams went into one sum.
+    review: s54-t02
+steps:
+- id: rule
+  title: One rule instead of a thousand examples
+  body: |
+    Look at the examples as points: what was seen on one axis, the step on the other. If they lie roughly on a line, two numbers can replace them all.
+
+    ```text
+    step = a · seen + b
+    ```
+
+    Learning to copy a person like this is called **behaviour cloning**. Real systems use a large neural network where we use a line. The idea is the same: make the error on the examples small.
+  check:
+    prompt: What does a trained network share with our line?
+    choices:
+    - Its numbers are chosen to make the error on the examples small
+    - It keeps all examples
+    - It has two numbers
+    answer: 0
+    explain: Only the shape of the rule is richer.
+- id: shift
+  title: What b is for
+  builds_on:
+  - step: rule
+  body: |
+    Rosa takes no step when the box is still 4 cm away. So the line has to be 0 at 0.04, and not at 0. A line without b always runs through zero, whatever the examples say.
+
+    With slope 0.2 and b = -0.008 the hand rests where 0.2 · x - 0.008 = 0, at x = 0.04.
+  figure: fit-the-line
+  check:
+    prompt: step = 0.5 · seen - 0.05. Where does the hand stop?
+    choices:
+    - 10 cm before the box
+    - 5 cm before the box
+    - At the box
+    answer: 0
+    explain: 0.05 / 0.5 = 0.1.
+- id: best
+  title: The best line
+  builds_on:
+  - step: shift
+  body: |
+    The line with the smallest squared errors runs through the average point. Measure everything from there:
+
+    ```text
+    a = sum((x - mx) · (y - my)) / sum((x - mx)²)
+    b = my - a · mx
+    ```
+
+    ```python
+    xs, ys = [1, 2, 3], [5, 7, 9]
+    mx, my = sum(xs) / 3, sum(ys) / 3
+    a = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx) ** 2 for x in xs)
+    print(a, my - a * mx)
+    # 2.0 3.0
+    ```
+  check:
+    prompt: The average point is (2, 7) and the slope is 2. What is b?
+    choices:
+    - '3'
+    - '7'
+    - '2'
+    answer: 0
+    explain: 7 - 2 · 2.
+challenge:
+  prompt: Rosa goes round a post. Can one line per axis copy that?
+  choices:
+  - No, her step then depends on where she is in a curved way
+  - Yes, with enough examples
+  - Yes, if b is large
+  answer: 0
+  explain: More examples don't bend a line. The rule itself has to be able to bend.

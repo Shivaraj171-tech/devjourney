@@ -1,0 +1,23 @@
+questions:
+- prompt: What makes two neighbouring moments dangerous for a test?
+  choices:
+  - They are nearly the same example
+  - They have the same number
+  - They are too far apart
+  answer: 0
+  explain: One of them gives the other away.
+- prompt: You have 10 recordings with 60 examples each. How many separate runs do you really have to test with,
+    if you put a fifth aside?
+  choices:
+  - '2'
+  - '120'
+  - '600'
+  answer: 0
+  explain: 120 examples, but only 2 different runs.
+- prompt: Which split is honest for a robot that will work with new people?
+  choices:
+  - Some people's recordings only in the test
+  - A fifth of each person's moments
+  - The first moment of each recording
+  answer: 0
+  explain: Then the test asks about somebody new.

@@ -1,0 +1,16 @@
+suggestion:
+  file: learn/split.py
+  find: '    learn = [e for i, e in enumerate(examples) if i % every]'
+  replace: |2-
+        examples = examples[::7] + [e for i, e in enumerate(examples) if i % 7]
+        learn = [e for i, e in enumerate(examples) if i % every]
+  correct: false
+  says: The order is the problem. Mix the examples first, then nobody can tell which ones end up in the test.
+  explain: Mixing doesn't help. Every tested moment still has its neighbours from the same recording among the examples
+    to learn from. The recording has to stay whole.
+  why:
+    choices:
+    - 'Accept: after mixing, the test is random and so it is fair'
+    - 'Reject: neighbours from one recording still end up on both sides'
+    - 'Reject: the order of the examples must never be changed'
+    answer: 1

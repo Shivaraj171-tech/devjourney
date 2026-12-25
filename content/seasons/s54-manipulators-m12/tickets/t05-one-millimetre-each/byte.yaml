@@ -1,0 +1,14 @@
+suggestion:
+  file: learn/drive.py
+  find: '        worst = max(worst, math.dist(policy(seen), step))'
+  replace: '        worst += math.dist(policy(seen), step)'
+  correct: false
+  says: The steps add up, so add the errors up. One word less, and it warns you properly.
+  explain: Close, but it still asks about Rosa's places and not about the copy's own. It warns too much when errors
+    cancel or get corrected, and too little when the copy gets lost beside the way. Let the copy drive and measure.
+  why:
+    choices:
+    - 'Accept: the sum of all errors is exactly how far the hand ends up from the way'
+    - 'Reject: errors never add up when a hand moves'
+    - 'Reject: it still never lets the copy see its own places'
+    answer: 2

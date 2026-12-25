@@ -1,0 +1,10 @@
+id: s54-t02
+title: "Two hundred grams beat ten centimetres"
+type: bug
+level: mid
+track: robotics
+concepts: [demonstrations, nearest-copy]
+new_concept: nearest-copy
+estimated_minutes: 20
+tests_visible: true
+files_editable: [learn/nearest.py]

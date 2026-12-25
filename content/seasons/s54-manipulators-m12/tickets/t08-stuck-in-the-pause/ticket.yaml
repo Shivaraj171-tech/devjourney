@@ -1,0 +1,10 @@
+id: s54-t08
+title: "The hand that waits for ever"
+type: bug
+level: mid
+track: robotics
+concepts: [two-ways, action-chunks]
+new_concept: action-chunks
+estimated_minutes: 20
+tests_visible: true
+files_editable: [learn/chunk.py]

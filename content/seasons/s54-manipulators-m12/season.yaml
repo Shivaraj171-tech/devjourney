@@ -1,0 +1,25 @@
+id: s54
+title: "Manipulators · Module 12: Learning from people"
+icon: "🦾"
+# A side floor after Module 11 (see README). Like Modules 9 to 11 it has a small codebase of its
+# own, the learn/ package, and short lessons (no `lesson: long`). Plain Python and tiny copies
+# (nearest neighbour, a line): the ideas are those of large systems, the size isn't.
+chain: false
+requires: s53-t09
+short_title: "Manipulators · M12"
+intro: >
+  **Module 12: Learning from people.** Until now you wrote every rule yourself. Here somebody takes the
+  arm by the hand and shows it, and the arm makes a copy. You cut recordings into examples, build two
+  small copies, and test them honestly. Then you find out why a copy that is right at every single step
+  can still miss the box, and how people cure that today.
+tickets:
+  - t01-the-step-before
+  - t02-grams-and-metres
+  - t03-four-centimetres-short
+  - t04-an-exam-it-had-seen
+  - t05-one-millimetre-each
+  - t06-ask-again
+  - t07-left-right-middle
+  - t08-stuck-in-the-pause
+  - t09-nine-out-of-ten
+  - t10-concept-check

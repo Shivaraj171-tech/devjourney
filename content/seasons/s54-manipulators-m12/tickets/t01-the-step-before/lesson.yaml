@@ -1,0 +1,67 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+steps:
+- id: show
+  title: A recording is a list of examples
+  body: |
+    You can write a rule for every box, or you can show the arm what to do. Someone leads the hand to the box while the arm records. That is a **demonstration**.
+
+    A program can't learn from a film. It needs examples. Each one says: **this is what was seen, and this is what was done.**
+  check:
+    prompt: What are the two halves of an example?
+    choices:
+    - What was seen, and the step taken
+    - The start and the end of the move
+    - The box and its weight
+    answer: 0
+    explain: One example per moment, not one per recording.
+- id: next
+  title: The step that comes after
+  builds_on:
+  - step: show
+  body: |
+    A step answers what was seen just before it. So the example for moment k holds the view at k and the step from k to k + 1.
+
+    ```text
+    seen[k] = box - hand[k]
+    step[k] = hand[k+1] - hand[k]
+    ```
+
+    ```python
+    hand = [0, 2, 4, 5, 5]
+    print([b - a for a, b in zip(hand, hand[1:])])
+    # [2, 2, 1, 0]
+    ```
+
+    Five places give four steps. The last place has no step after it.
+  check:
+    prompt: The places are 0, 3, 5 cm. Which step belongs to the place at 3 cm?
+    choices:
+    - 2 cm
+    - 3 cm
+    - 5 cm
+    answer: 0
+    explain: From 3 to 5. The 3 cm are the step that led there.
+- id: late
+  title: When it is one moment off
+  builds_on:
+  - step: next
+  body: |
+    Pair the view with the step **before** it, and the copy does what was right a moment ago. While the hand moves evenly, you don't notice: all steps are alike.
+
+    It shows where the speed changes. At the box, the step before was still a full one, so the copy walks on.
+  check:
+    prompt: Where does the mix-up show first?
+    choices:
+    - Where the hand starts, stops or turns
+    - In the middle of an even move
+    - Nowhere
+    answer: 0
+    explain: Only there does the step before differ from the step after.
+challenge:
+  prompt: The camera's picture arrives 0.1 s late, and nobody corrects for it. What happens to the examples?
+  choices:
+  - Each view is paired with a step that came later than it should
+  - Nothing, both are recorded
+  - The recording gets shorter
+  answer: 0
+  explain: The same mistake as in this ticket, made by the hardware and in the other direction. Check the time stamps.

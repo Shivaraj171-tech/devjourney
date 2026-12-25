@@ -1,0 +1,15 @@
+predict:
+- code: |
+    a, b = 0.2, -0.008
+    seen = 0.24
+    for _ in range(3):
+        step = a * seen + b
+        seen -= step
+        print(round(seen, 3), end=' ')
+  question: The hand covers a fifth of what is left up to 4 cm. What does this print?
+  answer: '0.2 0.168 0.142 '
+  choices:
+  - '0.2 0.168 0.142 '
+  - '0.192 0.154 0.123 '
+  - '0.2 0.16 0.12 '
+  explain: 'The gap to 0.04 shrinks by a fifth each time: 0.2, 0.16, 0.128, 0.102. Add the 0.04.'

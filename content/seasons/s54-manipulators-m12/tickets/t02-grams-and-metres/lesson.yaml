@@ -1,0 +1,74 @@
+# Step-by-step version of concept.md (same facts): one step and one check at a time.
+warmup:
+  questions:
+  - prompt: Which step belongs to the view at moment k?
+    choices:
+    - From k to k + 1
+    - From k - 1 to k
+    - From 0 to k
+    answer: 0
+    explain: The step answers the view.
+    review: s54-t01
+steps:
+- id: copy
+  title: Do what was done in the most similar moment
+  body: |
+    The simplest way to use examples: compare what you see now with every example, pick the most similar one, and repeat its step. This is called **nearest neighbour**. There is nothing to train.
+
+    "Similar" means a small distance between two lists of numbers.
+  check:
+    prompt: What does the copy do with a view it has never seen?
+    choices:
+    - It repeats the step of the most similar one
+    - It stops
+    - It takes the average of all steps
+    answer: 0
+    explain: It always finds a nearest example, even when that one is far off.
+- id: units
+  title: Grams shout, metres whisper
+  builds_on:
+  - step: copy
+  body: |
+    Metres and grams end up in one sum. A 10 cm difference counts 0.1. A wobble of 2 g counts 2.
+
+    ```python
+    import math
+    now = (0.05, 201)
+    print(round(math.dist(now, (0.06, 199)), 2), round(math.dist(now, (0.55, 201)), 2))
+    # 2.0 0.5
+    ```
+
+    The second example is half a metre away, and still it wins.
+  check:
+    prompt: Two examples differ by 0.3 m, two others by 3 g. Which pair looks more alike to this sum?
+    choices:
+    - The pair 0.3 m apart
+    - The pair 3 g apart
+    - Both the same
+    answer: 0
+    explain: 0.3 is less than 3. The sum knows no units.
+- id: scale
+  title: Divide by how much it varies
+  builds_on:
+  - step: units
+  body: |
+    Divide each number by its **spread** over all examples, the largest value minus the smallest. Then 1 means "from one end to the other" for every number, and the units are gone.
+
+    A number that never changes has a spread of 0. It can't tell examples apart, so any divisor will do. Take 1.
+  check:
+    prompt: Distances run from 0 to 0.6 m, weights from 200 to 1200 g. What does a difference of 2 g count now?
+    choices:
+    - '0.002'
+    - '2'
+    - '0.3'
+    answer: 0
+    explain: 2 / 1000. And 6 cm count 0.1.
+challenge:
+  prompt: One example has a typing error, 90,000 g. What does that do to the copy?
+  choices:
+  - The spread becomes huge, and the weight hardly counts any more
+  - Nothing, it's only one example
+  - All boxes count as heavy
+  answer: 0
+  explain: Largest minus smallest reacts to a single bad value. Look at your recordings, or use a measure that forgives,
+    such as the standard deviation or the middle half.

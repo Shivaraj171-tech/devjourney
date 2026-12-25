@@ -157,3 +157,22 @@ export const SWING = { angle: rad(100), seconds: 2, reach: ARM.l1 + ARM.l2 };
 export const handPeak = (percent: number) => (1.5 * SWING.angle * SWING.reach * percent) / 100 / SWING.seconds;
 /** Slow enough for a first run, and not slower than it has to be. */
 export const goodOverride = (percent: number) => handPeak(percent) <= CLOSE_SPEED && handPeak(percent) > CLOSE_SPEED * 0.8;
+
+// ---------- module 12: ask the teacher ----------
+/** A copy goes from `from` to `to` in `steps` steps, and each step leans `lean` metres to the same side. */
+export const COPY = { from: [0.25, 0.65] as Pt, to: [0.75, 0.15] as Pt, steps: 50, lean: 0.003, allowed: 0.025 };
+/** Where the hand is after k steps, when the teacher puts it back on the line after every `every` steps. */
+export function copyAt(k: number, every: number): Pt {
+  const { from, to, steps, lean } = COPY;
+  const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+  const off = (lean * offSteps(k, every)) / Math.hypot(dx, dy);
+  return [from[0] + (dx * k) / steps - dy * off, from[1] + (dy * k) / steps + dx * off];
+}
+/** Steps since the hand was last put back. It is still off at the step where the teacher is asked. */
+const offSteps = (k: number, every: number) => (k === 0 ? 0 : ((k - 1) % every) + 1);
+/** The largest distance from the line on the whole way (m). */
+export const copyOff = (every: number) => COPY.lean * Math.min(every, COPY.steps);
+/** How often the teacher is asked before the box is reached. */
+export const questions = (every: number) => Math.ceil(COPY.steps / every) - 1;
+/** Close enough all the way, without asking more often than needed. */
+export const goodAsking = (every: number) => copyOff(every) <= COPY.allowed && copyOff(every + 1) > COPY.allowed;
