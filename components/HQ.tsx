@@ -18,6 +18,8 @@ import NameTag from "./icons/NameTag";
 import type { IconName } from "@/lib/icons";
 import TodayCard from "./TodayCard";
 import GrabbyBench from "./GrabbyBench";
+import ReachArm from "./arms/ReachArm";
+import StopArt from "./arms/StopArt";
 import NextTicketSlip from "./NextTicketSlip";
 import { useIsClient } from "@/lib/useIsClient";
 import AppPreview, { featuresShippedText } from "./AppPreview";
@@ -104,6 +106,13 @@ type Props = {
 
 /** The exam walkthroughs' floor: its board links to the exam room (mock papers, weak spots). */
 const EXAM_FLOOR_ID = "s49";
+
+/** The road's stop for a side floor: its drawing, and its plain subject ("Forward kinematics"). */
+const stopOf = (floorId: string) => ROAD.find((s) => s.floor === floorId);
+const moduleSubject = (floorId: string) => stopOf(floorId)?.subject.match(/^Module \d+: (.+)$/)?.[1];
+const artOf = (floorId: string) => (floorId === "s40" ? "lab" : stopOf(floorId)?.id);
+/** Exam practice draws on every module, so its row closes the list. */
+const examLast = <T extends { id: string }>(floors: T[]) => [...floors.filter((f) => f.id !== EXAM_FLOOR_ID), ...floors.filter((f) => f.id === EXAM_FLOOR_ID)];
 
 /** One line on what's inside each side floor, for its row. */
 const SIDE_PREVIEW: Record<string, string> = {
@@ -303,6 +312,8 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
         floorOpen={labOpen}
         label={lab.label}
         plateIcon={sideFloorIcon(lab.id)}
+        art={artOf(lab.id)}
+        subject={moduleSubject(lab.id)}
         gateText={lab.gateText}
         testId={`side-floor-${lab.id}`}
         roomPrefix="lab-room"
@@ -312,9 +323,10 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
             <Link href="/exam-room/" data-testid="exam-room-link" className="py-1 text-sm font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4">
               Exam room: mock paper and weak spots
             </Link>
-          ) : !compact && ROAD.some((s) => s.floor === lab.id && s.toy) ? (
-            <Link href={`/robot-arms/#${ROAD.find((s) => s.floor === lab.id)?.id}`} data-testid={`road-link-${lab.id}`} className="py-1 text-sm font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4">
-              See it move first, no code
+          ) : !compact && stopOf(lab.id)?.toy ? (
+            <Link href={`/robot-arms/#${stopOf(lab.id)?.id}`} data-testid={`road-link-${lab.id}`} className="py-1 text-sm text-slate-300 underline decoration-slate-500 underline-offset-4 hover:text-ink">
+              Play first, no code
+              <span className="sr-only">: {moduleSubject(lab.id)}</span>
             </Link>
           ) : undefined
         }
@@ -389,7 +401,7 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
       </p>
       {returning ? (
         <div className="mt-4 space-y-6">
-          {sideLabs.length > 0 && <div className="divide-y divide-rule overflow-hidden rounded-xl border border-rule">{sideLabs.map(labBoard)}</div>}
+          {sideLabs.length > 0 && <div className="divide-y divide-rule overflow-hidden rounded-xl border border-rule">{examLast(sideLabs).map(labBoard)}</div>}
           {foldedModules.length > 0 && (
             <p className="text-slate-300">
               {foldedModules.length} more modules are open on{" "}
@@ -411,7 +423,7 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
           />
         </div>
       ) : (
-        <NewcomerSideFloors sideFloors={sideLabs.map((l) => l.lab)} bounties={bounties} />
+        <NewcomerSideFloors sideFloors={examLast(sideLabs.map((l) => l.lab))} bounties={bounties} />
       )}
     </section>
   );
@@ -424,7 +436,7 @@ export default function HQ({ seasons, warmups, hasSkillsCheck, bounties = [], pr
           ? "Teach Grabby to reach and grasp, then learn the maths of a real six-joint arm in 3D. The Python floors are below."
           : `Every floor here is open. New to Python? ${labs.find((l) => l.id === bridge.id)?.lab.label ?? "The Python bridge"} is the gentlest first stop. The Python floors are below.`}
       </p>
-      <div className="mt-4 divide-y divide-rule overflow-hidden rounded-xl border border-rule">{roboticsLabs.map(labBoard)}</div>
+      <div className="mt-4 divide-y divide-rule overflow-hidden rounded-xl border border-rule">{examLast(roboticsLabs).map(labBoard)}</div>
     </section>
   );
 
@@ -547,7 +559,8 @@ function Pitch({ current, where }: { current: TicketSummary | undefined; where?:
           Start by fixing Grabby, a small robot arm with bugs in its code. Finish with a real six-joint arm that plans, moves and grips with code
           you wrote. Every level is open.
         </p>
-        <GrabbyBench state="idle" demo className="mt-4 sm:mt-5" />
+        <GrabbyBench state="idle" demo className="mt-4 sm:hidden" />
+        <ReachArm className="mt-6 hidden max-w-xl sm:block" />
         <ol className="mt-4 grid max-w-xl sm:mt-6 grid-cols-2 gap-x-4 gap-y-3 text-[15px] text-slate-200 sm:grid-cols-4" aria-label="How a ticket works">
           {["Read the ticket", "Learn the idea", "Fix and run", "Merge it"].map((s, i) => (
             <li key={s} className="flex items-baseline gap-2 border-t border-rule pt-2">
@@ -570,7 +583,7 @@ function Pitch({ current, where }: { current: TicketSummary | undefined; where?:
 /** Newcomers: the side floors, what's inside each, and that every one is open now. */
 function NewcomerSideFloors({ sideFloors, bounties }: { sideFloors: SideFloorSummary[]; bounties: BountyCard[] }) {
   const modules = sideFloors.filter((s) => s.id !== "s40" && s.requires.length > 0);
-  const rows: { id: string; icon: IconName; name: string; inside: string; opens: string; size: string; links: { href: string; label: string }[] }[] = [];
+  const rows: { id: string; icon: IconName; name: string; inside: string; opens: string; size: string; links: { href: string; label: string; floor?: string }[] }[] = [];
   // Every row links straight into its floor, so a newcomer on any track can open it from here.
   const first = (f: SideFloorSummary) => (f.tickets[0] ? `/ticket/${f.tickets[0].id}/` : null);
   for (const f of sideFloors) {
@@ -586,7 +599,7 @@ function NewcomerSideFloors({ sideFloors, bounties }: { sideFloors: SideFloorSum
       inside: "A real robot arm (the UR7e) in a 3D viewer: rotations, forward and inverse kinematics, Jacobians, trajectories, dynamics, control, grasping, planning, cameras, how to talk to a real one, how to teach one by showing, how to see in depth, how to work next to people, and what a spare joint is good for. Deep lessons with the maths step by step.",
       opens: modules.length > 1 ? "Open now. Module 1 first is the suggested order." : "Open now.",
       size: `${n} tickets`,
-      links: modules.flatMap((m, i) => (first(m) ? [{ href: first(m)!, label: `Module ${i + 1}` }] : [])),
+      links: modules.flatMap((m, i) => (first(m) ? [{ href: first(m)!, label: `Module ${i + 1}`, floor: m.id }] : [])),
     });
   }
   if (bounties.length > 0) {
@@ -603,14 +616,27 @@ function NewcomerSideFloors({ sideFloors, bounties }: { sideFloors: SideFloorSum
   return (
     <ul className="mt-4 divide-y divide-rule overflow-hidden rounded-xl border border-rule" data-testid="locked-side-floors">
       {rows.map((r) => (
-        <li key={r.id} className="grid gap-x-4 gap-y-1 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-5" data-testid={`locked-floor-${r.id}`} data-state="open">
+        <li key={r.id} className={`grid gap-x-4 gap-y-1 px-4 py-4 sm:px-5 ${r.id === "manipulators" ? "" : "sm:grid-cols-[minmax(0,1fr)_auto]"}`} data-testid={`locked-floor-${r.id}`} data-state="open">
           <div className="min-w-0">
             <h3 className="font-display text-lg font-bold text-slate-100">
               <Icon name={r.icon} className="mr-2 h-5 w-5 text-slate-300" />
               {r.name}
             </h3>
             <p className="mt-1 max-w-prose text-[15px] text-slate-300">{r.inside}</p>
-            {r.links.length > 0 && (
+            {/* The modules as a wall of drawings: one look says what each is about. */}
+            {r.id === "manipulators" && r.links.length > 1 ? (
+              <ul className="mt-4 grid grid-cols-3 gap-2 lg:grid-cols-5">
+                {r.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} data-testid={`side-floor-link-${r.id}`} className="block h-full rounded-md border border-rule p-2 sm:p-3 hover:border-slate-500 hover:bg-panel">
+                      <StopArt id={artOf(l.floor!) ?? ""} className="w-full" />
+                      <span className="mt-2 block text-sm text-slate-300">{l.label}</span>
+                      <span className="block text-[13px] leading-snug font-semibold hyphens-auto text-ink sm:text-[15px]">{moduleSubject(l.floor!)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : r.links.length > 0 && (
               <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
                 {r.links.map((l) => (
                   <Link key={l.href} href={l.href} data-testid={`side-floor-link-${r.id}`} className="py-1 text-sm font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4">
@@ -620,7 +646,7 @@ function NewcomerSideFloors({ sideFloors, bounties }: { sideFloors: SideFloorSum
               </p>
             )}
           </div>
-          <div className="text-sm sm:text-right">
+          <div className={r.id === "manipulators" ? "mt-2 text-sm" : "text-sm sm:text-right"}>
             <p className="font-semibold text-slate-100">
               <Icon name="unlock" className="mr-1" />
               {r.opens}

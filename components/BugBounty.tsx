@@ -123,7 +123,7 @@ function BountyRow({ card, state, xp }: { card: BountyCard; state: BountyState; 
       <li data-testid={`bounty-${card.id}`} data-state="done" className="flex items-start gap-3 py-3">
         <Icon name="spike" className="mt-0.5 h-5 w-5 text-pass" />
         <div className="min-w-0">
-          <Link href={`/ticket/${card.id}`} className="font-semibold text-ink hover:underline">
+          <Link href={`/ticket/${card.id}`} className="inline-block min-h-6 font-semibold text-ink hover:underline">
             {card.title}
           </Link>
           <div>
@@ -145,7 +145,7 @@ function BountyRow({ card, state, xp }: { card: BountyCard; state: BountyState; 
     <li data-testid={`bounty-${card.id}`} data-state="later" className="flex items-start gap-3 py-3">
       <Icon name="posted" className="mt-0.5 h-5 w-5 text-slate-300" />
       <div className="min-w-0">
-        <Link href={`/ticket/${card.id}`} className="font-semibold text-slate-100 hover:underline">
+        <Link href={`/ticket/${card.id}`} className="inline-block min-h-6 font-semibold text-slate-100 hover:underline">
           {card.title}
         </Link>
         <div>

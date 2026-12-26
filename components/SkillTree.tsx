@@ -1,6 +1,7 @@
 "use client";
-// Skill tree: every concept in the roadmap, in order. Merged tickets unlock
-// their concept; the lesson stays available to re-read any time.
+// Skill tree: every concept in the roadmap, in order, one row per floor. The row's dots are its
+// skills, filled once learned. The floor you are on starts unfolded; any other opens on a press.
+// The lesson stays available to read or re-read any time.
 import Link from "next/link";
 import { useState } from "react";
 import Markdown from "./Markdown";
@@ -14,17 +15,7 @@ export type Skill = {
   ticketTitle: string;
   seasonTitle: string;
   concept: string;
-  track: string;
   lesson: string | null;
-};
-
-const TRACK_COLOR: Record<string, string> = {
-  foundations: "text-emerald-300 bg-emerald-500/10",
-  building: "text-cyan-300 bg-cyan-500/10",
-  debugging: "text-amber-300 bg-amber-500/10",
-  reading: "text-violet-300 bg-violet-500/10",
-  systems: "text-sky-300 bg-sky-500/10",
-  ai: "text-pink-300 bg-pink-500/10",
 };
 
 export default function SkillTree({ skills, arms }: { skills: Skill[]; arms: Skill[] }) {
@@ -33,9 +24,9 @@ export default function SkillTree({ skills, arms }: { skills: Skill[]; arms: Ski
   const all = [...skills, ...arms];
   const learned = isClient ? all.filter((s) => ticketProgress(progress, s.ticketId).solved).length : 0;
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
       <h1 className="text-3xl font-bold text-white">Skill tree</h1>
-      <p className="mt-2 text-slate-300">
+      <p className="mt-2 max-w-prose text-slate-300">
         Every ticket teaches exactly one new idea. Here&apos;s everything you&apos;ve learned so far ({learned}/{all.length}),
         with the lessons to re-read whenever you like. Jump to <a href="#robot-arms" className="text-ink underline underline-offset-4">robot arms</a>.
       </p>
@@ -53,6 +44,7 @@ function Groups({ skills, name, id, level = 2, testId }: { skills: Skill[]; name
   const progress = useProgress();
   const isClient = useIsClient();
   const [open, setOpen] = useState<string | null>(null);
+  const [unfoldedBy, setUnfolded] = useState<Record<string, boolean>>({});
   const H = level === 2 ? "h2" : "h3";
   // Grouped by floor (season), numbered across the whole roadmap.
   const groups: { title: string; items: { skill: Skill; n: number }[] }[] = [];
@@ -62,54 +54,77 @@ function Groups({ skills, name, id, level = 2, testId }: { skills: Skill[]; name
     else groups.push({ title: skill.seasonTitle, items: [{ skill, n: i + 1 }] });
   });
 
+  const isLearned = (s: Skill) => isClient && ticketProgress(progress, s.ticketId).solved;
+  const started = groups.findLastIndex((g) => g.items.some(({ skill }) => isLearned(skill)));
+  const hereOn = groups.findIndex((g, i) => i >= Math.max(0, started) && g.items.some(({ skill }) => !isLearned(skill)));
+
   return (
-      <div className="mt-8 space-y-8" data-testid={testId}>
-        {groups.map((g, floor) => {
-          const groupDone = isClient ? g.items.filter(({ skill }) => ticketProgress(progress, skill.ticketId).solved).length : 0;
-          return (
-            <section key={g.title} aria-labelledby={`skills-${id}-${floor + 1}`}>
-              <H id={`skills-${id}-${floor + 1}`} className="mb-3 flex flex-wrap items-baseline gap-x-3 text-lg font-bold text-white">
-                {name(g.title, floor + 1)}
-                <span className="text-sm font-normal text-slate-300">{groupDone}/{g.items.length} learned</span>
-              </H>
-              <ol className="relative space-y-3 border-l-2 border-slate-800 pl-6">
-                {g.items.map(({ skill: s, n }) => {
-                  const done = isClient && ticketProgress(progress, s.ticketId).solved;
+    <div className="mt-6 divide-y divide-rule border-y border-rule" data-testid={testId}>
+      {groups.map((g, floor) => {
+        const groupDone = g.items.filter(({ skill }) => isLearned(skill)).length;
+        const headId = `skills-${id}-${floor + 1}`;
+        const unfolded = unfoldedBy[g.title] ?? floor === hereOn;
+        return (
+          <section key={g.title} aria-labelledby={headId}>
+            <H id={headId}>
+              <button
+                type="button"
+                aria-expanded={unfolded}
+                aria-controls={`${headId}-list`}
+                onClick={() => setUnfolded((m) => ({ ...m, [g.title]: !unfolded }))}
+                className="flex w-full flex-wrap items-center gap-x-4 gap-y-1.5 rounded-md py-3.5 text-left hover:bg-panel sm:px-2"
+              >
+                <span className="min-w-0 flex-1 basis-60 text-lg font-bold text-ink">
+                  <span aria-hidden className="chevron mr-1 text-slate-300" /> {name(g.title, floor + 1)}
+                </span>
+                <span aria-hidden className="flex gap-1.5">
+                  {g.items.map(({ skill }) => (
+                    <span key={skill.ticketId} className={`h-2.5 w-2.5 rounded-full ${isLearned(skill) ? "bg-pass" : "border border-slate-600"}`} />
+                  ))}
+                </span>
+                <span className="num text-sm font-normal text-slate-300 sm:w-28 sm:text-right">
+                  {groupDone}/{g.items.length} learned
+                </span>
+              </button>
+            </H>
+            <ol id={`${headId}-list`} hidden={!unfolded} className="grid gap-x-10 pb-5 sm:px-2 md:grid-cols-2">
+              {unfolded &&
+                g.items.map(({ skill: s, n }) => {
+                  const done = isLearned(s);
                   const isOpen = open === s.ticketId;
                   return (
-                    <li key={s.ticketId} className="relative">
-                      <span
-                        className={`absolute top-3 -left-[33px] grid h-4 w-4 place-items-center rounded-full border-2 ${
-                          done ? "border-emerald-400 bg-emerald-400" : "border-slate-600 bg-slate-950"
-                        }`}
-                      />
-                      <div className={`rounded-xl border p-3 ${done ? "border-slate-700 bg-slate-900/70" : "border-slate-800 bg-slate-900/30"}`}>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs text-slate-300">{n}</span>
-                          <span className={`font-semibold ${done ? "text-white" : "text-slate-200"}`}>{conceptLabel(s.concept)}</span>
-                          <span className={`rounded-full px-2 py-0.5 text-[11px] ${TRACK_COLOR[s.track] ?? "bg-slate-800 text-slate-300"}`}>{s.track}</span>
-                          <span className="ml-auto text-xs text-slate-300">{done ? <><Icon name="check" className="mr-1 text-pass" />learned</> : "not learned yet"}</span>
+                    <li key={s.ticketId} className={`flex gap-3 border-t border-rule py-3 ${isOpen ? "md:col-span-2" : ""}`}>
+                      <span className="num w-7 shrink-0 text-right text-slate-300">{n}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline justify-between gap-3">
+                          <span className="font-semibold text-ink">{conceptLabel(s.concept)}</span>
+                          {done && (
+                            <span className="shrink-0 text-sm text-pass">
+                              <Icon name="check" className="mr-1" />
+                              Learned
+                            </span>
+                          )}
                         </div>
-                        <div className="mt-1 text-xs text-slate-300">
-                          Ticket:{" "}
-                          <Link href={`/ticket/${s.ticketId}`} className="inline-block min-h-6 py-0.5 text-cyan-300 hover:underline">
-                            {s.ticketTitle}
-                          </Link>
-                        </div>
+                        <Link href={`/ticket/${s.ticketId}`} className="mt-0.5 inline-block min-h-6 text-sm text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-ink">
+                          <span className="sr-only">Ticket: </span>
+                          {s.ticketTitle}
+                        </Link>
                         {s.lesson && (
-                          <button onClick={() => setOpen(isOpen ? null : s.ticketId)} className="mt-1 inline-block min-h-6 py-1 text-xs text-violet-300 hover:underline">
-                            {isOpen ? "Hide lesson" : done ? "Re-read the lesson" : "Read the lesson"}
-                          </button>
+                          <div>
+                            <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : s.ticketId)} className="min-h-8 py-1 text-sm font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4">
+                              {isOpen ? "Hide lesson" : done ? "Re-read the lesson" : "Read the lesson"}
+                            </button>
+                          </div>
                         )}
-                        {isOpen && s.lesson && <Markdown text={s.lesson} className="mt-3 text-sm text-slate-300" />}
+                        {isOpen && s.lesson && <Markdown text={s.lesson} className="mt-3 max-w-prose text-slate-200" />}
                       </div>
                     </li>
                   );
                 })}
-              </ol>
-            </section>
-          );
-        })}
-      </div>
+            </ol>
+          </section>
+        );
+      })}
+    </div>
   );
 }

@@ -152,7 +152,7 @@ function Setup({ lesson, onStart, tester }: { lesson: ProtoLesson; onStart: (nic
   const [group, setGroup] = useState<Group | null>(() => readGroup());
   return (
     <div className="mx-auto max-w-3xl px-4 py-6" data-testid="proto-setup">
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Level 1 · Robot thinking</p>
+      <p className="text-sm text-slate-300">Level 1: Robot thinking</p>
       <h1 className="font-display text-3xl font-bold text-ink">{lesson.title}</h1>
       <p className="mt-3 text-slate-300">{lesson.intro}</p>
       <div className="mt-5 rounded-lg border border-rule p-4 text-sm text-slate-300">
@@ -260,7 +260,7 @@ function Steps({
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6" data-testid="proto-lesson" data-order={session.order} data-step={step}>
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Level 1 · {lesson.idea}</p>
+      <p className="text-sm text-slate-300">Level 1: {lesson.idea}</p>
       <h1 className="font-display text-3xl font-bold text-ink">{lesson.title}</h1>
 
       <nav aria-label="Steps" className="mt-4">

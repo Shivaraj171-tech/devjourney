@@ -33,8 +33,7 @@ const STORE_KEY = "devjourney:teacher:v1";
 const CARD = "rounded-2xl border border-slate-800 bg-slate-900/60 p-5";
 const INPUT =
   "mt-1 block w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/40";
-const BTN_PRIMARY =
-  "rounded-xl bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-50";
+const BTN_PRIMARY = "btn-signal rounded-md px-4 py-2 text-sm";
 const BTN_SECONDARY =
   "rounded-xl border border-slate-600 bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-50";
 
@@ -68,7 +67,7 @@ export default function TeacherDashboard({ floors }: { floors: FloorInfo[] }) {
         <h1 className="mt-1 text-2xl font-bold text-white sm:text-3xl">Teacher view</h1>
         <p className="mt-2 max-w-[52ch] text-slate-300">
           See how your class is doing without accounts. Give students a class code; each one opens{" "}
-          <Link href="/settings" className="font-semibold text-cyan-300 underline hover:text-cyan-200">Settings</Link> (the wrench in the top bar),
+          <Link href="/settings" className="font-semibold text-cyan-300 underline hover:text-cyan-200">Settings</Link> (in the menu at the top right),
           types it in, and sends you their <b className="text-white">class report code</b>. Paste the codes here.
         </p>
       </header>

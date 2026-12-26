@@ -91,7 +91,7 @@
   --dj-pass: oklch(80% 0.13 160);
   --dj-fail: oklch(72% 0.15 22);
   --dj-editor: oklch(15.5% 0.012 235);
-  --dj-stamp: #137a43; /* the MERGED stamp, printed on paper in both themes */
+  --dj-stamp: #0f6f3c; /* the MERGED stamp, printed on paper in both themes */
   --dj-focus: oklch(89% 0.19 126);
   --dj-mask: #000; /* mask layers only read alpha */
   --dj-lift: rgb(10 16 22 / 0.18);
@@ -224,6 +224,37 @@ h3 {
 }
 p, li {
   text-wrap: pretty;
+}
+
+/* One folding mark for the whole site: a drawn chevron that turns when its section opens,
+   instead of each browser's own triangle. */
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::before,
+.chevron::before {
+  content: "";
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  margin: 0 0.65em 0.14em 0.15em;
+  border: solid currentColor;
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(-45deg);
+  transition: transform 140ms ease-out;
+}
+.chevron::before {
+  margin: 0 0.25em 0.14em;
+}
+details[open] > summary::before,
+[aria-expanded="true"] .chevron::before {
+  transform: translateY(-0.12em) rotate(45deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  summary::before, .chevron::before { transition: none; }
 }
 
 /* Skip link: hidden until focused, then the first thing on the page. */

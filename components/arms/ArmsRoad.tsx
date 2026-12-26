@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { aboutTime } from "@/lib/arms/road";
 import type { ProjectLink } from "@/lib/projects/load";
+import StopArt from "./StopArt";
 import PlayFirst from "./Toys";
 import { useRoad, type RoadStop } from "./useRoad";
 
@@ -31,7 +32,7 @@ export default function ArmsRoad({ stops, projects }: { stops: RoadStop[]; proje
           </p>
         )}
       </div>
-      <ol className="mt-8 divide-y divide-rule border-y border-rule" data-testid="road">
+      <ol className="clear-both mt-8 divide-y divide-rule border-y border-rule" data-testid="road">
         {stops.map((s, i) => {
           const { done, total, next: first } = state[i];
           const here = i === current;
@@ -44,12 +45,13 @@ export default function ArmsRoad({ stops, projects }: { stops: RoadStop[]; proje
                   {finished ? "✓" : i + 1}
                 </span>
                 <div className="min-w-0 flex-1">
+                  <StopArt id={s.id} className="float-right ml-3 w-20 sm:hidden" />
                   <h2 className="font-display text-xl font-bold text-ink">{s.title}</h2>
                   <p className="text-sm text-slate-400">
                     {s.subject}
                     {s.optional && ". Optional"}
                   </p>
-                  <p className="mt-2 text-slate-200">After this you can {s.can}</p>
+                  <p className="mt-2 max-w-prose text-slate-200">After this you can {s.can}</p>
                   {s.needs && <p className="mt-1 text-sm text-slate-300">{s.needs}</p>}
                   {s.id === "python" && (
                     <p className="mt-1 text-sm text-slate-300">
@@ -92,11 +94,12 @@ export default function ArmsRoad({ stops, projects }: { stops: RoadStop[]; proje
                       </p>
                     ))}
                   {s.toy && open && (
-                    <div className="mt-4">
+                    <div className="mt-4 max-w-3xl">
                       <PlayFirst toy={s.toy} />
                     </div>
                   )}
                 </div>
+                <StopArt id={s.id} className={`hidden w-44 shrink-0 self-start sm:block lg:w-52 ${finished || here ? "" : "opacity-80"}`} />
               </div>
             </li>
           );
