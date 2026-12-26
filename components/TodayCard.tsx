@@ -5,6 +5,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { rankFor, WARMUP_XP } from "@/lib/game/rules";
+import ReachArm from "./arms/ReachArm";
 import NextTicketSlip from "./NextTicketSlip";
 import Icon from "./icons/Icon";
 import type { TicketSummary } from "./HQ";
@@ -55,13 +56,13 @@ export default function TodayCard({ playerName, next, nextFloor, nextWhere, next
 
       <div className="min-w-0 md:order-1 md:pt-2">
         <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">Your day with Grabby</h2>
-        <ul className="mt-4 grid grid-cols-2 gap-x-5 gap-y-3 text-[15px] sm:grid-cols-1 sm:gap-y-2.5" aria-label="Your day">
+        <ul className="mt-4 grid grid-cols-2 gap-x-5 gap-y-3 text-[15px]" aria-label="Your day">
           <Fact icon={<Icon name="flame" className={streak > 0 ? "text-orange-300" : "text-slate-300"} />} testId="today-streak">
             {streak > 0 ? `${streak}-day streak` : "No streak yet. Start one today"}
           </Fact>
           <Fact icon={<Icon name="mug" />} testId="today-warmup">
             {warmup === "ready" ? (
-              <a href="#warm-up" className="inline-block underline decoration-signal decoration-2 underline-offset-4">
+              <a href="#warm-up" className="inline-block min-h-6 underline decoration-signal decoration-2 underline-offset-4">
                 Warm-up ready, +{WARMUP_XP} XP
               </a>
             ) : warmup === "done" ? (
@@ -101,6 +102,7 @@ export default function TodayCard({ playerName, next, nextFloor, nextWhere, next
             {focus ? "See why" : "Open your profile"}
           </Link>
         </p>
+        <ReachArm className="mt-4 hidden max-w-md md:block" />
       </div>
     </section>
   );

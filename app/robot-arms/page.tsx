@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ArmsRoad from "@/components/arms/ArmsRoad";
+import ReachArm from "@/components/arms/ReachArm";
 import { loadRoad } from "@/lib/arms/load";
 import { projectLinks } from "@/lib/projects/load";
 
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
 
 export default function RobotArmsPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6 sm:py-10">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
+      <ReachArm className="float-right mt-2 ml-10 hidden w-[24rem] pb-10 lg:block" />
       <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">Learn robot arms, from zero</h1>
       <p className="mt-3 max-w-prose text-lg text-slate-200">
         You start by moving an arm with two sliders. At the end you write the code that picks up a box and puts it down somewhere else. Take the stops in order, because each one builds on the last.

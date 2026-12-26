@@ -11,6 +11,7 @@ import { conceptLabel } from "@/lib/content/concepts";
 import type { TicketType } from "@/lib/content/types";
 import type { SeasonSummary, TicketSummary } from "./HQ";
 import type { IconName } from "@/lib/icons";
+import StopArt from "./arms/StopArt";
 import Icon from "./icons/Icon";
 
 /** Each ticket type's drawn icon (components/icons) and its name. */
@@ -47,6 +48,10 @@ type Props = {
   label?: string;
   /** A side floor's mark on its floor plate (the story floors show their number). */
   plateIcon?: IconName;
+  /** Its drawing (components/arms/StopArt.tsx), in place of the plate from tablets up. */
+  art?: string;
+  /** What the floor is about, after its label, e.g. "Forward kinematics". */
+  subject?: string;
   /** What opens the floor, instead of "Floor <gateFloor>", e.g. "Floor 1". */
   gateText?: string;
   /** data-testid prefix of its rooms instead of room-<id> (e.g. "lab-room"). */
@@ -63,7 +68,7 @@ type Props = {
 
 const BACKLOG_SHOWN = 4;
 
-export default function FloorBoard({ floor, season, rooms, floorOpen, expanded, onToggle, gateFloor = floor - 1, extra, label, plateIcon, gateText, testId, roomPrefix, hasReview = true, preview, compact = false }: Props) {
+export default function FloorBoard({ floor, season, rooms, floorOpen, expanded, onToggle, gateFloor = floor - 1, extra, label, plateIcon, art, subject, gateText, testId, roomPrefix, hasReview = true, preview, compact = false }: Props) {
   // The final exam (season.yaml `final: true`) is shown as "Final exam", not a numbered floor.
   const exam = season.final;
   const done = rooms.filter((r) => r.state === "done");
@@ -107,16 +112,17 @@ export default function FloorBoard({ floor, season, rooms, floorOpen, expanded, 
             aria-controls={boardId}
             className="flex min-h-10 w-full items-center gap-3 rounded-md text-left"
           >
-            <FloorPlate open={floorOpen}>
+            {art && <StopArt id={art} className="my-0.5 hidden w-[4.5rem] shrink-0 sm:block" />}
+            <FloorPlate open={floorOpen} className={art ? "sm:hidden" : ""}>
               {plateIcon ? <Icon name={plateIcon} className="h-5 w-5" /> : exam ? <Icon name="stamp" className="h-5 w-5" /> : floor}
             </FloorPlate>
             <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-0.5">
               <span className={`font-display font-bold sm:text-lg ${floorOpen ? "text-ink" : "text-slate-200"}`}>
-                {label ?? (exam ? <>Final exam: {season.title}</> : <><span className="sr-only">Floor {floor}: </span>{season.title}</>)}
+                {subject ? <><span className="font-normal text-slate-300">{label}</span> {subject}</> : label ?? (exam ? <>Final exam: {season.title}</> : <><span className="sr-only">Floor {floor}: </span>{season.title}</>)}
               </span>
               <span className={`text-sm ${allDone ? "text-pass" : "text-slate-300"}`}>{status}</span>
             </span>
-            <span aria-hidden className="text-slate-300">{expanded ? "▾" : "▸"}</span>
+            <span aria-hidden className="chevron text-slate-300" />
           </button>
         </h2>
         {allDone && hasReview && (
@@ -289,11 +295,11 @@ function RoomFlourish({ change }: { change: "merged" | "unlocked" }) {
 }
 
 /** The floor's sign in the building directory, like a lift button: its number, or a side floor's mark. */
-function FloorPlate({ open, children }: { open: boolean; children: ReactNode }) {
+function FloorPlate({ open, className = "", children }: { open: boolean; className?: string; children: ReactNode }) {
   return (
     <span
       aria-hidden
-      className={`grid h-9 w-9 shrink-0 place-items-center rounded-md border-2 font-display text-lg font-bold tabular-nums ${
+      className={`grid h-9 w-9 shrink-0 place-items-center rounded-md border-2 font-display text-lg font-bold tabular-nums ${className} ${
         open ? "border-ink text-ink" : "border-slate-600 text-slate-300"
       }`}
     >

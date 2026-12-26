@@ -41,11 +41,11 @@ import {
 import { ReplayBar, useReplay } from "./LabReplay";
 import Icon from "@/components/icons/Icon";
 
-/** The app's palette (Tailwind 400s on slate-950), as canvas colours. */
+/** The app's palette (Tailwind 400s on the page colour), as canvas colours. */
 const C = {
-  bg: "#020617", // slate-950
-  grid: "#1e293b", // slate-800
-  gridMain: "#334155", // slate-700
+  bg: "#04090c", // --dj-page
+  grid: "#1b2328", // slate-800
+  gridMain: "#30393f", // slate-700
   x: "#f87171", // red-400
   y: "#4ade80", // green-400
   z: "#60a5fa", // blue-400
@@ -60,7 +60,7 @@ const C = {
   text: "#e2e8f0",
   leader: "#94a3b8", // slate-400
   shadow: "rgba(0, 0, 0, 0.38)",
-  outline: "rgba(2, 6, 23, 0.6)",
+  outline: "rgba(4, 9, 12, 0.6)",
 };
 
 /** The solid arm's paint: light satin metal with a blue-grey joint cap, a dark tool flange. Our own palette. */

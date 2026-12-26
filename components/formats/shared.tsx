@@ -85,6 +85,6 @@ export function Note({
 }
 
 export const primaryButton =
-  "rounded-lg bg-cyan-600 px-3 py-2 font-semibold text-white hover:bg-cyan-500 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400";
+  "btn-signal rounded-md px-3 py-2";
 export const ghostButton =
   "rounded-lg border border-slate-600 px-2.5 py-1.5 text-slate-200 hover:border-cyan-400/60 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40";

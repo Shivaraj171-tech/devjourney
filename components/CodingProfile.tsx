@@ -39,7 +39,7 @@ export default function CodingProfile({ content }: { content: ProfileContent }) 
         <EmptyState />
       ) : (
         <>
-          <section aria-labelledby="focus-title" className="rounded-2xl border border-violet-500/30 bg-violet-950/20 p-4 sm:p-5" data-testid="profile-focus">
+          <section aria-labelledby="focus-title" className="rounded-2xl border border-rule bg-panel p-4 sm:p-5" data-testid="profile-focus">
             <h2 id="focus-title" className="text-lg font-bold text-white">
               Focus areas
             </h2>
@@ -60,7 +60,7 @@ export default function CodingProfile({ content }: { content: ProfileContent }) 
           </section>
 
           {profile.strengths.length > 0 && (
-            <section aria-labelledby="strengths-title" className="rounded-2xl border border-emerald-500/30 bg-emerald-950/15 p-4 sm:p-5" data-testid="profile-strengths">
+            <section aria-labelledby="strengths-title" className="rounded-2xl border border-rule bg-panel p-4 sm:p-5" data-testid="profile-strengths">
               <h2 id="strengths-title" className="text-lg font-bold text-white">
                 Strengths
               </h2>
@@ -79,7 +79,7 @@ export default function CodingProfile({ content }: { content: ProfileContent }) 
             </section>
           )}
 
-          <section aria-labelledby="habits-title" className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:p-5" data-testid="profile-habits">
+          <section aria-labelledby="habits-title" className="rounded-2xl border border-rule bg-panel p-4 sm:p-5" data-testid="profile-habits">
             <h2 id="habits-title" className="text-lg font-bold text-white">
               Habits
             </h2>
@@ -95,7 +95,7 @@ export default function CodingProfile({ content }: { content: ProfileContent }) 
           </section>
 
           {others.length > 0 && (
-            <details className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:p-5" data-testid="profile-all">
+            <details className="rounded-2xl border border-rule bg-panel p-4 sm:p-5" data-testid="profile-all">
               <summary className="cursor-pointer py-1 text-sm font-semibold text-white">Everything else so far ({others.length} concepts)</summary>
               <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {others.map((c) => (
@@ -121,7 +121,7 @@ export default function CodingProfile({ content }: { content: ProfileContent }) 
 
 function EmptyState() {
   return (
-    <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 text-slate-300" data-testid="profile-empty">
+    <section className="rounded-2xl border border-rule bg-panel p-5 text-slate-300" data-testid="profile-empty">
       <h2 className="text-lg font-bold text-white">Nothing here yet, and that&apos;s fine</h2>
       <p className="mt-2 max-w-[52ch] text-sm">
         Your profile fills in as you work: run the tests on a ticket, answer a warm-up, make a call on Byte&apos;s code. After a ticket or two you&apos;ll see
@@ -221,7 +221,7 @@ function HabitRow({ habit }: { habit: Habit }) {
 
 function HowItWorks() {
   return (
-    <details className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-300 sm:p-5" data-testid="profile-how">
+    <details className="rounded-2xl border border-rule bg-panel p-4 text-sm text-slate-300 sm:p-5" data-testid="profile-how">
       <summary className="cursor-pointer font-semibold text-white">How this works: nothing leaves your browser</summary>
       <div className="mt-2 space-y-2">
         <p>

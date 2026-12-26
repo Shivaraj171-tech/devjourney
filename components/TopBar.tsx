@@ -1,18 +1,26 @@
 "use client";
-// The bar on every page. Phones (audit flaw 7): all four destinations stay in the
-// nav, Profile included ("Board" is the short label for the leaderboard). The
-// streak lives on the home screen's Today line on a phone, so the bar fits 360 px.
+// The bar on every page: the main places, and a menu with every place (SiteMenu).
+// Phones (audit flaw 7): four destinations stay in the nav, Profile included. The streak
+// lives on the home screen's Today line and Settings in the menu, so the bar fits 360 px.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useIsClient } from "@/lib/useIsClient";
 import { currentStreak, rankFor } from "@/lib/game/rules";
 import { totalXp, useProgress } from "@/lib/progress/store";
 import Icon from "./icons/Icon";
+import SiteMenu from "./SiteMenu";
 
-const NAV = [
+type NavItem = { href: string; label: string; short?: string; testId?: string; from?: string };
+
+/** The bar. `from`: the width from which a place has room here; until then it is in the menu. */
+const NAV: NavItem[] = [
   { href: "/", label: "Office" },
+  { href: "/robot-arms", label: "Robot arms", short: "Arms" },
+  { href: "/build", label: "Projects", from: "hidden lg:block" },
+  { href: "/notes", label: "Notes", from: "hidden lg:block" },
+  { href: "/exam-room", label: "Exam room", from: "hidden lg:block" },
   { href: "/skills", label: "Skills" },
-  { href: "/leaderboard", label: "Leaderboard", short: "Board" },
+  { href: "/leaderboard", label: "Leaderboard", from: "hidden xl:block" },
   { href: "/profile", label: "Profile", testId: "profile-link" },
 ];
 
@@ -40,7 +48,7 @@ export default function TopBar() {
               href={n.href}
               data-testid={n.testId}
               aria-current={here(n.href) ? "page" : undefined}
-              className={`relative rounded-md px-2 py-2 whitespace-nowrap sm:px-3 ${
+              className={`relative rounded-md px-2 py-2 whitespace-nowrap sm:px-3 ${n.from ?? ""} ${
                 here(n.href) ? "font-semibold text-ink" : "text-slate-300 hover:bg-slate-800 hover:text-ink"
               }`}
             >
@@ -62,7 +70,7 @@ export default function TopBar() {
             <span className="sr-only"> day streak</span>
           </span>
           <div className="flex items-center gap-2" title={next ? `${next.minXp - xp} XP to ${next.title}` : "Max rank"}>
-            <div className="hidden w-36 lg:block">
+            <div className="hidden w-36 xl:block">
               <div className="text-xs whitespace-nowrap text-slate-300">
                 <Icon name={rank.icon} className="mr-1 h-[1.15em] w-[1.15em]" />
                 {rank.title}
@@ -80,10 +88,11 @@ export default function TopBar() {
             data-testid="settings-link"
             aria-label="Settings and progress backup"
             title="Settings and backup"
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-base text-slate-300 hover:bg-slate-800 hover:text-ink sm:text-lg"
+            className="hidden h-9 w-9 shrink-0 place-items-center rounded-md text-base text-slate-300 hover:bg-slate-800 hover:text-ink sm:grid"
           >
             <Icon name="wrench" className="h-5 w-5" />
           </Link>
+          <SiteMenu key={pathname} />
         </div>
       </div>
     </header>

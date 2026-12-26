@@ -35,20 +35,21 @@ type Props = {
 };
 
 // Themes with AA contrast (audit flaw 9): comments and line numbers were 4.2:1 and 1.79:1.
-// Editor backgrounds match the app's --dj-editor token.
+// Backgrounds are the app's --dj-editor token as hex (Monaco reads no CSS variables);
+// e2e/ui-everywhere.spec.ts fails if the two drift apart.
 const defineThemes: BeforeMount = (monaco) => {
   monaco.editor.defineTheme("dj-dark", {
     base: "vs-dark",
     inherit: true,
-    rules: [{ token: "comment", foreground: "9CC796", fontStyle: "italic" }], // 8.9:1
+    rules: [{ token: "comment", foreground: "9CC796", fontStyle: "italic" }],
     colors: {
-      "editor.background": "#161b38",
-      "editorLineNumber.foreground": "#9aa3c7", // 6.9:1
-      "editorLineNumber.activeForeground": "#f7f8fc",
-      "editorLineNumber.dimmedForeground": "#9aa3c7",
-      "editor.lineHighlightBackground": "#1f2650",
-      "editorIndentGuide.background1": "#2c3561",
-      "editorGutter.background": "#161b38",
+      "editor.background": "#070d11",
+      "editorLineNumber.foreground": "#98a1a8",
+      "editorLineNumber.activeForeground": "#eef3f6",
+      "editorLineNumber.dimmedForeground": "#98a1a8",
+      "editor.lineHighlightBackground": "#141a1f",
+      "editorIndentGuide.background1": "#30393f",
+      "editorGutter.background": "#070d11",
     },
   });
   monaco.editor.defineTheme("dj-light", {
@@ -59,12 +60,12 @@ const defineThemes: BeforeMount = (monaco) => {
       { token: "number", foreground: "07704B" }, // the vs default #098658 is 4.48:1
     ],
     colors: {
-      "editor.background": "#fbfcff",
-      "editorLineNumber.foreground": "#4f5a7c", // 6.9:1
-      "editorLineNumber.activeForeground": "#121833",
-      "editorLineNumber.dimmedForeground": "#4f5a7c",
-      "editor.lineHighlightBackground": "#eef1f8",
-      "editorGutter.background": "#fbfcff",
+      "editor.background": "#f8fbfd",
+      "editorLineNumber.foreground": "#4c565e",
+      "editorLineNumber.activeForeground": "#0d161e",
+      "editorLineNumber.dimmedForeground": "#4c565e",
+      "editor.lineHighlightBackground": "#edf2f5",
+      "editorGutter.background": "#f8fbfd",
     },
   });
 };

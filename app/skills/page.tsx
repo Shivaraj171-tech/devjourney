@@ -13,7 +13,6 @@ export default function SkillsPage() {
       ticketTitle: t.title,
       seasonTitle: s.title,
       concept: t.newConcept,
-      track: t.track,
       lesson: t.concept,
     })),
   );
@@ -21,7 +20,7 @@ export default function SkillsPage() {
   const byId = new Map(sideFloorSeasons().map((s) => [s.id, s]));
   const arms: Skill[] = ROAD.flatMap((stop) =>
     stop.floor && stop.id !== "exam"
-      ? (byId.get(stop.floor)?.tickets ?? []).map((t) => ({ ticketId: t.id, ticketTitle: t.title, seasonTitle: stop.subject, concept: t.newConcept, track: t.track, lesson: null }))
+      ? (byId.get(stop.floor)?.tickets ?? []).map((t) => ({ ticketId: t.id, ticketTitle: t.title, seasonTitle: stop.subject, concept: t.newConcept, lesson: null }))
       : [],
   );
   return <SkillTree skills={skills} arms={arms} />;

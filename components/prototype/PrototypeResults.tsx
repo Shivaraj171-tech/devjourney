@@ -28,7 +28,7 @@ export default function PrototypeResults() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6">
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Prototype · for the person running the test</p>
+      <p className="text-sm text-slate-300">Prototype · for the person running the test</p>
       <h1 className="font-display text-3xl font-bold text-ink">Results</h1>
       <p className="mt-2 text-sm text-slate-300">
         Paste every code testers sent you, in any order. Codes are read in this browser only. With 6 to 9 testers these numbers are anecdotes, not evidence: read them next to
