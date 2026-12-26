@@ -34,4 +34,4 @@ It holds only what faced the camera. Glass and polished metal leave holes, and h
 
 **Where people go from here**
 
-Open3D and PCL are free libraries with these steps ready to use, on clouds with millions of points. Networks can now give a good first guess of the pose. ICP often still does the last millimetres.
+Open3D and PCL are free libraries with these steps ready to use, on clouds with millions of points. Networks can now give a good first guess of the pose. ICP often still does the last millimetres. On your own computer, labs 37 and 38 do these steps on clouds of about 40,000 points.

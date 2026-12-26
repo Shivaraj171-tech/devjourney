@@ -31,3 +31,7 @@ A filter that looked into the future. A share per reading where seconds were mea
 **What stays with people**
 
 None of this makes an arm safe by itself. That takes a risk assessment, tested safety parts and measurements, under ISO 10218 and the rules of your country. Standards change, so look up the current edition. The formulas help you to understand what those people ask for, and to ask good questions.
+
+**On your own computer**
+
+Labs 39 and 40 have the filter and the touch on an arm in a physics simulator.

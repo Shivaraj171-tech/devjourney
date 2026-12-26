@@ -72,11 +72,28 @@ LABS = [
     Lab("lab33", "lab33_urdf", 11, "Read a URDF and check it three ways", 180, needs_mujoco=True),
     Lab("lab34", "lab34_deploy", 11, "Send a trajectory and know when to stop", 250,
         needs_mujoco=True),
+    Lab("lab35", "lab35_cloning", 12, "A small network that copies a teacher", 250,
+        needs_mujoco=True),
+    Lab("lab36", "lab36_practice", 12, "Let the copy drive, then judge it honestly", 250,
+        needs_mujoco=True),
+    Lab("lab37", "lab37_depth", 13, "From a depth picture to the things on a table", 220,
+        needs_mujoco=True),
+    Lab("lab38", "lab38_icp", 13, "ICP: how does the part lie?", 250, needs_mujoco=True),
+    Lab("lab39", "lab39_kalman", 14, "A Kalman filter for a nervous sensor", 220,
+        needs_mujoco=True),
+    Lab("lab40", "lab40_touch", 14, "Feel a touch, and keep your distance", 250,
+        needs_mujoco=True),
+    Lab("lab41", "lab41_seven_joints", 15, "Seven joints for six numbers", 220,
+        needs_mujoco=True),
+    Lab("lab42", "lab42_elbow", 15, "The elbow's circle, and a way under a pipe", 250,
+        needs_mujoco=True),
 ]
 
 MODULE_NAMES = {1: "Rigid-body motion", 2: "Forward kinematics", 3: "Velocity kinematics",
                 4: "Inverse kinematics", 5: "Trajectories", 6: "Dynamics", 7: "Control",
-                8: "Grasping", 9: "Moving around obstacles", 10: "Cameras", 11: "To a real robot"}
+                8: "Grasping", 9: "Moving around obstacles", 10: "Cameras", 11: "To a real robot",
+                12: "Learning from people", 13: "Seeing in depth", 14: "Next to people",
+                15: "A joint to spare"}
 
 HINT_COSTS = [5, 10, 20]   # XP per hint stage
 REVEAL_AFTER_FAILS = 3     # failed checks needed before --reveal works
@@ -102,11 +119,15 @@ BADGES = {
     "path-finder": "Path Finder: completed Module 9 (moving around obstacles)",
     "sharp-eye": "Sharp Eye: completed Module 10 (cameras)",
     "field-ready": "Field Ready: completed Module 11 (to a real robot)",
+    "quick-study": "Quick Study: completed Module 12 (learning from people)",
+    "depth-finder": "Depth Finder: completed Module 13 (seeing in depth)",
+    "good-neighbour": "Good Neighbour: completed Module 14 (next to people)",
+    "elbow-room": "Elbow Room: completed Module 15 (a joint to spare)",
     "graduate": "Manipulator Graduate: all labs complete",
 }
 
 # Labs 01-11 total 1600 XP, labs 12-20 another 1790, labs 21-28 another 1670,
-# labs 29-34 another 1350 (6410 in all).
+# labs 29-34 another 1350, labs 35-42 another 1910 (8320 in all).
 RANKS = [(0, "Novice"), (300, "Apprentice"), (700, "Technician"), (1100, "Engineer"),
          (1500, "Researcher"), (2200, "Senior Researcher"), (3000, "Principal Investigator"),
          (3900, "Lab Director"), (4800, "Distinguished Roboticist")]

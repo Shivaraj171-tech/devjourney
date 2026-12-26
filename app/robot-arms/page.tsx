@@ -37,9 +37,9 @@ export default function RobotArmsPage() {
       <p className="mt-2 text-slate-300">
         Want a physics simulator?{" "}
         <Link href="/robot-arms/laptop/" data-testid="road-laptop" className="text-ink underline underline-offset-4">
-          34 labs for your own laptop
+          42 labs for your own laptop
         </Link>{" "}
-        go with Modules 1 to 11. The{" "}
+        go with Modules 1 to 15. The{" "}
         <Link href="/download/" data-testid="road-download" className="text-ink underline underline-offset-4">
           download for your own PC
         </Link>{" "}

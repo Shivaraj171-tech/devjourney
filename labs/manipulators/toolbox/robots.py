@@ -120,3 +120,22 @@ PLANAR2R_DYN = {
     "l1": 1.0, "l2": 0.8, "m1": 1.0, "m2": 0.8, "lc1": 0.5, "lc2": 0.4,
     "I1": 1.0 * 1.0**2 / 12, "I2": 0.8 * 0.8**2 / 12, "g": 9.81,
 }
+
+# ---------------------------------------------------------------- seven joints (Module 15)
+# Our own arm, not a product. It is laid out like many seven-joint arms: three axes meet in the shoulder,
+# one makes the elbow, three meet in the wrist. The alphas alternate, so that its rotation is simply
+#   R = Rz(q1) Ry(q2) Rz(q3) Ry(q4) Rz(q5) Ry(q6) Rz(q7),
+# and at q = 0 it stands straight up. Lengths, limits and link radii are our choice.
+ARM7_SHOULDER, ARM7_UPPER, ARM7_FORE, ARM7_HAND = 0.30, 0.40, 0.35, 0.12
+ARM7_DH = np.array([
+    [0.0, -np.pi / 2, ARM7_SHOULDER, 0.0],
+    [0.0, np.pi / 2, 0.0, 0.0],
+    [0.0, -np.pi / 2, ARM7_UPPER, 0.0],
+    [0.0, np.pi / 2, 0.0, 0.0],
+    [0.0, -np.pi / 2, ARM7_FORE, 0.0],
+    [0.0, np.pi / 2, 0.0, 0.0],
+    [0.0, 0.0, ARM7_HAND, 0.0],
+])
+ARM7_Q_MAX = np.array([2.9, 2.0, 2.9, 2.3, 2.9, 2.1, 3.0])
+ARM7_Q_MIN = -ARM7_Q_MAX
+ARM7_RADII = np.full(7, 0.045)

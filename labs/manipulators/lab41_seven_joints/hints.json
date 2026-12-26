@@ -1,0 +1,5 @@
+[
+  "least: J.T @ np.linalg.solve(J @ J.T, V). self_motion: np.linalg.svd(J)[2][-1], the last of the seven rows of Vt. with_wish: least(J, V) + wish - least(J, J @ wish). to_middle: pull * ((q_min + q_max) / 2 - q).",
+  "least_weighted: cheap = J.T / costs[:, None], then cheap @ np.linalg.solve(J @ cheap, V). two_tasks: J2 = np.atleast_2d(J2); first = least(J, V); N = eye(7) - J.T @ solve(J @ J.T, J); A = J2 @ N; rest = v2 - J2 @ first; first + N @ A.T @ solve(A @ A.T + damping^2 eye(m), rest). The N in front keeps the hand exact.",
+  "follow: Q = [sim.q]; for k in range(round(seconds / dt)): T_d, V_d = plan(k * dt); T = sim.ee_pose(); V = V_d + pull * np.concatenate([T_d[:3, 3] - T[:3, 3], orientation_error(T[:3, :3], T_d[:3, :3])]); sim.step(speeds(sim.jacobian(), V, sim.q), dt); append sim.q; compare sim.ee_pose() with plan((k + 1) * dt)[0]. Return np.array(Q) and the largest distance."
+]

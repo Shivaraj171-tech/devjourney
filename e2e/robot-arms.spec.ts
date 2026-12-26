@@ -89,11 +89,11 @@ for (const scheme of ["dark", "light"] as const) {
   });
 }
 
-test("the laptop page lists all 34 labs, fits a phone, and has no axe violations", async ({ page }) => {
+test("the laptop page lists all 42 labs, fits a phone, and has no axe violations", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/robot-arms/");
   await page.getByTestId("road-laptop").click();
-  await expect(page.getByTestId("laptop-labs").locator("li")).toHaveCount(34);
+  await expect(page.getByTestId("laptop-labs").locator("li")).toHaveCount(42);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   await page.addScriptTag({ path: AXE });
   // @ts-expect-error axe is injected above

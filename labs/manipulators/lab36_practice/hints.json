@@ -1,0 +1,5 @@
+[
+  "roll_out: way = [hand as floats]; each step: seen.append(np.concatenate([way[-1], box])), way.append(way[-1] + dt * policy(seen[-1])). wilson: the three formulas of step 5, and (0.0, 1.0) for runs == 0. paired_p: only_a = np.sum(a & ~b), only_b = np.sum(b & ~a) with a and b as bool arrays.",
+  "practise: each round: policy = train(X, Y); drive `runs` new jobs with roll_out(policy, *new_job(), steps, dt) and keep `seen` of each; X gets these rows below the old ones, Y gets teacher(s) for each row s. After the last round return train(X, Y), X, Y. plans: put k - 1 rows of zeros below `did`; row i of the result is longer[i:i + k].ravel().",
+  "run_plans: done = 0; while done < moments: for step in planner(world.look()).reshape(-1, 2): world.move(step); done += 1; if world.result: return it; if done == moments: break. After the loop return 'stuck'. paired_p: n = only_a + only_b, few = min(only_a, only_b); min(1.0, 2 * sum(comb(n, i) for i in range(few + 1)) / 2 ** n)."
+]

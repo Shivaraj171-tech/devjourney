@@ -1,0 +1,5 @@
+[
+  "rigid_fit: U, _, Vt = svd((P - p).T @ (Q - q)); D = diag(1, 1, sign(det(Vt.T @ U.T))); R = Vt.T @ D @ U.T; t = q - R @ p. nearest: squared distances (A**2).sum(1)[:, None] + (B**2).sum(1) - 2 A @ B.T, argmin over axis 1, then the real distance np.linalg.norm(A - B[index], axis=1). miss: sqrt(mean(distance ** 2)) after moving `seen` with inv(T).",
+  "normals: squared distances of all pairs, np.argsort(...)[:, :k], group = points[those] minus its mean per group; np.linalg.svd(group)[2][:, -1] works on the whole stack at once. slide_step: A = np.hstack([np.cross(P, N), N]), b = sum(N * (Q - P), axis=1), V = lstsq(A, b), exp_se3(V, 1.0).",
+  "settle: back = inv(T); each round: P = transform_points(back, seen); i = nearest(P, drawing)[0]; step = rigid_fit(P, drawing[i]) or slide_step(P, drawing[i], N[i]); back = step @ back. At the end inv(back). guesses: x = cos(a) ex + sin(a) cross(n, ex); R = columns x, cross(n, x), n; t = mean(seen) - R @ mean(drawing), and then t - (n @ t - d) n puts it on the table. find_part: settle every guess with 25 rounds of 'plane', min by miss, None if its miss > limit."
+]

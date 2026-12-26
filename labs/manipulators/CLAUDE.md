@@ -27,6 +27,9 @@ The person working here is learning. In this folder:
   negative when shapes overlap; a tree is {"q", "parent"}; image points are (X/Z, Y/Z) with the camera
   looking along +z; X = T_hand_cam; camera velocities and the interaction matrix are [v; omega];
   URDF rpy is Rz(y) Ry(p) Rx(r); joints are matched by name; a trajectory is {"names", "t", "q", "qd"}.
+  Modules 12-15 add: a network is a list of layers (W, b), and each row of its input is one example; a recording is
+  {"seen", "did"}; a plane is (n, d) with n . p = d; the pose of a drawing is T_base_part; the filter's state is
+  (angle, speed); the touch observer's r is the torque from outside; psi = 0 is the elbow at its highest.
 - Other notations the learner may bring from textbooks or course notes: twists and
   velocities written [v; omega] (linear first, like our [Jv; Jw] but opposite to our
   (omega, v) twists); wrenches written [f; n] (force first, opposite to our (m, f));

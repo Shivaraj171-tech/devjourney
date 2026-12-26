@@ -35,3 +35,7 @@ Real arms with a joint to spare have seven joints for the six numbers of a pose.
 **Two spare joints or none**
 
 Two spare joints fulfil two exact wishes. With none, such as the UR7e at a full pose, you can only choose between separate poses, as in Module 4. But if the job doesn't care how the tool is turned about its own axis, a six-joint arm has one to spare as well.
+
+**On your own computer**
+
+Labs 41 and 42 have a seven-joint arm in a physics simulator.
