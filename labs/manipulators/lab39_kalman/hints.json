@@ -1,0 +1,5 @@
+[
+  "difference_speed: np.concatenate([zeros like the first reading, np.diff(z, axis=0) / dt]). low_pass: the formula in its docstring, one value after the other. motion_model: g = (dt^2 / 2, dt), Q = sigma_a^2 np.outer(g, g). predict: F @ x and F @ P @ F.T + Q.",
+  "correct: y = z - H @ x; S = H @ P @ H.T + R; K = P H^T S^-1, for example np.linalg.solve(S, H @ P).T; x + K @ y; (I - K H) P; surprise = np.sum(y * np.linalg.solve(S, y), axis=0). track: x = [readings[0], 0], P = diag(sigma_z^2, 1). For each later reading predict and store it, then correct with z = np.array([reading]); take the corrected x and P only if surprise <= gate. Store sqrt(diag(P)).",
+  "choose_sigma_a: skip = len(readings) // 10; min(candidates, key=lambda s: abs(log(mean(track(readings, dt, s, sigma_z)[2][skip:])))). calm_controller: keep x (2, n) and P in a dict outside `controller`. First call: x = np.vstack([z, zeros]); every later call: predict, then correct(x, P, z[None], [[1, 0]], [[sigma_z^2]]). Then computed_torque(x[0], x[1], ref(t), Kp, Kd, mass_fn, bias_fn)."
+]

@@ -34,4 +34,4 @@ A learned copy decides where to go. The limits, the checks for collisions and th
 
 **Where people go from here**
 
-Real systems learn from camera pictures with large networks. LeRobot is a free library for that, and it works with small, cheap arms. The ideas are the ones on this page.
+Real systems learn from camera pictures with large networks. LeRobot is a free library for that, and it works with small, cheap arms. The ideas are the ones on this page. On your own computer, labs 35 and 36 build a small network for the UR5e.

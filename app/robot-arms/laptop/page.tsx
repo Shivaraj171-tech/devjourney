@@ -8,7 +8,7 @@ import { REPO } from "@/lib/repo";
 
 export const metadata: Metadata = {
   title: "Robot arms on your own laptop · DevJourney",
-  description: "34 labs with numpy and the MuJoCo physics simulator, and the way from there to ROS 2 and a real arm.",
+  description: "42 labs with numpy and the MuJoCo physics simulator, and the way from there to ROS 2 and a real arm.",
 };
 
 const link = "text-ink underline underline-offset-4";

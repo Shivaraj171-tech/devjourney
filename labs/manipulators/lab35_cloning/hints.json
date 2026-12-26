@@ -1,0 +1,5 @@
+[
+  "stack: np.vstack over r['seen'] and over r['did']. split_recordings: recordings[::every] is the test, the rest is for learning. scaler: np.std(X, axis=0), with np.where(spread < 1e-9, 1.0, spread). forward: keep a list out = [X]; for each layer z = out[-1] @ W + b, append np.tanh(z), or z itself for the last layer.",
+  "loss_and_gradient: error = out[-1] - Y, slope = 2 * error / error.size. Walk the layers backwards, i = last ... 0: dW = out[i].T @ slope, db = slope.sum(axis=0); then, if i > 0, slope = (slope @ W_i.T) * (1 - out[i] ** 2). Reverse the list at the end. adam_step: the four formulas of step 5, elementwise.",
+  "train: scale X and Y; net = new_net([X.shape[1], hidden, hidden, Y.shape[1]], rng); m and v start as zeros for every W and b. For k = 1..steps: rows = rng.integers(0, len(X), batch); gradient on these rows; now = rate * 0.5 * (1 + cos(pi k / steps)); adam_step on every array. Return a lambda that scales seen, runs forward, and undoes the scaling of Y. drive_arm: V = [vx, vy, pull * (z0 - z), pull * orientation_error(R, R0)]; sim.step(dls_inverse(sim.jacobian(), 0.01) @ V, dt)."
+]

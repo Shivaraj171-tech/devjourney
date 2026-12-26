@@ -1,0 +1,5 @@
+[
+  "wrist_point: T[:3, 3] - ARM7_HAND * T[:3, 2]. elbow_circle: way = W - SHOULDER, L its length, axis = way / L, along = (L^2 + UPPER^2 - FORE^2) / (2 L), radius = sqrt(UPPER^2 - along^2); up = z - (z . axis) axis, made length 1; side = cross(axis, up). elbow_angle: arctan2((E - centre) . side, (E - centre) . up). aim: a = arctan2(sign vy, sign vx), b = sign arccos(vz).",
+  "ik7: q1, q2 = aim((E - SHOULDER) / UPPER, s2); R2 = rot_z(q1) @ rot_y(q2); q3, q4 = aim(R2.T @ (W - E) / FORE, s4); R4 = R2 @ rot_z(q3) @ rot_y(q4); R = R4.T @ T[:3, :3]; q5, q6 = aim(R[:, 2], s6); last = (rot_z(q5) @ rot_y(q6)).T @ R is a turn about z by q7 = arctan2(last[1, 0], last[0, 0]). joint_path: np.unwrap(np.array([...]), axis=0).",
+  "plan_elbow: cost = inf everywhere but 0 at start. For each next row: options[j] = np.roll(cost, s) + s^2 for s = -most..most (np.roll(cost, s)[c] is the cost of column c - s, so the way came from c - s). best = argmin over the options; came = (c - (best - most)) % cols; cost = the smallest option where the row is free, else inf. At the end take the cheapest column and walk back through `came`, then reverse."
+]
