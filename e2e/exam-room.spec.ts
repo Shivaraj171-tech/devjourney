@@ -207,3 +207,33 @@ test("mock paper 4 (grasping and real cells): answered from its YAML, it scores 
   // Its questions practise module tickets, which get a row of their own now.
   for (const q of paper4.questions) await expect(page.getByTestId(`topic-${q.practice}`)).toContainText("full marks in the mock");
 });
+
+for (const saved of [false, true]) {
+  test(`exam room opens without shifting at 1280px (saved progress: ${saved})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    if (saved) await seedSolved(page, seasonTickets("s49-exam-practice").slice(0, 1));
+    await page.goto("/exam-room/");
+    await expect(page.getByTestId("mock-start").first()).toBeVisible();
+    const shift = await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      return new Promise<number>((resolve) => {
+        let score = 0;
+        const collect = (entries: PerformanceEntry[]) => {
+          for (const entry of entries) {
+            const layout = entry as PerformanceEntry & { hadRecentInput: boolean; value: number };
+            if (!layout.hadRecentInput) score += layout.value;
+          }
+        };
+        const observer = new PerformanceObserver((list) => collect(list.getEntries()));
+        observer.observe({ type: "layout-shift", buffered: true });
+        requestAnimationFrame(() => {
+          collect(observer.takeRecords());
+          observer.disconnect();
+          resolve(score);
+        });
+      });
+    });
+    expect(shift).toBeLessThan(0.02);
+  });
+}

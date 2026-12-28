@@ -15,7 +15,6 @@ import { EMPTY_MOCK, readMockSaved, startRun, submitRun, writeMockSaved, type Mo
 import { answerText, cellCount } from "@/lib/game/walkthrough";
 import { readWalkSaved } from "@/lib/game/walkthroughSaved";
 import { ticketProgress, useProgress } from "@/lib/progress/store";
-import { useIsClient } from "@/lib/useIsClient";
 import AnswerInput from "./AnswerInput";
 import Markdown from "./Markdown";
 import Icon from "./icons/Icon";
@@ -33,7 +32,6 @@ const STATUS: Record<TopicRow["status"], { label: string; cls: string }> = {
 };
 
 export default function ExamRoom({ topics, mocks }: Props) {
-  const isClient = useIsClient();
   const progress = useProgress();
   const [all, setAll] = useState<Record<string, MockSaved>>({});
   const [paperId, setPaperId] = useState<string | null>(null);
@@ -73,7 +71,26 @@ export default function ExamRoom({ topics, mocks }: Props) {
     () => mocks.flatMap((m) => (all[m.id]?.first ? [{ exam: m, score: scoreMock(m, all[m.id].first!.entries) }] : [])),
     [mocks, all],
   );
-  if (!isClient) return <div className="p-8 text-center text-slate-400">Opening the exam room…</div>;
+
+  // Keep the heading in the static HTML. Reveal the report and papers together
+  // once saved attempts are available, so an empty report never flashes first.
+  const header = (
+    <header>
+      <p className="text-sm text-slate-300">Manipulators / Exam room</p>
+      <h1 className="mt-1 font-display text-3xl font-bold text-ink">Get exam ready</h1>
+      <p className="mt-2 max-w-[52ch] text-slate-300">
+        Your weak spots come from what you actually did in the exam walkthroughs and your first sitting of each mock paper. Then sit a mock paper against the clock, with marks per part, like the real thing.
+      </p>
+    </header>
+  );
+  if (!openedAt) {
+    return (
+      <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:py-8" aria-busy="true">
+        {header}
+        <p role="status" className="text-slate-400">Opening the exam room…</p>
+      </div>
+    );
+  }
 
   if (paper && view === "paper" && saved.running) {
     return (
@@ -102,13 +119,7 @@ export default function ExamRoom({ topics, mocks }: Props) {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:py-8" data-testid="exam-room">
-      <header>
-        <p className="text-sm text-slate-300">Manipulators / Exam room</p>
-        <h1 className="mt-1 font-display text-3xl font-bold text-ink">Get exam ready</h1>
-        <p className="mt-2 max-w-[52ch] text-slate-300">
-          Your weak spots come from what you actually did in the exam walkthroughs and your first sitting of each mock paper. Then sit a mock paper against the clock, with marks per part, like the real thing.
-        </p>
-      </header>
+      {header}
 
       <section aria-labelledby="weak-title" className="ticks p-4 sm:p-5" data-testid="weak-spots">
         <h2 id="weak-title" className="font-display text-xl font-bold text-ink">
